@@ -30,6 +30,8 @@ namespace Porto
             Shell(Child(home, "Maison", V(-6, 0, -6), 180), false);
             Shell(Child(shop, "Boutique", V(6, 0, 6)), true);
             Apartment(home);
+            PrepareRenovation(home);
+            Renovate(0, 0, 0, 0, 0);
             Store(shop);
             assets.Finish();
         }
@@ -37,9 +39,10 @@ namespace Porto
         static void Shell(Transform root, bool shop)
         {
             var s = new Shape();
-            int walls = shop ? 0xF1EBDA : 0xFFDBAE;
-            int trim = shop ? 0x195658 : Walnut;
-            int accent = shop ? 0x316B63 : 0x729787;
+            int walls = shop ? 0xF1EBDA : Soot;
+            int trim = shop ? 0x195658 : Steel;
+            int accent = shop ? 0x316B63 : Soot;
+            int cornice = shop ? Bone : Steel;
 
             void Wall(int color, float x, float y, float z, float w, float h, float d)
             {
@@ -47,55 +50,53 @@ namespace Porto
                 Solid(root, V(x, y, z), V(w, h, d));
             }
 
-            s.Box(shop ? 0xB5AC98 : 0x75503A, 0, -.063f, 4, 10, .106f, 8);
+            s.Box(shop ? 0xB5AC98 : Soot, 0, -.063f, 4, 10, .106f, 8);
             Solid(root, V(0, -.06f, 4), V(10, .12f, 8));
-            Wall(Milk, 0, 3.507f, 4, 10, .186f, 8);
+            Wall(shop ? Milk : Soot, 0, 3.507f, 4, 10, .186f, 8);
             Wall(accent, 0, 1.71f, 7.9f, 10, 3.42f, .2f);
             float gap = shop ? 1.4f : .8f;
             for (int side = -1; side <= 1; side += 2)
             {
                 Wall(walls, 4.9f * side, 1.7f, 4, .2f, 3.4f + .03f, 7.6f);
                 s.Box(trim, 4.78f * side, .082f, 4, .04f, .164f, 7.6f);
-                s.Box(Bone, 4.746f * side, 3.35f, 4, .108f, .128f, 7.6f, .012f);
+                s.Box(cornice, 4.746f * side, 3.35f, 4, .108f, .128f, 7.6f, .012f);
                 // Fixed bays (including transparent parts) block both player and camera.
                 Solid(root, V((5 + gap) * .5f * side, 1.7f, .10f), V(5 - gap, 3.4f, .20f));
                 s.Box(trim, (4.80f + gap) * .5f * side, .072f, .218f, 4.80f - gap, .144f, .04f);
             }
             Solid(root, V(0, 3.02f, .10f), V(gap * 2, .8f, .2f));
             s.Box(trim, 0, .082f, 7.78f, 9.6f, .164f, .04f);
-            s.Box(Bone, 0, 3.35f, 7.746f, 9.6f, .128f, .108f, .012f);
-            s.Box(Bone, 0, 3.35f, .252f, 9.6f, .126f, .10f, .012f);
+            s.Box(cornice, 0, 3.35f, 7.746f, 9.6f, .128f, .108f, .012f);
+            s.Box(cornice, 0, 3.35f, .252f, 9.6f, .126f, .10f, .012f);
             s.Box(Brass, 0, .004f, .1f, gap * 2, .008f, .06f);
             s.Finish(Child(root, "Murs et moulures"));
-            Flooring(root, shop);
+            if (shop) ShopFlooring(root);
             Glazing(root, shop);
             if (shop) ShopFront(root);
             else HomeFront(root);
         }
 
-        static void Flooring(Transform root, bool shop)
+        static void ShopFlooring(Transform root)
         {
             var s = new Shape();
             var rng = new System.Random(1819);
-            int[] oak = { 0xCE905E, 0xC78556, 0xB97950, 0xC0885A, 0xD59868, 0xDFAB76 };
             int[] stone = { 0xDFDAC9, 0xE7E0CE, 0xE3DDCE, 0xEEE8D7 };
-            int rows = shop ? 13 : 38;
+            const int rows = 13;
             float d = 7.8f / rows;
             for (int j = 0; j < rows; j++)
             {
                 float start = -4.8f;
-                float end = start + (shop ? .6f : .6f + j % 4 * .5f);
+                float end = start + .6f;
                 while (start < 4.799f)
                 {
-                    int color = shop ? stone[rng.Next(stone.Length)] : Grain | oak[rng.Next(oak.Length)];
+                    int color = stone[rng.Next(stone.Length)];
                     float u = start + .003f, v = j * d + .003f;
                     float x = end - .003f, z = (j + 1) * d - .003f;
                     s.Panel(color, V(u, 0, z), V(x, 0, z), V(x, 0, v), V(u, 0, v));
                     start = end;
-                    end = Min(start + (shop ? .6f : 2.22f), 4.8f);
+                    end = Min(start + .6f, 4.8f);
                 }
             }
-            if (shop)
             {
                 // Glazed inlays follow the grout from the mat to the till.
                 for (int side = -1; side <= 1; side += 2)
@@ -109,7 +110,7 @@ namespace Porto
                     s.Box(Milk, x, .009f, z, .049f, .002f, .049f, yaw: 45);
                 }
             }
-            s.Finish(Child(root, shop ? "Dalles en calcaire" : "Parquet de chêne"));
+            s.Finish(Child(root, "Dalles en calcaire"));
         }
 
         static Light LightAt(Transform t, Vector3 position, int tint, float power, float reach)

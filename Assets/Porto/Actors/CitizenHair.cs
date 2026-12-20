@@ -7,7 +7,6 @@ namespace Porto
         internal float TopHeight => hat switch
         {
             2 or 3 => 1.83f,
-            4 => cut == 2 ? 1.94f : 1.90f,
             _ => cut == 2 ? 1.86f : 1.82f
         };
 
@@ -171,11 +170,18 @@ namespace Porto
         {
             if (hat == 3)
             {
-                const int wool = 0xCE652B;
+                const int wool = 0x322D3B;
                 Loft(wool, 0, .92f, 0, new(1676, 101, 124, 9), new(1724, 104, 118, 8),
                     new(1775, 93, 104, -2), new(1815, 58, 67, -16), new(1824, 21, 28, -20));
-                Loft(0xE87C32, 0, .9f, 0, new(1677, 106, 123, 8), new(1687, 110, 127, 8),
+                Loft(0x443D4B, 0, .9f, 0, new(1677, 106, 123, 8), new(1687, 110, 127, 8),
                     new(1728, 108, 124, 8), new(1733, 104, 120, 8));
+                for (int i = 0; i < 32; ++i)
+                {
+                    float a = i * Mathf.PI / 16;
+                    float x = 109 * Shape(Mathf.Sin(a), .90f);
+                    float z = 125 * Shape(Mathf.Cos(a), .90f);
+                    Seam(wool, 2.2f, new(x, 1687, z + 8), new(x, 1728, z + 8));
+                }
                 Loft(Ivory, -22, .43f, 0, new(1686, 17, 5, 131), new(1721, 17, 6, 131));
                 Seam(Ink, 3, new(-32, 1702, 137), new(-22, 1695, 137), new(-12, 1711, 137));
                 return;
@@ -193,19 +199,5 @@ namespace Porto
                 Seam(Brass, 5, new(-33, 1694, 132), new(33, 1694, 132));
         }
 
-        void Gull()
-        {
-            int h = cut == 2 ? 1864 : cut == 3 ? 1802 : 1823;
-            float z = cut == 2 ? -43 : 13;
-            Oval(Ivory, new(0, h, z), 50, 36, 76, n: 14);
-            Oval(Ivory, new(-8, h+38, z+39), 34, 34, 34, n: 14);
-            Oval(0xF1A52D, new(-10, h+34, z+78), 15, 10, 27, yaw: -8);
-            for (int s = -1; s <= 1; s += 2)
-            {
-                Oval(0x839BA3, new(s*40, h+7, z-17), 17, 23, 64, yaw:s*10);
-                Oval(Ink, new(-8+s*23, h+46, z+59), 5, 6, 6);
-                Oval(Ink, new(s*25, h+12, z-80), 10, 9, 25, yaw:s*13);
-            }
-        }
     }
 }

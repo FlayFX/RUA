@@ -298,6 +298,7 @@ namespace Porto
                 Act("open");
                 Warp(V(-7.16f,.05f,-8.38f),270);
                 Confirm(Act("org",2,1,0,"Equipe Azur"),"Création");
+                Confirm(Act("renovate",782,0),"Finitions de l’hôte");
                 Confirm(Act("cash",25),"Dépôt");
                 LaunchHost();Confirm(party.Hosting,"Serveur");
                 Debug.Log("RUA_NET_READY");
@@ -315,12 +316,12 @@ namespace Porto
                 Confirm(Act("bed",1)&&Self.asleep,"Quorum à deux");
                 yield return WaitUntilProof(()=>world.day==2&&world.ShopOpen,"Réveil simultané");
                 yield return new WaitForSecondsRealtime(.8f);
-                Confirm(Save(false)&&storage.Load(slot).table==20,"Persistance hôte");
+                Confirm(Save(false)&&storage.Load(slot).table==20&&storage.Load(slot).interior==782,"Persistance hôte");
                 storage.Export(world);
                 var copy=storage.Import();
                 QuitWorld();
                 profile=2;Begin(copy);
-                Confirm(Running&&copy>0&&slot==copy&&me.id=="local-2"&&world.owner=="local-1"&&me.cash==0&&
+                Confirm(Running&&copy>0&&slot==copy&&world.interior==782&&me.id=="local-2"&&world.owner=="local-1"&&me.cash==0&&
                     world.table==20&&world.At(identity,0)?.kind==1&&!me.canManage,"Inversion hôte sans transfert du patron");
                 yield return PassWorld(true);
             }
@@ -330,6 +331,7 @@ namespace Porto
                 Connect();
                 yield return WaitUntilProof(()=>Running&&world.org=="Equipe Azur","Identité commune");
                 yield return WaitUntilProof(()=>active.Count==count,"Membres en ligne");
+                Confirm(world.interior==782,"Appartement partagé à l’arrivée");
                 if(guestIndex>2)
                 {
                     yield return WaitUntilProof(()=>Running&&world.day==2&&world.ShopOpen,"Réveil sans coucher");
@@ -346,6 +348,9 @@ namespace Porto
                 Act("cash",-5);
                 yield return new WaitForSecondsRealtime(.5f);
                 Confirm(me.cash==5&&world.table==20,"Retrait non autorisé refusé");
+                Confirm(Act("renovate",2,782),"Essai sans permission de mobilier");
+                yield return WaitUntilProof(()=>!Waiting("renovate"),"Réponse décoration");
+                Confirm(world.interior==782&&toastError,"Rénovation interdite à l’invité");
                 Warp(V(6,0,8.48f),0);FindFocus();Use();
                 yield return WaitUntilProof(()=>page==Page.Shop,"Arrivée rapide au vendeur");
                 Act("buy",1);
@@ -477,6 +482,7 @@ namespace Porto
             yield return RouteProof();
             yield return RefusalProof();
             yield return ArchiveProof();
+            yield return DecorProof();
             Debug.Log("RUA_CAPTURE_OK");
             Application.Quit();
         }

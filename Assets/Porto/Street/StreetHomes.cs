@@ -12,15 +12,15 @@ namespace Porto
             for(int s=-1;s<=1;s+=2)
             {
                 bool north = s>0;
-                House(-38,-30,s,north?Style.Mansard:Style.Stucco,2,0xf4dfb8,0x35575a);
-                House(-30,-19,s,north?Style.Modern:Style.Mansard,3,0xe5d4bc,0x923e39);
-                House(-19,-11,s,north?Style.Gable:Style.Modern,3,north?0xa45846:0xe6c19c,0x2d5050);
-                House(-11,1,s,north?Style.Stucco:Style.Mansard,2,north?0xe79871:0xe5c99d,north?0x32696c:0x54676a);
-                if (north) House(1,11,s,Style.Modern,2,0xeedabd,0x245254,true);
-                else House(1,11,s,Style.Stucco,3,0xe6ad61,0x215a5d,true);
-                House(11,19,s,north?Style.Gable:Style.Mansard,3,north?0x925044:0xc0d6ca,0x683d32);
-                House(19,30,s,north?Style.Stucco:Style.Gable,2,north?0x95c1c5:0xa66a4c,0x2c565d);
-                House(30,38,s,north?Style.Modern:Style.Stucco,3,0xf4d5a6,0x954b3e);
+                House(-37.95f,-31,s,Style.Mansard,2,0x9e9183,0x384244);
+                House(-29.3f,-19.8f,s,north?Style.Stucco:Style.Mansard,2,0xab9e8e,0x593934);
+                House(-18.6f,-11.65f,s,Style.Mansard,3,north?0x826052:0x978d7d,0x344344);
+                House(north?-11:-10.52f,north?1:.1f,s,north?Style.Mansard:Style.Stucco,2,north?0x91786c:0xb2a390,north?0x304947:0x55534a);
+                if (north) House(1,11,s,Style.Mansard,2,0xab9e88,0x334646,true);
+                else House(1,11,s,Style.Mansard,2,0x908071,0x304a4b,true);
+                House(11.64f,18.82f,s,north?Style.Stucco:Style.Mansard,2,north?0x855e51:0x8e968d,0x593c36);
+                House(19.8f,29.3f,s,north?Style.Mansard:Style.Stucco,2,north?0x777f83:0x967660,0x37464b);
+                House(31,37.95f,s,north?Style.Stucco:Style.Mansard,2,0xb1a18f,0x653e35);
             }
         }
 
@@ -28,14 +28,15 @@ namespace Porto
         {
             float x=(start+end)/2, width=end-start;
             Group(occupied ? side==1 ? "Terrasses du marché" : "Au-dessus de Pablo" : "Maisons du quai",
-                  x*side,6*side,side>0 ? 0 : 180);
+                  x*side,side>0 && x<1?26:6*side,side>0 ? 0 : 180);
             float h=3.6f+floors*3.12f;
             B(0,(3.6f+h)/2,4,width,h-3.6f,8,stucco);
             Solid(0,(3.6f+h)/2,4,width,h-3.6f,8);
             B(0,3.71f,-.085f,width,.22f,.22f,Cream);
             if (!occupied)
             {
-                Retail(width,x,side,wood,stucco);
+                if(side<0&&x>11)ResidentialEntry(width,wood,stucco);
+                else Retail(width,x,side,wood,stucco);
                 Solid(0,1.8f,4,width,3.6f,8);
             }
             bool modern = style==Style.Modern;
@@ -92,6 +93,13 @@ namespace Porto
                         B(edge,y+.167f,-.066f,.311f,.321f,.169f,Cream);
                 else B(edge, (h+3.6f)/2,-.045f,.227f,h-3.6f,.11f,modern?stucco:Chalk);
             }
+            if(style==Style.Mansard || style==Style.Stucco)
+            {
+                float chimney=width*.33f;
+                B(chimney,h+1.36f,3.8f,.86f,3.42f,.58f,0x755141);
+                B(chimney,h+3.02f,3.8f,.97f,.16f,.72f,0x948478);
+                for(int tube=-1;tube<=1;tube++)Shaft(chimney+tube*.272f,h+3.07f,3.8f,.38f,.105f,.091f,0x784330);
+            }
             float drain=width/2-.16f;
             Shaft(drain,3.61f,-.218f,h-3.61f,.054f,.054f,0x74675a,Metal,8);
             for(float y=3.83f;y<h;y+=1.56f)
@@ -120,7 +128,7 @@ namespace Porto
             else
             {
                 bool slate=style==Style.Mansard;
-                int roof=slate ? 0x52606a : 0xa75234;
+                int roof=slate ? 0x404750 : 0x7c4435;
                 float a=h+.068f,b=h+(slate ? 2.1f : 1.65f),l=-width/2,r=-l,back=slate?1.48f:3.9f;
                 Quad(V(l,a,-.24f),V(l,b,back),V(r,b,back),V(r,a,-.24f),roof);
                 B(0,b,4.5f,width,.12f,2*(4.5f-back),roof);

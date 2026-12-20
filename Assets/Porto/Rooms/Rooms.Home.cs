@@ -11,17 +11,17 @@ namespace Porto
             // Delivery spot (-6.98, 0, -6.78). Clear wake-up position (-7.20, 0, -12).
             var s = new Shape();
             var trim = Child(root, "Alcôve et passage");
-            s.Box(0xF6DAB2, -6.39f, 1.704f, -12.127f, .18f, 3.408f, 3.346f);
-            s.Box(0xF6DAB2, -9.46f, 1.704f, -10.455f, 2.68f, 3.408f, .18f);
-            s.Box(0xF6DAB2, -7.21f, 3.162f, -10.455f, 1.82f, .504f, .18f);
+            s.Box(Soot, -6.39f, 1.704f, -12.127f, .18f, 3.408f, 3.346f);
+            s.Box(Soot, -9.46f, 1.704f, -10.455f, 2.68f, 3.408f, .18f);
+            s.Box(Soot, -7.21f, 3.162f, -10.455f, 1.82f, .504f, .18f);
             Solid(trim, V(-6.39f, 1.71f, -12.127f), V(.18f, 3.42f, 3.346f));
             Solid(trim, V(-9.46f, 1.71f, -10.455f), V(2.68f, 3.42f, .18f));
             Solid(trim, V(-7.21f, 2.983f, -10.455f), V(1.82f, .861f, .18f));
-            s.Box(Walnut, -9.48f, .079f, -10.354f, 2.64f, .158f, .047f);
-            s.Box(Walnut, -6.286f, .079f, -12.145f, .038f, .158f, 3.31f);
-            s.Box(Walnut, -9.46f, .079f, -10.56f, 2.68f, .158f, .042f);
+            s.Box(Steel, -9.48f, .079f, -10.354f, 2.64f, .158f, .047f);
+            s.Box(Steel, -6.286f, .079f, -12.145f, .038f, .158f, 3.31f);
+            s.Box(Steel, -9.46f, .079f, -10.56f, 2.68f, .158f, .042f);
 
-            // Curved plaster reveal with a timber lining, seen from either side.
+            // Curved plaster reveal with a metal lining, seen from either side.
             Vector3 Curve(int i, float radius, float z) =>
                 V(-7.29f + radius * Cos(i * PI / 24), 2.08f + radius * Sin(i * PI / 24), z);
             for (int i = 0; i < 24; i++)
@@ -29,45 +29,37 @@ namespace Porto
                 Vector3 a = Curve(i, .83f, -10.365f), b = Curve(i + 1, .83f, -10.365f);
                 Vector3 c = V(b.x, 2.91f, b.z), d = V(a.x, 2.91f, a.z);
                 Vector3 offset = V(0, 0, -.18f);
-                s.Panel(0xF6DAB2, b, a, d, c);
-                s.Panel(0xF6DAB2, a + offset, b + offset, c + offset, d + offset);
-                s.Panel(Oak, b, b + offset, a + offset, a);
-                s.Panel(Rosewood, Curve(i, .919f, -10.35f), Curve(i + 1, .919f, -10.35f),
+                s.Panel(Soot, b, a, d, c);
+                s.Panel(Soot, a + offset, b + offset, c + offset, d + offset);
+                s.Panel(Patina, b, b + offset, a + offset, a);
+                s.Panel(Steel, Curve(i, .919f, -10.35f), Curve(i + 1, .919f, -10.35f),
                     Curve(i + 1, .816f, -10.35f), Curve(i, .816f, -10.35f));
             }
             for (int k = -1; k <= 1; k += 2)
             {
-                s.Box(Rosewood, -7.29f + .864f * k, 1.04f, -10.45f, .103f, 2.08f, .203f, .008f);
-                s.Box(Oak, -7.29f + .864f * k, 2.058f, -10.45f, .149f, .122f, .239f, .009f);
+                s.Box(Steel, -7.29f + .864f * k, 1.04f, -10.45f, .103f, 2.08f, .203f, .008f);
+                s.Box(Patina, -7.29f + .864f * k, 2.058f, -10.45f, .149f, .122f, .239f, .009f);
             }
-            s.Box(Walnut, -8.619f, 3.292f, -10.472f, 4.372f, .22f, .302f, .012f);
-            s.Box(Rosewood, -6.409f, 3.292f, -10.007f, .229f, .217f, 7.597f, .011f);
-            s.Box(Rosewood, -3.089f, 3.292f, -10.007f, .229f, .217f, 7.597f, .011f);
-            s.Box(Rosewood, -9.332f, 3.292f, -10.007f, .229f, .217f, 7.597f, .011f);
+            s.Box(Steel, -8.619f, 3.292f, -10.472f, 4.372f, .22f, .302f, .012f);
+            s.Box(Steel, -6.409f, 3.292f, -10.007f, .229f, .217f, 7.597f, .011f);
+            s.Box(Steel, -3.089f, 3.292f, -10.007f, .229f, .217f, 7.597f, .011f);
+            s.Box(Steel, -9.332f, 3.292f, -10.007f, .229f, .217f, 7.597f, .011f);
             s.Finish(trim);
 
             var room = new Shape();
-            Pendant(room, -8.65f, 2.175f, -8.35f, Pine);
-            Pendant(room, -4.202f, 2.672f, -10.66f, Clay);
-            Pendant(room, -8.82f, 2.617f, -11.91f, Brass);
             Plant(room, -10.37f, 0, -6.683f, 1.49f, Clay);
             Solid(root, V(-10.37f, .48f, -6.683f), V(.47f, .96f, .47f));
             // Small woven entry mat.
-            room.Box(0x9C513B, -6.026f, .008f, -6.707f, 1.418f, .016f, .837f);
+            room.Box(Soot, -6.026f, .008f, -6.707f, 1.418f, .016f, .837f);
             for (int i = -1; i <= 1; i += 2)
-                room.Box(Sand, -6.026f, .017f, -6.707f + i * .344f, 1.418f, .003f, .031f);
-            room.Finish(Child(root, "Luminaires et entrée"));
+                room.Box(Steel, -6.026f, .017f, -6.707f + i * .344f, 1.418f, .003f, .031f);
+            room.Finish(Child(root, "Entrée"));
 
-            Seascape(root, V(-3.813f, 2.086f, -13.781f), 0, 1.77f);
             Seascape(root, V(-10.772f, 1.927f, -8.631f), 90, .933f);
             Bedroom(root);
             CoatRail(root);
             Pinboard(root);
             Office(root);
-            LightAt(root, V(-8.62f, 2.004f, -8.33f), 0xFFDFAB, 5.3f, 4.59f);
-            LightAt(root, V(-4.18f, 2.42f, -10.6f), 0xFFECB7, 9.2f, 5.86f);
-            LightAt(root, V(-8.69f, 2.317f, -12.083f), 0xFFE2B3, 4.7f, 3.59f);
-            LightAt(root, V(-10.235f, 1.373f, -13.377f), 0xFFCE86, .68f, 1.72f);
         }
 
         static void Seascape(Transform root, Vector3 position, float yaw, float size)
@@ -103,29 +95,29 @@ namespace Porto
             Solid(bed, V(0, .29f, 0), V(1.866f, .58f, 2.148f));
             Solid(bed, V(0, .611f, -1.092f), V(2.03f, 1.222f, .121f));
             var s = new Shape();
-            s.Box(0x477569, 0, .008f, .127f, 2.764f, .016f, 2.273f);
+            s.Box(Soot, 0, .008f, .127f, 2.764f, .016f, 2.273f);
             s.Box(Milk, 0, .017f, 1.166f, 2.764f, .004f, .05f);
             s.Box(Walnut, 0, .179f, 0, 1.685f, .326f, 2.039f, .034f);
             s.Box(Oak, 0, .298f, 0, 1.89f, .17f, 2.141f, .034f);
             s.Box(Rosewood, 0, .732f, -1.101f, 2.03f, 1.009f, .13f, .059f);
-            s.Box(0xBC6045, 0, .836f, -1.037f, 1.895f, .648f, .076f, .036f);
+            s.Box(Steel, 0, .836f, -1.037f, 1.895f, .648f, .076f, .036f);
             for (int j = -5; j <= 5; j++)
-                s.Box(0xD37855, .157f * j, .864f, -.985f, .15f, .571f, .094f, .043f);
+                s.Box(Ink, .157f * j, .864f, -.985f, .15f, .571f, .094f, .043f);
             s.Box(Milk, 0, .457f, 0, 1.81f, .227f, 2.016f, .097f);
-            s.Box(0x327C77, 0, .511f, .323f, 1.876f, .156f, 1.497f, .076f);
-            s.Box(0x65AAA0, 0, .592f, -.338f, 1.856f, .062f, .227f, .03f);
-            s.Box(0xE89548, 0, .591f, .688f, 1.917f, .052f, .414f, .024f);
+            s.Box(Ink, 0, .511f, .323f, 1.876f, .156f, 1.497f, .076f);
+            s.Box(0x385365, 0, .592f, -.338f, 1.856f, .062f, .227f, .03f);
+            s.Box(Patina, 0, .591f, .688f, 1.917f, .052f, .414f, .024f);
             for (int j = -6; j <= 6; j++)
             {
                 s.Box(Milk, .137f * j, .619f, .688f, .092f, .004f, .092f, yaw: 45);
-                s.Box(j % 2 == 0 ? Clay : 0xE89548, .137f * j, .621f, .688f, .056f, .004f, .056f, yaw: 45);
+                s.Box(j % 2 == 0 ? Clay : Patina, .137f * j, .621f, .688f, .056f, .004f, .056f, yaw: 45);
             }
             for (int k = -1; k <= 1; k += 2)
             {
                 s.Oval(Milk, .454f * k, .658f, -.698f, .43f, .128f, .296f, 12, k * 6, 1, 24);
                 s.Box(Sand, 0, .618f, .688f + k * .146f, 1.867f, .005f, .034f);
-                s.Box(0xE89548, .942f * k, .463f, .688f, .031f, .271f, .411f, .011f);
-                s.Box(0x478E86, k * .441f, .722f, -.46f, .346f, .264f, .14f, .067f, pitch: 21, yaw: k * 11);
+                s.Box(Patina, .942f * k, .463f, .688f, .031f, .271f, .411f, .011f);
+                s.Box(Deep, k * .441f, .722f, -.46f, .346f, .264f, .14f, .067f, pitch: 21, yaw: k * 11);
             }
             s.Box(Rosewood, -1.383f, .247f, -.712f, .622f, .474f, .537f, .028f);
             s.Box(Oak, -1.383f, .51f, -.712f, .65f, .071f, .559f, .014f);
@@ -138,8 +130,6 @@ namespace Porto
             s.Disc(Brass, -1.383f, 1.707f, -.943f, .049f, .105f);
             s.Disc(Pine, -1.383f, 1.607f, -.943f, .155f, .143f, .062f, 32);
             s.Disc(Brass, -1.383f, 1.538f, -.943f, .157f, .018f, sides: 32);
-            s.Disc(Glow | Milk, -1.383f, 1.525f, -.943f, .144f, .014f, sides: 32);
-            s.Oval(Glow | Milk, -1.383f, 1.518f, -.943f, .05f, .043f, .05f);
             Solid(bed, V(-1.383f, .274f, -.712f), V(.65f, .548f, .56f));
             s.Finish(bed);
 
@@ -276,7 +266,7 @@ namespace Porto
             var s = new Shape();
             // Reserve the central Ø .8 m of the tabletop for the cash pile.
             s.Disc(Deep, 0, .005f, 0, 1.646f, .01f, sides: 80);
-            s.Disc(0xBC664A, 0, .012f, 0, 1.587f, .006f, sides: 80);
+            s.Disc(Patina, 0, .012f, 0, 1.587f, .006f, sides: 80);
             s.Disc(Sand, 0, .017f, 0, 1.457f, .005f, sides: 80);
             s.Disc(Deep, 0, .022f, 0, 1.411f, .006f, sides: 80);
             for (int i = 0; i < 60; i++)

@@ -107,6 +107,7 @@ namespace Porto
                     case Page.Rack: RackPanel();break;
                     case Page.Shop: Market();break;
                     case Page.Desk: Desk();break;
+                case Page.Renovation: RenovationPanel();break;
                     case Page.Members: Members();break;
                     case Page.Disk: DiskPanel();break;
                     case Page.Org: EditorPanel();break;
@@ -138,7 +139,7 @@ namespace Porto
             Emblem(x+12,y+12,24,1,mint);
             Kicker("Cais do Sol",x+38,y+5,265,milk);
             Text("RUA",x-9,y+16,337,139,112,milk,2);
-            Kicker("Quartier des quais",x+2,y+147,318,milk);
+            Kicker("Centre · Jardin des Tilleuls",x+2,y+147,318,milk);
             float t=Y-28;
             Block(x-14,t-14,344,252,A(dark,.84f),6);
             if(MenuRow(latest>0?"Continuer     ·     P"+profile:"Nouvelle partie",t,true))Begin(latest);
@@ -264,12 +265,14 @@ namespace Porto
         }
         void Market()
         {
-            Panel("F-Market · Meubles et essentiels","Catalogue",656,512,true);
+            if(shopIndex==1)Panel("Décorative · Objets de décoration","Catalogue",656,512);
+            else Panel("F-Market · Meubles et essentiels","Catalogue",656,512,true);
             float x=X-308,y=Y-172;
             Right(me.cash+" $",x+416,y-62,144,40,22,mint,2);
-            for(int j=0;j<World.Names.Length;j++)
+            for(int row=0;row<World.DecorStart;row++)
             {
-                float a=y+j*62;
+                int j=row+shopIndex*World.DecorStart;
+                float a=y+row*62;
                 Block(x,a,616,56,sheet,6);ItemIcon(j,x+16,a+13,30);
                 Text(World.Names[j],x+60,a,196,56,15,milk,1);
                 Text(j==4?"2 cases":"1 case",x+265,a,98,56,13,muted);

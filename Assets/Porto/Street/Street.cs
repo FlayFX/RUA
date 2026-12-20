@@ -5,10 +5,42 @@ namespace Porto
     public static class Street
     {
         static StreetContent current;
+        public static readonly Vector3 DecorVendor = new(-5, 0, 26.97f);
+        internal static readonly Vector3 DecorFront = new(-5, 0, 26);
+
+        // Shop samples share the catalogue meshes and stay inside the existing street collider.
+        internal static readonly (int type, float x, float height, float yaw)[] Samples =
+        {
+            (8, -4.76f, .77f, -12), (6, -3.48f, .52f, 0), (5, -2.20f, .66f, 12),
+            (7,  2.20f, .67f, -18), (9,  3.48f, .32f, 0), (7,  4.76f, .67f, 18)
+        };
+
+        // Rooms.Build creates the item catalogue and lettering materials first.
+        public static void DressDecorShop(Transform parent)
+        {
+            var shop = new GameObject("Décorative").transform;
+            shop.SetParent(parent, false);
+            shop.localPosition = DecorFront;
+            Rooms.DecorWindow(shop, current.DecorShutter.transform);
+            var clerk = current.DecorClerk = Citizen.Create(shop, 155623);
+            clerk.name = "Décorative · vendeur";
+            clerk.transform.localPosition = DecorVendor - DecorFront;
+            clerk.transform.localRotation = Quaternion.Euler(0, 180, 0);
+            SetDecorOpen(true);
+        }
+
+        public static void SetDecorOpen(bool open)
+        {
+            if (!current || !current.DecorClerk) return;
+            var clerk = current.DecorClerk;
+            if (current.DecorShutter.activeSelf == open) current.DecorShutter.SetActive(!open);
+            if (clerk.gameObject.activeSelf != open) clerk.gameObject.SetActive(open);
+            if (open) clerk.Pose(0, false);
+        }
 
         public static void Build(Transform parent)
         {
-            var district = new GameObject("Les quais");
+            var district = new GameObject("Centre · Jardin des Tilleuls");
             district.transform.SetParent(parent, false);
             var content = district.AddComponent<StreetContent>();
             new StreetBuilder(content).Construct();
@@ -29,12 +61,17 @@ namespace Porto
         public void Construct()
         {
             Paving();
+            TownPaving();
             Frontages();
+            DecorShutter();
             Avenue();
-            Coupe(-16, 2.42f, 0xe66626, false);
-            Coupe(14, -2.42f, 0x147785, true);
-            Coupe(29, 2.42f, 0xe7e2cb, false);
-            Coupe(-29, -2.42f, 0x98302c, true);
+            CityPark();
+            QuarterWings();
+            Nightlife();
+            Coupe(-31, 2.42f, 0x803e2c, false);
+            Coupe(14, -2.42f, 0x32515a, true);
+            Coupe(29, 2.42f, 0xb6b3a7, false);
+            Coupe(-29, -2.42f, 0x693237, true);
             Waterfront(1);
             Waterfront(-1);
             Grounding();

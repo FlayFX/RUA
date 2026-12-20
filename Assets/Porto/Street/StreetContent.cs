@@ -8,6 +8,8 @@ namespace Porto
     {
         readonly List<Object> assets = new();
         internal readonly StreetLights Lights = new();
+        internal GameObject DecorShutter;
+        internal Citizen DecorClerk;
 
         public T Own<T>(T asset) where T : Object
         {

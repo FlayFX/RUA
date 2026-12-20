@@ -24,6 +24,11 @@ namespace Porto
 
         void Retail(float width,float lot,int side,int timber,int wall)
         {
+            if (side > 0 && lot == Street.DecorFront.x)
+            {
+                DecorShop(width, wall);
+                return;
+            }
             var trade=Neighbour(lot,side);
             int frame=trade switch
             {

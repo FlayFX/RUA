@@ -13,11 +13,11 @@ namespace Porto
                 Sling();
                 return;
             }
-            bool crab = bag == 3;
-            int shell = crab ? 0xD44A33 : 0x224C6C;
-            int trim = crab ? 0x863431 : 0xAC6742;
-            int badge = crab ? 0xF58C4E : 0xECA54B;
-            float rear = top == 6 ? -231 : -189;
+            bool compact = bag == 3;
+            int shell = compact ? 0x352634 : 0x363D42;
+            int trim = compact ? Edge : 0x24222A;
+            int badge = compact ? 0xAC8360 : 0x78806B;
+            float rear = top is 0 or 6 ? -225 : -189;
             foreach (int s in new[] { -1, 1 })
             {
                 float x = s * (Width - 60);
@@ -30,24 +30,23 @@ namespace Porto
                     Surface(x, 1280, 19));
                 Seam(Brass, 5, Surface(x - 17, 1352, 29), Surface(x + 17, 1352, 29));
             }
-            if (crab)
+            if (compact)
             {
-                Oval(shell, new(0, 1211, rear), 168, 139, 94, n: 20);
-                Oval(badge, new(0, 1183, rear - 69), 113, 77, 32, n: 16);
+                Loft(shell, 0, .44f, 2, new(1050, 119, 61, rear), new(1070, 144, 77, rear),
+                    new(1281, 144, 78, rear), new(1315, 115, 65, rear));
+                Loft(trim, 0, .45f, 0, new(1230, 148, 81, rear), new(1297, 144, 81, rear),
+                    new(1316, 117, 68, rear));
                 for (int s = -1; s <= 1; s += 2)
                 {
-                    Seam(trim, 18, new(s*125, 1235, rear), new(s*171, 1284, rear - 4), new(s*166, 1328, rear - 8));
-                    Oval(shell, new(s*155, 1347, rear - 16), 28, 53, 28, s*21);
-                    Oval(shell, new(s*195, 1348, rear - 16), 22, 40, 23, -s*17);
-                    for (int i = 0; i < 3; ++i)
-                        Seam(trim, 14, new(s*105, 1164 - 24*i, rear), new(s*(163 - 17*i), 1160 - 24*i, rear - 14),
-                            new(s*(185 - 17*i), 1121 - 26*i, rear - 12));
-                    Oval(Ivory, new(s*53, 1257, rear - 82), 30, 34, 19, n: 14);
-                    Oval(Ink, new(s*48, 1256, rear - 98), 13, 20, 7);
-                    Oval(Ivory, new(s*48 - 4, 1265, rear - 105), 4, 5, 2);
+                    Loft(Leather, s*65, .38f, 0, new(1080, 54, 21, rear-80),
+                        new(1177, 58, 23, rear-80));
+                    Seam(badge, 3, new(s*17, 1160, rear-104), new(s*112, 1160, rear-104));
+                    Ribbon(Edge, 17, 6, Vector3.right, new(s*65, 1245, rear-81),
+                        new(s*65, 1218, rear-81), new(s*65, 1191, rear-94));
+                    Seam(Brass, 5, new(s*46, 1221, rear-90), new(s*84, 1221, rear-90));
                 }
-                Seam(trim, 5, new(-34, 1198, rear - 101), new(-20, 1183, rear - 104),
-                    new(0, 1176, rear - 104), new(20, 1183, rear - 104), new(34, 1198, rear - 101));
+                Seam(trim, 13, new(-59, 1304, rear), new(-41, 1348, rear), new(41, 1348, rear),
+                    new(59, 1304, rear));
             }
             else
             {
@@ -55,7 +54,7 @@ namespace Porto
                     new(1368, 145, 80, rear), new(1422, 122, 67, rear));
                 Loft(trim, 0, .59f, 0, new(1000, 123, 75, rear), new(1023, 153, 90, rear),
                     new(1055, 154, 88, rear));
-                Loft(0x355F7C, 0, .53f, 0, new(1076, 104, 42, rear - 69), new(1096, 119, 53, rear - 69),
+                Loft(0x41454C, 0, .53f, 0, new(1076, 104, 42, rear - 69), new(1096, 119, 53, rear - 69),
                     new(1192, 117, 54, rear - 69), new(1216, 105, 44, rear - 67));
                 Seam(Brass, 4, new(-88, 1188, rear - 115), new(0, 1188, rear - 125), new(88, 1188, rear - 115));
                 Loft(badge, 0, .46f, 1, new(1338, 157, 87, rear), new(1370, 168, 95, rear), new(1419, 157, 87, rear));
@@ -68,11 +67,11 @@ namespace Porto
         void Sling()
         {
             float side = Waist + 13, shoulder = Width - 47;
-            float z = top == 6 ? -177 : -145;
-            Ribbon(Leather, 28, 8, Vector3.right, new(-123, 1020, -141), Surface(-38, 1120, -11),
-                Surface(41, 1240, -11), new(107, 1351, z), new(shoulder, 1443, z + 17),
+            float z = top is 0 or 6 ? -186 : -145;
+            Ribbon(Edge, 32, 9, Vector3.right, new(-123, 1020, -141), Surface(-38, 1120, -11),
+                Surface(41, 1240, -16), new(107, 1351, z), new(shoulder, 1443, z + 17),
                 new(shoulder, 1487, -36), new(shoulder, 1486, 36), Surface(127, 1430, 20),
-                Surface(65, 1328, 21), Surface(7, 1258, 22), Surface(-32, 1210, 21),
+                Surface(65, 1328, 24), Surface(7, 1258, 27), Surface(-32, 1210, 21),
                 Surface(-100, 1126, 20), Surface(-Waist+15, 1085, 18), new(-side, 1035, 56),
                 new(-side, 1030, -58), new(-152, 1030, -139));
             foreach (int s in new[] { -1, 1 })
@@ -82,13 +81,17 @@ namespace Porto
                 Seam(Steel, 3, new(48 + s * 10, 1313 + s * 15, z + 3),
                     new(101 + s * 10, 1281 + s * 15, z + 3));
             }
-            Ribbon(Edge, 22, 8, Vector3.right, Surface(-22, 1227, 28), Surface(38, 1300, 29));
+            Ribbon(Leather, 22, 8, Vector3.right, Surface(-22, 1227, 31), Surface(38, 1300, 34));
+            Seam(Steel, 4, Surface(62, 1366, 32), Surface(101, 1343, 26));
             Seam(Brass, 5, Surface(-14, 1278, 38), Surface(22, 1250, 38));
             Loft(Leather, -111, .50f, 1.8f, new(855, 107, 60, -139), new(870, 136, 79, -139),
                 new(1028, 132, 75, -139), new(1068, 104, 63, -139));
             Loft(Edge, -111, .56f, 0, new(1012, 135, 78, -142), new(1023, 134, 77, -142));
             Loft(Edge, -111, .41f, 0, new(891, 90, 22, -215), new(984, 99, 24, -215));
-            Seam(Brass, 5, new(-187, 961, -241), new(-141, 961, -241));
+            Seam(Brass, 4, new(-187, 961, -241), new(-39, 961, -241));
+            Ribbon(accent, 8, 4, Vector3.right, new(-172, 961, -246), new(-170, 929, -246),
+                new(-180, 893, -247));
+            Seam(Steel, 3, new(-131, 917, -241), new(-84, 917, -241));
             Seam(Steel, 6, new(-56, 1019, -217), new(-67, 982, -241));
         }
     }

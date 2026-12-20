@@ -89,8 +89,10 @@ namespace Porto
             {
                 if(!Home(player.position)&&!Shop(player.position))
                 {
-                    if(destination!=2)Mark("N° 12",DoorPoint+Vector3.up*2.84f,milk);
-                    if(destination!=1)Mark("F-Market",V(6,3,6),mint);
+                    if(destination==0||destination==1)Mark("N° 12",DoorPoint+Vector3.up*2.84f,milk);
+                    if(destination==0||destination==2)Mark("F-Market",V(6,3,6),mint);
+                    if(destination==3 || destination==0&&Distance(player.position,Street.DecorVendor)<18f)
+                        Mark("Décorative",Street.DecorVendor+V(0,2.8f,-1),C(0xffabd3));
                 }
                 if(Home(player.position)&&focus=="")
                 {
@@ -280,6 +282,32 @@ namespace Porto
                 case 3:
                     Line(7,2,17,2);Line(7,2,4,11);Line(17,2,20,11);
                     Line(4,11,20,11);Line(12,11,12,22);Line(7,22,17,22);
+                    break;
+                case 5:
+                    ink=C(0x73dba1);
+                    Line(12,2,12,16);Line(5,6,5,11);Line(5,11,12,11);
+                    Line(19,5,19,9);Line(19,9,12,9);Line(6,17,18,17);
+                    Line(7,17,9,22);Line(9,22,15,22);Line(15,22,17,17);
+                    break;
+                case 6:
+                    ink=C(0xf992d1);
+                    Border(x+10*k,y+k,4*k,19*k,ink,2*k,1.5f*k);Line(6,22,18,22);
+                    break;
+                case 7:
+                    ink=C(0xd2c9fc);
+                    Border(x+4*k,y+k,16*k,22*k,ink,2*k,1.6f*k);
+                    Dot(x+12*k,y+6*k,2*k,ink);Border(x+7*k,y+10*k,10*k,10*k,ink,5*k,1.6f*k);
+                    break;
+                case 8:
+                    ink=C(0xeac78d);
+                    Line(12,1,4,10);Line(12,1,20,10);Line(4,10,12,19);Line(20,10,12,19);
+                    Line(12,1,12,19);Line(6,22,18,22);
+                    break;
+                case 9:
+                    ink=C(0x7cdadf);
+                    Border(x+4*k,y+k,16*k,22*k,ink,2*k,1.5f*k);
+                    Border(x+7*k,y+4*k,10*k,8*k,ink,1*k,1.5f*k);
+                    Line(5,17,19,17);Dot(x+9*k,y+15*k,k,ink);Dot(x+15*k,y+15*k,k,ink);
                     break;
                 case 4:
                     Border(x+3*k,y+k,18*k,22*k,ink,2*k,2*k);Line(12,2,12,22);

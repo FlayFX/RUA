@@ -7,7 +7,7 @@ namespace Porto
         void Desk()
         {
             float x=width-484,y=24;
-            Block(x,y,460,518,pane,6);
+            Block(x,y,460,564,pane,6);
             x+=20;
             Kicker("Table des affaires",x,y+19,295,muted);
             Brand(x+13,y+50,23,world.emblem,world.ink,world.decals);
@@ -38,7 +38,8 @@ namespace Porto
             Block(x,y+404,420,36,sheet,6);
             Text("Pablo",x+12,y+404,180,36,14,milk,1);
             Right("Indisponible",x+209,y+404,199,36,13,muted,0);
-            if(EscButton("Retour au salon",x,y+458,420))To(Page.None);
+            if(Button("Rénover l’appartement",x,y+453,420,40,false,14,me.Allows(Member.Furniture)))BeginRenovation();
+            if(EscButton("Retour au salon",x,y+504,420))To(Page.None);
         }
 
         void Members()

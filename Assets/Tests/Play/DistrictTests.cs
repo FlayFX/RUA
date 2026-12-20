@@ -156,13 +156,30 @@ namespace Porto.PlayTests
         }
 
         [UnityTest]
+        public IEnumerator GardenConnectsTheApartmentAndDecorCounter()
+        {
+            Street.DressDecorShop(root);
+            StartAt(-6, -4.8f);
+            Walk(-6, 4.8f);
+            Walk(-6, 14);
+            Walk(-6, 22);
+            Walk(-5, 25);
+            Assert.That(FlatDistance(Feet, Street.DecorVendor), Is.LessThan(2.9f));
+            Walk(-5, 27.8f, blocked: true);
+            Street.SetDecorOpen(false);
+            Walk(-6, 21);
+            Walk(-6, -4.8f);
+            yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator BothPavementsStayClearButCarsBlockPlayerAndCamera()
         {
             foreach (int side in new[] { -1, 1 })
             {
                 StartAt(-32, side * 4.8f);
                 Walk(32, side * 4.8f);
-                foreach (float x in new[] { side * 29f, side > 0 ? -16f : 14f })
+                foreach (float x in new[] { side * 29f, side > 0 ? -31f : 14f })
                 {
                     StartAt(x, side * 4.8f);
                     var roof = Orbit(Vector3.back * side);

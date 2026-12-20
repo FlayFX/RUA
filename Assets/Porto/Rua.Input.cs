@@ -101,6 +101,7 @@ namespace Porto
             if(Self.seated){focus="desk";tip="Table des affaires";return;}
             if(!world.unlocked && Distance(pos,DoorPoint)<2.85f){focus="open";tip="Déverrouiller le n° 12";return;}
             if(!world.ShopOpen && Distance(pos,V(6,0,6))<2.3f && !Shop(pos)){tip="F-Market fermé   •   7 h – 22 h";return;}
+            if(AtCounter(pos,1)){if(world.ShopOpen)focus="deco";tip=world.ShopOpen?"Décorative · Voir les objets":"Décorative fermé   •   7 h – 22 h";return;}
             if(Shop(pos)&&Distance(pos,Rooms.Vendor)<2.9f && world.ShopOpen){focus="shop";tip="Parler au vendeur";return;}
             if(!Home(pos))return;
             int id=HitItem(out _);
@@ -134,14 +135,18 @@ namespace Porto
                     if(Act("bed",1)&&(Self.asleep||party.Visiting)) To(Page.Sleep);
                     break;
                 case "desk": if(world.org=="")Draft();else To(Page.Desk);break;
-                case "shop": delivering=false;if(Act("shop")&&!party.Visiting) To(Page.Shop);break;
+                case "deco":
+                case "shop":
+                    delivering=false;shopIndex=focus=="deco"?1:0;
+                    if(Act("shop",shopIndex)&&!party.Visiting) To(Page.Shop);
+                    break;
             }
         }
         void Back()
         {
             if(page==Page.Archives || page==Page.ArchiveConfirm){To(Page.Worlds);return;}
             if(page==Page.Disk){quitting=false;To(Page.Pause);return;}
-            if(page==Page.Members){To(Page.Desk);return;}
+            if(page==Page.Members||page==Page.Renovation){To(Page.Desk);return;}
             if(page==Page.Options){LoadUserSettings();To(back);return;}
             if(page==Page.Guide){To(back);return;}
             if(!Running) {if(!joining)To(Page.Home);return;}

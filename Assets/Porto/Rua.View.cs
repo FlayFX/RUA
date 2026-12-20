@@ -38,9 +38,9 @@ namespace Porto
             volume.isGlobal=true;
             var profile=ScriptableObject.CreateInstance<VolumeProfile>();
             var color=profile.Add<ColorAdjustments>(true);
-            color.saturation.value=7; color.contrast.value=6;
+            color.saturation.value=-19; color.contrast.value=9; color.postExposure.value=-.25f;
             var vignette=profile.Add<Vignette>(true);
-            vignette.intensity.value=.135f;vignette.smoothness.value=.46f;
+            vignette.intensity.value=.195f;vignette.smoothness.value=.46f;
             var bloom=profile.Add<Bloom>(true);
             bloom.intensity.value=.12f;bloom.threshold.value=1.05f;
             volume.sharedProfile=profile;
@@ -55,6 +55,7 @@ namespace Porto
             RenderSettings.sun=sun;
             Street.Build(map);
             Rooms.Build(map);
+            Street.DressDecorShop(map);
             Physics.SyncTransforms();
             vendor=Citizen.Create(map,1); vendor.transform.position=Rooms.Vendor;
             vendor.transform.rotation=Quaternion.Euler(0,180,0);
@@ -124,7 +125,7 @@ namespace Porto
             pitch=4;wish=Vector3.zero;
         }
         bool SafePoint(Vector3 p)=>World.Finite(p) && Mathf.Abs(p.x)<39 && p.y>-.45f && p.y<5 &&
-                (Mathf.Abs(p.z)<=6.1f || (Home(p)&&world.unlocked) || Shop(p));
+                (Mathf.Abs(p.z)<=6.1f || (p.z>6&&p.z<=26.1f&&p.x<1.05f&&p.x> -38) || (Home(p)&&world.unlocked) || Shop(p));
         void Warp(Vector3 point,float angle)
         {
             motor.enabled=false;
@@ -135,6 +136,8 @@ namespace Porto
         }
         void HideMap()
         {
+            EndRenovation();
+            Street.SetDecorOpen(true);
             CancelPlace();
             player.gameObject.SetActive(false);
             foreach(var o in decor.Values) Destroy(o);
@@ -150,8 +153,9 @@ namespace Porto
         void RefreshMap()
         {
             lastRevision=world.revision;
+            if(page!=Page.Renovation)ShowFinish(world.interior);
             Rooms.Door.gameObject.SetActive(!world.unlocked);
-            vendor.gameObject.SetActive(world.ShopOpen || page==Page.Shop);
+            vendor.gameObject.SetActive(world.ShopOpen || page==Page.Shop&&shopIndex==0);
             parcel.SetActive(Delivered!=null);
             for(int i=0;i<piles.Count;i++)piles[i].SetActive(world.table>i*12);
             var gone=new List<int>();
@@ -167,7 +171,7 @@ namespace Porto
 
         void Daylight()
         {
-            float hour=page==Page.Style?13.5f:Running?world.minute/60:14.4f;
+            float hour=page==Page.Style?13.5f:Running?world.minute/60:20.52f;
             float day=Mathf.SmoothStep(0,1,Mathf.InverseLerp(5.6f,7.4f,hour))*Mathf.SmoothStep(0,1,Mathf.InverseLerp(21.4f,19,hour));
             float dusk=1-Mathf.Clamp01(Mathf.Abs(hour-19.2f)*.45f);
             sound.Mix(gain,day,Running&&Home(player.position),Running&&Shop(player.position),!Running,Paused,
@@ -177,35 +181,49 @@ namespace Porto
             sky.SetFloat("_Day",day); sky.SetFloat("_Dusk",dusk*.85f);
             sun.transform.rotation=Quaternion.Euler(52+14*Mathf.Cos((hour-13)*.25f),-55+(hour-13)*6,0);
             sun.color=Color.Lerp(new Color(.55f,.71f,1),Color.Lerp(new Color(1,.947f,.85f),new Color(1,.57f,.3f),dusk),day);
-            sun.intensity=Mathf.Lerp(.3f,1.42f,day);
+            sun.intensity=Mathf.Lerp(.29f,1.08f,day);
             RenderSettings.ambientMode=AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor=Color.Lerp(new Color(.2f,.26f,.43f),new Color(.77f,.85f,.98f),day);
-            RenderSettings.ambientEquatorColor=Color.Lerp(new Color(.15f,.22f,.38f),new Color(.72f,.76f,.84f),day);
-            RenderSettings.ambientGroundColor=Color.Lerp(new Color(.18f,.17f,.26f),new Color(.68f,.58f,.5f),day);
-            RenderSettings.fogColor=Color.Lerp(new Color(.1f,.18f,.31f),new Color(.77f,.89f,.98f),day);
+            RenderSettings.ambientSkyColor=Color.Lerp(new Color(.2f,.26f,.43f),new Color(.67f,.735f,.83f),day);
+            RenderSettings.ambientEquatorColor=Color.Lerp(new Color(.15f,.22f,.38f),new Color(.63f,.675f,.73f),day);
+            RenderSettings.ambientGroundColor=Color.Lerp(new Color(.18f,.17f,.26f),new Color(.52f,.46f,.415f),day);
+            RenderSettings.fogColor=Color.Lerp(new Color(.1f,.18f,.31f),new Color(.59f,.66f,.73f),day);
         }
         void View(float dt)
         {
             Daylight();
-            if(Running)vendor.gameObject.SetActive(world.ShopOpen||page==Page.Shop);
+            if(Running)
+            {
+                vendor.gameObject.SetActive(world.ShopOpen||page==Page.Shop&&shopIndex==0);
+                Street.SetDecorOpen(world.ShopOpen||page==Page.Shop&&shopIndex==1);
+            }
             if(vendor.gameObject.activeSelf)vendor.Pose(0,false);
             for(int i=0;i<walkers.Length;i++)
             {
                 float rate=1.04f+i%3*.15f;
                 float t=Mathf.Repeat(simTime*rate+13.6f*i+16,120);
                 var rig=walkers[i];
-                rig.transform.position=V(-30+Mathf.PingPong(t,60),.02f,(i%2==0?1:-1)*(4.57f+.55f*(i%3)*.7f));
-                rig.transform.rotation=Quaternion.Euler(0,t>60?-90:90,0);
+                if(i==2 || i==7)
+                {
+                    float p=Mathf.Repeat(t,54);
+                    rig.transform.position=V(i==2?-6.56f:-5.52f,.02f,-3+Mathf.PingPong(p,27));
+                    rig.transform.rotation=Quaternion.Euler(0,p>27?180:0,0);
+                }
+                else
+                {
+                    rig.transform.position=V(-30+Mathf.PingPong(t,60),.02f,(i%2==0?1:-1)*(4.57f+.55f*(i%3)*.7f));
+                    rig.transform.rotation=Quaternion.Euler(0,t>60?-90:90,0);
+                }
                 rig.Pose(rate,false);
             }
             if(!Running)
             {
-                cam.fieldOfView=54;
-                cam.transform.position=V(-4.8f+Mathf.Sin(simTime*.088f)*.72f,2.24f,-3.15f);
-                cam.transform.LookAt(V(11,2.97f,3.85f));return;
+                cam.fieldOfView=59;
+                cam.transform.position=V(-6.65f+Mathf.Sin(simTime*.088f)*.44f,2.17f,-4.64f);
+                cam.transform.LookAt(V(-14.6f,2.83f,9.16f));return;
             }
             RefreshAvatar();
             if(page==Page.Style){FittingView();return;}
+            if(page==Page.Renovation){RenovationView();return;}
             Access.UpdateGate(closed,world.ShopOpen,player.position);
             foreach(var a in active)
             {

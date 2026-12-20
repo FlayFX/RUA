@@ -202,6 +202,20 @@ namespace Porto
                 }
             }
 
+            // Centre le modèle sur son empreinte de pose, avec la base au sol.
+            public void FitFootprint(Vector3 size)
+            {
+                var bounds=new Bounds(points[0],Vector3.zero);
+                foreach(var p in points)bounds.Encapsulate(p);
+                var ratio=new Vector3(size.x/bounds.size.x,size.y/bounds.size.y,size.z/bounds.size.z);
+                var normalScale=new Vector3(1/ratio.x,1/ratio.y,1/ratio.z);
+                for(int i=0;i<points.Count;i++)
+                {
+                    points[i]=Vector3.Scale(points[i]-bounds.center,ratio)+Vector3.up*(size.y*.5f);
+                    normals[i]=Vector3.Scale(normals[i],normalScale).normalized;
+                }
+            }
+
             public Mesh Bake(string title)
             {
                 var result = assets.Keep(new Mesh { name = title });

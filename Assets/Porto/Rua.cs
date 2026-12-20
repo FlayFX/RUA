@@ -7,7 +7,7 @@ namespace Porto
 {
     public sealed partial class Rua : MonoBehaviour
     {
-        enum Page { Home, Worlds, Pause, Options, Inventory, Shop, Desk, Org, Phone, Invite, Sleep, None, Guide, Style, Members, Disk, ArchiveConfirm, Archives, Rack }
+        enum Page { Home, Worlds, Pause, Options, Inventory, Shop, Desk, Org, Phone, Invite, Sleep, None, Guide, Style, Members, Disk, ArchiveConfirm, Archives, Rack, Renovation }
         Page page=Page.Home, back=Page.Home;
         World world;
         Member me;
@@ -21,7 +21,7 @@ namespace Porto
         FileStream lease;
         LocalParty party=new LocalParty();
         readonly List<Presence> active=new List<Presence>();
-        readonly HashSet<string> shopping=new HashSet<string>();
+        readonly Dictionary<string,int> shopping=new Dictionary<string,int>();
         Presence Here(string id)
         {
             foreach(var a in active)if(a.id==id)return a;
@@ -83,6 +83,7 @@ namespace Porto
         {
             if(page==Page.Shop && p!=Page.Shop && Running) Act("leave");
             if(page==Page.Style && p!=Page.Style)ClearFitting();
+            if(page==Page.Renovation && p!=Page.Renovation)EndRenovation();
             if(p==Page.Worlds){archiveCandidate=null;LoadSlots();}
             if(p==Page.Invite&&!Running)guestIndex=profile;
             if(p==Page.Options || p==Page.Guide) back=page;
@@ -266,9 +267,10 @@ namespace Porto
                 switch(accepted.verb)
                 {
                     case "shop":
-                        if(InWorld && Shop(player.position) && Distance(player.position,Rooms.Vendor)<=3.1f)To(Page.Shop);
+                        if(InWorld && AtCounter(player.position,accepted.a)){shopIndex=accepted.a;To(Page.Shop);}
                         else Act("leave");
                         break;
+                    case "renovate": if(page==Page.Renovation)To(Page.Desk);Notice("Logement rénové");break;
                     case "org": if(page==Page.Org)To(Page.Desk);break;
                     case "relocate":
                     case "place": if(placing==accepted.a)CancelPlace();break;
@@ -325,7 +327,7 @@ namespace Porto
             if(party.Visiting && verb!="walk")
             {
                 if(verb=="buy" && Buying(a,b))return false;
-                if((verb=="shop" || verb=="org" || verb=="place" || verb=="relocate" || verb=="sit" || verb=="look") && Waiting(verb))return false;
+                if((verb=="shop" || verb=="renovate" || verb=="org" || verb=="place" || verb=="relocate" || verb=="sit" || verb=="look") && Waiting(verb))return false;
                 // Même flux TCP. La position de l'action doit arriver avant l'action elle-même.
                 if(Running && !Self.seated && !Self.asleep && !Act("walk",point:player.position,angle:player.eulerAngles.y)) return false;
             }
@@ -344,6 +346,8 @@ namespace Porto
         static float Distance(Vector3 a,Vector3 b) {a.y=b.y=0;return Vector3.Distance(a,b);}
         static bool Home(Vector3 p) => Access.InHome(p);
         static bool Shop(Vector3 p) => Access.InShop(p);
+        static bool AtCounter(Vector3 pos,int shop) => shop==0 ? Shop(pos)&&Distance(pos,Rooms.Vendor)<=3.1f :
+            shop==1 && pos.z<=26.1f && pos.z>=23.95f && Distance(pos,Street.DecorVendor)<=2.9f;
         static bool ReachDesk(Member m) => Home(m.pos)&&Distance(m.pos,Rooms.Table)<2.55f;
 
         string Apply(Member m,Request r)
@@ -384,15 +388,20 @@ namespace Porto
                     var guest=world.Person(r.text);
                     if(guest==null||world.org==""||!(r.a==0||r.a==Member.Branding||r.a==Member.Funds||r.a==Member.Furniture))return denied;
                     guest.Toggle(r.a);break;
+                case "renovate":
+                    if(!ReachDesk(m))return denied;
+                    error=world.Renovate(m,r.b,r.a);break;
                 case "cash":
                     if(!ReachDesk(m)||world.org=="") return denied;
                     error=world.Transfer(m,r.a);break;
                 case "shop":
-                    if(!Shop(m.pos)||Distance(m.pos,Rooms.Vendor)>3.1f||!world.ShopOpen) return "Le magasin est fermé";
-                    shopping.Add(m.id);world.visited=true;break;
+                    if(!AtCounter(m.pos,r.a)||!world.ShopOpen) return "Le magasin est fermé";
+                    shopping[m.id]=r.a;if(r.a==0)world.visited=true;break;
                 case "leave": shopping.Remove(m.id);return null;
                 case "buy":
-                    if(!shopping.Contains(m.id)||!Shop(m.pos)||Distance(m.pos,Rooms.Vendor)>3.1f) return denied;
+                    if(!shopping.TryGetValue(m.id,out int counter)||!AtCounter(m.pos,counter)
+                       || r.a<0 || r.a>=World.Names.Length || (r.a>=World.DecorStart?1:0)!=counter
+                       || (r.b!=0 && r.b!=1))return denied;
                     error=world.Buy(m,r.a,r.b==1);
                     if(error==null&&!world.ShopOpen) shopping.Remove(m.id);
                     break;
@@ -461,7 +470,7 @@ namespace Porto
                 if(open!=world.ShopOpen){ if(world.ShopOpen) Wake(); RefreshMap(); }
                 if(Time.unscaledTime>=saveAt){Save(false);saveAt=Time.unscaledTime+55;}
             }
-            if(Running && ((destination==1 && Home(player.position)) || (destination==2 && Shop(player.position))))
+            if(Running && ((destination==1 && Home(player.position)) || (destination==2 && Shop(player.position)) || (destination==3 && AtCounter(player.position,1))))
                 destination=0;
             if(Running && page==Page.Rack && !CanBrowseRack())To(Page.None);
             if(!automated) Controls(dt);

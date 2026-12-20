@@ -21,7 +21,7 @@ namespace Porto
         {
             Skin(head);
             float jaw = Slim ? .9f : face is 2 or 3 ? 1.1f : 1;
-            float stubble = face switch { 0 => .55f, 3 => .34f, 5 => .46f, 8 => .12f, _ => 0 };
+            float stubble = face switch { 0 => .70f, 3 => .48f, 5 => .59f, 8 => .12f, _ => 0 };
             float nose = face is 2 or 4 ? 1.19f : Slim ? .85f : 1;
             Dye(skin);
             const int n = 56;
@@ -38,13 +38,16 @@ namespace Porto
                         - Mathf.Pow((y - 1650) / 14, 2)) * front;
                     float cheek = Mathf.Exp(-Mathf.Pow((Mathf.Abs(x) - 46) / 23, 2)
                         - Mathf.Pow((y - 1620) / 16, 2)) * front;
-                    float beard = Mathf.Clamp01((1567 + Mathf.Abs(x) * .72f - y) / 16) * Mathf.Clamp01((z+6) / 24);
+                    float hollows = Mathf.Exp(-Mathf.Pow((Mathf.Abs(x) - 36) / 24, 2)
+                        - Mathf.Pow((y - 1637) / 8, 2)) * front;
+                    float beard = Mathf.Clamp01((1573 + Mathf.Abs(x) * .78f - y) / 16) * Mathf.Clamp01((z+6) / 24);
                     float bridge = Mathf.Exp(-Mathf.Pow(x / 10, 2) - Mathf.Pow((y - 1636) / 25, 2));
                     float tip = Mathf.Exp(-Mathf.Pow(x / (13*nose), 2) - Mathf.Pow((y - 1615) / 10, 2));
                     float height = Slim ? 18 : 21;
                     x *= Mathf.Lerp(jaw, 1, Mathf.InverseLerp(1565, 1630, y));
                     Vertex(new(x, y, z - 7 * socket + 4 * cheek + (14 * bridge + height * tip) * front),
-                        1 - .19f * socket - stubble * beard + .03f * cheek - .15f * (1 - front));
+                        1 - .23f * socket - stubble * beard + .03f * cheek - .15f * (1 - front)
+                        - (vendor ? .04f : face == 0 ? .38f : .23f) * hollows);
                 }
             Close(n, Skull.Length);
             for (int s = -1; s <= 1; s += 2)
@@ -65,18 +68,60 @@ namespace Porto
                     }
                 int brow = Mix(hair, Lash, .21f);
                 float h = s > 0 && face != 3 ? 1 : 0;
-                Sweep(brow, Slim ? 3f : 4f, 4, Vector3.up, new Vector3[] {
-                    new(s*12, 1673, 115), new(s*21, 1673, 115), new(s*35, 1675+h, 112),
+                float low = vendor ? 0 : face == 0 ? 9 : 5;
+                Sweep(brow, Slim ? 3.5f : 5.3f, 4.5f, Vector3.up, new Vector3[] {
+                    new(s*12, 1673-low, 115), new(s*21, 1673-low*.8f, 115), new(s*35, 1675+h-low*.4f, 112),
                     new(s*48, 1676+2*h, 105), new(s*61, 1671+h, 94), new(s*66, 1668, 87)
                 }, new[] {.42f, 1, 1, .85f, .52f, .12f});
+                if (!vendor)
+                    Sweep(Mix(skin, 0x50263C, .44f), 1.8f, 1.9f, Vector3.up,
+                        new Vector3[] { new(s*17, 1639, 111), new(s*32, 1634, 108),
+                            new(s*47, 1635, 102), new(s*58, 1640, 94) },
+                        new[] { .2f, 1, .8f, .1f });
                 Skin(eyes);
                 Eye(s, gaze);
                 Skin(head);
             }
+            if (face == 0)
+            {
+                // Healed cut through the brow and a single brass hoop.
+                Sweep(Mix(skin, Ivory, .34f), 2.4f, 2.4f, Vector3.right,
+                    new Vector3[] { new(-53, 1695, 101), new(-47, 1677, 110),
+                        new(-39, 1663, 109) }, new[] { .15f, 1, .14f });
+                var hoop = new Vector3[13];
+                for (int i = 0; i < hoop.Length; ++i)
+                {
+                    float a = i * Mathf.PI / 6;
+                    hoop[i] = new(94 + 10 * Mathf.Sin(a), 1595 + 12 * Mathf.Cos(a), 13);
+                }
+                Seam(Brass, 2.6f, hoop);
+                Seam(Ink, 2.1f, new(50, 1622, 104), new(57, 1627, 99), new(63, 1622, 94),
+                    new(57, 1615, 99), new(50, 1622, 104));
+            }
             Mouth();
             Hair();
             if (hat is 1 or 5) Glasses();
-            if (hat == 4) Gull();
+            if (hat == 4) Bandana();
+        }
+
+        void Bandana()
+        {
+            Loft(Edge, 0, .85f, .9f, new(1516, 57, 74, 39), new(1540, 78, 89, 38),
+                new(1573, 83, 98, 38), new(1600, 88, 107, 29), new(1625, 92, 116, 23));
+            for (int s = -1; s <= 1; s += 2)
+            {
+                Seam(0x635A65, 3, new(0, 1620, 141), new(s*42, 1620, 132),
+                    new(s*76, 1620, 101), new(s*91, 1620, 35));
+                for (int i = 0; i < 3; ++i)
+                {
+                    float x = 11 + 19*i;
+                    float z = 139 - i*i*2.5f;
+                    Sweep(Ivory, 8, 3.5f, Vector3.right,
+                        new Vector3[] { new(s*x, 1601, z), new(s*x, 1587, z),
+                            new(s*(x-3), i == 2 ? 1552 : 1569, z - (i == 2 ? 5 : 1)) },
+                        new[] { 1f, .82f, .04f });
+                }
+            }
         }
 
         static Vector3 Cornea(int s, float x, float y, float offset = 0)
@@ -87,9 +132,9 @@ namespace Porto
         void Eye(int s, Transform gaze)
         {
             // Almond-shaped sclera follows the cheek instead of a separate eyeball.
-            Dye(0xD9CEC6);
+            Dye(vendor ? 0xD9CEC6 : 0xDCB4A7);
             const int n = 12;
-            float height = face == 3 ? 7.1f : Slim ? 8.9f : 8f;
+            float height = vendor ? 8f : face == 0 ? 6.1f : Slim ? 8f : 7f;
             var lid = new Vector3[n+1];
             var rim = new Vector3[n+1];
             for (int i = 0; i <= n; ++i)
@@ -120,7 +165,7 @@ namespace Porto
         {
             int lip = Mix(skin, Slim ? 0x972D3E : 0x854337, .62f);
             float size = face is 2 or 4 ? 1.18f : 1;
-            float smile = vendor ? 5.5f : Slim ? 3.5f : 2.5f;
+            float smile = vendor ? 5.5f : face == 0 ? -3.5f : Slim ? 1 : -1.5f;
             Sweep(lip, 3.2f * size, 3.5f, Vector3.up, new Vector3[] {
                 new(-24, 1583+smile, 111), new(-12, 1586, 115), new(-6, 1587, 116),
                 new(0, 1585, 116), new(6, 1587, 116), new(12, 1586, 115), new(24, 1584+smile, 111)

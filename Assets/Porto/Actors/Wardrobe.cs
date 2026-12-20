@@ -9,18 +9,18 @@ namespace Porto
         };
 
         static readonly string[][] Options = {
-            new[] { "Solaire", "Amande", "Ébène", "Poivre et sel", "Cacao", "Cuivré", "Fauve", "Noisette" },
+            new[] { "Nuit blanche", "Amande", "Ébène", "Poivre et sel", "Cacao", "Cuivré", "Fauve", "Noisette" },
             new[] { "Boucles en dégradé", "Raie de côté", "Chignon haut", "Cheveux ras", "Carré ondulé", "Tresses" },
-            new[] { "Veste pétrole", "Débardeur encre", "Marinière", "Veste indigo", "Polo corail", "Blouson du port", "Sweat lilas", "T-shirt safran" },
-            new[] { "Cargo marine", "Jean délavé", "Chino sable", "Survêtement", "Jean anthracite" },
-            new[] { "Aucun", "Solaires", "Casquette", "Bonnet pêcheur", "Goéland", "Lunettes rondes" },
-            new[] { "Bandoulière", "Aucun", "Sac marin", "Crabe de poche" }
+            new[] { "Doudoune bitume", "Marcel noir", "Rugby délavé", "Denim brut", "Polo grenat", "Bomber sang-de-bœuf", "Sweat fumée", "T-shirt Éclipse" },
+            new[] { "Cargo de surplus", "Jean déchiré", "Chino tabac", "Jogging à bande", "Jean anthracite" },
+            new[] { "Aucun", "Verres fumés", "Casquette à l’envers", "Bonnet côtelé", "Bandana Crocs", "Lunettes rondes" },
+            new[] { "Sacoche zippée", "Aucun", "Sac de coursier", "Sac compact" }
         };
 
         const int Start = 1000;
         static readonly int[] Digit = { 1, 10, 100, 1000, 10000, 100000 };
         static readonly int[] Presets = {
-            0,       // 0, green jacket and sling
+            0,       // 0, charcoal puffer and sling
             0,       // 1 is the shopkeeper, never a player option
             111121,  // 2
             123702,

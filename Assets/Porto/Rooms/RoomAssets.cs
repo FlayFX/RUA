@@ -11,7 +11,7 @@ namespace Porto
         readonly Dictionary<int, Material> lettering = new();
         Shader signShader;
         Texture2D glow;
-        public readonly Mesh[] items = new Mesh[5];
+        public readonly Mesh[] items = new Mesh[World.Names.Length];
         readonly List<Object> owned = new();
         readonly Dictionary<int, Vector2> pigments = new();
         const int Tile = 64, Side = 16;

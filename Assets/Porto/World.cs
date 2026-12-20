@@ -41,12 +41,31 @@ namespace Porto
     {
         public const int MaxDay=1000000,MaxFunds=10000000,MaxSequence=1000000;
         public const float Left=-5.25f,Right=-1.35f,Bottom=-13.65f,Top=-6.4f;
-        public static readonly string[] Names = {"Étagère","Caisse","Chaise","Lampadaire","Armoire"};
-        public static readonly int[] Cost = {30, 5, 12, 18, 45};
+        public const int DecorStart=5;
+        public static readonly string[] Names = {"Étagère","Caisse","Chaise","Lampadaire","Armoire",
+            "Cactus","Tube néon","Enceinte","Sculpture","Borne arcade"};
+        public static readonly int[] Cost = {30, 5, 12, 18, 45, 6, 14, 18, 24, 38};
         public static readonly Vector3[] Size = {
             new Vector3(1.4f,1.8f,.55f),new Vector3(.45f,.35f,.4f),new Vector3(.55f,1,.55f),
-            new Vector3(.45f,1.6f,.45f),new Vector3(1.8f,2,.65f)
+            new Vector3(.45f,1.6f,.45f),new Vector3(1.8f,2,.65f),
+            new Vector3(.52f,.92f,.52f),new Vector3(.32f,1.48f,.32f),new Vector3(.58f,.86f,.48f),
+            new Vector3(.52f,1.02f,.52f),new Vector3(.76f,1.8f,.72f)
         };
+        // Cinq choix pour chacune des cinq finitions. 0 conserve les sauvegardes antérieures.
+        public int interior;
+        static readonly int[] weights={1,5,25,125,625};
+        public const int Interiors=3125;
+        public static int Finish(int style,int part) => style/weights[part]%5;
+        public static int ChangeFinish(int style,int part,int option) =>
+            style+(option-Finish(style,part))*weights[part];
+        public string Renovate(Member editor,int initial,int style)
+        {
+            if(org=="" || !unlocked || !editor.Allows(Member.Furniture))return "Aménagement non autorisé";
+            if(initial!=interior)return "Le logement a changé. Rouvre la rénovation.";
+            if(style<0 || style>=Interiors)return "Finition inconnue";
+            interior=style;
+            return null;
+        }
         public int version = 1, next = 1, table, day = 1, emblem, ink, revision;
         public string title, owner, org = "";
         public List<Decal> decals=new List<Decal>();
@@ -176,7 +195,7 @@ namespace Porto
 
         public bool Fits(int kind,Vector3 pos,float yaw,int support,int skip=0)
         {
-            if(kind<0 || kind>=5 || !Finite(pos) || !Finite(yaw)) return false;
+            if(kind<0 || kind>=Names.Length || !Finite(pos) || !Finite(yaw)) return false;
             if(support!=0)
             {
                 var parent=items.Find(x=>x.id==support && x.slot==-1 && x.kind==0);
@@ -211,7 +230,7 @@ namespace Porto
         public static bool Finite(Vector3 p) => Finite(p.x)&&Finite(p.y)&&Finite(p.z);
         public bool Valid()
         {
-            if(version!=1 || !Finite(minute) || minute<0 || minute>=1440 || day<1 || day>MaxDay ||
+            if(version!=1 || interior<0 || interior>=Interiors || !Finite(minute) || minute<0 || minute>=1440 || day<1 || day>MaxDay ||
                 title==null || title.Length>32 || string.IsNullOrEmpty(owner) || org==null || org.Length>24 ||
                 people==null || people.Count<1 || people.Count>32 || items==null || items.Count>128 ||
                 !Decal.ValidSet(decals) || ink<0 || ink>=5 || emblem<0 || emblem>=4 || next<1 || next>MaxSequence || table<0 || table>MaxFunds) return false;
@@ -223,7 +242,7 @@ namespace Porto
             var seen=new HashSet<int>(); var used=new HashSet<string>();
             foreach(var i in items)
             {
-                if(i==null || i.kind<0 || i.kind>4 || i.id<=0 || i.id>=next || !seen.Add(i.id) || !ids.Contains(i.holder) ||
+                if(i==null || i.kind<0 || i.kind>=Names.Length || i.id<=0 || i.id>=next || !seen.Add(i.id) || !ids.Contains(i.holder) ||
                     !Finite(i.pos) || !Finite(i.yaw) || i.slot< -2 || i.slot>=36 || (i.slot!=-1 && i.support!=0)) return false;
                 if(i.slot<0) continue;
                 if(i.slot%9+i.Width>9) return false;

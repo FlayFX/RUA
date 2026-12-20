@@ -30,7 +30,7 @@ namespace Porto.PlayTests
         }
 
         [UnityTest]
-        public IEnumerator FurnitureMatchesMeshAimAndPlacementForAllFiveProducts()
+        public IEnumerator FurnitureMatchesMeshAimAndPlacementForBothCatalogues()
         {
             var room = new GameObject("Logement témoin");
             try

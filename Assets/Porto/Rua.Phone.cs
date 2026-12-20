@@ -47,24 +47,28 @@ namespace Porto
         {
             Block(x,y,292,190,C(0x1f2226),6);
             Color road=A(milk,.22f);
-            Block(x,y+64,292,2,road);
-            Block(x,y+124,292,2,road);
-            for(int i=0;i<292;i+=6)Block(x+i,y+94,4,2,road);
-
-            // La chaussée occupe 60 px. Les points à l'intérieur des bâtiments restent hors des étiquettes.
-            Vector2 Map(Vector3 p)
-            {
-                float z=Mathf.Abs(p.z);
-                float offset=Mathf.Min(z,3.6f)*30/3.6f+Mathf.Max(z-3.6f,0)*1.4f;
-                return new Vector2(x+146+p.x*3.5f,y+95-Mathf.Sign(p.z)*offset);
-            }
+            Vector2 Map(Vector3 p) => new Vector2(x+146+p.x*3.5f,y+115-p.z*3.15f);
+            Block(x,y+97,292,2,road);
+            Block(x,y+131,292,2,road);
+            for(int i=0;i<292;i+=6)Block(x+i,y+115,4,2,road);
+            Block(x+48,y+33,102,99,C(0x292e30),4);
+            Block(x+65,y+50,78,75,C(0x344f42),4);
+            Block(x+124,y+32,2,100,road);
+            Block(x+65,y+100,78,2,road);
+            Dot(x+106,y+88,7,C(0x548390));
+            Mid("Jardin",x+67,y+59,74,16,11,C(0xcde0d0),1);
+            Mid("Fête",x+223,y+103,53,25,11,muted,0);
+            Mid("Résidentiel",x+210,y+146,74,24,11,muted,0);
+            Mid("Blocs",x+1,y+55,48,22,11,muted,0);
+            Mid("Villas",x+152,y+46,48,22,11,muted,0);
             Vector2 here=Map(player.position);
-            for(int n=1;n<=2;n++)
+            for(int n=1;n<=3;n++)
             {
                 bool home=n==1,selected=destination==n;
-                string label=home?"Appartement 12":"F-Market";
-                Vector3 door=home?DoorPoint:marketDoor;
-                float pin=Map(door).x,tagTop=y+(home?146:20),tagWidth=home?101:65;
+                string label=home?"Appartement 12":n==2?"F-Market":"Décorative";
+                Vector3 door=home?DoorPoint:n==2?marketDoor:Street.DecorVendor;
+                float pin=Map(door).x,tagTop=y+(home?153:n==2?68:9),tagWidth=home?101:n==2?65:84;
+                if(n==2)pin+=18;
                 if(selected)
                 {
                     float end=home?tagTop-2:tagTop+24;
@@ -80,7 +84,7 @@ namespace Porto
                 Block(x,top,292,44,phoneRow,6);
                 if(row.Contains(Event.current.mousePosition))Block(x,top,211,44,sheet,6);
                 Text(label,x+12,top,118,44,14,milk,1);
-                Text(meters+" m",x+(home?129:85),top,80,44,14,selected?mint:muted);
+                Text(meters+" m",x+(home?129:n==2?85:105),top,80,44,14,selected?mint:muted);
                 if(Hit(row)){destination=n;Sound(0);}
                 float w=selected?71:68;
                 if(Button(selected?"Arrêter":"Guider",x+284-w,top+6,w,32,selected,13))
@@ -97,7 +101,7 @@ namespace Porto
             Dot(here.x,here.y,4,milk);
             Kicker("GUIDAGE",x,y+203,292,muted);
             Text(destination==0?"Ta position en blanc, tes amis en corail.":"Destination indiquée dans le quartier.",
-                 x,y+337,292,18,12,muted);
+                 x,y+387,292,18,12,muted);
         }
 
         void Milestones(float x,float y)
@@ -148,7 +152,7 @@ namespace Porto
             }
             if(Delivered!=null)Message("F-Market","Ton colis est à l’entrée du 12.");
             if(world.slept)Message("Les quais","Les boutiques ouvrent à 7 h.");
-            if(world.arranged)Message("Appartement 12","Vise un meuble et utilise F\npour le reprendre.");
+            if(world.arranged)Message("Appartement 12","Étagère · E pour ouvrir,\nR pour déplacer.");
             if(world.org!="")Message(world.org,"Tes dépôts sont communs\nà l’organisation.");
             Message("F-Market","Commande en caisse entre 7 h et 22 h.");
             Message("Appartement 12","Tes clés débloquent ton logement\nune seule fois.");
@@ -163,11 +167,17 @@ namespace Porto
             Text(world.ShopOpen?"Ouvert jusqu’à 22 h":"Ouverture à 7 h",x+56,y+60,148,18,13,world.ShopOpen?mint:muted);
             if(Button("Plan",x+212,y+43,68,32,true,13)){app=0;destination=2;}
 
-            Kicker("ORGANISATION",x,y+114,292,muted);
+            Block(x,y+100,292,70,phoneRow,6);
+            ItemIcon(6,x+14,y+119,30);
+            Text("Décorative",x+56,y+113,148,22,15,milk,1);
+            Text(world.ShopOpen?"Ouvert jusqu’à 22 h":"Ouverture à 7 h",x+56,y+136,148,18,13,world.ShopOpen?mint:muted);
+            if(Button("Plan",x+212,y+119,68,32,true,13)){app=0;destination=3;}
+
+            Kicker("ORGANISATION",x,y+190,292,muted);
             int n=0;
             foreach(var a in active)
             {
-                float top=y+138+n++*50;
+                float top=y+214+n++*50;
                 Block(x,top,292,44,phoneRow,6);
                 Block(x+12,top+18,8,8,mint);
                 Text("P"+a.id.Substring(6)+(a.id==identity?" · Toi":""),x+30,top,156,44,14,milk,1);
@@ -177,18 +187,18 @@ namespace Porto
 
         void Offers(float x,float y)
         {
-            MarketLogo(x,y+5,32);
-            Text("F-Market",x+42,y,150,42,15,milk,1);
-            Right(world.ShopOpen?"Ouvert":"Fermé",x+192,y,100,42,13,world.ShopOpen?mint:coral);
+            if(Button("F-Market",x,y,143,38,!decorOffers,14))decorOffers=false;
+            if(Button("Décorative",x+149,y,143,38,decorOffers,14))decorOffers=true;
             float top=y+54;
-            for(int i=0;i<World.Names.Length;i++,top+=74)
+            for(int row=0;row<World.DecorStart;row++,top+=74)
             {
+                int i=row+(decorOffers?World.DecorStart:0);
                 Block(x,top,292,68,phoneRow,6);
                 ItemIcon(i,x+12,top+14,40);
                 Text(World.Names[i],x+64,top,148,68,14,milk,1);
                 Right(World.Cost[i]+" $",x+212,top,68,68,15,mint,2);
             }
-            if(Button("Guider vers la boutique",x,top+6,292,40,true,14)){destination=2;app=0;}
+            if(Button(world.ShopOpen?"Guider vers la boutique":"Guider · Ouverture à 7 h",x,top+6,292,40,true,14)){destination=decorOffers?3:2;app=0;}
         }
     }
 }

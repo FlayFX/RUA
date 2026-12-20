@@ -37,7 +37,7 @@ namespace Porto
                 {
                     int u = (x+(y/64%2)*64)%128, v = y%64;
                     int edge = Min(Min(u,127-u),Min(v,63-v));
-                    hue = 0xdec9ae;
+                    hue = 0xa69c8f;
                     value = 1f + (value-1)*.27f + noise[(x-u+512)%512+y/64*512]*.11f;
                     value *= edge==0 ? .67f : edge==1 ? 1.045f : 1;
                 }

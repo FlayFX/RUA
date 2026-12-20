@@ -98,14 +98,18 @@ namespace Porto
             hand.tips = Joint(hand.knuckles, "Phalanges", x, 757, 0);
             Skin(hand.wrist);
             if (Short)
+            {
                 Loft(skin, x, .95f, 0, new(861, 28, 32), new(958, 36, 42), new(1062, 46, 53), new(1166, 43, 48));
+                ForearmInk(s, x);
+            }
             else
             {
                 Loft(SleeveColor, x, .94f, 2.6f, new(919, 42, 48), new(932, 54, 60), new(949, 60, 67),
                     new(969, 53, 59, 0, 0, .88f), new(1000, 63, 67), new(1057, 60, 69),
                     new(1123, 65, 75), new(1196, 62, 70));
                 Loft(rib, x, .97f, 0, new(877, 39, 44), new(882, 42, 47), new(911, 44, 52), new(923, 47, 54), new(927, 44, 52));
-                Loft(Mix(rib, Ivory, .18f), x, .97f, 0, new(888, 43, 49), new(893, 44, 50));
+                Loft(top == 0 ? accent : Mix(rib, Ivory, .18f), x, .97f, 0,
+                    new(888, 43, 49), new(895, 44, 50));
             }
             Hand(s, x, hand);
         }
@@ -115,7 +119,38 @@ namespace Porto
             // In bind pose the thumb points forwards, palm towards the thigh.
             Loft(skin, x, .76f, 0, new(775, 14, 33), new(786, 18, 41), new(806, 20, 44),
                 new(830, 22, 41), new(852, 23, 34), new(877, 27, 33), new(900, 28, 34));
-            int nail = Mix(skin, 0xF0B9AB, .44f);
+            if (!vendor)
+            {
+                int tattoo = Mix(Ink, skin, .17f);
+                // The same ink follows the hand bone in both camera rigs.
+                Vector3 Back(float y, float z) => new(x+s*(23+(y-828)*.045f-z*z*.006f), y, z);
+                if (s > 0)
+                {
+                    Seam(tattoo, 2.3f, Back(845, -3), Back(825, -21), Back(803, -4));
+                    Seam(tattoo, 2.3f, Back(845, 3), Back(825, 21), Back(803, 4));
+                    Seam(tattoo, 3.2f, Back(807, -7), Back(841, 8));
+                    for (int i = -1; i <= 1; i += 2)
+                    {
+                        Seam(tattoo, 1.3f, Back(838, 17*i), Back(825, 28*i), Back(815, 21*i));
+                        Oval(tattoo, Back(825, 33*i), 1.7f, 2, 2);
+                    }
+                    Loft(Brass, x, .9f, 0, new(857, 27, 36), new(861, 30, 39),
+                        new(869, 30, 38), new(873, 27, 35));
+                    for (int i = 0; i < 14; ++i)
+                    {
+                        float a = i * Mathf.PI / 7;
+                        Seam(0xFFE4A5, 2, new(x+30*Mathf.Sin(a), 861, 39*Mathf.Cos(a)),
+                            new(x+30*Mathf.Sin(a+.13f), 869, 39*Mathf.Cos(a+.13f)));
+                    }
+                }
+                else
+                {
+                    int scar = Mix(skin, Ivory, .35f);
+                    Seam(scar, 1.2f, Back(811, -16), Back(824, 1), Back(830, 17));
+                    Seam(scar, 1.1f, Back(806, -14), Back(816, 1));
+                }
+            }
+            int nail = Mix(skin, 0xC7948B, .44f);
             if (grip != null) Skin(grip.wrist, grip.thumb, 827, 790);
             Sweep(skin, 15, 17, Vector3.right, new Vector3[] {
                 new(x-s*10, 841, 17), new(x-s*16, 825, 26), new(x-s*21, 804, 37),
@@ -142,6 +177,15 @@ namespace Porto
                     new(baseX-s*curl*.39f, startY - length*.68f, z*1.08f),
                     new(baseX-s*curl*.78f, endY + 7, z*1.16f), new(baseX-s*curl, endY, z*1.16f)
                 }, new[] { .93f, 1.03f, 1, .9f, .81f, .47f });
+                if (!vendor && i == (s > 0 ? 0 : 2))
+                {
+                    int metal = s > 0 ? Brass : Steel;
+                    float cx = baseX - s*curl*.12f;
+                    Loft(metal, cx, .86f, 0, new(763, 11, 12, z), new(765, 12, 12.4f, z),
+                        new(774, 12, 12.4f, z), new(776, 11, 12, z));
+                    Oval(metal, new(cx+s*11, 770, z), 4, 9, 9);
+                    Oval(Edge, new(cx+s*14, 770, z), 2, 6, 6);
+                }
                 if (grip != null)
                     Oval(nail, new(baseX+s*2, endY+12, z*1.145f), 2, 7, 5.8f, -s * 13);
             }

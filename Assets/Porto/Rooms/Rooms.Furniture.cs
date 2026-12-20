@@ -30,9 +30,178 @@ namespace Porto
                     case 2: Chair(s); break;
                     case 3: Lamp(s); break;
                     case 4: Closet(s); break;
+                    case 5: Cactus(s); break;
+                    case 6: Neon(s); break;
+                    case 7: Speaker(s); break;
+                    case 8: Sculpture(s); break;
+                    case 9: Arcade(s); break;
                 }
+                if(type>=World.DecorStart)s.FitFootprint(World.Size[type]);
                 assets.items[type] = s.Bake(World.Names[type]);
             }
+        }
+
+        const int Carbon = 0x181925, Lagoon = Glow | 0x31F6E4, Punch = Glow | 0xFF357A;
+
+        internal static void DecorWindow(Transform shop, Transform shutter)
+        {
+            foreach (var sample in Street.Samples)
+            {
+                Display(shop, sample.type, V(sample.x, sample.height, .83f), sample.yaw);
+                string tag = $"{World.Names[sample.type]}   {World.Cost[sample.type]} $";
+                Lettering(shop, tag, sample.x, sample.height - .142f, .191f, .888f, .116f, Milk);
+            }
+            Lettering(shop, "COMPTOIR", 0, .592f, -.046f, 1.205f, .212f, Milk);
+            Lettering(shop, "7 h  –  22 h", 0, .399f, -.046f, .776f, .107f, 0x7BECD8);
+            Lettering(shutter, "FERMÉ", 0, 1.76f, -.012f, 1.08f, .305f, 0xFF8899);
+            LightAt(shop, V(0, 2.25f, .074f), 0xFFDCBA, 3.2f, 3.02f);
+            LightAt(shop, V(-3.49f, 2.247f, .262f), 0x86FCE9, 4.3f, 3.25f);
+            LightAt(shop, V(3.49f, 2.247f, .262f), 0xFF93B5, 4.3f, 3.25f);
+        }
+
+        static void Cactus(Shape s)
+        {
+            // Patinated clay pot, glazed lip, pebbles and a ribbed saguaro.
+            s.Disc(Walnut, 0, .022f, 0, .169f, .044f);
+            s.Disc(Clay, 0, .173f, 0, .156f, .28f, .228f, 32);
+            s.Disc(Pine, 0, .301f, 0, .229f, .058f, .235f, 32);
+            s.Disc(Brass, 0, .276f, 0, .231f, .01f, sides: 32);
+            s.Disc(0x35292C, 0, .328f, 0, .207f, .013f);
+            for (int i = 0; i < 13; i++)
+            {
+                var p = R(0, 137 * i, 0) * Vector3.right * (.103f + .023f * (i % 4));
+                s.Oval(i % 2 == 0 ? Sand : Rosewood, p.x, .337f, p.z, .024f, .014f, .018f, steps: 8);
+            }
+            void Stem(float x, float y, float tip, float radius)
+            {
+                s.Rod(Jade, V(x, y, 0), V(x, tip, 0), radius);
+                s.Oval(Jade, x, tip, 0, radius, radius, radius);
+                for (int j = 0; j < 8; j++)
+                {
+                    var r = R(0, j * 45, 0) * Vector3.right * radius;
+                    s.Rod(0x6FA96A, V(x, y, 0) + r, V(x, tip, 0) + r, .006f, sides: 6);
+                }
+            }
+            Stem(0, .33f, .838f, .082f);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                float x = side * .196f, y = side > 0 ? .466f : .563f;
+                s.Rod(Jade, V(0, y, 0), V(x, y + .049f, 0), .06f, .053f);
+                s.Oval(Jade, x, y + .049f, 0, .054f, .054f, .054f);
+                Stem(x, y + .05f, y + .204f, .053f);
+                for (int j = -1; j <= 1; j++)
+                    s.Oval(0xF45065, x + j * .02f, y + .268f, 0, .014f, .03f, .017f, roll: -32 * j, steps: 10);
+                s.Oval(Gold, x, y + .288f, -.012f, .012f, .011f, .012f);
+            }
+        }
+
+        static void Neon(Shape s)
+        {
+            s.Disc(Carbon, 0, .034f, 0, .16f, .068f, .148f, 36);
+            s.Disc(Punch, 0, .058f, 0, .152f, .008f, sides: 36);
+            s.Disc(Brass, 0, .074f, 0, .123f, .014f);
+            // Bent tube with a cold and a warm cathode.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                float x = .077f * side;
+                s.Disc(Carbon, x, .127f, 0, .038f, .10f);
+                s.Disc(Brass, x, .173f, 0, .039f, .017f);
+                s.Disc(side < 0 ? Lagoon : Punch, x, .779f, 0, .022f, 1.204f);
+            }
+            Vector3 Arc(int j) => V(-.077f * Mathf.Cos(j * Mathf.PI / 16), 1.381f + .077f * Mathf.Sin(j * Mathf.PI / 16), 0);
+            for (int i = 0; i < 16; i++)
+            {
+                int tint = i < 6 ? Lagoon : i > 9 ? Punch : Glow | Milk;
+                s.Rod(tint, Arc(i), Arc(i+1), .022f);
+                var p = Arc(i+1);
+                s.Oval(tint, p.x, p.y, 0, .022f, .022f, .022f, steps: 10);
+            }
+        }
+
+        static void Speaker(Shape s)
+        {
+            s.Box(Carbon, 0, .026f, 0, .512f, .052f, .38f, .012f);
+            s.Box(Grain | 0x844432, 0, .45f, .023f, .58f, .82f, .434f, .02f);
+            s.Box(Carbon, 0, .45f, -.193f, .534f, .772f, .032f, .014f);
+            void Cone(float y, float r)
+            {
+                void Rim(int c, float a, float b, float radius, float end)
+                    => s.Rod(c, V(0, y, a), V(0, y, b), r * radius, r * end, 36);
+                Rim(Brass, -.206f, -.218f, 1, .99f);
+                Rim(Ink, -.218f, -.233f, .944f, .90f);
+                Rim(Carbon, -.233f, -.235f, .8f, .80f);
+                s.Oval(0x586376, 0, y, -.232f, .422f * r, .422f * r, .008f, steps: 24);
+                for (int i = 0; i < 6; i++)
+                {
+                    var pos = R(0, 0, i * 60) * Vector3.up * (r * .914f);
+                    s.Oval(Brass, pos.x, y + pos.y, -.23f, .006f, .006f, .006f, steps: 8);
+                }
+            }
+            Cone(.327f, .216f);
+            Cone(.686f, .109f);
+            for (int i = 0; i < 4; i++)
+                s.Box(i == 3 ? Punch : Lagoon, .172f, .63f + .018f * i, -.211f, .064f, .008f, .006f);
+        }
+
+        static void Sculpture(Shape s)
+        {
+            // A red sun suspended in two intersecting, tilted brass orbits.
+            s.Disc(Carbon, 0, .042f, 0, .252f, .084f, .221f, 32);
+            s.Disc(Brass, 0, .088f, 0, .221f, .012f, .203f, 32);
+            s.Disc(Ink, 0, .16f, 0, .116f, .132f, .051f);
+            s.Rod(Brass, V(0, .22f, 0), V(0, .613f, 0), .014f);
+            s.Oval(0xE05538, 0, .62f, 0, .126f, .126f, .126f, steps: 28);
+            for (int k = -1; k <= 1; k += 2)
+            {
+                Vector3 Orbit(int i)
+                {
+                    float a = i * Mathf.PI / 20;
+                    return V(.211f * Mathf.Cos(a), .62f + .383f * Mathf.Sin(a), k * .167f * Mathf.Cos(a));
+                }
+                for (int j = 0; j < 40; j++)
+                {
+                    Vector3 a = Orbit(j), b = Orbit(j+1), d = (b - a).normalized * .002f;
+                    s.Rod(k == 1 ? Brass : Jade, a - d, b + d, .016f, sides: 8);
+                }
+            }
+            s.Oval(Glow | Gold, .211f, .62f, -.167f, .047f, .047f, .047f);
+        }
+
+        static void Arcade(Shape s)
+        {
+            s.Box(Ink, 0, .042f, .002f, .681f, .084f, .538f, .014f);
+            s.Box(Carbon, 0, .478f, .018f, .723f, .82f, .62f, .022f);
+            s.Box(0x32304B, 0, 1.303f, .127f, .717f, .917f, .455f, .024f);
+            s.Box(Ink, 0, .89f, -.015f, .76f, .097f, .69f, .024f);
+            s.Box(Lagoon, 0, .891f, -.354f, .704f, .014f, .009f);
+            s.Box(Carbon, 0, 1.701f, .039f, .76f, .198f, .639f, .024f);
+            s.Box(Punch, 0, 1.704f, -.28f, .682f, .112f, .012f, .005f);
+            for (int k = -1; k <= 1; k += 2)
+            {
+                s.Box(0x493967, k * .355f, 1.284f, .057f, .048f, .726f, .576f, .018f);
+                s.Box(Punch, k * .355f, 1.282f, -.231f, .015f, .692f, .009f);
+                s.Box(Punch, k * .309f, .454f, -.294f, .012f, .77f, .006f);
+                for (int j = 0; j < 3; j++)
+                    s.Box(Carbon, k * (.157f + j * .053f), 1.704f, -.288f, .024f, .106f, .007f, roll: -29);
+                s.Box(Brass, .076f * k, .642f, -.301f, .084f, .112f, .026f, .009f);
+                s.Box(Carbon, .076f * k, .647f, -.315f, .051f, .013f, .006f);
+            }
+            s.Disc(Carbon, -.162f, .946f, -.245f, .059f, .022f);
+            s.Disc(Brass, -.162f, .99f, -.245f, .009f, .089f);
+            s.Oval(0xEF275F, -.162f, 1.059f, -.245f, .036f, .036f, .036f);
+            for (int j = 0; j < 3; j++)
+                s.Disc(j == 2 ? Punch : Lagoon, .065f + j * .078f, .949f, -.27f + j * .022f, .029f, .026f);
+            // Recessed screen, striped sun over a receding perspective grid.
+            s.Box(Carbon, 0, 1.283f, -.116f, .661f, .624f, .079f, .034f);
+            s.Box(Glow | 0x211332, 0, 1.288f, -.156f, .566f, .45f, .014f, .006f);
+            s.Oval(Glow | Gold, 0, 1.351f, -.164f, .126f, .126f, .004f, steps: 32);
+            for (int j = 0; j < 5; j++)
+            {
+                s.Box(Glow | 0x211332, 0, 1.24f + .024f * j, -.17f, .257f, .018f - j * .003f, .005f);
+                s.Box(Punch, 0, 1.226f - .009f * j * j, -.175f, .56f, .005f, .004f);
+            }
+            for (int j = -3; j <= 3; j++)
+                s.Rod(Lagoon, V(.018f * j, 1.225f, -.177f), V(.093f * j, 1.07f, -.177f), .0024f, sides: 6);
         }
 
         static void Rack(Shape s)

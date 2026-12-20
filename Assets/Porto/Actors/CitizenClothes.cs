@@ -15,7 +15,7 @@ namespace Porto
         bool Tank => top == 1;
         float Width => Slim ? 161 : 193;
         float Waist => Slim ? 141 : 172;
-        float Hem => Slim ? 970 : top == 6 ? 894 : 919;
+        float Hem => top == 0 ? 916 : Slim ? 970 : top == 6 ? 894 : 919;
 
         internal CitizenModel(int look)
         {
@@ -36,23 +36,23 @@ namespace Porto
                 6 => (0xECAF8C, 0xA04329, 0x728466),
                 7 => (0xCD8259, 0x70432C, 0x9B6C3A),
                 8 => (0xBA7151, 0x452924, 0x693722),
-                _ => (0xBC714E, 0x241F24, 0x674034)
+                _ => (0xB77859, 0x211D23, 0x684631)
             };
             (coat, rib, accent) = top switch
             {
-                1 => (0x2B2533, 0x161925, Brass),
-                2 => (0xEBDDC4, 0x1D395C, 0xD65244),
-                3 => (0x39587B, 0x233850, 0xC18549),
-                4 => (0xDB564E, 0x9D3141, Ivory),
-                5 => (0xAE392D, 0x622330, 0xDDD2B5),
-                6 => (0x88678C, 0x593D61, 0xFAC576),
-                7 => (0xE9A434, 0xA85A25, 0x3C374A),
+                1 => (0x312D35, 0x17161E, Brass),
+                2 => (0x464757, 0x282938, 0xEB6B3A),
+                3 => (0x34455B, 0x1E2838, 0xBD9168),
+                4 => (0x722F42, 0x441F31, 0xDBC5AF),
+                5 => (0x572033, 0x231B27, 0xBFB8AA),
+                6 => (0x554F64, 0x312D41, 0xC7EA6D),
+                7 => (0x958674, 0x302B34, 0x322931),
                 8 => (0xDACBAD, 0x105345, Brass),
-                _ => (0x185959, 0x103C42, 0xE9A147)
+                _ => (0x353743, 0x191922, 0xF56035)
             };
             denim = pants switch
             {
-                1 => 0x557B9E, 2 => 0xAB8963, 3 => 0x363445, 4 => 0x2F3441, _ => 0x233040
+                1 => 0x516075, 2 => 0x826349, 3 => 0x262334, 4 => 0x333542, _ => 0x4D5148
             };
         }
 
@@ -103,22 +103,51 @@ namespace Porto
         {
             float x = s * 99;
             int w = Slim ? 0 : 4;
-            int shoe = pants is 2 or 4 ? 0x533B36 : pants == 3 ? 0x882F3A : 0xCFC8B9;
+            int shoe = pants is 2 or 4 ? 0x483535 : pants == 3 ? 0x882F3A : pants == 0 ? Ink : 0xA39D93;
+            float slack = pants == 0 ? 13 : 0;
             Skin(side.thigh, side.shin, 592, 453);
             pelvis = bones.IndexOf(side.thigh.parent);
             Sections(denim, x, .91f, 2.3f, s,
-                new(113, 46, 53, -1, 0, .73f), new(136, 55, 60, -1, 0, .75f), new(154, 58, 66), new(168, 63, 70, -3),
-                new(180, 54, 60, -4, 0, .81f), new(204, 58, 69), new(246, 56, 65, -4),
-                new(362, 62, 78, -11), new(418, 61, 75, -7), new(456, 59, 69, -5),
-                new(480, 68, 77, 0), new(499, 61, 70, 3, 0, .86f), new(531, 70, 79, 10),
-                new(581, 71, 80, 12), new(709, 86 + w, 97, 12), new(770, 93, 103, 7), new(810, 99, 109));
+                new(113, 46, 53, -1, 0, .73f), new(136, 55, 60, -1, 0, .75f), new(154, 58, 66), new(168, 63 + slack, 70 + slack, -3),
+                new(180, 54, 60, -4, 0, .81f), new(204, 58 + slack, 69 + slack), new(246, 56 + slack, 65 + slack, -4),
+                new(362, 62 + slack, 78 + slack, -11), new(418, 61 + slack, 75 + slack, -7), new(456, 59 + slack, 69 + slack, -5),
+                new(480, 68 + slack, 77 + slack, 0), new(499, 61 + slack, 70 + slack, 3, 0, .86f), new(531, 70 + slack, 79 + slack, 10),
+                new(581, 71 + slack, 80 + slack, 12), new(709, 86 + w, 97, 12), new(770, 93, 103, 7), new(810, 99, 109));
             if (pants == 0)
             {
-                Loft(denim, x + s * 85, .37f, 0,
-                    new(608, 12, 59), new(622, 19, 68), new(763, 23, 68));
-                Loft(Ink, x + s * 102, .32f, 0,
-                    new(713, 10, 69), new(759, 12, 69));
-                Seam(Brass, 4, new(x + s * 115, 731, -17), new(x + s * 115, 731, 17));
+                Loft(Mix(denim, Ink, .22f), x + s * 87, .37f, 0,
+                    new(592, 15, 62), new(613, 26, 73), new(751, 28, 76));
+                Loft(Ink, x + s * 105, .32f, 0,
+                    new(694, 14, 76), new(754, 15, 76));
+                for (int i = -1; i <= 1; i += 2)
+                {
+                    float z = i * 42;
+                    Ribbon(Edge, 10, 4, Vector3.forward, new(x+s*115, 630, z),
+                        new(x+s*116, 687, z), new(x+s*121, 705, z), new(x+s*121, 752, z));
+                    Oval(Steel, new(x+s*124, 711, z), 3, 6, 6);
+                }
+                // Asymmetric knee reinforcement with a torn strip of reflective tape.
+                if (s < 0)
+                {
+                    Loft(Mix(denim, Ink, .51f), x, .65f, 0, new(440, 43, 16, 62),
+                        new(470, 63, 21, 75), new(550, 62, 20, 88), new(574, 47, 14, 86));
+                    Seam(Edge, 6, new(x-48, 493, 92), new(x-8, 502, 102), new(x+39, 508, 99));
+                    Seam(Steel, 3, new(x-37, 522, 105), new(x+2, 529, 110));
+                    Seam(Steel, 3, new(x+10, 530, 110), new(x+23, 532, 108));
+                }
+                Loft(Ink, x, .97f, 0, new(127, 57, 65), new(153, 63, 71));
+            }
+            if (pants == 1)
+            {
+                int fray = Mix(denim, Ivory, .5f);
+                for (int i = 0; i < (s == 1 ? 3 : 2); ++i)
+                {
+                    float y = 513 + 15*i + 29*s;
+                    float z = s == 1 ? 92 : 81;
+                    float span = 49-i*9;
+                    Seam(Ink, 5, new(x-span, y, z-13), new(x, y+3, z), new(x+span, y+9, z-13));
+                    Seam(fray, 2, new(x-span, y+4, z-10), new(x, y+9, z+2), new(x+span, y+12, z-13));
+                }
             }
 
             if (pants == 3)
@@ -140,6 +169,13 @@ namespace Porto
                 new(39, 63, 147, 49), new(44, 60, 143, 49));
             Loft(Ink, x, .71f, 0, new(0, 55, 124, 47), new(8, 61, 142, 49),
                 new(13, 62, 144, 49));
+            if (pants == 0)
+            {
+                Loft(Edge, x, .89f, 0, new(87, 57, 92, 5), new(125, 57, 82), new(140, 57, 78));
+                Seam(Steel, 6, new(x + s*58, 78, -31), new(x + s*60, 69, 7),
+                    new(x + s*59, 84, 52));
+                Seam(accent, 7, new(x - 17, 127, -81), new(x, 159, -87), new(x + 17, 127, -81));
+            }
             Seam(rib, 8, new(x + s * 46, 110, -58), new(x + s * 57, 70, 23), new(x + s * 57, 74, 85));
             Seam(rib, 8, new(x - 25, 104, -74), new(x, 109, -79), new(x + 25, 104, -74));
             Loft(Mix(shoe, Ink, .28f), x, .74f, 0, new(83, 38, 43, 117), new(92, 39, 37, 101),
@@ -201,6 +237,34 @@ namespace Porto
                 new(1442, w + 5, 101, -7), new(1470, w - 16, 85, -7),
                 new(1487, 121, 73, -5), new(1502, 76, 66)
             };
+            if (top is 0 or 6)
+            {
+                // Drop the shoulder and ease the waist. The satchel and the piping
+                // share this pattern, including the channels of the down jacket.
+                for (int i = 2; i < 13; ++i)
+                {
+                    var r = body[i];
+                    float puff = top == 0 ? 16 : 11;
+                    if (i == 3 || i == 12) puff *= .45f;
+                    body[i] = new Ring(r.y, r.w + puff, r.d + puff, r.z, light: r.light);
+                }
+                if (top == 0)
+                {
+                    var padded = new System.Collections.Generic.List<Ring>(body);
+                    foreach (float y in new[] { 1070f, 1172f, 1275f, 1378f })
+                    {
+                        var r = AtHeight(y);
+                        int i = padded.FindIndex(ring => ring.y > y);
+                        // Remove a nearby guide before rounding both sides of the stitch.
+                        if (y - padded[i-1].y < 19) padded.RemoveAt(--i);
+                        if (padded[i].y - y < 19) padded.RemoveAt(i);
+                        padded.Insert(i, new Ring(y-17, r.w, r.d, r.z));
+                        padded.Insert(i+1, new Ring(y, r.w-9, r.d-8, r.z, light:.65f));
+                        padded.Insert(i+2, new Ring(y+17, r.w, r.d, r.z));
+                    }
+                    body = padded.ToArray();
+                }
+            }
             Loft(coat, 0, .85f, Short ? 1 : 2.8f, body);
             Loft(Short ? coat : rib, 0, .88f, 0, new(hem - 8, waist + 12, 126), new(hem, waist + 16, 129),
                 new(hem + 31, waist + 16, 128), new(hem + 36, waist + 12, 123));
@@ -246,41 +310,83 @@ namespace Porto
         {
             if (top == 4) Polo();
             else Loft(rib, 0, .95f, 0, new(1489, 108, 82), new(1499, 86, 74), new(1511, 74, 68));
-            if (Tank)
-            {
-                Seam(Brass, 2.6f, new(-67, 1493, 51), Surface(-46, 1441),
-                    Surface(0, 1401), Surface(46, 1441), new(67, 1493, 51));
-                Oval(Brass, Surface(0, 1390), 10, 13, 4);
-            }
+            if (Tank) Necklace();
             else if (top == 2)
             {
-                for (int i = 0; i < 6; ++i) Trim(1048 + i * 58, 28, rib);
-                Trim(1390, 10, accent);
+                for (int i = 0; i < 4; ++i) Trim(1058 + i * 83, 40, rib);
+                Trim(1380, 8, accent);
+                Trim(1395, 4, Ivory);
             }
             else if (top == 7)
             {
-                Oval(accent, Surface(0, 1315, 1), 72, 71, 8, n: 24);
-                Oval(0xDB6144, Surface(0, 1330, 9), 43, 44, 5, n: 16);
+                // A chipped eclipse screenprint.
+                Oval(accent, Surface(0, 1310, 1), 80, 80, 9, n: 24);
+                Oval(0xBD472A, Surface(13, 1321, 10), 58, 58, 5, n: 18);
+                Oval(accent, Surface(24, 1334, 15), 43, 41, 3, n: 16);
                 for (int i = 0; i < 3; i++)
                 {
-                    int y = 1318 - i * 17;
-                    Seam(Ivory, 4, Surface(-60, y, 16), Surface(-29, y - 6, 16),
-                        Surface(3, y + 4, 16), Surface(33, y - 4, 16), Surface(60, y + 3, 16));
+                    float x = -38 + i * 24;
+                    Seam(coat, 3, Surface(x-17, 1247, 14), Surface(x+7, 1308, 21),
+                        Surface(x+25, 1355, 21));
                 }
             }
             else if (bag < 2)
                 Seam(accent, 4, Surface(-118, 1348), Surface(-100, 1336), Surface(-82, 1348));
         }
 
+        void Necklace()
+        {
+            // Two different drops, a thick curb chain and a longer pendant.
+            for (int s = -1; s <= 1; s += 2)
+            {
+                Seam(Brass, 6, new(s*80, 1493, top == 0 ? 82 : 45), Surface(s*59, 1441, 18),
+                    Surface(s*32, 1409, 19), Surface(0, 1396, 20));
+                Seam(Brass, 3, new(s*86, 1490, top == 0 ? 78 : 44), Surface(s*67, 1431, 18),
+                    Surface(s*44, 1384, 22), Surface(0, 1347, 27));
+                for (int i = 1; i < 5; ++i)
+                {
+                    float x = i*13;
+                    float y = 1396 + x*x*.013f;
+                    Seam(0xFFE4A5, 2, Surface(s*x-3, y+4, 25), Surface(s*x+3, y-4, 25));
+                }
+            }
+            Oval(Brass, Surface(0, 1325, 28), 18, 22, 6, n: 12);
+            Oval(Edge, Surface(0, 1325, 33), 12, 16, 3);
+            Seam(Brass, 3, Surface(-3, 1318, 37), Surface(4, 1333, 37));
+        }
+
         void Outerwear()
         {
             if (top == 0)
             {
-                Loft(rib, 0, .84f, 1, new(1469, 110, 98, -6), new(1505, 102, 88, -6),
-                    new(1540, 110, 91, -7), new(1547, 108, 87, -8));
-                Loft(coat, 0, .82f, 1, new(1462, 116, 100, -5), new(1503, 105, 92, -6),
-                    new(1538, 116, 96, -7));
-                Seam(accent, 5, Surface(-114, 1365), Surface(-98, 1355), Surface(-82, 1365));
+                // The hood sits behind the ears. A washed lining shows at the neck.
+                Loft(rib, 0, .83f, 3, new(1335, 78, 50, -118), new(1370, 138, 64, -128),
+                    new(1441, 162, 78, -111), new(1506, 143, 80, -84), new(1558, 113, 61, -76));
+                Loft(Mix(coat, Ivory, .16f), 0, .88f, 1, new(1466, 115, 92, -4),
+                    new(1506, 111, 87, -6), new(1531, 103, 80, -7));
+                Loft(rib, 0, .82f, 1, new(1458, 123, 105, -5), new(1485, 128, 104, -6),
+                    new(1515, 111, 96, -7));
+                Necklace();
+                for (int s = -1; s <= 1; s += 2)
+                {
+                    // Contrasting chevron across the yoke and the outer sleeves.
+                    Ribbon(Steel, 10, 5, Vector3.up, Surface(s*68, 1408, 9),
+                        Surface(s*116, 1416, 9), Surface(s*(Width-24), 1442, 8));
+                    Seam(accent, 4, Surface(s*86, 1392, 9), Surface(s*125, 1400, 9),
+                        Surface(s*(Width-19), 1424, 8));
+                    Seam(Edge, 5, Surface(s*95, 1271, 13), Surface(s*107, 1315, 11),
+                        Surface(s*114, 1353, 11));
+                    Oval(Steel, Surface(s*114, 1341, 16), 5, 12, 4);
+                }
+                // Broken diamond, repeated on the hand and the back panel.
+                for (int s = -1; s <= 1; s += 2)
+                {
+                    Ribbon(Steel, 10, 6, Vector3.right, Surface(s*9, 1307, -10),
+                        Surface(s*75, 1222, -13), Surface(s*13, 1125, -12));
+                    Seam(accent, 5, Surface(s*83, 1248, -12), Surface(s*105, 1222, -12),
+                        Surface(s*56, 1155, -14));
+                }
+                Ribbon(accent, 14, 5, Vector3.right, Surface(-26, 1157, -15), Surface(23, 1285, -15));
             }
             else if (top == 3)
             {
@@ -315,13 +421,13 @@ namespace Porto
                 Vector3[] zip = { new(0, Hem, 129), new(0, Hem+36, 131), Surface(0, Hem+93),
                     Surface(0, 1115), Surface(0, 1210), Surface(0, 1272), Surface(0, 1316),
                     Surface(0, 1375), Surface(0, 1412), Surface(0, 1442),
-                    new(0, 1472, top == 0 ? 98 : 86), new(0, top == 0 ? 1534 : 1509, top == 0 ? 94 : 75) };
+                    new(0, 1472, top == 0 ? 98 : 86), new(0, top == 0 ? 1510 : 1509, top == 0 ? 94 : 75) };
                 Ribbon(rib, 13, 5, Vector3.right, zip);
                 if (top == 0)
                 {
                     for (int i = 0; i < zip.Length; ++i) zip[i] += Vector3.forward * 5;
                     Seam(Steel, 3.5f, zip);
-                    Oval(Steel, new(1, 1502, 98), 8, 26, 6, -12);
+                    Oval(accent, new(1, 1476, 108), 8, 27, 6, -12);
                 }
             }
             foreach (int s in new[] { -1, 1 })
@@ -342,6 +448,7 @@ namespace Porto
         internal void Sleeve(int s, Citizen.Side side)
         {
             float x = s * Shoulder, w = Slim ? 55 : 68;
+            if (top == 0) w += 12;
             Skin(side.arm, side.elbow, 1200, 1068);
             if (Short)
             {
@@ -350,6 +457,7 @@ namespace Porto
                     new(1280, w * .9f, w * 1.07f, 4), new(1365, w, w + 8),
                     new(1414, w, w+7, 0, -s*4), new(1452, w-9, w-4, 0, -s*14),
                     new(1468, w-28, w-19, 0, -s*27));
+                ForearmInk(s, x);
                 if (!Tank)
                 {
                     Loft(coat, x, .97f, 1.8f, new(1230, w, w + 9), new(1260, w + 5, w + 11),
@@ -371,6 +479,20 @@ namespace Porto
                     new(1430, w, w + 13, 0, -s * 5), new(1454, w - 10, w + 3, 0, -s * 15),
                     new(1471, w - 18, w - 12, 0, -s * 30), new(1481, w - 39, w - 32, 0, -s * 49));
                 Loft(rib, x, .97f, 0, new(876, 40, 43), new(915, 47, 52), new(926, 46, 51));
+                if (top == 0)
+                {
+                    for (int j = 0; j < 3; ++j)
+                    {
+                        float h = 1104 + 113*j;
+                        float radius = j == 0 ? 63 : w + 7;
+                        Loft(rib, x, .93f, 1, new(h-6, radius, radius+10),
+                            new(h+5, radius+1, radius+11));
+                    }
+                    Seam(Steel, 9, new(x - s*25, 1428, w+17), new(x + s*34, 1411, w+11),
+                        new(x + s*(w+8), 1380, 6), new(x + s*36, 1394, -w-13),
+                        new(x - s*36, 1417, -w-16));
+                    Loft(accent, x, .94f, 0, new(889, 44, 48), new(896, 46, 50));
+                }
                 if (top == 5)
                     Loft(accent, x, .97f, 0, new(894, 45, 49), new(904, 46, 51));
                 if (s > 0)
@@ -383,6 +505,17 @@ namespace Porto
             }
             Skin(side.hand, side.fingers, 793, 766);
             Hand(s, x);
+        }
+
+        void ForearmInk(int s, float x)
+        {
+            if (vendor) return;
+            Loft(Ink, x, 1, 0, new(939, 35, 42), new(948, 36, 43));
+            Loft(Ink, x, 1, 0, new(955, 37, 44), new(979, 40, 47));
+            if (s < 0) return;
+            Seam(Ink, 4, new(x, 1101, 52), new(x+26, 1055, 47), new(x, 995, 50),
+                new(x-26, 1055, 47), new(x, 1101, 52));
+            Seam(Ink, 4, new(x-9, 1010, 52), new(x+9, 1083, 54));
         }
 
         int SleeveColor => top == 5 ? accent : coat;

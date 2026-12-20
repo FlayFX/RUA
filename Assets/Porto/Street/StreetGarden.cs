@@ -8,22 +8,24 @@ namespace Porto
         {
             for(int s=-1;s<=1;s+=2)
             {
-                foreach(float x in new []{-33.1f,-21.1f,-10.9f,.12f,11.64f,22.82f,32.7f})
+                foreach(float x in new []{-33.1f,-11.5f,11.64f,22.82f,34.7f})
                 {
-                    Group("Palmier des quais",x*s,s*3.96f);
+                    if(s>0 && x<0 || s<0 && x< -29) continue;
+                    Group("Platane de rue",x*s,s*3.96f);
                     Contact(x*s,s*3.96f,2.252f,1.13f);
                     float h=R(4.64f,5.65f);
                     Solid(0,.266f,0,1.64f,.532f,.672f);
-                    Solid(0,h*.5f,0,.36f,h,.36f);
+
                     B(0,.247f,0,1.58f,.465f,.612f,0xbda683);
                     B(0,.491f,0,1.64f,.076f,.666f,Cream);
                     B(0,.535f,0,1.56f,.019f,.585f,Soil);
                     for(int j=-1;j<=1;j+=2) Bloom(j*.468f,.534f,0,.265f,13);
-                    Palm(h,s);
+                    PlaneTree(0,0,h+.6f);
                 }
                 Group("Lampes de promenade",0,s*3.924f);
                 foreach(float x in new []{-25.6f,-13.1f,-3.5f,16.3f,27.7f})
                 {
+                    if(s>0 && x<1)continue;
                     Lamp(x*s);
                     Contact(x*s,s*3.924f,.688f,.688f);
                 }
