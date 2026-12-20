@@ -5,7 +5,7 @@ namespace Porto
 {
     internal sealed partial class StreetBuilder
     {
-        enum Trade { Pastry, Ceramics, Books, Records, Florist }
+        enum Trade { Pastry, Ceramics, Books, Records, Florist, Bar, Club }
 
         // These street vignettes stay behind the glass and never claim the two
         // playable entrances. Neighbouring displays deliberately have different
@@ -13,6 +13,10 @@ namespace Porto
         static Trade Neighbour(float lot,int side)
         {
             bool north=side>0;
+            // The south row is rotated 180 degrees, so its lot coordinate is reversed.
+            float east=lot*side;
+            if(east>19 && east<30) return north?Trade.Bar:Trade.Club;
+            if(east>30 && north) return Trade.Records;
             if(lot<-30) return north?Trade.Books:Trade.Pastry;
             if(lot<-19) return north?Trade.Florist:Trade.Ceramics;
             if(lot<-11) return north?Trade.Ceramics:Trade.Records;
@@ -33,12 +37,12 @@ namespace Porto
             int frame=trade switch
             {
                 Trade.Pastry=>0x234342, Trade.Ceramics=>0x244761, Trade.Records=>0x362b31,
-                Trade.Florist=>0x355b50, _=>0x59372d
+                Trade.Bar=>0x133b36, Trade.Club=>0x221c35, Trade.Florist=>0x355b50, _=>0x59372d
             };
             int awning=trade switch
             {
                 Trade.Pastry=>0xbc532d, Trade.Ceramics=>0x246979, Trade.Florist=>0x38735c,
-                Trade.Books=>0x923f35, _=>0x9d5140
+                Trade.Bar=>0x18554c, Trade.Club=>0x372642, Trade.Books=>0x923f35, _=>0x9d5140
             };
             float w=width-.98f, edge=w*.5f;
             B(0,1.8f,5.1f,width,3.6f,5.8f,0x826246);
@@ -78,9 +82,14 @@ namespace Porto
                 B(s*.42f,1.113f,1.878f,.545f,1.515f,.031f,0x50362d,Display);
                 float xMid=s*(edge+.754f)*.5f;
                 float span=edge-.984f;
-                Pendant(xMid+s*.167f,.765f,2.102f);
-                if(span>3.8f) Pendant(xMid-s*.92f,1.092f,2.197f);
-                ShopDisplay(trade,xMid,span,s,timber);
+                if(trade==Trade.Bar || trade==Trade.Club)
+                    NightDisplay(xMid,span,trade==Trade.Bar);
+                else
+                {
+                    Pendant(xMid+s*.167f,.765f,2.102f);
+                    if(span>3.8f) Pendant(xMid-s*.92f,1.092f,2.197f);
+                    ShopDisplay(trade,xMid,span,s,timber);
+                }
             }
             if(shopGlass)
                 Quad(V(-edge,.204f,.051f),V(-edge,2.776f,.051f),V(edge,2.776f,.051f),

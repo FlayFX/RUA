@@ -7,8 +7,59 @@ namespace Porto
     {
         enum NightSpot { Bar, Club, Vinyl }
 
-        // Tenants upstairs on the east quay. No changes to the street-level shop
-        // fronts or their collision volumes. Local -Z always faces the promenade.
+        // Local -Z faces the promenade. Displays remain behind the glass.
+        void NightDisplay(float x, float width, bool bar)
+        {
+            int accent = bar ? 0x51ffd6 : 0xff4081;
+            int frame = bar ? 0x113831 : 0x20182f;
+            B(x,1.4f,2.016f,width,2.36f,.12f,frame,Display);
+            B(x,.625f,.82f,width,.94f,.64f,frame,Display);
+            B(x,1.1f,.82f,width,.076f,.69f,bar ? Brass : Ink,Metal);
+            B(x,1.008f,.487f,width,.024f,.025f,accent,Glow);
+            if(bar)
+            {
+                for(int tier=0;tier<2;tier++)
+                {
+                    float y=1.18f+tier*.57f;
+                    B(x,y,1.69f,width,.06f,.42f,Soil,Display);
+                    B(x,y-.035f,1.594f,width,.024f,.028f,Warm,Glow);
+                    for(int j=-4;j<=4;j++)
+                    {
+                        float cx=x+j*width*.1f;
+                        float h=.207f+.038f*((j+4+tier)%3);
+                        int glass=(j+tier)%2==0 ? 0x216558 : 0x9e512b;
+                        Shaft(cx,y+.03f,1.65f,h,.074f,.07f,glass,Gloss,8);
+                        Shaft(cx,y+.03f+h,1.65f,.063f,.07f,.028f,glass,Gloss,8);
+                        Shaft(cx,y+.093f+h,1.65f,.101f,.028f,.028f,glass,Gloss,8);
+                        Shaft(cx,y+.079f,1.65f,.089f,.075f,.075f,Cream,Display,8);
+                    }
+                }
+                for(int j=-1;j<=1;j++)
+                {
+                    float cx=x+j*width*.31f;
+                    Shaft(cx,.15f,.305f,.61f,.034f,.034f,Brass,Metal,8);
+                    Shaft(cx,.76f,.305f,.09f,.216f,.216f,0x723228,Gloss,12);
+                }
+                return;
+            }
+            for(int i=-7;i<=7;i++)
+            {
+                float h=.18f+.11f*((i*i+3*i+19)%7);
+                B(x+i*width*.06f,1.13f+h*.5f,1.83f,width*.042f,h,.04f,
+                  (i&1)==0 ? accent : 0x9567ff,Glow);
+            }
+            for(int side=-1;side<=1;side+=2)
+            {
+                float cx=x+side*width*.36f;
+                B(cx,1.65f,.794f,.589f,1.024f,.458f,0x14131e,Display);
+                foreach(float y in new[]{1.434f,1.917f})
+                {
+                    Tube(V(cx,y,.557f),V(cx,y,.532f),.213f,.213f,accent,Glow,20);
+                    Tube(V(cx,y,.529f),V(cx,y,.495f),.191f,.147f,Ink,Gloss,20);
+                    Tube(V(cx,y,.495f),V(cx,y,.457f),.088f,.071f,0x110f18,Metal,12);
+                }
+            }
+        }
         void Nightlife()
         {
             Group("Quai est · bar", 24.5f, 6);
