@@ -21,3 +21,5 @@ D75. Tiago remet dix maquettes. Conserver les originaux dans le coffre et appliq
 ## Prolongation autonome
 
 Tiago confie quatre heures de travail à Boo le 20 décembre 2026, à partir de 16 h 30 (Suisse). Priorité à la solidité du même parcours P0. Vérifier les options, les interactions d’interface et la prise en main avec des essais isolés. Comparer les quatre tailles de session. Faire tourner les cycles jour et nuit sans avance d’horloge, inspecter les sauvegardes et vérifier la stabilité. Contrôler aussi le rendu après intégration des corrections. Conserver la version testable et ses limites, reporter les autres questions.
+
+À 19 h 38, Tiago prolonge le travail jusqu’à 21 h, heure suisse. Vérifier la continuité d’une partie sur plusieurs jours avec des arrivées successives, le contenu des étagères, les droits, les comptes et les sauvegardes. Garder les mesures en temps réel séparées des cycles accélérés.

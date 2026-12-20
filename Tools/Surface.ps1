@@ -1,10 +1,11 @@
-param([ValidateSet("Windows","Preview")][string]$Player="Windows", [ValidateSet("ruaCheck","ruaBench")][string]$Role="ruaCheck", [ValidatePattern('^\d{3,4} \d{3,4}$')][string]$Size="1440 810", [int]$Timeout=120)
+param([ValidateSet("Windows","Preview")][string]$Player="Windows", [ValidateSet("ruaCheck","ruaBench")][string]$Role="ruaCheck", [ValidatePattern('^\d{3,4} \d{3,4}$')][string]$Size="1440 810", [int]$Timeout=120, [ValidateSet("Auto","D3D11","D3D12")][string]$Graphics="D3D11")
 $ErrorActionPreference="Stop"
 $project=(Resolve-Path -LiteralPath (Join-Path $PSScriptRoot "..")).Path
 $exe=(Resolve-Path -LiteralPath (Join-Path $project "Builds/$Player/RUA.exe")).Path
 $log=Join-Path $project "Logs/$Role.log"
 $w,$h=$Size.Split(' ')
-$cmd="""$exe"" -$Role -force-d3d11 -screen-width $w -screen-height $h -screen-fullscreen 0 -logFile ""$log"""
+$api=if($Graphics -eq "Auto"){""}else{"-force-"+$Graphics.ToLowerInvariant()}
+$cmd="""$exe"" -$Role $api -screen-width $w -screen-height $h -screen-fullscreen 0 -logFile ""$log"""
 # Bureau de rendu hors écran, isolé de l'écran et des entrées de l'utilisateur.
 # Le lecteur a ainsi une surface de dessin pour le HUD même en session distante.
 Add-Type -TypeDefinition @"
@@ -58,5 +59,5 @@ public static class RuaSurface {
 "@
 $result=[RuaSurface]::Render($exe,$cmd,(Split-Path $exe),1000*$Timeout)
 Write-Output "RUA exit $result"
-Get-Content $log |Select-String 'Exception|Error|Render|RUA_CAPTURE|RUA_ROUTE|RUA_FAIL|Capture hors' | Select-Object -First 28 | ForEach-Object Line
+Get-Content $log |Select-String 'Exception|Error|Render|Version:\s*Direct3D|RUA_CAPTURE|RUA_ROUTE|RUA_FAIL|Capture hors' | Select-Object -First 28 | ForEach-Object Line
 if($result -ne 0){throw "Echec du rendu de test."}

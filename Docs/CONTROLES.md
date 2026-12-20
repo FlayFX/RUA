@@ -6,6 +6,8 @@ Ouvre PowerShell dans le dossier du jeu. La compilation et les tests de l’édi
 
 `./Tools/Qualify.ps1 -ScreenMatrix` lance les suites Unity, produit le lecteur Windows puis vérifie le parcours, les différentes résolutions, la coopération à deux, trois et quatre et les temps de rendu en 1080p. Les mesures et captures de cette passe se trouvent dans un nouveau dossier de Logs dont le nom commence par Controle. Le marqueur de réussite est RUA_SUITE_OK. Pour vérifier uniquement le lecteur déjà compilé, ajoute `-ReusePlayer`.
 
+Pour reproduire le choix du pilote au lancement normal, ajoute `-Graphics Auto`. Le journal de chaque fenêtre indique l’API choisie dans la ligne Version de Direct3D. `D3D11` reste le réglage par défaut des scripts pour la comparaison avec les premières mesures. `D3D12` permet un essai ciblé sur une machine compatible.
+
 ## Par étape
 
 | Commande PowerShell | Résultat attendu |
@@ -17,6 +19,7 @@ Ouvre PowerShell dans le dossier du jeu. La compilation et les tests de l’édi
 | `./Tools/Verify.ps1 -Mode Coop -Players 4` | RUA_NET_OK par processus et RUA_TRANSFER_OK pour les deux premiers profils |
 | `./Tools/Verify.ps1 -Mode Bench -Size "1920 1080"` | Cinq mesures dans Logs/ruaBench.log, valeur médiane et percentiles en millisecondes |
 | `./Tools/Verify.ps1 -Mode Cycle -Players 4 -Days 1` | Une journée de jeu en 24 minutes et RUA_CYCLE_OK pour chaque profil |
+| `./Tools/Endurance.ps1 -Players 1,2,3,4 -Days 6 -Accelerate -Graphics Auto` | Quatre sessions successives, six jours accélérés chacune. Journaux par profil et bilan JSON dans un dossier Endurance. |
 | `py -3 Tools/InstallTeam.py --check` | Vérification des entrées de Codex et Claude sans changement |
 
 ## Ce que ces essais mesurent
@@ -32,5 +35,9 @@ Ouvre PowerShell dans le dossier du jeu. La compilation et les tests de l’édi
 **Session.** Le test utilise des connexions TCP sur la boucle locale. Les ports sont 43872 pour la partie normale, 43873 pour le test de coopération et 43874 pour l’endurance. Le propriétaire de l’organisation accorde ou retire des droits. Un invité paie, quitte et revient. Après la nuit, une deuxième instance récupère une copie, héberge et reçoit le joueur initial. L’ancien fichier est vérifié séparément. Cette méthode ne mesure ni la latence Internet ni l’authentification Steam.
 
 **Durée.** Les contrôles d’endurance lancent des fenêtres masquées à 20 images par seconde. En coopération, le deuxième profil déplace le meuble chargé, puis le même déplacement est refusé quand le patron coupe l’accès. Les deux journaux doivent contenir RUA_SHARED_RACK_OK. Chaque heure de jeu, ils contrôlent espèces, objets, organisation et enregistrement. Le deuxième profil rejoint de nouveau la partie une fois par journée. L’option `-Accelerate` sert uniquement à contrôler rapidement l’enchaînement des étapes. La cadence de rendu se mesure avec Bench, sur le matériel indiqué dans le rapport.
+
+**Continuité.** Dans EditMode, les quatre cas de `ContinuityTests` passent la même étagère d’un membre à l’autre. Chaque cas enchaîne 24 commandes, 24 rotations et 72 relectures JSON en mémoire. Les bourses, la table, les achats et les cases des sacs sont rapprochés d’une liste indépendante. Le budget de ce test est fictif. Le passage réel sur disque est contrôlé par les essais du lecteur.
+
+Pour rejouer les cycles à vitesse réelle, retire `-Accelerate`. Compte environ 24 minutes par jour et par groupe. Évite de lancer une deuxième endurance pendant celle-ci. Le script copie les journaux avant de passer au groupe suivant. Le résumé indique les lectures après transfert, les exports, les déplacements de caisse et les reconnexions de P2.
 
 **Validation humaine.** Le confort des commandes, l’écoute du mixage, le style définitif et le rythme de découverte restent à apprécier sur le parcours du [guide](../README.md). Les tests ne modifient pas les mondes de jeu. Les journaux et les captures restent locaux.

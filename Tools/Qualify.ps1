@@ -2,7 +2,8 @@ param(
     [switch]$ReusePlayer,
     [ValidateRange(0,6)][int]$Days=0,
     [ValidateRange(1,4)][int]$Players=4,
-    [switch]$ScreenMatrix
+    [switch]$ScreenMatrix,
+    [ValidateSet("Auto","D3D11","D3D12")][string]$Graphics="D3D11"
 )
 $ErrorActionPreference="Stop"
 $root=(Resolve-Path -LiteralPath (Join-Path $PSScriptRoot "..")).Path
@@ -17,7 +18,7 @@ function Register-RuaResult([string]$name,[string]$log){
 }
 function Invoke-RuaVisual([string]$size){
     $key=$size.Replace(" ","x")
-    & (Join-Path $PSScriptRoot Verify.ps1) -Mode Visual -Size $size
+    & (Join-Path $PSScriptRoot Verify.ps1) -Mode Visual -Size $size -Graphics $Graphics
     Register-RuaResult "Visuel-$key" (Join-Path $logs "ruaCheck.log")
     $previews=Join-Path $run $key
     [System.IO.Directory]::CreateDirectory($previews)|Out-Null
@@ -43,23 +44,23 @@ try{
     }
     Invoke-RuaVisual "1920 1080"
     foreach($n in @(2,3,4)){
-        & (Join-Path $PSScriptRoot Verify.ps1) -Mode Coop -Players $n
+        & (Join-Path $PSScriptRoot Verify.ps1) -Mode Coop -Players $n -Graphics $Graphics
         foreach($j in 1..$n) {
             $path=Join-Path $logs "coop-$n-p$j.log"
             if($j -le 2 -and !(Select-String -Path $path -Pattern "RUA_TRANSFER_OK" -Quiet)){throw "Transfert du profil $j non confirme"}
             Register-RuaResult "Coop-$n-P$j" $path
         }
     }
-    & (Join-Path $PSScriptRoot Verify.ps1) -Mode Bench -Size "1920 1080"
+    & (Join-Path $PSScriptRoot Verify.ps1) -Mode Bench -Size "1920 1080" -Graphics $Graphics
     Register-RuaResult "Performance" (Join-Path $logs "ruaBench.log")
     if($Days -gt 0) {
-        & (Join-Path $PSScriptRoot Verify.ps1) -Mode Cycle -Days $Days -Players $Players
+        & (Join-Path $PSScriptRoot Verify.ps1) -Mode Cycle -Days $Days -Players $Players -Graphics $Graphics
         foreach($j in 1..$Players){
             Register-RuaResult "Endurance-$Players-P$j" (Join-Path $logs "cycle-$Players-p$j.log")
         }
     }
     Write-Output "RUA_SUITE_OK"
 }finally{
-    [pscustomobject]@{ start=$begin.ToString('o');end=(Get-Date).ToString('o');completed=$passed }|ConvertTo-Json -Depth 3|Set-Content -LiteralPath (Join-Path $run "resultats.json") -Encoding UTF8
+    [pscustomobject]@{ start=$begin.ToString('o');end=(Get-Date).ToString('o');graphics=$Graphics;completed=$passed }|ConvertTo-Json -Depth 3|Set-Content -LiteralPath (Join-Path $run "resultats.json") -Encoding UTF8
     Write-Output $run
 }

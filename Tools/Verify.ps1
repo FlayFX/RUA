@@ -4,7 +4,8 @@ param(
     [ValidateSet("Windows","Preview")][string]$Player="Windows",
     [ValidatePattern('^\d{3,4} \d{3,4}$')][string]$Size="1440 810",
     [ValidateRange(1,6)][int]$Days=1,
-    [switch]$Accelerate
+    [switch]$Accelerate,
+    [ValidateSet("Auto","D3D11","D3D12")][string]$Graphics="D3D11"
 )
 $ErrorActionPreference="Stop"
 $project=(Resolve-Path -LiteralPath (Join-Path $PSScriptRoot "..")).Path
@@ -17,7 +18,7 @@ if ($Mode -eq "Visual" -or $Mode -eq "Bench") {
     $role=if($Mode -eq "Visual"){"ruaCheck"}else{"ruaBench"}
     $log=Join-Path $dir "$role.log"
     $start=Get-Date
-    & (Join-Path $PSScriptRoot "Surface.ps1") -Player $Player -Role $role -Size $Size -Timeout 240
+    & (Join-Path $PSScriptRoot "Surface.ps1") -Player $Player -Role $role -Size $Size -Timeout 240 -Graphics $Graphics
     if ((Select-String -Path $log -Pattern $invalid -Quiet)) {throw "Erreur dans $log"}
     if ($Mode -eq "Visual") {
         foreach ($marker in @("RUA_CAPTURE_OK","RUA_ROUTE_OK","RUA_DISK_OK","RUA_ARCHIVE_OK","RUA_RACK_OK")){
@@ -38,10 +39,11 @@ $cycle=$Mode -eq "Cycle"
 $group=if($Players -eq 4){"-four"}elseif($Players -eq 3){"-three"}elseif($Players -eq 1){"-solo"}else{""}
 $prefix=if($cycle){"cycle-$Players"}else{"coop-$Players"}
 $extra=if($cycle){"-ruaCycle -days $Days"}else{""}
+$api=if($Graphics -eq "Auto"){""}else{"-force-"+$Graphics.ToLowerInvariant()}
 function Start-RuaTest([int]$id) {
     $role=if($id -eq 1){"ruaHost"}else{"ruaClient"}
     $log=Join-Path $dir "$prefix-p$id.log"
-    $cmd="-$role -p$id $group $extra -screen-width 800 -screen-height 450 -screen-fullscreen 0 -force-d3d11 -logFile ""$log"""
+    $cmd="-$role -p$id $group $extra -screen-width 800 -screen-height 450 -screen-fullscreen 0 $api -logFile ""$log"""
     $app=Start-Process -FilePath $exe -ArgumentList $cmd -WorkingDirectory (Split-Path $exe) -WindowStyle Hidden -PassThru
     [pscustomobject]@{Process=$app; Log=$log; Role=$role;Id=$id}
 }
