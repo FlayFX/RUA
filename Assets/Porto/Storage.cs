@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace Porto
 {
-    public sealed class Storage
+    public sealed partial class Storage
     {
         const int Capacity=5, MaxBytes=512*1024;
         static readonly Encoding Utf8=new UTF8Encoding(false,true);
@@ -217,7 +217,10 @@ namespace Porto
         void Write(World world,string path)
         {
             if(world==null || !world.Valid()) throw new InvalidDataException("État à vérifier");
-            var bytes=Utf8.GetBytes(JsonUtility.ToJson(world,true));
+            WriteBytes(Utf8.GetBytes(JsonUtility.ToJson(world,true)),path);
+        }
+        void WriteBytes(byte[] bytes,string path)
+        {
             if(bytes.Length>MaxBytes) throw new InvalidDataException("Monde trop volumineux");
             string temp=path+".tmp",previous=path+".prev",backup=path+".bak";
             bool healthy=Read(path,out bool unavailable)!=null;
