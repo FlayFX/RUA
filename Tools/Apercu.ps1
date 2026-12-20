@@ -1,0 +1,35 @@
+param(
+    [Parameter(Mandatory=$true)][string]$Controle,
+    [string]$Sources=(Join-Path $env:USERPROFILE "Documents/Coffre Obsidian/Projet Unity Steam/Sources/Interface")
+)
+# Assemble uniquement les originaux et les captures d'une passe terminee.
+$ErrorActionPreference="Stop"
+$root=(Resolve-Path -LiteralPath (Join-Path $PSScriptRoot "..")).Path
+$run=(Resolve-Path -LiteralPath $Controle).Path
+$report=Get-Content -LiteralPath (Join-Path $run "resultats.json") -Raw -Encoding UTF8|ConvertFrom-Json
+if($report.completed -notcontains "Visuel-1280x720"){throw "Relancer Qualify.ps1 avec -ScreenMatrix."}
+$out=Join-Path $root "Builds"
+[IO.Directory]::CreateDirectory($out)|Out-Null
+$id=(Split-Path $run -Leaf) -replace '^Controle-',''
+if ($id -notmatch '^\d{8}-\d{6}$'){ throw "Choisir un dossier Controle de Qualify.ps1." }
+$dest=Join-Path $out ("Apercu-"+$id+".html")
+if(Test-Path -LiteralPath $dest){throw "Apercu deja present dans $dest"}
+function Read-RuaData([string]$path,[string]$format){
+    $bytes=[IO.File]::ReadAllBytes((Resolve-Path -LiteralPath $path).Path)
+    if($bytes.Length -lt 4096){throw "Image incomplete : $path"}
+    return "data:image/"+$format+";base64,"+[Convert]::ToBase64String($bytes)
+}
+$images=@{}
+foreach($num in 1..10){
+    $id=$num.ToString("00")
+    $images[$id]=Read-RuaData (Join-Path $Sources "UI-$id.jpg") "jpeg"
+}
+$captures=Join-Path $run "1280x720"
+foreach($name in @("48-interaction","34-placement","21-embleme","15-affaires","30-orga","40-guidage","36-quetes","28-tenue","20-commandes","42-reprise","13-catalogue","43-facade")){
+    $images[$name]=Read-RuaData (Join-Path $captures "$name.png") "png"
+}
+$images["logo"]=Read-RuaData (Join-Path $root "Assets/Resources/FMarket.jpg") "jpeg"
+$template=[IO.File]::ReadAllText((Join-Path $PSScriptRoot 'Apercu.html'))
+$html=$template.Replace('/* IMAGES */{}',($images|ConvertTo-Json -Compress))
+[IO.File]::WriteAllText($dest,$html,[Text.UTF8Encoding]::new($false))
+Write-Output $dest

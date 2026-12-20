@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>RUA · Revue de l’interface</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--text:#f2f2f0;--soft:#c3c6cc;--green:#6ee7a0;--line:#35383c}
+body{background:#101114;color:var(--text);font:15px/1.45 Inter,'Segoe UI',sans-serif;margin:auto;padding:0 3vw 24px;max-width:1800px}
+header,section,footer,.switch{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{height:76px;border-bottom:1px solid var(--line)}
+.brand{font-size:24px;font-weight:800;letter-spacing:2px}
+small{font-size:11px;letter-spacing:1.4px;font-weight:600;text-transform:uppercase;color:var(--soft)}
+.brand small{margin-left:14px;color:var(--green);vertical-align:middle}
+main{display:grid;grid-template-columns:212px minmax(0,1fr);gap:32px;padding-top:24px}
+article{max-width:calc((100dvh - 244px) * 16 / 9);width:100%;min-width:0;margin:auto}
+h1{font-size:22px;line-height:1.15;margin:0;letter-spacing:-.4px}
+button,select{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--line);color:inherit;background:#1d1f23;border-radius:6px;min-height:40px;padding:0 16px;cursor:pointer}
+button:hover{background:#2f3238}
+button:focus-visible,select:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+button[aria-pressed=true]{background:var(--text);color:#101114}
+nav{display:grid;gap:4px;align-content:start}
+nav button{text-align:left;background:none;border-color:transparent;padding:0 10px;font-weight:400}
+nav span{color:#8a8e96;display:inline-block;min-width:38px;font-size:12px;font-variant-numeric:tabular-nums}
+nav [aria-current=true]{background:#25282b;color:var(--green);font-weight:600}
+nav [aria-current=true] span{color:inherit}
+figure{position:relative;margin:16px 0;width:100%;aspect-ratio:16/9;background:#191b1e;overflow:hidden;border-radius:6px}
+img{display:block;width:100%;height:100%;object-fit:contain}
+#source{position:absolute;inset:0;background:white;clip-path:inset(0 calc(100% - var(--x,0%)) 0 0)}
+#divider{position:absolute;top:0;bottom:0;width:2px;background:white;box-shadow:0 0 3px #000;left:var(--x)}
+#divider:after{content:'↔';position:absolute;top:50%;transform:translate(-50%,-50%);padding:7px;background:white;color:#101114;border-radius:100px;font:bold 18px/1 'Segoe UI',sans-serif}
+input{position:absolute;left:-9px;width:calc(100% + 18px);top:0;height:100%;margin:0;cursor:ew-resize;opacity:0}
+figure:focus-within{outline:2px solid var(--green);outline-offset:2px}
+p{color:var(--soft);margin:0}
+#count{color:var(--green);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:center;min-width:56px}
+#pick,[hidden]{display:none}
+#hint{font-size:13px;color:var(--soft);margin-top:10px;text-align:center}
+@media(max-width:930px),(max-height:650px){
+ main{display:block;padding-top:16px}article{max-width:100%}nav{display:none}#pick{display:block;width:100%;margin-bottom:16px}header{height:62px}
+}
+@media(max-width:650px){
+ header>small,h1{display:none}.switch{flex:1}.switch button{flex:1;padding:0 5px;font-size:13px}
+ footer{flex-direction:column;align-items:stretch}footer .switch{margin:8px auto;width:190px}
+ footer button{font-size:20px!important}#hint{text-align:left}p{font-size:14px}
+}
+</style>
+<header><div class="brand">RUA <small>Revue de l’interface</small></div><small>Captures du jeu · 1 280 × 720</small></header>
+<main>
+<nav aria-label="Écrans du jeu"></nav>
+<article>
+<select id="pick" aria-label="Écran à afficher"></select>
+<section>
+<h1 id="title" aria-live="polite"></h1>
+<div class="switch" id="tabs" role="group" aria-label="Affichage">
+<button aria-pressed="true">En jeu</button><button aria-pressed="false">Maquette</button><button aria-pressed="false">Comparer</button>
+</div>
+</section>
+<figure>
+<img id="game" alt="">
+<img id="source" alt="">
+<div id="divider" hidden></div>
+<input type="range" aria-label="Part de la référence visible" min="0" max="100" value="50" hidden>
+</figure>
+<footer>
+<p id="note"></p>
+<div class="switch"><button aria-label="Écran précédent" id="prev">←</button><span id="count"></span><button aria-label="Écran suivant" id="next">→</button></div>
+</footer>
+<p id="hint" hidden>Référence à gauche, jeu à droite. Fais glisser la séparation.</p>
+</article>
+</main>
+<script>
+const images=/* IMAGES */{};
+const views=[
+ ['10','48-interaction','Interaction','E ouvre l’étagère. R déplace le meuble et ses caisses.'],
+ ['09','34-placement','Placement','Le cadre indique la zone occupée. G active la grille, R fait pivoter le meuble.'],
+ ['08','21-embleme','Emblème','Compose le logo avec huit calques au maximum et déplace chaque forme à la souris.'],
+ ['05','15-affaires','Table des affaires','Les espèces en poche sont personnelles. Les dépôts sur la table sont communs.'],
+ ['06','30-orga','Membres et accès','Le patron gère séparément les retraits, le mobilier et l’identité de l’organisation.'],
+ ['04','40-guidage','Plan du quartier','Le plan et les quêtes partagent le même téléphone. M ouvre le mobile.'],
+ ['04','36-quetes','Quêtes','Les objectifs reflètent la progression enregistrée dans cette partie.'],
+ ['02','28-tenue','Vestiaire','La vue 3D montre la tenue sur le personnage. Fais-le pivoter à la souris.'],
+ ['03','20-commandes','Commandes','F1 affiche l’aide. F8 avance jusqu’à 22 h pour tester le sommeil.'],
+ ['01','42-reprise','Sauvegarde','Échec provoqué sur une sauvegarde de test pour vérifier la reprise.'],
+ ['07','13-catalogue','Style des menus','Le catalogue de F-Market applique les couleurs et les contrôles de la planche 07.'],
+ ['logo','43-facade','F-Market','Le blanc du fichier source devient transparent. Le symbole or ressort sur le vert de la devanture.']
+];
+const el=s=>document.querySelector(s);
+const tabs=Array.from(el('#tabs').children),range=el('input');
+let index=0,mode=0;
+function split(){
+ el('figure').style.setProperty('--x',(mode===2?range.value:mode*100)+'%');
+}
+function changeMode(m){
+ mode=m;
+ tabs.forEach((btn,n)=>btn.setAttribute('aria-pressed',String(m===n)));
+ for(const item of [el('#divider'),range,el('#hint')])item.hidden=m!==2;
+ el('#source').setAttribute('aria-hidden',String(m===0));
+ el('#game').setAttribute('aria-hidden',String(m===1));
+ split();
+}
+function show(n){
+ index=(n+views.length)%views.length;
+ const [key,name,label,note]=views[index];
+ el('#source').src=images[key];el('#source').alt='Référence de Tiago · '+label;
+ el('#game').src=images[name];el('#game').alt='Capture du jeu · '+label;
+ el('#title').textContent=label;el('#note').textContent=note;
+ tabs[1].textContent=key==='logo'?'Original':'Maquette '+key;
+ el('#count').textContent=(index+1)+' / '+views.length;
+ Array.from(el('nav').children).forEach((btn,i)=>btn.setAttribute('aria-current',String(index===i)));
+ el('#pick').value=String(index);
+}
+views.forEach(([key,name,label],i)=>{
+ const btn=document.createElement('button');
+ const number=document.createElement('span');number.textContent=key==='logo'?'F':key;
+ btn.append(number,label);btn.onclick=()=>show(i);el('nav').append(btn);
+ el('#pick').add(new Option(number.textContent+' · '+label,i));
+});
+tabs.forEach((btn,i)=>btn.onclick=()=>changeMode(i));
+range.oninput=split;
+el('#pick').onchange=e=>show(Number(e.target.value));
+el('#prev').onclick=()=>show(index-1);
+el('#next').onclick=()=>show(index+1);
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches('select,input'))return;
+ if(e.key==='ArrowRight')show(index+1);
+ if(e.key==='ArrowLeft')show(index-1);
+});
+show(0);changeMode(0);
+</script>
+</html>
