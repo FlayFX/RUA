@@ -15,6 +15,7 @@ namespace Porto
         public static Vector3 Table = new(-8.65f, .79f, -8.35f);
         public static Vector3 Vendor = new(6, 0, 11.30f);
         static RoomAssets assets;
+        internal static MarketBrand ShopIdentity => assets.market;
 
         public static void Build(Transform parent)
         {

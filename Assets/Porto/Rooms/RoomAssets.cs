@@ -7,6 +7,7 @@ namespace Porto
     internal sealed class RoomAssets : MonoBehaviour
     {
         public Material surface, glass;
+        internal MarketBrand market;
         readonly Dictionary<int, Material> lettering = new();
         Shader signShader;
         Texture2D glow;
@@ -42,6 +43,7 @@ namespace Porto
                 glass.SetFloat("_Smoothness", .79f);
             }
             signShader = Resources.Load<Shader>("Enseigne");
+            market = new MarketBrand(this, signShader);
             Font.textureRebuilt += RefreshFont;
             surface.name = "Porto · intérieurs";
             surface.SetTexture("_BaseMap", atlas);

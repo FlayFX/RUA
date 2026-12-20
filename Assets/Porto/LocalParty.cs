@@ -8,6 +8,18 @@ using UnityEngine;
 namespace Porto
 {
     // Transport de développement, limité au PC local. Le client ne fournit jamais de solde.
+    // Un double clic ne vise que la même ligne et le même mode de remise.
+    public struct PurchaseGuard
+    {
+        float until;
+        int kind, mode;
+        public bool Repeats(int product,int delivery,float time)
+            => time<until && product==kind && delivery==mode;
+        public void Remember(int product,int delivery,float time)
+        {
+            kind=product;mode=delivery;until=time+.4f;
+        }
+    }
     [Serializable] public sealed class Request
     {
         public string verb, text;
@@ -39,7 +51,7 @@ namespace Porto
             int end;
             public string id;
             public int last;
-            public float lastPayment=-1;
+            public PurchaseGuard purchases;
             public Peer(TcpClient c) { client=c; c.NoDelay=true; c.SendTimeout=125; c.ReceiveTimeout=125; }
             public void Close() => client.Close();
             public void Send(object data)

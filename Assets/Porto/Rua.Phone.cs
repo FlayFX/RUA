@@ -162,7 +162,8 @@ namespace Porto
         {
             Text("RÉPERTOIRE LOCAL",x+6,y,430,36,14,muted,1);
             Block(x,y+50,452,117,dark,14);
-            Text("F-Market",x+21,y+58,225,50,22,milk,1);
+            MarketLogo(x+14,y+64,43);
+            Text("F-Market",x+65,y+58,225,50,22,milk,1);
             Text(world.ShopOpen?"Ouvert jusqu’à 22 h":"Ouverture à 7 h",x+21,y+103,278,43,16,mint,1);
             if(Button("Plan",x+319,y+83,111,48,true,17)){app=0;destination=2;}
             Text("ORGANISATION",x+6,y+194,400,31,14,muted,1);
@@ -177,7 +178,8 @@ namespace Porto
         }
         void Offers(float x,float y)
         {
-            Text("F-MARKET",x+5,y,205,42,18,mint,2);
+            MarketLogo(x+3,y-2,44);
+            Text("F-MARKET",x+54,y,205,42,18,mint,2);
             Right(world.ShopOpen?"Ouvert":"Fermé",x+256,y,190,42,17,world.ShopOpen?mint:coral);
             for(int j=0;j<World.Names.Length;j++)
             {

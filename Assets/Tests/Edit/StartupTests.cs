@@ -41,9 +41,31 @@ namespace Porto.Tests
 
         [TestCase("Ceu")]
         [TestCase("Enseigne")]
+        [TestCase("MarketMask")]
         public void SceneUsesOriginalShaders(string name)
         {
             Assert.That(Resources.Load<Shader>(name),Is.Not.Null);
+        }
+
+        [Test]
+        public void QuickPurchasesOnlyBlockRepeatingTheSameOrder()
+        {
+            var guard=new PurchaseGuard();
+            Assert.That(guard.Repeats(0,0,0f),Is.False);
+            guard.Remember(0,0,3f);
+            Assert.That(guard.Repeats(0,0,3.15f),Is.True);
+            Assert.That(guard.Repeats(1,0,3.15f),Is.False);
+            Assert.That(guard.Repeats(0,1,3.15f),Is.False);
+            Assert.That(guard.Repeats(0,0,3.5f),Is.False);
+        }
+
+        [Test]
+        public void StoreKeepsTheOriginalSquareSilhouette()
+        {
+            var source=Resources.Load<Texture2D>("FMarket");
+            Assert.That(source,Is.Not.Null);
+            Assert.That(source.width,Is.EqualTo(source.height));
+            Assert.That(source.width,Is.GreaterThanOrEqualTo(1024));
         }
 
         [Test] public void PortableSavesStayRecoverable()

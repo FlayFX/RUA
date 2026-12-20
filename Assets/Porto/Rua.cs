@@ -7,7 +7,7 @@ namespace Porto
 {
     public sealed partial class Rua : MonoBehaviour
     {
-        enum Page { Home, Worlds, Pause, Options, Inventory, Shop, Desk, Org, Phone, Invite, Sleep, None, Guide, Style, Members, Disk }
+        enum Page { Home, Worlds, Pause, Options, Inventory, Shop, Desk, Org, Phone, Invite, Sleep, None, Guide, Style, Members, Disk, ArchiveConfirm, Archives }
         Page page=Page.Home, back=Page.Home;
         World world;
         Member me;
@@ -83,7 +83,7 @@ namespace Porto
         {
             if(page==Page.Shop && p!=Page.Shop && Running) Act("leave");
             if(page==Page.Style && p!=Page.Style)ClearFitting();
-            if(p==Page.Worlds)LoadSlots();
+            if(p==Page.Worlds){archiveCandidate=null;LoadSlots();}
             if(p==Page.Invite&&!Running)guestIndex=profile;
             if(p==Page.Options || p==Page.Guide) back=page;
             page=p; moving=-1;
@@ -128,7 +128,7 @@ namespace Porto
         }
         void Enter()
         {
-            selection=0;screenView=0;crouched=false;lastWalk=0;app=destination=0;
+            selection=0;screenView=0;crouched=false;lastWalk=0;app=destination=0;purchases=default;
             saveAt=Time.unscaledTime+55;
             RefreshMap();
             Physics.SyncTransforms();
@@ -215,12 +215,12 @@ namespace Porto
             p.last=r.number;
             if(r.verb=="buy")
             {
-                if(Time.unscaledTime-p.lastPayment<.32f)
+                if(p.purchases.Repeats(r.a,r.b,Time.unscaledTime))
                 {
                     p.Send(new Snapshot{ticket=r.number,note="Attends la fin de l’achat",sequence=world.revision});
                     return;
                 }
-                p.lastPayment=Time.unscaledTime;
+                p.purchases.Remember(r.a,r.b,Time.unscaledTime);
             }
             var member=world.Person(p.id);
             string result=Apply(member,r);
@@ -290,6 +290,12 @@ namespace Porto
             foreach(var r in pending.Values)if(r.verb==verb)return true;
             return false;
         }
+        bool Buying(int kind,int mode)
+        {
+            foreach(var r in pending.Values)
+                if(r.verb=="buy" && r.a==kind && r.b==mode)return true;
+            return false;
+        }
         int lastRevision=-1;
         void Network()
         {
@@ -317,7 +323,8 @@ namespace Porto
         {
             if(party.Visiting && verb!="walk")
             {
-                if((verb=="buy" || verb=="shop" || verb=="org" || verb=="place" || verb=="sit" || verb=="look") && Waiting(verb))return false;
+                if(verb=="buy" && Buying(a,b))return false;
+                if((verb=="shop" || verb=="org" || verb=="place" || verb=="sit" || verb=="look") && Waiting(verb))return false;
                 // Même flux TCP. La position de l'action doit arriver avant l'action elle-même.
                 if(Running && !Self.seated && !Self.asleep && !Act("walk",point:player.position,angle:player.eulerAngles.y)) return false;
             }
@@ -391,6 +398,7 @@ namespace Porto
                 case "move": error=world.Move(m,item,r.b);break;
                 case "place":
                     if(item==null||!Home(m.pos)||Distance(m.pos,r.point)>4.25f||OverlapsPlayer(r.point,r.angle,item.kind))return denied;
+                    if(!CanSeePlacement(m.pos,status.crouched,r.point,item.kind,r.b))return "La vue est bloquée";
                     error=world.Place(m,item,r.point,r.angle,r.b);break;
                 case "take":
                     if(item==null||!Home(m.pos)||Distance(m.pos,item.slot==-2?ParcelPoint:item.pos)>3.2f) return denied;
@@ -444,6 +452,8 @@ namespace Porto
                 if(open!=world.ShopOpen){ if(world.ShopOpen) Wake(); RefreshMap(); }
                 if(Time.unscaledTime>=saveAt){Save(false);saveAt=Time.unscaledTime+55;}
             }
+            if(Running && ((destination==1 && Home(player.position)) || (destination==2 && Shop(player.position))))
+                destination=0;
             if(!automated) Controls(dt);
             View(dt);
         }

@@ -60,6 +60,15 @@ namespace Porto
             if(guideInk)Destroy(guideInk);
         }
 
+        // Même ligne de vue pour le fantôme et l’hôte, y compris à la troisième personne.
+        bool CanSeePlacement(Vector3 feet,bool duck,Vector3 point,int kind,int support)
+        {
+            var from=feet+Vector3.up*(duck?1.12f:1.64f);
+            var center=point+Vector3.up*(World.Size[kind].y*.5f);
+            if(!Physics.Linecast(from,center,out var hit,~4,QueryTriggerInteraction.Ignore))return true;
+            return support!=0 && decor.TryGetValue(support,out var rack) && hit.collider.gameObject==rack;
+        }
+
         void ConfirmPlacement()
         {
             if(!ghost || Waiting("place"))return;

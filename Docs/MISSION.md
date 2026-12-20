@@ -1,6 +1,6 @@
 # Mission de démarrage • 20 décembre 2026
 
-Feu vert de Tiago pour construire les bases du Projet Unity Steam. Questions en attente à partir de la seconde partie de C6. RUA est un nom de travail réversible. Référence de conception dans le coffre Obsidian, Projet Unity Steam, D01 à D73. Consignes communes dans AGENTS.md.
+Feu vert de Tiago pour construire les bases du Projet Unity Steam. Questions en attente à partir de la seconde partie de C6. RUA est un nom de travail réversible. Référence de conception dans le coffre Obsidian, Projet Unity Steam, D01 à D74. Consignes communes dans AGENTS.md.
 
 ## Prompt de travail
 
@@ -11,6 +11,10 @@ Conserver une autorité de session unique et des identités distinctes. Éprouve
 ## Responsabilités de ce lot
 
 Boo assure l’intégration, le noyau de simulation, la sauvegarde, l’interface et la livraison. Trois missions GPT-6.3 Astra niveau Ultra se répartissent la rue, les deux rez-de-chaussée et les personnages. Les profils historiques restent spécialisés en cadrage et revue. La seconde passe répartit les contrôles du disque et le son entre deux spécialistes. Une relecture indépendante recherche les blocages de parcours. Aucun appel à Opus dans ce lot Astra.
+
+## Mise à jour en cours de séance
+
+D74. Le 20 décembre, Tiago fournit le symbole F-Market. Préserver la source, utiliser le blanc comme transparence et l’appliquer sur les supports du magasin. La teinte est libre.
 
 ## Prolongation autonome
 

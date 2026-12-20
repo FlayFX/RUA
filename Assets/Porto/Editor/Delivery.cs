@@ -68,8 +68,9 @@ namespace Porto
         {
             Prepare();
             Checks.Run();
-            Directory.CreateDirectory("Builds/Windows");
-            var report=BuildPipeline.BuildPlayer(new[]{SceneFile},"Builds/Windows/RUA.exe",
+            var folder=Array.IndexOf(Environment.GetCommandLineArgs(),"-ruaPreview")>=0?"Builds/Preview":"Builds/Windows";
+            Directory.CreateDirectory(folder);
+            var report=BuildPipeline.BuildPlayer(new[]{SceneFile},folder+"/RUA.exe",
                 BuildTarget.StandaloneWindows64,BuildOptions.None);
             if(report.summary.result!=BuildResult.Succeeded) throw new Exception("Échec de compilation Windows");
             Debug.Log("RUA_BUILD_OK • "+report.summary.totalSize);

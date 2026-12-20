@@ -7,7 +7,8 @@ namespace Porto
     public sealed partial class Rua
     {
         bool GUIFocusReset;
-        float fov=72, sensitivity=2.15f, gain=.72f, width, height, unit, lastPay=-2;
+        float fov=72, sensitivity=2.15f, gain=.72f, width, height, unit;
+        PurchaseGuard purchases;
         int profile=1;
         bool markers=true;
         static readonly Color dark=C(0x102325), pane=C(0x142e31), sheet=C(0x203e40), yellow=C(0xffcd55),
@@ -128,6 +129,8 @@ namespace Porto
                 switch(page)
                 {
                     case Page.Worlds: WorldsPanel();break;
+                    case Page.ArchiveConfirm: ConfirmArchive();break;
+                    case Page.Archives: ArchivePanel();break;
                     case Page.Pause: PausePanel();break;
                     case Page.Options: OptionsPanel();break;
                     case Page.Guide: Guide();break;
@@ -201,41 +204,48 @@ namespace Porto
             if(joining||!Hit(r))return false;
             Sound(0);return true;
         }
-        void Panel(string eyebrow,string title,float w,float h)
+        void Panel(string eyebrow,string title,float w,float h,bool market=false)
         {
             float l=X-w/2, t=Y-h/2;
             Block(l+5,t+9,w,h,A(Color.black,.23f),21);
             Block(l,t,w,h,pane,20);
-            Block(l+34,t+29,19,4,yellow,2);
-            Text(eyebrow,l+62,t+14,w-162,32,14,yellow,1);
-            Text(title,l+32,t+39,w-110,57,35,milk,2);
+            if(market)MarketLogo(l+29,t+22,70);
+            else Block(l+34,t+29,19,4,yellow,2);
+            Text(eyebrow,l+(market?111:62),t+14,w-214,32,14,yellow,1);
+            Text(title,l+(market?110:32),t+39,w-191,57,35,milk,2);
             if(Button("×",l+w-73,t+27,41,41,false,25))Back();
         }
         void WorldsPanel()
         {
-            Panel("PARTIES  LOCALES","Mes mondes",820,682);
-            if(Button("Profil  P"+profile,X+124,Y-309,163,47,false,16)){profile=profile%4+1;RememberProfile();}
-            float x=X-374,y=Y-216;
+            Panel("PARTIES  LOCALES","Mes mondes",924,682);
+            if(Button("Archives",X-33,Y-309,165,47,false,16))OpenArchives();
+            if(Button("Profil  P"+profile,X+144,Y-309,163,47,false,16)){profile=profile%4+1;RememberProfile();}
+            float x=X-426,y=Y-216;
             for(int i=0;i<slots.Length;i++)
             {
                 var s=slots[i];
                 float a=y+i*73;
-                Block(x,a,748,65,dark,9);
+                Block(x,a,852,65,dark,9);
                 Mid("0"+(i+1),x+3,a,54,64,16,muted);
                 Text(s==null?(storage.Exists(i+1)?"Fichier à vérifier":"Emplacement libre"):s.title,x+64,a+2,373,32,19,s==null?muted:milk,1);
                 if(s==null)continue;
                 Text(recovered[i]?"Récupération disponible":"Jour "+s.day+"   /   "+s.Clock+"      "+s.org,x+64,a+31,390,27,15,recovered[i]?yellow:muted);
-                if(Button("Exporter",x+484,a+10,116,44,false,16))
+                if(Button("Archiver",x+483,a+10,119,44,false,16,!recovered[i]))
+                {
+                    archiveCandidate=s;archiveSlot=i+1;To(Page.ArchiveConfirm);
+                }
+                if(Button("Exporter",x+610,a+10,108,44,false,16))
                 {
                     try{storage.ExportSlot(i+1);Notice("Copie créée • Transfert.json");}
                     catch(Exception){Notice("Échec de l’export",true);}
                 }
-                if(Button("Jouer",x+611,a+10,125,44,true,16)) Begin(i+1);
+                if(Button("Jouer",x+727,a+10,113,44,true,16)) Begin(i+1);
             }
-            FieldLabel("NOM DU NOUVEAU MONDE",x,y+367);
-            titleDraft=Field(titleDraft,x,y+400,330,24);
-            if(Button("Créer",x+340,y+400,120,50,true,18,storage.FreeSlot()>0))Begin(0);
-            if(Button("Importer la copie",x+477,y+400,271,50,false,17,File.Exists(storage.Exchange)))
+            bool free=storage.FreeSlot()>0;
+            FieldLabel(free?"NOM DU NOUVEAU MONDE":"ARCHIVE UN MONDE POUR LIBÉRER UNE PLACE",x,y+367);
+            titleDraft=Field(titleDraft,x,y+400,406,24);
+            if(Button("Créer",x+417,y+400,148,50,true,18,free))Begin(0);
+            if(Button("Importer la copie",x+581,y+400,271,50,false,17,free&&File.Exists(storage.Exchange)))
             {
                 try
                 {
@@ -245,7 +255,7 @@ namespace Porto
             }
             if(Button("Dossier",x,y+477,118,43,false,16))
                 System.Diagnostics.Process.Start("explorer.exe","\""+Path.GetDirectoryName(storage.Exchange)+"\"");
-            Text("L’export remplace Transfert.json. L’import garde l’original.",x+138,y+478,601,42,16,muted);
+            Text("L’export remplace Transfert.json. L’import garde l’original.",x+138,y+478,709,42,16,muted);
         }
         void FieldLabel(string s,float x,float y)=>Text(s,x,y,550,30,14,muted,1);
         void PausePanel()
@@ -441,9 +451,14 @@ namespace Porto
             var purchase=world.items.FindLast(it=>it.kind==kind&&it.holder==identity);
             if(!ship && purchase!=null && purchase.slot>=0 && purchase.slot<9)selection=purchase.slot;
         }
+        void MarketLogo(float x,float y,float side)
+        {
+            if(Event.current.type==EventType.Repaint && Rooms.ShopIdentity.logo)
+                GUI.DrawTexture(R(x,y,side,side),Rooms.ShopIdentity.logo,ScaleMode.ScaleToFit,true,0,yellow,0,0);
+        }
         void Market()
         {
-            Panel("F-MARKET     /     MEUBLES & ESSENTIELS","Catalogue",840,681);
+            Panel("F-MARKET     /     MEUBLES & ESSENTIELS","Catalogue",840,681,true);
             float x=X-378,y=Y-225;
             Right(me.cash+" $",x+522,y-78,176,50,27,mint,2);
             for(int j=0;j<5;j++)
@@ -453,10 +468,12 @@ namespace Porto
                 Text(World.Names[j],x+90,a,265,68,21,milk,1);
                 Text(j==4?"2 cases":"1 case",x+335,a,117,68,16,muted);
                 Right(World.Cost[j]+" $",x+436,a,107,68,22,yellow);
-                if(Button("Acheter",x+569,a+11,173,48,true,17,me.cash>=World.Cost[j])&&Time.unscaledTime-lastPay>.4f)
+                int mode=delivering?1:0;
+                bool busy=purchases.Repeats(j,mode,Time.unscaledTime)||Buying(j,mode);
+                if(Button("Acheter",x+569,a+11,173,48,true,17,!busy&&me.cash>=World.Cost[j]))
                 {
-                    lastPay=Time.unscaledTime;
-                    if(Act("buy",j,delivering?1:0)&&!party.Visiting)
+                    purchases.Remember(j,mode,Time.unscaledTime);
+                    if(Act("buy",j,mode)&&!party.Visiting)
                     {
                         PurchaseFeedback(j,delivering);
                         if(!world.ShopOpen)To(Page.None);

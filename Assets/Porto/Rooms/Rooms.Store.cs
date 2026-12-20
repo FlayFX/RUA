@@ -43,7 +43,8 @@ namespace Porto
                 s.Box(i % 2 == 0 ? Oak : Ash, 6 + i * .176f, 1.739f, 13.731f, .156f, 3.298f, .122f, .012f);
             s.Box(Gold, 6, 2.242f, 13.628f, 4.047f, .939f, .171f, .068f);
             s.Box(Pine, 6, 2.242f, 13.538f, 3.956f, .85f, .092f, .043f);
-            Lettering(shop, "F-Market", 6, 2.242f, 13.477f, 3.612f, .712f, Pearl);
+            Lettering(shop, "F-Market", 6.422f, 2.242f, 13.477f, 2.819f, .712f, Pearl);
+            ShopIdentity.Stamp(shop,V(4.673f,2.242f,13.477f),.801f);
             s.Box(Pine, 6, .439f, 13.264f, 4.803f, .877f, .703f, .027f);
             s.Box(Ash, 6, .896f, 13.247f, 4.918f, .083f, .75f, .021f);
             Solid(architecture, V(6, .474f, 13.26f), V(4.92f, .94f, .75f));

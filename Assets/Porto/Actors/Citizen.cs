@@ -13,6 +13,7 @@ namespace Porto
 
         readonly Side left = new(), right = new();
         Transform hips, chest, head, eyes, gaze;
+        internal Transform Chest => chest;
         SkinnedMeshRenderer upper, lower;
         Material fabric;
         Texture2D palette;

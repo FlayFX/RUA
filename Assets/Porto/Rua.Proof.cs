@@ -111,7 +111,9 @@ namespace Porto
             yield return WalkTo(-.45f,-3.22f);
             yield return WalkTo(-.45f,3.1f);
             yield return WalkTo(6,3.1f);
+            destination=2;
             yield return WalkTo(6,9.51f);
+            Confirm(destination==0,"Guidage terminé dans le magasin");
             FindFocus();Use();
             Confirm(page==Page.Shop,"Catalogue disponible");
             yield return Tap(X+285,Y-190);
@@ -120,15 +122,24 @@ namespace Porto
             notice=0;
             yield return Shot("13-catalogue");
             world.minute=1320;
-            Confirm(Act("buy",1)&&!Act("buy",1),"Dernier achat avant sortie");
-            To(Page.None);
+            yield return Tap(X+285,Y-111);
+            Confirm(page==Page.None && world.items.Count==2 && me.cash==65 && !Act("buy",1),"Deuxième ligne et dernier achat avant sortie");
+            notice=0;
+            destination=1;
             yield return WalkTo(6,2.3f);
             yield return WalkTo(0,2.3f);
             yield return WalkTo(0,-2.3f);
             yield return WalkTo(-6,-2.3f);
             yield return WalkTo(-6,-8.5f);
             yield return WalkTo(-4.8f,-8.5f);
+            Confirm(destination==0,"Guidage terminé dans le logement");
             var rack=world.At(identity,0); var crate=world.At(identity,1);
+            Warp(V(-7.2f,.05f,-12),90);
+            yield return AimPlacement(0,V(-4,0,-12));
+            Confirm(!legal && ghost && world.Fits(0,ghost.transform.position,0,0)
+                && !Act("place",rack.id,point:ghost.transform.position) && rack.slot==0,"Cloison bloquante pour le joueur et l’hôte");
+            CancelPlace();notice=0;
+            Warp(V(-4.8f,.05f,-8.5f),135);
             yield return AimPlacement(0,V(-6,0,-8));
             Confirm(!legal&&rack.slot==0,"Cadre de pose et conservation en cas de refus");
             CancelPlace();
@@ -314,6 +325,24 @@ namespace Porto
             Debug.Log("RUA_NET_OK");
             Application.Quit();
         }
+        void CheckMarketAlpha()
+        {
+            var original=RenderTexture.active;
+            var t=new Texture2D(8,8,TextureFormat.RGBA32,false);
+            try
+            {
+                var sign=Rooms.ShopIdentity.logo;
+                RenderTexture.active=sign;
+                float Coverage(int x,int y)
+                {
+                    t.ReadPixels(new Rect(x,y,8,8),0,0,false);
+                    return t.GetPixel(4,4).a;
+                }
+                Confirm(Coverage(18,19)<.01f && Coverage(984,987)<.01f && Coverage(465,527)<.01f && Coverage(365,512)>.99f &&
+                    Coverage(736,773)>.99f && Coverage(736,251)<.01f, "F-Market • fond transparent, motif opaque et à l’endroit");
+            }
+            finally { RenderTexture.active=original;Destroy(t); }
+        }
         IEnumerator Proof()
         {
             Directory.CreateDirectory(proofDir);
@@ -322,12 +351,17 @@ namespace Porto
             if(Arg("-ruaBench")){yield return Bench();yield break;}
             if(Arg("-ruaHost")||Arg("-ruaClient")){ yield return CoopProof(); yield break; }
             yield return Shot("00-accueil");
+            CheckMarketAlpha();
             yield return InterfaceProof();
             clean=true;
             yield return Shot("01-cles");
             Act("open");
             Warp(V(-8,0,-4.9f),53);pitch=-4;
             yield return Shot("02-marche");
+            Warp(V(6,.01f,.36f),0);pitch=-8;
+            yield return Shot("43-facade");
+            Warp(V(11.81f,.01f,4.45f),-80);pitch=-22;
+            yield return Shot("44-potence");
             Warp(V(-8,0,-1.2f),-62);pitch=-6;
             yield return Shot("03-rue");
             Warp(V(-6,.02f,1.1f),0);pitch=-2;
@@ -404,6 +438,7 @@ namespace Porto
             To(Page.None);
             yield return RouteProof();
             yield return RefusalProof();
+            yield return ArchiveProof();
             Debug.Log("RUA_CAPTURE_OK");
             Application.Quit();
         }

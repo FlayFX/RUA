@@ -31,7 +31,6 @@ namespace Porto
                 shopLights[i].intensity = shopPower[i] * (closed ? .19f : 1);
         }
 
-        // Replacing the provisional shop name later is limited to two text panels.
         static void Lettering(Transform root, string text, float x, float y, float z, float w, float h, int color, float yaw = 0)
         {
             Transform t = Child(root, text, V(x, y, z), yaw);
@@ -188,7 +187,17 @@ namespace Porto
             s.Box(Pine, 0, 3.1f, -.392f, 4.266f, .88f, .519f, .066f);
             s.Box(Brass, 0, 3.1f, -.652f, 4.14f, .828f, .034f, .016f);
             s.Box(Pine, 0, 3.1f, -.675f, 4.068f, .76f, .036f, .016f);
-            Lettering(root, "F-Market", 0, 3.1f, -.704f, 3.865f, .698f, Pearl);
+            Lettering(root, "F-Market", .414f, 3.1f, -.704f, 2.923f, .686f, Pearl);
+            ShopIdentity.Stamp(root,V(-1.425f,3.1f,-.705f),.767f);
+
+            // Potence à deux faces, lisible dans les deux sens de la rue.
+            const float blade = 3.73f;
+            s.Box(Brass,blade,3.484f,-.78f,.078f,.06f,1.52f,.012f);
+            s.Rod(Brass,V(blade,3.104f,-.19f),V(blade,3.478f,-.76f),.022f);
+            s.Box(Brass,blade,3.057f,-1.087f,.124f,.837f,.837f,.048f);
+            s.Box(Pine,blade,3.057f,-1.087f,.145f,.772f,.772f,.041f);
+            for(int k=-1;k<=1;k+=2)
+                ShopIdentity.Stamp(root,V(blade+.079f*k,3.057f,-1.087f),.716f,-90*k);
 
             for (int side = -1; side <= 1; side += 2)
             {

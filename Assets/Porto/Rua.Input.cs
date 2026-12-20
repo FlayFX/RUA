@@ -80,9 +80,11 @@ namespace Porto
             turnForPlacement=yaw;
             bool far=Distance(player.position,point)>4.25f;
             bool blocked=OverlapsPlayer(point,yaw,i.kind);
-            legal=!far && Home(player.position) && !blocked && world.Fits(i.kind,point,yaw,shelf);
+            bool fits=!far && Home(player.position) && !blocked && world.Fits(i.kind,point,yaw,shelf);
+            legal=fits && CanSeePlacement(player.position,crouched,point,i.kind,shelf);
             placeTip=far?"Rapproche-toi du meuble":blocked?"Un joueur se trouve ici":
-                !legal?(shelf!=0?"Case occupée":"Vise un espace libre dans le cadre vert"):
+                !fits?(shelf!=0?"Case occupée":"Vise un espace libre dans le cadre vert"):
+                !legal?"La vue est bloquée • change d’angle":
                 shelf!=0?"Ranger sur l’étagère":"Placer ici";
             ghost.GetComponent<Renderer>().sharedMaterial=legal?validPreview:invalidPreview;
             if(respond && !automated && (Input.GetMouseButtonDown(0)||Key(KeyCode.F))) ConfirmPlacement();
@@ -131,6 +133,7 @@ namespace Porto
         }
         void Back()
         {
+            if(page==Page.Archives || page==Page.ArchiveConfirm){To(Page.Worlds);return;}
             if(page==Page.Disk){quitting=false;To(Page.Pause);return;}
             if(page==Page.Members){To(Page.Desk);return;}
             if(page==Page.Options){LoadUserSettings();To(back);return;}

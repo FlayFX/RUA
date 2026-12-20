@@ -58,6 +58,7 @@ namespace Porto
             Physics.SyncTransforms();
             vendor=Citizen.Create(map,1); vendor.transform.position=Rooms.Vendor;
             vendor.transform.rotation=Quaternion.Euler(0,180,0);
+            Rooms.ShopIdentity.Stamp(vendor.Chest,V(0,.252f,.154f),.134f,180,3.5f);
             for(int j=0;j<walkers.Length;j++) walkers[j]=Citizen.Create(map,2+j);
             closed=Access.MakeGate();
             validPreview=Tint(new Color(.12f,.95f,.62f,.64f));

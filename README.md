@@ -37,11 +37,13 @@ Chaque profil garde son inventaire et ses espèces dans ce monde. Un invité com
 
 ## Sauvegarde
 
-Les cinq emplacements et leurs copies de secours sont dans `%USERPROFILE%\AppData\LocalLow\Tiago\Rua - Atelier\Mondes`. Dans **Mes mondes**, choisis un profil local avant d’ouvrir une copie. Exporter remplace le fichier d’échange `Transfert.json`. Importer crée une copie dans un emplacement libre et conserve le propriétaire d’origine. Le bouton Dossier ouvre les données du jeu. Pour tester un changement d’hôte, crée une copie avec un deuxième membre déjà enregistré puis ouvre cette copie avec son profil.
+Les cinq emplacements actifs et leurs copies de secours sont dans `%USERPROFILE%\AppData\LocalLow\Tiago\Rua - Atelier\Mondes`. Dans **Mes mondes**, choisis un profil local avant d’ouvrir une copie. Exporter remplace le fichier d’échange `Transfert.json`. Importer crée une copie dans un emplacement libre et conserve le propriétaire d’origine. Le bouton Dossier ouvre les données du jeu. Pour tester un changement d’hôte, crée une copie avec un deuxième membre déjà enregistré puis ouvre cette copie avec son profil.
+
+Si les cinq emplacements sont pris, ouvre **Mes mondes → Archiver** et confirme le monde à mettre de côté. Dans **Archives → Restaurer**, tu peux en récupérer une copie sur une place libre. L’original reste conservé. Ferme d’abord toute autre partie sur ce monde. Si le menu indique une récupération, ouvre le monde et vérifie son contenu avant de l’archiver.
 
 ## Projet
 
-L’éditeur utilisé est Unity 6000.6.12f1, URP 17.6.0. Ouvrir cette racine et la scène `Assets/Scenes/Quai.unity`. Le quartier est généré à l’entrée en mode lecture. Scripts et géométrie sont originaux. Les réglages de rendu proviennent du modèle URP installé avec l’éditeur.
+L’éditeur utilisé est Unity 6000.6.12f1, URP 17.6.0. Ouvrir cette racine et la scène `Assets/Scenes/Quai.unity`. Le quartier est généré à l’entrée en mode lecture. Tiago a fourni le logo de F-Market. Le JPEG original est dans `Assets/Resources/FMarket.jpg`. Le jeu interprète le blanc comme transparent et applique une teinte or au motif. Scripts et géométrie sont originaux. Les réglages de rendu proviennent du modèle URP installé avec l’éditeur.
 
 - `Tools/Build.ps1 -Mode Windows` prépare les ressources, vérifie la simulation et compile le lecteur.
 - `Tools/Verify.ps1 Visual` contrôle le parcours et génère des images dans Logs/Captures.
