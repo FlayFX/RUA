@@ -25,7 +25,11 @@ namespace Porto
         int layer;
         bool dragging;
         Vector2 grab;
-        static Color Ink(int n) => n==5?dark:n==6?C(0xf48fc1):palette[n];
+        // Indices are part of the save format. The first five are also available for the base.
+        static readonly Color[] emblemInks={
+            C(0xf5c346),C(0x4ac48b),C(0xef736b),C(0x6fa8f7),C(0xf4f2e6),C(0x15161a),C(0xf18abf)
+        };
+        static Color Ink(int n) => emblemInks[n];
 
         void StartDesign()
         {
@@ -40,10 +44,10 @@ namespace Porto
             switch(shape)
             {
                 case 0: Dot(x,y,h,color);break;
-                case 1: Tilt(45,new Vector2(x,y),()=>Block(x-h*.72f,y-h*.72f,h*1.44f,h*1.44f,color,size*.055f));break;
+                case 1: Tilt(45,new Vector2(x,y),()=>Block(x-h*.72f,y-h*.72f,h*1.44f,h*1.44f,color,size*.09f));break;
                 case 2: Block(x-h,y-h,size,size,color,size*.14f);break;
                 case 3:
-                    for(int i=0;i<6;i++)Tilt(30*i,new Vector2(x,y),()=>Block(x-h,y-size*.108f,size,size*.216f,color,size*.04f));
+                    Block(x-h*.9f,y-h*.9f,size*.9f,size*.9f,color,size*.245f);
                     break;
                 case 4: Block(x-h,y-size*.13f,size,size*.26f,color,size*.125f);break;
                 case 5:
@@ -65,101 +69,125 @@ namespace Porto
         {
             for(int k=0;k<count;k++)
             {
-                float cx=x+19+k*49;
-                if(k==chosen)Dot(cx,y,21,milk);
-                Dot(cx,y,18,dark);Dot(cx,y,15,Ink(k));
-                if(k==5)Dot(cx,y,15,C(0x09171a));
-                if(Hit(R(cx-21,y-21,42,42)))chosen=k;
+                float left=x+k*38;
+                var rect=R(left,y,30,30);
+                Block(left,y,30,30,Ink(k),4);
+                Border(left,y,30,30,rect.Contains(Event.current.mousePosition)?milk:A(milk,.35f),4);
+                if(k==chosen)Border(left-4,y-4,38,38,milk,8,2);
+                if(Hit(rect)){chosen=k;Sound(0);}
             }
         }
-        void EditorPanel()
+
+        void EmblemPreview(float x,float y)
         {
-            Panel("ENTREPRISE   /   IDENTITÉ",creating?"Créer ton organisation":"Modifier l’identité",974,738);
-            float x=X-445, y=Y-261;
-            FieldLabel("NOM DE L’ORGANISATION",x,y-5);
-            orgDraft=Field(orgDraft,x,y+28,890,24);
-            float top=y+101;
-            Block(x,top,375,395,dark,15);
-            float cx=x+187,cy=top+180;
-            const float diameter=224;
+            const float diameter=128;
+            float cx=x+111,cy=y+111;
+            Block(x,y,222,222,A(milk,.05f),6);
+            Border(x,y,222,222,A(milk,.15f));
             if(layer>=0)
             {
-                Vector2 p=Event.current.mousePosition;
+                var e=Event.current;
+                Vector2 p=e.mousePosition;
                 var d=design[layer];
-                if(Event.current.type==EventType.MouseDown && R(x,top,375,345).Contains(p))
+                if(e.type==EventType.MouseDown && e.button==0 && R(x,y,222,222).Contains(p))
                 {
                     dragging=true;
                     grab=p-new Vector2(cx+d.x*diameter/100,cy+d.y*diameter/100);
-                    Event.current.Use();
+                    e.Use();
                 }
-                if(dragging && Event.current.type==EventType.MouseDrag)
+                if(dragging && e.type==EventType.MouseDrag)
                 {
                     d.x=Mathf.Clamp(Mathf.RoundToInt((p.x-grab.x-cx)*100/diameter),-35,35);
                     d.y=Mathf.Clamp(Mathf.RoundToInt((p.y-grab.y-cy)*100/diameter),-35,35);
-                    design[layer]=d;Event.current.Use();
+                    design[layer]=d;e.Use();
                 }
-                if(Event.current.rawType==EventType.MouseUp)dragging=false;
+                if(e.rawType==EventType.MouseUp)dragging=false;
             }
             Brand(cx,cy,diameter,badge,tone,design);
-            Mid(layer<0?"Aperçu de l’emblème":"Glisse la forme pour la déplacer",x,top+337,375,44,16,muted);
-            float a=x+406;
-            FieldLabel("CALQUES   /   "+design.Count+" SUR 8",a,top-2);
-            if(Button("Fond",a,top+31,73,40,layer<0,15)) layer=-1;
-            for(int i=0;i<design.Count;i++)if(Button((i+1).ToString(),a+80+i*43,top+31,38,40,layer==i,16))layer=i;
-            if(Button("+",a+431,top+31,52,40,true,23,design.Count<8))
+            Text(layer<0?"Aperçu de l’emblème":"Glisse la forme pour la déplacer.",x,y+228,222,18,12,muted);
+        }
+
+        void LayerSettings(float x,Decal d)
+        {
+            Text("Taille",x,386,70,20,13,milk);
+            d.scale=Mathf.RoundToInt(Slider(x+70,386,205,d.scale,8,60));
+            if(Button("−15°",x+286,382,44,30,false,12))d.rotation=(d.rotation+345)%360;
+            if(Button("+15°",x+336,382,44,30,false,12))d.rotation=(d.rotation+15)%360;
+            Text("Opacité",x,417,70,20,13,milk);
+            d.fade=100-Mathf.RoundToInt(Slider(x+70,417,205,100-d.fade,10,100));
+            Right((100-d.fade)+" %",x+282,417,98,20,13,milk);
+
+            if(Button("Reculer",x,450,90,34,false,13,layer>0))
+            {
+                design[layer]=design[layer-1];layer--;
+            }
+            if(Button("Avancer",x+96,450,90,34,false,13,layer<design.Count-1))
+            {
+                design[layer]=design[layer+1];layer++;
+            }
+            if(Button("Centrer",x+193,450,90,34,false,13))d.x=d.y=0;
+            if(DangerButton("Supprimer",x+290,450,90,34))
+            {
+                design.RemoveAt(layer);
+                layer=Math.Min(layer,design.Count-1);
+            }
+            else design[layer]=d;
+        }
+
+        void EditorPanel()
+        {
+            Block(24,24,660,538,pane,6);
+            Kicker("ENTREPRISE · IDENTITÉ",44,44,568,muted);
+            Text(creating?"Créer ton organisation":"Modifier l’identité",44,60,568,26,20,milk,2);
+            if(CloseButton(632,44)){Back();return;}
+            Kicker("NOM DE L’ORGANISATION",44,103,620,muted);
+            orgDraft=Field(orgDraft,44,122,620,24);
+            bool named=!string.IsNullOrWhiteSpace(orgDraft);
+            if(!named)Right("Un nom est requis",364,101,300,18,13,coral);
+            EmblemPreview(44,181);
+
+            const float a=284;
+            Kicker("CALQUES · "+design.Count+" SUR 8",a,180,380,muted);
+            if(Button("Fond",a,200,57,32,layer<0,13))layer=-1;
+            // Leave room for the disabled '+' when all eight layers are present.
+            float step=design.Count==8?35:38;
+            for(int i=0;i<design.Count;i++)
+                if(Button((i+1).ToString(),a+63+i*step,200,32,32,layer==i,13))layer=i;
+            if(Button("+",a+348,200,32,32,false,20,design.Count<8))
             {
                 design.Add(new Decal{shape=1,tint=5,scale=44}); layer=design.Count-1;Sound(3);
             }
             bool baseLayer=layer<0;
             var activeLayer=baseLayer?default:design[layer];
-            FieldLabel(baseLayer?"FORME DU FOND":"FORME DU CALQUE",a,top+84);
+            Kicker(baseLayer?"FORME DU FOND":"FORME DU CALQUE",a,245,380,muted);
             for(int i=0;i<(baseLayer?4:6);i++)
             {
-                float x1=a+i*81;
+                float x1=a+i*46;
                 bool selected=i==(baseLayer?badge:activeLayer.shape);
-                if(Button("",x1,top+117,73,54,selected))
+                if(Button("",x1,265,40,40,selected))
                 {
                     if(baseLayer)badge=i;else activeLayer.shape=i;
                 }
-                SimpleShape(x1+36,top+144,32,i,selected?dark:milk);
+                SimpleShape(x1+20,285,16,i,selected?dark:milk);
             }
-            FieldLabel("COULEUR",a,top+180);
-            if(baseLayer)Swatches(a,top+234,ref tone,5);else Swatches(a,top+234,ref activeLayer.tint,7);
+            Kicker("COULEUR",a,318,380,muted);
             if(baseLayer)
             {
-                Text("Ajoute un calque avec + pour dessiner ton emblème.",a,top+282,490,42,17,milk,1);
-                Text("Tu peux aussi garder le motif du quartier.",a,top+322,490,36,17,muted);
+                Swatches(a,338,ref tone,5);
+                if(design.Count==0)
+                {
+                    Text("Ajoute un calque avec + pour dessiner ton emblème.",a,386,380,20,13,milk,1);
+                    Text("Tu peux aussi garder le motif du quartier.",a,412,380,20,13,muted);
+                }
+                else Text("Sélectionne un calque pour le modifier.",a,386,380,20,13,muted);
             }
             else
             {
-                Text("Taille",a,top+266,75,36,16,milk,1);
-                activeLayer.scale=Mathf.RoundToInt(GUI.HorizontalSlider(R(a+85,top+279,163,23),activeLayer.scale,8,60));
-                if(Button("− 15°",a+276,top+263,98,40,false,16))activeLayer.rotation=(activeLayer.rotation+345)%360;
-                if(Button("+ 15°",a+384,top+263,98,40,false,16))activeLayer.rotation=(activeLayer.rotation+15)%360;
-                Text("Opacité",a,top+309,100,32,16,milk,1);
-                activeLayer.fade=100-Mathf.RoundToInt(GUI.HorizontalSlider(R(a+86,top+321,289,24),100-activeLayer.fade,10,100));
-                Right((100-activeLayer.fade)+" %",a+375,top+309,102,32,16,yellow);
-                design[layer]=activeLayer;
-                if(Button("Reculer",a,top+352,109,43,false,15,layer>0))
-                {
-                    design[layer]=design[layer-1];design[--layer]=activeLayer;
-                }
-                if(Button("Avancer",a+117,top+352,109,43,false,15,layer<design.Count-1))
-                {
-                    design[layer]=design[layer+1];design[++layer]=activeLayer;
-                }
-                if(Button("Centrer",a+234,top+352,109,43,false,15))
-                {
-                    activeLayer.x=activeLayer.y=0;design[layer]=activeLayer;
-                }
-                if(Button("Supprimer",a+351,top+352,131,43,false,15))
-                {
-                    design.RemoveAt(layer);
-                    layer=Math.Min(layer,design.Count-1);
-                }
+                Swatches(a,338,ref activeLayer.tint,7);
+                LayerSettings(a,activeLayer);
             }
-            if(Button("Annuler",x,y+529,208,56))Back();
-            if(Button("Confirmer",x+230,y+529,660,56,true,19,!string.IsNullOrWhiteSpace(orgDraft)&&!Waiting("org")))
+            if(EscButton("Annuler",44,502,144))Back();
+            if(Button("Confirmer",196,502,468,40,true,14,named&&!Waiting("org")))
                 if(Act("org",badge,tone,creating?0:1,orgDraft,decals:design)&&!party.Visiting)To(Page.Desk);
         }
     }

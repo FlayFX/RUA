@@ -75,6 +75,43 @@ namespace Porto
             yield return null;
             Physics.SyncTransforms();Preview(false);
         }
+        IEnumerator ShelfProof(Furnishing rack,Furnishing box)
+        {
+            Warp(V(-3,.02f,-7.62f),180);pitch=14;
+            selection=0;notice=0;
+            yield return null;FindFocus();
+            Confirm(focus=="rack","Interaction sur étagère chargée");
+            yield return Shot("48-interaction");
+            Use();yield return null;
+            Confirm(page==Page.Rack,"Accès au contenu");
+            yield return Shot("49-etagere");
+            yield return Tap(width-127,263);
+            Confirm(box.slot>=0 && box.support==0,"Retrait depuis l’étagère");
+            yield return Tap(width-127,263);
+            Confirm(box.slot==-1 && box.support==rack.id,"Rangement depuis le sac");
+            int previous=rack.change;
+            yield return Tap(width-127,263,()=>Confirm(Act("take",box.id),"Retrait concurrent simulé"));
+            Confirm(box.slot>=0,"Pas de dépôt involontaire au relâchement");
+            yield return Tap(width-127,263);
+            Confirm(box.support==rack.id && rack.change!=previous,"Caisse revenue à sa place");
+            Confirm(!Act("relocate",rack.id,0,previous,point:rack.pos,angle:90),"Refus du déplacement périmé");notice=0;
+            Vector3 before=rack.pos,stored=box.pos;
+            yield return Tap(width-127,420);
+            Confirm(InWorld && movingRack && ghost,"Déplacement du meuble chargé");
+            CancelPlace();
+            Confirm(rack.pos==before && box.pos==stored && !ghost && decor[rack.id].GetComponent<Renderer>().enabled,"Annulation sans déplacement");
+            StartPlace(rack);turn=90;pitch=34;
+            world.revision++; // Une action indépendante ne modifie pas les attaches.
+            yield return null;Preview(false);
+            Confirm(legal&&movingRack,"Position libre à 90 degrés");
+            yield return Shot("50-deplacement");
+            ConfirmPlacement();
+            Confirm(!ghost&&rack.yaw==90 && box.yaw==90 && box.support==rack.id && world.Valid(),"Rotation de l’ensemble");
+            yield return null;
+            Confirm(Act("relocate",rack.id,0,rack.change,point:before,angle:0) && Distance(stored,box.pos)<.001f,"Retour à l’emplacement initial");
+            yield return null;
+            Debug.Log("RUA_RACK_OK");
+        }
         IEnumerator RouteProof()
         {
             QuitWorld();Confirm(!Running,"Sortie protégée avant trajet");Begin(0);
@@ -89,11 +126,11 @@ namespace Porto
             Confirm(page==Page.Org,"Saisie de l’organisation");
             notice=0;
             yield return Shot("14-creation");
-            design.Add(new Decal{tint=5,shape=0,scale=57});
-            design.Add(new Decal{tint=0,shape=4,scale=42,rotation=315});
-            badge=1;layer=1;orgDraft="La jetée";
+            design.Add(new Decal{tint=5,shape=0,scale=48});
+            design.Add(new Decal{tint=0,shape=4,scale=47,rotation=315});
+            badge=1;layer=1;orgDraft="La Jetée";
             yield return Shot("21-embleme");
-            yield return Tap(X+185,Y+295);
+            yield return Tap(430,522);
             Confirm(page==Page.Desk&&world.decals.Count==2,"Création au bouton Confirmer");
             design.Clear();
             yield return Shot("15-affaires");
@@ -104,7 +141,7 @@ namespace Porto
             Confirm(Act("sit")&&!Self.seated,"Sortie du siège");
             clean=false;
             yield return WalkTo(-7.09f,-8.45f);
-            Confirm(world.org=="La jetée" && Apply(me,new Request{verb="org",text="Autre",a=0,b=0,c=0})!=null,"Création unique");
+            Confirm(world.org=="La Jetée" && Apply(me,new Request{verb="org",text="Autre",a=0,b=0,c=0})!=null,"Création unique");
             To(Page.None);
             yield return WalkTo(-6,-8.45f);
             yield return WalkTo(-6,-3.22f);
@@ -116,13 +153,13 @@ namespace Porto
             Confirm(destination==0,"Guidage terminé dans le magasin");
             FindFocus();Use();
             Confirm(page==Page.Shop,"Catalogue disponible");
-            yield return Tap(X+285,Y-190);
-            yield return Tap(X+285,Y-190);
+            yield return Tap(X+232,Y-144);
+            yield return Tap(X+232,Y-144);
             Confirm(world.items.Count==1&&me.cash==70,"Double clic à la caisse");
             notice=0;
             yield return Shot("13-catalogue");
             world.minute=1320;
-            yield return Tap(X+285,Y-111);
+            yield return Tap(X+232,Y-82);
             Confirm(page==Page.None && world.items.Count==2 && me.cash==65 && !Act("buy",1),"Deuxième ligne et dernier achat avant sortie");
             notice=0;
             destination=1;
@@ -157,13 +194,14 @@ namespace Porto
             Physics.SyncTransforms();
             cam.transform.LookAt(crate.pos+.17f*Vector3.up);
             Confirm(HitItem(out _)==crate.id,"Caisse récupérable à travers les montants");
+            yield return ShelfProof(rack,crate);
             yield return WalkTo(-6,-8.5f);
             yield return WalkTo(-7.25f,-8.5f);
             FindFocus();Use();
             Confirm(page==Page.Desk,"Retour à la table");
-            yield return Tap(X,Y-48);
+            yield return Tap(width-254,207);
             Confirm(world.table==25,"Dépôt de 25");
-            yield return Tap(X,Y+114);
+            yield return Tap(width-150,351);
             Confirm(page==Page.Members,"Accès application Orga");
             yield return Shot("30-orga");
             Back();Back();
@@ -173,7 +211,7 @@ namespace Porto
             Confirm(Save(false),"Enregistrement");
             int id=slot;
             QuitWorld(); Begin(id);
-            Confirm(world.decals.Count==2&&me.cash==40&&world.table==25&&world.items.Count==2&&world.org=="La jetée"&&world.unlocked&&world.slept,"Reprise du parcours");
+            Confirm(world.decals.Count==2&&me.cash==40&&world.table==25&&world.items.Count==2&&world.org=="La Jetée"&&world.unlocked&&world.slept,"Reprise du parcours");
             Confirm(Save(false),"Second enregistrement");
             QuitWorld();
             yield return Tap(226,Y);
@@ -391,7 +429,7 @@ namespace Porto
             for(int i=0;i<6;i++)fitting=Wardrobe.Cycle(fitting,i,i+2);
             fittingYaw=20;
             yield return Shot("29-tenue");
-            yield return Tap(X+456,Y+278);
+            yield return Tap(width-186,468);
             Confirm(page==Page.None&&me.look==fitting,"Tenue choisie");
             int chosen=fitting,roomSlot=slot;
             To(Page.None);QuitWorld();Begin(roomSlot);
@@ -418,16 +456,16 @@ namespace Porto
             yield return Shot("12-inventaire");
             To(Page.None);
             To(Page.Phone);yield return Shot("18-telephone");
-            yield return Tap(X-89,Y+291);
+            yield return Tap(X-66,Y+295);
             Confirm(app==1,"Quêtes du mobile");
             yield return Shot("36-quetes");
-            yield return Tap(X,Y+291);
+            yield return Tap(X,Y+295);
             Confirm(app==2,"Messages du mobile");
             yield return Shot("37-messages");
-            yield return Tap(X+94,Y+291);
+            yield return Tap(X+66,Y+295);
             Confirm(app==3,"Contacts du mobile");
             yield return Shot("38-contacts");
-            yield return Tap(X+184,Y+291);
+            yield return Tap(X+131,Y+295);
             Confirm(app==4,"Catalogue sur le mobile");
             yield return Shot("39-produits");
             yield return Tap(X,Y+208);

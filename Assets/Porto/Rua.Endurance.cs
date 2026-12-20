@@ -56,6 +56,38 @@ namespace Porto
             int i=Array.IndexOf(args,"-days");
             return i>=0 && i<args.Length-1 && int.TryParse(args[i+1],out int n)?Mathf.Clamp(n,1,6):1;
         }
+        // L’invité déplace l’étagère chargée puis l’hôte retire et rétablit son accès.
+        IEnumerator ShareRack(bool host,int players)
+        {
+            var initial=V(-3,0,-10);
+            var moved=V(-3.25f,0,-10.5f);
+            var desk=V(-7.25f,.05f,-8.42f);
+            if(host)
+            {
+                yield return WaitUntilProof(()=>world.items[0].yaw==90,"Rotation de l’invité reçue");
+                Confirm(world.items[1].support==1 && world.items[1].yaw==90 && world.Valid(),"Contenu partagé");
+                Confirm(Act("rights",Member.Furniture,text:"local-2"),"Aménagement désactivé");
+                yield return WaitUntilProof(()=>Distance(world.Person("local-2").pos,desk)<.2f,"Retour de l’invité à la table");
+                Confirm(world.items[0].yaw==90 && Act("rights",Member.Furniture,text:"local-2"),"Seconde rotation refusée");
+                Warp(V(-4.75f,.02f,-8.4f),128);
+                Confirm(Act("relocate",1,0,world.items[0].change,point:initial,angle:0),"Retour de l’étagère par l’hôte");
+                Warp(desk,270);
+            }
+            else
+            {
+                yield return WaitUntilProof(()=>Running&&world.items.Count==2&&active.Count==players,"Étagère accessible à l’invité");
+                Warp(V(-3,.02f,-7.52f),180);
+                Confirm(Act("relocate",1,0,world.items[0].change,point:moved,angle:90),"Déplacement par invité");
+                yield return WaitUntilProof(()=>!Waiting("relocate")&&!me.Allows(Member.Furniture),"Restriction reçue");
+                Confirm(world.items[1].yaw==90&&Act("relocate",1,0,world.items[0].change,point:initial,angle:0),"Tentative sans droit");
+                yield return WaitUntilProof(()=>!Waiting("relocate"),"Réponse de l’hôte");
+                Confirm(world.items[0].yaw==90&&toastError,"Déplacement non autorisé bloqué");
+                Warp(desk,270);
+                yield return WaitUntilProof(()=>world.items[0].yaw==0&&me.Allows(Member.Furniture),"Retour et droit rétabli");
+            }
+            Debug.Log("RUA_SHARED_RACK_OK");
+        }
+
         // Long-running soak with actual network traffic, a fresh folder and no access to player saves.
         IEnumerator Endurance()
         {
@@ -78,12 +110,14 @@ namespace Porto
                 if(players>1)LaunchHost();
                 Debug.Log("RUA_NET_READY");
                 yield return WaitUntilProof(()=>active.Count==players,"Session complète");
+                if(players>1)yield return ShareRack(true,players);
                 world.minute=420;world.day=1;
                 Confirm(Act("cash",25),"Frontière de départ");
             }
             else
             {
                 guestIndex=seat; Connect();
+                if(seat==2)yield return ShareRack(false,players);
                 yield return WaitUntilProof(()=>Running&&world.deposited&&active.Count==players,"Session au complet");
             }
             double start=Time.realtimeSinceStartupAsDouble;

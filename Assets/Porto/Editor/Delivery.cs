@@ -73,6 +73,7 @@ namespace Porto
             var report=BuildPipeline.BuildPlayer(new[]{SceneFile},folder+"/RUA.exe",
                 BuildTarget.StandaloneWindows64,BuildOptions.None);
             if(report.summary.result!=BuildResult.Succeeded) throw new Exception("Échec de compilation Windows");
+            File.Copy("Docs/Inter-LICENSE.txt",Path.Combine(folder,"Inter-LICENSE.txt"),true);
             Debug.Log("RUA_BUILD_OK • "+report.summary.totalSize);
         }
     }

@@ -7,7 +7,7 @@ namespace Porto
 {
     public sealed partial class Rua : MonoBehaviour
     {
-        enum Page { Home, Worlds, Pause, Options, Inventory, Shop, Desk, Org, Phone, Invite, Sleep, None, Guide, Style, Members, Disk, ArchiveConfirm, Archives }
+        enum Page { Home, Worlds, Pause, Options, Inventory, Shop, Desk, Org, Phone, Invite, Sleep, None, Guide, Style, Members, Disk, ArchiveConfirm, Archives, Rack }
         Page page=Page.Home, back=Page.Home;
         World world;
         Member me;
@@ -16,7 +16,7 @@ namespace Porto
         int slot, selection, moving=-1, screenView, edition, guestIndex=2, badge, tone;
         readonly Dictionary<int,Request> pending=new Dictionary<int,Request>();
         readonly Queue<Snapshot> confirmed=new Queue<Snapshot>();
-        bool joining, delivering, automated, unwritten, abandon, quitting;
+        bool toastError, joining, delivering, automated, unwritten, abandon, quitting;
         Storage storage;
         FileStream lease;
         LocalParty party=new LocalParty();
@@ -77,7 +77,7 @@ namespace Porto
         void Notice(string text,bool error=false)
         {
             if(string.IsNullOrEmpty(text)) return;
-            toast=text; notice=Time.unscaledTime+3.3f; Sound(error ? 1 : 0);
+            toast=text;toastError=error; notice=Time.unscaledTime+3.3f; Sound(error ? 1 : 0);
         }
         void To(Page p)
         {
@@ -184,7 +184,7 @@ namespace Porto
         void OnDestroy()
         {
             Application.wantsToQuit-=CanClose;
-            party.Dispose();lease?.Dispose(); if(podiumMaterial)Destroy(podiumMaterial);
+            party.Dispose();lease?.Dispose();
             ReleaseGuide();
             sound?.Dispose();
             if(display){QualitySettings.renderPipeline=originalPipeline;Destroy(display);}
@@ -270,6 +270,7 @@ namespace Porto
                         else Act("leave");
                         break;
                     case "org": if(page==Page.Org)To(Page.Desk);break;
+                    case "relocate":
                     case "place": if(placing==accepted.a)CancelPlace();break;
                     case "look":
                         if(page==Page.Style){To(Page.None); Notice("Tenue enregistrée");}
@@ -324,7 +325,7 @@ namespace Porto
             if(party.Visiting && verb!="walk")
             {
                 if(verb=="buy" && Buying(a,b))return false;
-                if((verb=="shop" || verb=="org" || verb=="place" || verb=="sit" || verb=="look") && Waiting(verb))return false;
+                if((verb=="shop" || verb=="org" || verb=="place" || verb=="relocate" || verb=="sit" || verb=="look") && Waiting(verb))return false;
                 // Même flux TCP. La position de l'action doit arriver avant l'action elle-même.
                 if(Running && !Self.seated && !Self.asleep && !Act("walk",point:player.position,angle:player.eulerAngles.y)) return false;
             }
@@ -396,12 +397,20 @@ namespace Porto
                     if(error==null&&!world.ShopOpen) shopping.Remove(m.id);
                     break;
                 case "move": error=world.Move(m,item,r.b);break;
+                case "relocate":
+                    if(item==null || item.kind!=0 || !Home(m.pos) || Distance(m.pos,item.pos)>4.25f ||
+                        Distance(m.pos,r.point)>4.25f || OverlapsPlayer(r.point,r.angle,0))return denied;
+                    if(r.c!=item.change)return "L’étagère a changé, réessaie";
+                    if(!CanSeePlacement(m.pos,status.crouched,item.pos,0,0,item.id) ||
+                       !CanSeePlacement(m.pos,status.crouched,r.point,0,0,item.id))return "La vue est bloquée";
+                    error=world.MoveRack(m,item,r.point,r.angle);break;
                 case "place":
                     if(item==null||!Home(m.pos)||Distance(m.pos,r.point)>4.25f||OverlapsPlayer(r.point,r.angle,item.kind))return denied;
                     if(!CanSeePlacement(m.pos,status.crouched,r.point,item.kind,r.b))return "La vue est bloquée";
                     error=world.Place(m,item,r.point,r.angle,r.b);break;
                 case "take":
-                    if(item==null||!Home(m.pos)||Distance(m.pos,item.slot==-2?ParcelPoint:item.pos)>3.2f) return denied;
+                    if(item==null||!Home(m.pos)||Distance(m.pos,InteractionPoint(item))>3.2f) return denied;
+                    if(item.support!=0 && !CanSeePlacement(m.pos,status.crouched,InteractionPoint(item),0,0,item.support))return denied;
                     error=world.Take(m,item);break;
                 case "bed":
                     if(r.a==0){status.asleep=false;return null;}
@@ -454,6 +463,7 @@ namespace Porto
             }
             if(Running && ((destination==1 && Home(player.position)) || (destination==2 && Shop(player.position))))
                 destination=0;
+            if(Running && page==Page.Rack && !CanBrowseRack())To(Page.None);
             if(!automated) Controls(dt);
             View(dt);
         }

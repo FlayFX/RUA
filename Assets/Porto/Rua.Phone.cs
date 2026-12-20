@@ -1,4 +1,3 @@
-using System;
 using UnityEngine;
 
 namespace Porto
@@ -8,188 +7,188 @@ namespace Porto
         int app, destination;
         static readonly string[] apps={"Plan","Quêtes","Messages","Contacts","Catalogue"};
         static readonly Vector3 marketDoor=V(6,0,6);
+        static readonly Color phoneRow=C(0x1d2022);
 
         void Phone()
         {
-            float x=X-253, y=Y-382;
-            Block(x+5,y+9,506,764,A(Color.black,.36f),46);
-            Block(x,y,506,764,C(0x07171a),46);
-            Block(x+8,y+8,490,748,pane,40);
-            Text(world.Clock,x+39,y+11,100,47,17,milk,2);
-            Block(x+201,y+20,104,23,C(0x08171a),13);
-            for(int i=0;i<4;i++) Block(x+394+6*i,y+40-4*i,4,5+4*i,milk,1);
-            Block(x+432,y+29,32,15,milk,4);Block(x+434,y+31,28,11,dark,3);
-            Block(x+436,y+33,22,7,mint,2);
-            Text(app==0?"Cais do Sol":apps[app],x+33,y+63,377,61,34,milk,2);
-            if(Button("×",x+423,y+65,48,46,false,24))Back();
+            float x=X-165,y=Y-320;
+            Block(x,y,330,640,dark,28);
+            Border(x,y,330,640,edge,28);
+            Text(world.Clock,x+19,y+20,175,16,12,muted,1);
+            Text(app==0?"Cais do Sol":apps[app],x+19,y+38,250,28,20,milk,2);
+            if(CloseButton(x+279,y+21)){Back();return;}
+
+            // Les onglets gardent leur ordre de focus quel que soit le nombre de boutons de l'écran.
+            Block(x+1,y+590,328,1,A(milk,.14f));
+            float tabWidth=328f/apps.Length;
+            for(int i=0;i<apps.Length;i++)
+            {
+                float tab=x+1+i*tabWidth;
+                Rect area=R(tab,y+591,tabWidth,48);
+                if(Hit(area)){app=i;Sound(0);}
+                if(area.Contains(Event.current.mousePosition))
+                    Block(tab+4,y+600,tabWidth-8,30,sheet,6);
+                if(i==app)Block(tab,y+591,tabWidth,2,milk);
+                Mid(apps[i],tab,y+591,tabWidth,48,10,i==app?milk:muted,i==app?2:0);
+            }
+
+            float left=x+19,top=y+78;
             switch(app)
             {
-                case 0: MapApp(x+27,y+143);break;
-                case 1: Milestones(x+27,y+143);break;
-                case 2: Inbox(x+27,y+143);break;
-                case 3: Addresses(x+27,y+143);break;
-                case 4: Offers(x+27,y+143);break;
-            }
-            Block(x+12,y+635,482,2,sheet);
-            for(int i=0;i<5;i++)
-            {
-                float left=x+24+i*92;
-                if(Hit(R(left,y+643,91,82))){app=i;Sound(0);}
-                Color c=i==app?yellow:muted;
-                if(i==app)Block(left+6,y+646,79,74,dark,14);
-                AppIcon(i,left+45,y+673,c);
-                Mid(apps[i],left,y+691,91,27,14,c);
-            }
-            Block(x+186,y+737,134,4,milk,2);
-        }
-        static void AppIcon(int type,float x,float y,Color c)
-        {
-            switch(type)
-            {
-                case 0:
-                    Tilt(45,new Vector2(x,y+4),()=>Block(x-7,y-3,14,14,c,2));Dot(x,y-3,10,c);Dot(x,y-3,4,dark);break;
-                case 1:
-                    for(int i=-1;i<=1;i++){Dot(x-10,y+i*8,2.5f,c);Block(x-4,y+i*8-1.5f,16,3,c,2);}break;
-                case 2:
-                    Block(x-13,y-10,26,18,c,6);Block(x-9,y+5,6,7,c,2);
-                    for(int i=-1;i<=1;i++)Dot(x+i*6,y-1,1.6f,dark);break;
-                case 3:
-                    Dot(x,y-6,6,c);Block(x-11,y+2,22,9,c,6);break;
-                case 4:
-                    Dot(x,y-6,7,c);Dot(x,y-6,4,dark);Block(x-11,y-5,22,16,c,3);
-                    Block(x-5,y,10,3,dark,1);break;
+                case 0: MapApp(left,top);break;
+                case 1: Milestones(left,top);break;
+                case 2: Inbox(left,top);break;
+                case 3: Addresses(left,top);break;
+                case 4: Offers(left,top);break;
             }
         }
-        void Pin(float x,float y,string title,Color color)
-        {
-            Block(x-70,y-20,140,40,color,10);
-            Mid(title,x-69,y-21,138,40,16,dark);
-        }
+
         void MapApp(float x,float y)
         {
-            Block(x,y,452,236,C(0x0a4950),18);
-            float cx=x+226,cy=y+116;
-            Block(x+21,y+11,410,214,C(0x4b776b),15);
-            Block(x+21,cy-43,410,86,C(0x96b3a6));
-            Block(x+21,cy-28,410,56,C(0x325356));
-            for(int i=0;i<16;i++)Block(x+30+i*25,cy-1,13,2,muted);
-            for(int i=-2;i<=2;i++)Block(cx-9,cy+i*10-4,18,6,milk);
-            for(int i=0;i<6;i++)
+            Block(x,y,292,190,C(0x1f2226),6);
+            Color road=A(milk,.22f);
+            Block(x,y+64,292,2,road);
+            Block(x,y+124,292,2,road);
+            for(int i=0;i<292;i+=6)Block(x+i,y+94,4,2,road);
+
+            // La chaussée occupe 60 px. Les points à l'intérieur des bâtiments restent hors des étiquettes.
+            Vector2 Map(Vector3 p)
             {
-                Block(x+36+i*65,y+25,56,42,C(0x395d5b),6);
-                Block(x+36+i*65,y+166,56,42,C(0x395d5b),6);
+                float z=Mathf.Abs(p.z);
+                float offset=Mathf.Min(z,3.6f)*30/3.6f+Mathf.Max(z-3.6f,0)*1.4f;
+                return new Vector2(x+146+p.x*3.5f,y+95-Mathf.Sign(p.z)*offset);
             }
-            Pin(cx+30,y+44,"F-Market",mint);
-            Pin(cx-30,y+190,"Appartement 12",yellow);
-            Vector2 Map(Vector3 p) => new Vector2(cx+Mathf.Clamp(p.x,-39,39)*5.08f,cy-p.z*6.15f);
-            if(destination!=0)
+            Vector2 here=Map(player.position);
+            for(int n=1;n<=2;n++)
             {
-                var start=Map(player.position);
-                var via=Map(V(0,0,0));
-                var end=Map(destination==1?DoorPoint:marketDoor);
-                void Path(Vector2 p,Vector2 q)
+                bool home=n==1,selected=destination==n;
+                string label=home?"Appartement 12":"F-Market";
+                Vector3 door=home?DoorPoint:marketDoor;
+                float pin=Map(door).x,tagTop=y+(home?146:20),tagWidth=home?101:65;
+                if(selected)
                 {
-                    Vector2 delta=q-p;
-                    for(float j=0;j<delta.magnitude;j+=8)
-                    {
-                        var pt=p+delta.normalized*j;
-                        Dot(pt.x,pt.y,2.3f,milk);
-                    }
+                    float end=home?tagTop-2:tagTop+24;
+                    Block(Mathf.Min(here.x,pin)-1.5f,here.y-1.5f,Mathf.Abs(here.x-pin)+3,3,mint);
+                    Block(pin-1.5f,Mathf.Min(here.y,end),3,Mathf.Abs(here.y-end),mint);
                 }
-                if(Mathf.Sign(player.position.z)==(destination==1?-1:1))Path(start,end);
-                else {Path(start,via);Path(via,end);}
+                Block(pin-tagWidth/2,tagTop,tagWidth,22,selected?mint:A(milk,.15f),4);
+                Mid(label,pin-tagWidth/2,tagTop,tagWidth,22,11,selected?dark:milk);
+
+                float top=y+231+(n-1)*50;
+                int meters=Mathf.CeilToInt(Distance(player.position,door));
+                Rect row=R(x,top,211,44);
+                Block(x,top,292,44,phoneRow,6);
+                if(row.Contains(Event.current.mousePosition))Block(x,top,211,44,sheet,6);
+                Text(label,x+12,top,118,44,14,milk,1);
+                Text(meters+" m",x+(home?129:85),top,80,44,14,selected?mint:muted);
+                if(Hit(row)){destination=n;Sound(0);}
+                float w=selected?71:68;
+                if(Button(selected?"Arrêter":"Guider",x+284-w,top+6,w,32,selected,13))
+                    destination=selected?0:n;
             }
             foreach(var member in active)
             {
                 if(member.id==identity)continue;
-                var pin=Map(world.Person(member.id).pos);
-                Dot(pin.x,pin.y,6,dark);Dot(pin.x,pin.y,4,coral);
+                Vector2 friend=Map(world.Person(member.id).pos);
+                Dot(friend.x,friend.y,6,dark);
+                Dot(friend.x,friend.y,4,coral);
             }
-            var dot=Map(player.position);
-            Tilt(player.eulerAngles.y,dot,()=>Block(dot.x-2.5f,dot.y-18,5,16,milk,2));
-            Dot(dot.x,dot.y,10,milk);Dot(dot.x,dot.y,7,C(0x369dc6));
-            Text("GUIDAGE",x+6,y+255,300,30,14,muted,1);
-            for(int n=1;n<=2;n++)
-            {
-                bool home=n==1;
-                string label=home?"Appartement 12":"F-Market";
-                int meters=Mathf.CeilToInt(Distance(player.position,home?DoorPoint:marketDoor));
-                float top=y+295+(n-1)*64;
-                if(Button(label+"    /    "+meters+" m",x,top,302,54,false,17))destination=n;
-                if(Button(destination==n?"Arrêter":"Guider",x+314,top,138,54,destination==n,17))destination=destination==n?0:n;
-            }
-            Mid(destination==0?"Ta position en bleu, tes amis en corail.":"Destination indiquée dans le quartier.",x,y+433,452,40,16,muted);
+            Dot(here.x,here.y,7,dark);
+            Dot(here.x,here.y,4,milk);
+            Kicker("GUIDAGE",x,y+203,292,muted);
+            Text(destination==0?"Ta position en blanc, tes amis en corail.":"Destination indiquée dans le quartier.",
+                 x,y+337,292,18,12,muted);
         }
+
         void Milestones(float x,float y)
         {
-            string[] captions={"Ouvrir la porte du 12","Créer l’organisation","Acheter un meuble","Aménager la pièce libre","Déposer des espèces","Dormir dans le lit"};
-            bool[] done={world.unlocked,world.org!="",world.bought,world.arranged,world.deposited,world.slept};
-            int count=0;
-            for(int i=0;i<done.Length;i++)
+            int current=CurrentStep(),count=0;
+            for(int i=0;i<FirstSteps.Length;i++)
             {
-                if(done[i])count++;
-                float top=y+57+i*61;
-                Block(x,top,452,54,dark,12);
-                Dot(x+27,top+27,12,done[i]?mint:sheet);
-                if(done[i])Dot(x+27,top+27,5,dark);
-                Text(captions[i],x+57,top+1,374,49,18,done[i]?mint:milk,1);
+                float top=y+39+i*50;
+                bool done=StepDone(i),chosen=i==current;
+                Block(x,top,292,44,chosen?C(0x2b2b2e):phoneRow,6);
+                if(chosen)
+                {
+                    Border(x,top,292,44,edge);
+                    Block(x+15,top+18,8,8,mint);
+                }
+                else if(done)
+                {
+                    count++;
+                    Vector2 tick=new Vector2(x+16,top+25);
+                    Tilt(-48,tick,()=>{
+                        Block(tick.x-1,tick.y-5,2,6,mint);
+                        Block(tick.x-1,tick.y-1,11,2,mint);
+                    });
+                }
+                else Border(x+14,top+18,8,8,edge,0,1.5f);
+                Text(FirstSteps[i],x+34,top,246,44,14,done?muted:milk,chosen?1:0);
+                if(done)Block(x+34,top+22,TextWidth(FirstSteps[i],14),1,muted);
             }
-            Text("PREMIERS PAS",x+5,y,211,34,16,yellow,1);
-            Right(count+" / 6",x+296,y,153,34,17,milk);
-            Block(x+6,y+37,440,5,sheet,2);
-            if(count>0)Block(x+6,y+37,440*count/6f,5,mint,2);
-            Mid("Le dépôt est facultatif pour explorer le quartier.",x,y+431,452,39,16,muted);
+            Kicker("PREMIERS PAS",x,y,218,muted);
+            Right(count+"  /  "+FirstSteps.Length,x+220,y,72,14,11,muted);
+            Block(x,y+21,292,4,A(milk,.14f));
+            if(count>0)Block(x,y+21,292f*count/FirstSteps.Length,4,mint);
+            Text("Le dépôt est facultatif pour explorer le quartier.",x,y+345,292,18,12,muted);
         }
+
         void Inbox(float x,float y)
         {
             int n=0;
             void Message(string from,string body)
             {
                 if(n>=4)return;
-                float top=y+n++*112;
-                Block(x,top,452,102,dark,14);
-                Text(from,x+20,top+10,406,33,16,mint,1);
-                Text(body,x+20,top+41,410,46,17,milk);
+                float top=y+n++*92;
+                Block(x,top,292,86,phoneRow,6);
+                int size=14;
+                while(size>10 && TextWidth(from,size,1)>268)size--;
+                Text(from,x+12,top+10,268,20,size,milk,1);
+                Text(body,x+12,top+33,268,42,13,muted,0,TextAnchor.UpperLeft);
             }
-            if(Delivered!=null) Message("F-Market","Ton colis est à l’entrée du 12.");
+            if(Delivered!=null)Message("F-Market","Ton colis est à l’entrée du 12.");
             if(world.slept)Message("Les quais","Les boutiques ouvrent à 7 h.");
-            if(world.arranged)Message("Appartement 12","Vise un meuble et utilise F pour le reprendre.");
-            if(world.org!="")Message(world.org,"Tes dépôts sont communs à l’organisation.");
+            if(world.arranged)Message("Appartement 12","Vise un meuble et utilise F\npour le reprendre.");
+            if(world.org!="")Message(world.org,"Tes dépôts sont communs\nà l’organisation.");
             Message("F-Market","Commande en caisse entre 7 h et 22 h.");
-            Message("Appartement 12","Tes clés débloquent ton logement une seule fois.");
+            Message("Appartement 12","Tes clés débloquent ton logement\nune seule fois.");
         }
+
         void Addresses(float x,float y)
         {
-            Text("RÉPERTOIRE LOCAL",x+6,y,430,36,14,muted,1);
-            Block(x,y+50,452,117,dark,14);
-            MarketLogo(x+14,y+64,43);
-            Text("F-Market",x+65,y+58,225,50,22,milk,1);
-            Text(world.ShopOpen?"Ouvert jusqu’à 22 h":"Ouverture à 7 h",x+21,y+103,278,43,16,mint,1);
-            if(Button("Plan",x+319,y+83,111,48,true,17)){app=0;destination=2;}
-            Text("ORGANISATION",x+6,y+194,400,31,14,muted,1);
+            Kicker("RÉPERTOIRE LOCAL",x,y,292,muted);
+            Block(x,y+24,292,70,phoneRow,6);
+            MarketLogo(x+12,y+43,32);
+            Text("F-Market",x+56,y+37,148,22,15,milk,1);
+            Text(world.ShopOpen?"Ouvert jusqu’à 22 h":"Ouverture à 7 h",x+56,y+60,148,18,13,world.ShopOpen?mint:muted);
+            if(Button("Plan",x+212,y+43,68,32,true,13)){app=0;destination=2;}
+
+            Kicker("ORGANISATION",x,y+114,292,muted);
             int n=0;
             foreach(var a in active)
             {
-                float top=y+238+n++*59;
-                Block(x,top,452,51,dark,12);Dot(x+25,top+26,5,mint);
-                Text("P"+a.id.Substring(6)+(a.id==identity?"   /   Toi":""),x+41,top,216,49,17,milk,1);
-                Right(a.id==world.owner?"Patron":"Membre",x+272,top,158,49,16,muted);
+                float top=y+138+n++*50;
+                Block(x,top,292,44,phoneRow,6);
+                Block(x+12,top+18,8,8,mint);
+                Text("P"+a.id.Substring(6)+(a.id==identity?" · Toi":""),x+30,top,156,44,14,milk,1);
+                Right(a.id==world.owner?"Patron":"Membre",x+188,top,92,44,13,muted,0);
             }
         }
+
         void Offers(float x,float y)
         {
-            MarketLogo(x+3,y-2,44);
-            Text("F-MARKET",x+54,y,205,42,18,mint,2);
-            Right(world.ShopOpen?"Ouvert":"Fermé",x+256,y,190,42,17,world.ShopOpen?mint:coral);
-            for(int j=0;j<World.Names.Length;j++)
+            MarketLogo(x,y+5,32);
+            Text("F-Market",x+42,y,150,42,15,milk,1);
+            Right(world.ShopOpen?"Ouvert":"Fermé",x+192,y,100,42,13,world.ShopOpen?mint:coral);
+            float top=y+54;
+            for(int i=0;i<World.Names.Length;i++,top+=74)
             {
-                float top=y+56+j*70;
-                Block(x,top,452,61,dark,12);
-                ItemIcon(j,x+12,top+10,39);
-                Text(World.Names[j],x+70,top,226,59,18,milk,1);
-                Right(World.Cost[j]+" $",x+297,top,131,59,19,yellow);
+                Block(x,top,292,68,phoneRow,6);
+                ItemIcon(i,x+12,top+14,40);
+                Text(World.Names[i],x+64,top,148,68,14,milk,1);
+                Right(World.Cost[i]+" $",x+212,top,68,68,15,mint,2);
             }
-            if(Button("Guider vers la boutique",x,y+416,452,52,true,18)){destination=2;app=0;}
+            if(Button("Guider vers la boutique",x,top+6,292,40,true,14)){destination=2;app=0;}
         }
     }
 }

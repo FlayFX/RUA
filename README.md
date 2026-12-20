@@ -11,7 +11,7 @@ Sur ce PC, ouvre **Jouer à RUA** à la racine du projet ou `Builds/Windows/RUA.
 1. Tu as les clés. Avance vers la porte du 12 et appuie sur **F**. Une seule ouverture débloque le logement. Entre et tourne à droite vers la table ronde.
 2. Crée une organisation, donne-lui un nom et dessine son emblème. Le bouton **+** ajoute un calque. Fais glisser la forme, règle sa taille, sa rotation et son opacité. Dépose 5 $ pour voir l’argent sur la table. **T** permet de s’asseoir et de se relever près de la table. Près du lit, approche-toi des deux vêtements au mur pour changer de tenue.
 3. Avec **M**, repère le magasin sur la carte ou parcours le catalogue. Traverse la rue vers F-Market et parle au vendeur entre 7 h et 22 h. Achète une étagère et une caisse, à emporter. Pour une livraison, retire ton achat en carton près de ta porte.
-4. De retour chez toi, va dans la pièce libre à gauche de l’entrée. Sélectionne l’étagère avec la molette. Clique pour prévisualiser et clique de nouveau pour poser quand l’aperçu est vert. Le trait vert délimite la zone où tu peux aménager. Oriente la caisse vers une tablette et pose-la. Vise l’objet et appuie sur **F** pour le récupérer. Vide l’étagère avant de la reprendre.
+4. De retour chez toi, va dans la pièce libre à gauche de l’entrée. Sélectionne l’étagère avec la molette. Clique pour prévisualiser et clique de nouveau pour poser quand l’aperçu est vert. Le trait vert délimite la zone où tu peux aménager. Oriente la caisse vers une tablette et pose-la. Vise une caisse et appuie sur **E** pour la reprendre. Vise les montants de l’étagère puis utilise **E** pour ouvrir ses huit emplacements. **R** déplace l’étagère avec les caisses. Pour la remettre dans ton sac, vide-la d’abord.
 5. Dès 22 h, dors dans la chambre pour te réveiller à 7 h. **F8** permet à l’hôte de passer directement à 22 h dans cette version d’essai. Sur une partie à plusieurs, il faut deux dormeurs.
 6. Sauvegarde avec **F6**, retourne au menu par **Échap** et continue ta partie. Contrôle l’argent, l’accès, le mobilier et le contenu de l’étagère.
 
@@ -19,15 +19,16 @@ Sur ce PC, ouvre **Jouer à RUA** à la racine du projet ou `Builds/Windows/RUA.
 | --- | --- |
 | ZQSD ou WASD, souris | Marche et regard |
 | Maj, Espace, Ctrl | Course, saut, accroupissement |
-| F ou E | Interaction |
+| E ou F, T | Interagir, s’asseoir à la table ou se relever |
 | F5 | Vue subjective, de dos puis de face |
 | Tab ou I | Sac de 27 cases et barre de 9 cases |
 | 1–9 ou molette | Choix d’objet |
 | Clic gauche, clic droit | Placer, annuler |
-| R, Maj + R, G | Rotation, rotation fine, grille |
+| R sur une étagère | Déplacer le meuble et ses caisses |
+| R, Maj + R, G pendant la pose | Rotation, rotation fine, grille |
 | M, F1, Échap | Mobile, aide, pause et options |
 
-Le mobile regroupe plan du quartier, quêtes de découverte, messages, contacts et catalogue. La carte schématise les deux adresses. Le guidage place un repère dans la rue. Les options enregistrent champ de vision, sensibilité, volume, niveau graphique, limite d’images par seconde, repères, affichage, mouvements de caméra et axe vertical.
+Le mobile regroupe plan du quartier, quêtes de découverte, messages, contacts et catalogue. La carte schématise les deux adresses. Le guidage s’arrête automatiquement une fois à destination. Les options enregistrent champ de vision, sensibilité, volume, niveau graphique, limite d’images par seconde, repères, affichage, mouvements de caméra et axe vertical.
 
 ## Coopération sur un ordinateur
 
@@ -50,6 +51,7 @@ L’éditeur utilisé est Unity 6000.6.12f1, URP 17.6.0. Ouvrir cette racine et 
 - `Tools/Verify.ps1 Coop -Players 4` vérifie la coopération et le transfert de monde sur cette machine.
 - `Tools/Tests.ps1 -Mode EditMode` et `Tools/Tests.ps1 -Mode PlayMode` lancent les suites Unity.
 - `Tools/Qualify.ps1 -ScreenMatrix` relance les tests, la compilation, le parcours sur plusieurs résolutions, la coopération et les mesures de rendu. Les détails et les durées sont dans `Docs/CONTROLES.md`.
+- Les dix maquettes de Tiago sont référencées dans la note Obsidian « Interface ». Le lecteur inclut les graisses 400, 600 et 700 d’[Inter 4.1](https://github.com/rsms/inter/releases/tag/v4.1) et la [licence du projet Inter](Docs/Inter-LICENSE.txt).
 - `AGENTS.md` centralise les consignes et les rôles. Le prompt de travail est dans `Docs/MISSION.md`.
 
 La banque, les appels à Pablo et les applications économiques du siège attendent la suite de la conception. La campagne, les autres commerces, la circulation, la police et les autres branches restent hors de cette tranche. Le prototype de connexion locale et les silhouettes de passants ne valident pas encore les fonctions Steam et les routines prévues à terme.

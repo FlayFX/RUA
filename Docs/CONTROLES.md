@@ -13,7 +13,7 @@ Ouvre PowerShell dans le dossier du jeu. La compilation et les tests de l’édi
 | `./Tools/Tests.ps1 -Mode EditMode` | Rapport NUnit de simulation, sérialisation, ressources et démarrage |
 | `./Tools/Tests.ps1 -Mode PlayMode` | Rapport NUnit des collisions, portes, modèles et poses en scène |
 | `./Tools/Build.ps1 -Mode Windows` | RUA_CHECKS_OK et RUA_BUILD_OK dans le journal de compilation |
-| `./Tools/Verify.ps1 -Mode Visual -Size "1920 1080"` | RUA_ROUTE_OK, RUA_DISK_OK, RUA_ARCHIVE_OK et RUA_CAPTURE_OK dans Logs/ruaCheck.log |
+| `./Tools/Verify.ps1 -Mode Visual -Size "1920 1080"` | RUA_ROUTE_OK, RUA_DISK_OK, RUA_ARCHIVE_OK, RUA_RACK_OK et RUA_CAPTURE_OK dans Logs/ruaCheck.log |
 | `./Tools/Verify.ps1 -Mode Coop -Players 4` | RUA_NET_OK par processus et RUA_TRANSFER_OK pour les deux premiers profils |
 | `./Tools/Verify.ps1 -Mode Bench -Size "1920 1080"` | Cinq mesures dans Logs/ruaBench.log, valeur médiane et percentiles en millisecondes |
 | `./Tools/Verify.ps1 -Mode Cycle -Players 4 -Days 1` | Une journée de jeu en 24 minutes et RUA_CYCLE_OK pour chaque profil |
@@ -25,8 +25,10 @@ Ouvre PowerShell dans le dossier du jeu. La compilation et les tests de l’édi
 
 **Magasin et mondes.** Le scénario vérifie la transparence et le sens du logo, deux clics identiques suivis d’un achat distinct, la fin du guidage à l’arrivée et l’impossibilité de placer une étagère derrière la cloison. Il annule puis confirme un archivage, restaure le monde et le rouvre. La compilation `./Tools/Build.ps1 -Mode Preview` crée un lecteur de travail séparé pour les essais avec `-Player Preview`. Cette option laisse intacte la version Windows.
 
+**Interface et étagère.** Pour la comparaison avec les maquettes de Tiago, utiliser d’abord les captures 1280 × 720. Les vues utiles sont 42 (disque), 28 (vestiaire), 20 (touches), 40 et 36 (plan et quêtes), 15 et 30 (organisation), 21 (emblème), 34 (pose) et 48 (interaction). La planche 07 fournit les styles communs. Les valeurs de la partie et l’angle de vue varient. Les vues 49 et 50 montrent le rangement puis le déplacement. Le test modifie la caisse entre la pression et le relâchement du bouton, annule un premier déplacement, fait pivoter le meuble et vérifie la caisse après restauration.
+
 **Session.** Le test utilise des connexions TCP sur la boucle locale. Les ports sont 43872 pour la partie normale, 43873 pour le test de coopération et 43874 pour l’endurance. Le propriétaire de l’organisation accorde ou retire des droits. Un invité paie, quitte et revient. Après la nuit, une deuxième instance récupère une copie, héberge et reçoit le joueur initial. L’ancien fichier est vérifié séparément. Cette méthode ne mesure ni la latence Internet ni l’authentification Steam.
 
-**Durée.** Les contrôles d’endurance lancent des fenêtres masquées à 20 images par seconde. Chaque heure de jeu, ils contrôlent espèces, objets, organisation et enregistrement. Le deuxième profil rejoint de nouveau la partie une fois par journée. L’option `-Accelerate` sert uniquement à contrôler rapidement l’enchaînement des étapes. La cadence de rendu se mesure avec Bench, sur le matériel indiqué dans le rapport.
+**Durée.** Les contrôles d’endurance lancent des fenêtres masquées à 20 images par seconde. En coopération, le deuxième profil déplace le meuble chargé, puis le même déplacement est refusé quand le patron coupe l’accès. Les deux journaux doivent contenir RUA_SHARED_RACK_OK. Chaque heure de jeu, ils contrôlent espèces, objets, organisation et enregistrement. Le deuxième profil rejoint de nouveau la partie une fois par journée. L’option `-Accelerate` sert uniquement à contrôler rapidement l’enchaînement des étapes. La cadence de rendu se mesure avec Bench, sur le matériel indiqué dans le rapport.
 
 **Validation humaine.** Le confort des commandes, l’écoute du mixage, le style définitif et le rythme de découverte restent à apprécier sur le parcours du [guide](../README.md). Les tests ne modifient pas les mondes de jeu. Les journaux et les captures restent locaux.

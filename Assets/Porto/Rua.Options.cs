@@ -84,28 +84,29 @@ namespace Porto
         }
         void OptionsPanel()
         {
-            Panel("RÉGLAGES","Options",858,706);
-            float x=X-388,y=Y-246;
-            void Slider(string label,ref float value,float low,float high,float offset,string view)
+            Panel("Réglages","Options",636,542);
+            float x=X-298,y=Y-185;
+            void Setting(string label,ref float value,float low,float high,float offset,string view)
             {
-                Text(label,x,y+offset,239,47,19,milk,1);
-                value=GUI.HorizontalSlider(R(x+244,y+offset+17,401,26),value,low,high);
-                Right(view,x+652,y+offset,117,47,18,yellow);
+                Text(label,x,y+offset,184,32,14,milk,1);
+                value=Slider(x+186,y+offset+6,320,value,low,high);
+                Right(view,x+508,y+offset,88,32,14,milk);
             }
-            Slider("Champ de vision",ref fov,55,95,0,$"{fov:0}°");
-            Slider("Sensibilité",ref sensitivity,.55f,5,57,$"{sensitivity:0.0}");
-            Slider("Volume",ref gain,0,1,114,$"{gain*100:0} %");
-            FieldLabel("RENDU",x,y+187);
-            FieldLabel("IMAGES PAR SECONDE",x+430,y+187);
+            Setting("Champ de vision",ref fov,55,95,0,$"{fov:0}°");
+            Setting("Sensibilité",ref sensitivity,.55f,5,40,$"{sensitivity:0.0}");
+            Setting("Volume",ref gain,0,1,80,$"{gain*100:0} %");
+            Kicker("Rendu",x,y+139,270,muted);
+            Kicker("Images par seconde",x+322,y+139,263,muted);
             string[] graphic={"Léger","Équilibré","Élevé"};
-            for(int i=0;i<3;i++)if(Button(graphic[i],x+i*135,y+225,128,47,detail==i,17))detail=i;
-            for(int i=0;i<caps.Length;i++)if(Button(caps[i].ToString(),x+430+i*88,y+225,80,47,rate==i,17))rate=i;
-            if(Button(markers?"Repères activés":"Repères désactivés",x,y+311,378,55))markers=!markers;
-            if(Button(full?"Plein écran":"Mode fenêtré",x+394,y+311,380,55))full=!full;
-            if(Button(bob?"Mouvement de marche":"Caméra stabilisée",x,y+379,378,55))bob=!bob;
-            if(Button(invertY?"Axe vertical inversé":"Axe vertical normal",x+394,y+379,380,55))invertY=!invertY;
-            if(Button("Annuler",x,y+491,225,60)) Back();
-            if(Button("Appliquer et revenir",x+240,y+491,534,60,true)) {OptionsSave();Back();}
+            for(int i=0;i<3;i++)if(Button(graphic[i],x+i*100,y+163,94,40,detail==i))detail=i;
+            for(int i=0;i<caps.Length;i++)if(Button(caps[i].ToString(),x+322+i*70,y+163,64,40,rate==i))rate=i;
+            Block(x,y+224,596,1,A(edge,.32f));
+            if(Button(markers?"Repères activés":"Repères désactivés",x,y+245,295,40))markers=!markers;
+            if(Button(full?"Plein écran":"Mode fenêtré",x+301,y+245,295,40))full=!full;
+            if(Button(bob?"Mouvement de marche":"Caméra stabilisée",x,y+291,295,40))bob=!bob;
+            if(Button(invertY?"Axe vertical inversé":"Axe vertical normal",x+301,y+291,295,40))invertY=!invertY;
+            if(EscButton("Annuler",x,y+396,150))Back();
+            if(Button("Appliquer et revenir",x+156,y+396,440,40,true)){OptionsSave();Back();}
         }
     }
 }

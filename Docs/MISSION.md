@@ -1,6 +1,6 @@
 # Mission de démarrage • 20 décembre 2026
 
-Feu vert de Tiago pour construire les bases du Projet Unity Steam. Questions en attente à partir de la seconde partie de C6. RUA est un nom de travail réversible. Référence de conception dans le coffre Obsidian, Projet Unity Steam, D01 à D74. Consignes communes dans AGENTS.md.
+Feu vert de Tiago pour construire les bases du Projet Unity Steam. Questions en attente à partir de la seconde partie de C6. RUA est un nom de travail réversible. Référence de conception dans le coffre Obsidian, Projet Unity Steam, D01 à D75. Consignes communes dans AGENTS.md.
 
 ## Prompt de travail
 
@@ -15,6 +15,8 @@ Boo assure l’intégration, le noyau de simulation, la sauvegarde, l’interfac
 ## Mise à jour en cours de séance
 
 D74. Le 20 décembre, Tiago fournit le symbole F-Market. Préserver la source, utiliser le blanc comme transparence et l’appliquer sur les supports du magasin. La teinte est libre.
+
+D75. Tiago remet dix maquettes. Conserver les originaux dans le coffre et appliquer la planche 07 à toutes les pages. Refaire le HUD, la pose de meuble, le vestiaire, les erreurs disque, les commandes, le téléphone, l’organisation et les permissions. Afficher le vrai personnage et les données courantes. Les affichages du téléphone sont deux onglets. Les actions proposées sur l’étagère doivent fonctionner pendant le jeu et être vérifiées avec un invité.
 
 ## Prolongation autonome
 

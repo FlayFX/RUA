@@ -39,6 +39,16 @@ namespace Porto.Tests
             if(name=="Glass")Assert.That(material.renderQueue,Is.EqualTo((int)RenderQueue.Transparent));
         }
 
+        [TestCase("Regular")]
+        [TestCase("SemiBold")]
+        [TestCase("Bold")]
+        public void InterIsIncludedAndSupportsFrench(string weight)
+        {
+            var font=Resources.Load<Font>("Fonts/Inter-"+weight);
+            Assert.That(font,Is.Not.Null);
+            foreach(char letter in "Ééèêçàœ")Assert.That(font.HasCharacter(letter),Is.True);
+        }
+
         [TestCase("Ceu")]
         [TestCase("Enseigne")]
         [TestCase("MarketMask")]

@@ -12,7 +12,8 @@ namespace Porto
         void CancelPlace()
         {
             ShowGuide(false);
-            if(ghost) Destroy(ghost);
+            if(movingRack)EndRackMove();
+            if(ghost){ghost.SetActive(false);Destroy(ghost);}
             ghost=null;placing=0;legal=false;
         }
         void StartPlace(Furnishing i)
@@ -25,6 +26,7 @@ namespace Porto
             ghost=Rooms.Furniture(i.kind,map);
             ghost.GetComponent<Collider>().enabled=false;
             placing=i.id;turn=0;
+            if(i.kind==0 && i.slot==Furnishing.Placed)BeginRackMove(i);
             if(pitch<19)pitch=28;
             Preview(false);
         }
@@ -50,11 +52,13 @@ namespace Porto
         }
         void Preview(bool respond=true)
         {
-            var i=world.items.Find(x=>x.id==placing&&x.slot>=0&&x.holder==identity);
-            if(i==null){CancelPlace();return;}
+            var i=world.items.Find(x=>x.id==placing && (movingRack?
+                x.slot==Furnishing.Placed&&x.kind==0&&rackRevision==x.change:
+                x.slot>=0&&x.holder==identity));
+            if(i==null){if(movingRack)Notice("La pièce a changé • déplacement annulé",true);CancelPlace();return;}
             if(!me.Allows(Member.Furniture)){CancelPlace();Notice("Aménagement désactivé",true);return;}
             if(Key(KeyCode.G)){snap=!snap;ShowGuide(true);}
-            if(Key(KeyCode.R)) turn=Mathf.Repeat(turn+(Input.GetKey(KeyCode.LeftShift)?15:90),360);
+            if(respond && Key(KeyCode.R)) turn=Mathf.Repeat(turn+(Input.GetKey(KeyCode.LeftShift)?15:90),360);
             var point=player.position+player.forward*2.45f;
             var ray=Aim;
             if(ray.direction.y<-.035f) point=ray.GetPoint(-ray.origin.y/ray.direction.y);
@@ -78,15 +82,15 @@ namespace Porto
             }
             ghost.transform.SetPositionAndRotation(point,Quaternion.Euler(0,yaw,0));
             turnForPlacement=yaw;
-            bool far=Distance(player.position,point)>4.25f;
+            bool far=Distance(player.position,point)>4.25f || movingRack&&Distance(player.position,i.pos)>4.25f;
             bool blocked=OverlapsPlayer(point,yaw,i.kind);
-            bool fits=!far && Home(player.position) && !blocked && world.Fits(i.kind,point,yaw,shelf);
-            legal=fits && CanSeePlacement(player.position,crouched,point,i.kind,shelf);
+            bool fits=!far && Home(player.position) && !blocked && world.Fits(i.kind,point,yaw,shelf,movingRack?i.id:0);
+            legal=fits && CanSeePlacement(player.position,crouched,point,i.kind,shelf,movingRack?i.id:0)
+                && (!movingRack||CanSeePlacement(player.position,crouched,i.pos,0,0,i.id));
             placeTip=far?"Rapproche-toi du meuble":blocked?"Un joueur se trouve ici":
                 !fits?(shelf!=0?"Case occupée":"Vise un espace libre dans le cadre vert"):
                 !legal?"La vue est bloquée • change d’angle":
                 shelf!=0?"Ranger sur l’étagère":"Placer ici";
-            ghost.GetComponent<Renderer>().sharedMaterial=legal?validPreview:invalidPreview;
             if(respond && !automated && (Input.GetMouseButtonDown(0)||Key(KeyCode.F))) ConfirmPlacement();
         }
 
@@ -100,7 +104,8 @@ namespace Porto
             if(Shop(pos)&&Distance(pos,Rooms.Vendor)<2.9f && world.ShopOpen){focus="shop";tip="Parler au vendeur";return;}
             if(!Home(pos))return;
             int id=HitItem(out _);
-            aimed=world.items.Find(x=>x.id==id && Distance(pos,x.pos)<3.1f);
+            aimed=world.items.Find(x=>x.id==id && Distance(pos,InteractionPoint(x))<3.1f);
+            if(aimed!=null && aimed.kind==0){focus="rack";tip="Ouvrir l’étagère";return;}
             if(aimed!=null){focus="take";tip="Reprendre • "+World.Names[aimed.kind];return;}
             if(Delivered!=null && Distance(pos,ParcelPoint)<1.65f){focus="delivery";tip="Retirer une livraison";return;}
             if(ByWardrobe(me)){focus="style";tip="Changer de tenue";return;}
@@ -120,6 +125,7 @@ namespace Porto
             switch(focus)
             {
                 case "open": if(Act("open")) Notice("Appartement débloqué");break;
+                case "rack": rackId=aimed.id;To(Page.Rack);break;
                 case "take": Act("take",aimed.id);break;
                 case "delivery": Act("take",Delivered.id);break;
                 case "style": TryOn();break;
@@ -221,6 +227,7 @@ namespace Porto
             float wheel=Input.mouseScrollDelta.y;
             if(wheel!=0)selection=(selection+9-(wheel>0?1:-1))%9;
             FindFocus();
+            if(Key(KeyCode.R)&&focus=="rack"){StartPlace(aimed);return;}
             if(Key(KeyCode.F)||Key(KeyCode.E))Use();
             else if(Input.GetMouseButtonDown(0))
             {

@@ -96,7 +96,7 @@ namespace Porto
                 return "champ items absent ou invalide";
             foreach(var i in items.EnumerateArray())
                 if(!Record(i) || !Integer(i,"id") || !Integer(i,"kind") || !Integer(i,"slot") ||
-                    !Integer(i,"support") || !Text(i,"holder") || !Position(i)) return "objet incomplet ou invalide";
+                    !Integer(i,"support") || !Integer(i,"change",optional:true) || !Text(i,"holder") || !Position(i)) return "objet incomplet ou invalide";
             // Les premières sauvegardes v1 précèdent les permissions détaillées et les calques.
             if(root.TryGetProperty("decals",out var decals))
             {

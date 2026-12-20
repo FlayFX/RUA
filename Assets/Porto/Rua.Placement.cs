@@ -15,7 +15,7 @@ namespace Porto
         {
             if(visible && !boundsGuide)
             {
-                guideInk=Tint(new Color(.28f,1,.75f,.52f));
+                guideInk=Tint(new Color(.43f,.91f,.63f,.115f));
                 boundsGuide=GuideMesh(false);
                 gridGuide=GuideMesh(true);
             }
@@ -61,19 +61,30 @@ namespace Porto
         }
 
         // Même ligne de vue pour le fantôme et l’hôte, y compris à la troisième personne.
-        bool CanSeePlacement(Vector3 feet,bool duck,Vector3 point,int kind,int support)
+        bool CanSeePlacement(Vector3 feet,bool duck,Vector3 point,int kind,int support,int ignoreRack=0)
         {
             var from=feet+Vector3.up*(duck?1.12f:1.64f);
             var center=point+Vector3.up*(World.Size[kind].y*.5f);
+            if(ignoreRack!=0)
+            {
+                Vector3 path=center-from;
+                int count=Physics.RaycastNonAlloc(from,path,rackRay,path.magnitude,~4,QueryTriggerInteraction.Ignore);
+                if(count==rackRay.Length)return false;
+                for(int n=0;n<count;n++)
+                {
+                    if(!PartOfRack(ignoreRack,rackRay[n].collider.gameObject))return false;
+                }
+                return true;
+            }
             if(!Physics.Linecast(from,center,out var hit,~4,QueryTriggerInteraction.Ignore))return true;
             return support!=0 && decor.TryGetValue(support,out var rack) && hit.collider.gameObject==rack;
         }
 
         void ConfirmPlacement()
         {
-            if(!ghost || Waiting("place"))return;
+            if(!ghost || Waiting("place") || Waiting("relocate"))return;
             if(!legal){Notice(placeTip,true);return;}
-            if(Act("place",placing,shelf,point:ghost.transform.position,angle:turnForPlacement)&&!party.Visiting)CancelPlace();
+            if(Act(movingRack?"relocate":"place",placing,shelf,movingRack?rackRevision:0,point:ghost.transform.position,angle:turnForPlacement)&&!party.Visiting)CancelPlace();
         }
         float turnForPlacement;
     }

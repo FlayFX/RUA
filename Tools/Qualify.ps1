@@ -21,7 +21,7 @@ function Invoke-RuaVisual([string]$size){
     Register-RuaResult "Visuel-$key" (Join-Path $logs "ruaCheck.log")
     $previews=Join-Path $run $key
     [System.IO.Directory]::CreateDirectory($previews)|Out-Null
-    foreach($png in @("00-accueil","11-hud","12-inventaire","13-catalogue","16-options","18-telephone","21-embleme","28-tenue","34-placement","43-facade","45-mondes","47-archives")){
+    foreach($png in @("00-accueil","11-hud","12-inventaire","13-catalogue","16-options","18-telephone","21-embleme","28-tenue","34-placement","43-facade","45-mondes","47-archives","15-affaires","20-commandes","30-orga","36-quetes","40-guidage","42-reprise","48-interaction","49-etagere","50-deplacement")){
         Copy-Item -LiteralPath (Join-Path $logs "Captures/$png.png") -Destination $previews
     }
 }

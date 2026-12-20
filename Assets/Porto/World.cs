@@ -30,6 +30,7 @@ namespace Porto
         // A single instance lives in the bag, at the delivery point or in the room.
         public const int Placed = -1, Delivery = -2;
         public int id, kind, slot, support;
+        public int change; // Version locale de la pose et des attaches, transmise aux invités.
         public string holder;
         public Vector3 pos;
         public float yaw;
@@ -126,7 +127,8 @@ namespace Porto
             if (!CanMove(i)) return "Vide l’étagère avant de la déplacer";
             int slot=Space(m.id,i.Width);
             if(slot<0) return "Pas assez de place dans le sac";
-            i.holder=m.id; i.slot=slot; i.support=0;
+            if(i.support!=0)items.Find(parent=>parent.id==i.support).change++;
+            i.holder=m.id; i.slot=slot; i.support=0; i.change++;
             return null;
         }
         public string Move(Member m,Furnishing i,int dest)
@@ -145,10 +147,33 @@ namespace Porto
             if(i==null || i.slot<0 || i.holder!=m.id) return "Objet indisponible";
             if(!m.Allows(Member.Furniture)) return "Placement désactivé par le patron";
             if(!Fits(i.kind,pos,yaw,support)) return "Emplacement occupé ou hors zone";
-            i.pos=pos; i.yaw=yaw; i.slot=-1; i.support=support;
+            if(support!=0)items.Find(parent=>parent.id==support).change++;
+            i.pos=pos; i.yaw=yaw; i.slot=-1; i.support=support;i.change++;
             arranged=true;
             return null;
         }
+        public string MoveRack(Member m,Furnishing rack,Vector3 pos,float yaw)
+        {
+            if(rack==null || rack.kind!=0 || rack.slot!=Furnishing.Placed || !items.Contains(rack))
+                return "Étagère indisponible";
+            if(!m.Allows(Member.Furniture))return "Aménagement désactivé";
+            if(!Fits(0,pos,yaw,0,rack.id))return "Emplacement occupé ou hors zone";
+            // Les huit attaches sont entièrement dans l’empreinte du meuble.
+            // Recalculer depuis la grille locale évite la dérive à chaque rotation.
+            var from=Quaternion.Euler(0,-rack.yaw,0);
+            var to=Quaternion.Euler(0,yaw,0);
+            foreach(var box in items)
+            {
+                if(box.support!=rack.id)continue;
+                var local=from*(box.pos-rack.pos);
+                float level=Mathf.Round((local.y-.18f)/.52f);
+                box.pos=pos+to*new Vector3(local.x<0?-.31f:.31f,.18f+level*.52f,0);
+                box.yaw=yaw;
+            }
+            rack.pos=pos;rack.yaw=yaw;rack.change++;
+            return null;
+        }
+
         public bool Fits(int kind,Vector3 pos,float yaw,int support,int skip=0)
         {
             if(kind<0 || kind>=5 || !Finite(pos) || !Finite(yaw)) return false;

@@ -20,10 +20,10 @@ if ($Mode -eq "Visual" -or $Mode -eq "Bench") {
     & (Join-Path $PSScriptRoot "Surface.ps1") -Player $Player -Role $role -Size $Size -Timeout 240
     if ((Select-String -Path $log -Pattern $invalid -Quiet)) {throw "Erreur dans $log"}
     if ($Mode -eq "Visual") {
-        foreach ($marker in @("RUA_CAPTURE_OK","RUA_ROUTE_OK","RUA_DISK_OK","RUA_ARCHIVE_OK")){
+        foreach ($marker in @("RUA_CAPTURE_OK","RUA_ROUTE_OK","RUA_DISK_OK","RUA_ARCHIVE_OK","RUA_RACK_OK")){
             if(!(Select-String -Path $log -Pattern $marker -Quiet)){throw "$marker absent dans $log"}
         }
-        foreach ($image in @("00-accueil","02-marche","06-appart","11-hud","12-inventaire","13-catalogue","14-creation","15-affaires","43-facade","45-mondes","47-archives")){
+        foreach ($image in @("00-accueil","02-marche","06-appart","11-hud","12-inventaire","13-catalogue","14-creation","15-affaires","43-facade","45-mondes","47-archives","48-interaction","49-etagere","50-deplacement")){
             $f=Get-Item -LiteralPath (Join-Path $dir "Captures/$image.png")
             if($f.Length -lt 30000 -or $f.LastWriteTime -lt $start){throw "Image vide ou perimee $image"}
         }
@@ -70,6 +70,7 @@ try {
         }
         Write-Host "Profil $($job.Id)"
         Get-Content $job.Log | Select-String 'RUA_|Exception|Error|FAILED' | Select-Object -Last 6
+        if($cycle -and $Players -gt 1 -and $job.Id -le 2 -and !(Select-String -Path $job.Log -Pattern "RUA_SHARED_RACK_OK" -Quiet)){ $failed=$true }
         if($app.ExitCode -ne 0 -or !(Select-String -Path $job.Log -Pattern $ok -Quiet) -or
            (Select-String -Path $job.Log -Pattern $invalid -Quiet)){ $failed=$true }
     }

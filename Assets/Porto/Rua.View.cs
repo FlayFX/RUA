@@ -11,7 +11,7 @@ namespace Porto
         CharacterController motor;
         Camera cam;
         Light sun;
-        Material sky, validPreview, invalidPreview;
+        Material sky;
         HarbourAudio sound;
         float pitch, velocityY, stride, lastWalk;
         Vector3 wish;
@@ -61,8 +61,6 @@ namespace Porto
             Rooms.ShopIdentity.Stamp(vendor.Chest,V(0,.252f,.154f),.134f,180,3.5f);
             for(int j=0;j<walkers.Length;j++) walkers[j]=Citizen.Create(map,2+j);
             closed=Access.MakeGate();
-            validPreview=Tint(new Color(.12f,.95f,.62f,.64f));
-            invalidPreview=Tint(new Color(1,.12f,.08f,.62f));
             parcel=Rooms.Furniture(1,map);
             parcel.transform.position=ParcelPoint;
             parcel.transform.localScale=Vector3.one*1.4f;
