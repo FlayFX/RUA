@@ -1,6 +1,6 @@
 # Mission de démarrage • 20 décembre 2026
 
-Feu vert de Tiago pour construire les bases du Projet Unity Steam. Questions en attente à partir de la seconde partie de C6. RUA est un nom de travail réversible. Référence de conception dans le coffre Obsidian, Projet Unity Steam, D01 à D75. Consignes communes dans AGENTS.md.
+Feu vert de Tiago pour construire les bases du Projet Unity Steam. Questions en attente à partir de la seconde partie de C6. RUA est un nom de travail réversible. Référence de conception dans le coffre Obsidian, Projet Unity Steam, D01 à D79. Consignes communes dans AGENTS.md.
 
 ## Prompt de travail
 
@@ -23,3 +23,5 @@ D75. Tiago remet dix maquettes. Conserver les originaux dans le coffre et appliq
 Tiago confie quatre heures de travail à Boo le 20 décembre 2026, à partir de 16 h 30 (Suisse). Priorité à la solidité du même parcours P0. Vérifier les options, les interactions d’interface et la prise en main avec des essais isolés. Comparer les quatre tailles de session. Faire tourner les cycles jour et nuit sans avance d’horloge, inspecter les sauvegardes et vérifier la stabilité. Contrôler aussi le rendu après intégration des corrections. Conserver la version testable et ses limites, reporter les autres questions.
 
 À 19 h 38, Tiago prolonge le travail jusqu’à 21 h, heure suisse. Vérifier la continuité d’une partie sur plusieurs jours avec des arrivées successives, le contenu des étagères, les droits, les comptes et les sauvegardes. Garder les mesures en temps réel séparées des cycles accélérés.
+
+D76 à D79. Tiago place le 12 en centre-ville, face au grand jardin. Construire autour de ce point de départ une petite ville française plus sombre, avec des bâtiments espacés et des départs de quartier distincts. Donner au personnage un style de rue et au logement un aspect usé sous les néons. Raccorder le comptoir de Décorative au téléphone, à la livraison et au placement. Depuis la table d’affaires, donner au moins cinq choix pour chaque finition. Prévisualiser puis appliquer avec les droits du membre. Contrôler l’annulation et la relecture. Les noms, prix et extensions restent provisoires.

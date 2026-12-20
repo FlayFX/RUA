@@ -28,6 +28,12 @@ $captures=Join-Path $run "1280x720"
 foreach($name in @("48-interaction","34-placement","21-embleme","15-affaires","30-orga","40-guidage","36-quetes","28-tenue","20-commandes","42-reprise","13-catalogue","43-facade")){
     $images[$name]=Read-RuaData (Join-Path $captures "$name.png") "png"
 }
+# Les passes antérieures au jardin restent consultables avec les seules maquettes.
+if(Test-Path -LiteralPath (Join-Path $captures '62-crepuscule.png')){
+    foreach($name in @('53-jardin','62-crepuscule','59-fontaine','60-kiosque','57-blocs','58-demeures','61-residentiel','56-fete','54-decorative','55-objets','06-appart','51-renovation','52-apercu')){
+        $images[$name]=Read-RuaData (Join-Path $captures "$name.png") "png"
+    }
+}
 $images["logo"]=Read-RuaData (Join-Path $root "Assets/Resources/FMarket.jpg") "jpeg"
 $template=[IO.File]::ReadAllText((Join-Path $PSScriptRoot 'Apercu.html'))
 $html=$template.Replace('/* IMAGES */{}',($images|ConvertTo-Json -Compress))

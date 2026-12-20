@@ -41,3 +41,9 @@ Pour reproduire le choix du pilote au lancement normal, ajoute `-Graphics Auto`.
 Pour rejouer les cycles à vitesse réelle, retire `-Accelerate`. Compte environ 24 minutes par jour et par groupe. Évite de lancer une deuxième endurance pendant celle-ci. Le script copie les journaux avant de passer au groupe suivant. Le résumé indique les lectures après transfert, les exports, les déplacements de caisse et les reconnexions de P2.
 
 **Validation humaine.** Le confort des commandes, l’écoute du mixage, le style définitif et le rythme de découverte restent à apprécier sur le parcours du [guide](../README.md). Les tests ne modifient pas les mondes de jeu. Les journaux et les captures restent locaux.
+
+## Jardin, vitrines et rénovation
+
+Le parcours en PlayMode traverse le jardin entre le 12 et le comptoir de Décorative. Le contrôle de pose inclut les dix objets. En EditMode, RenovationTests parcourt les 3 125 combinaisons de finitions et contrôle aussi les droits et les modifications concurrentes. La passe Windows doit retrouver RUA_DECOR_OK dans chaque journal visuel.
+
+Le comparatif ajoute **Visite du centre** quand le dossier de contrôle contient les scènes du jardin. Sur **Devant le 12** et **La rénovation**, déplace le curseur de comparaison. Pour les dix maquettes et le symbole F-Market, sélectionne **Interface**. Les flèches parcourent les vues. Les contrôles d’avant le jardin gardent uniquement la revue d’interface.

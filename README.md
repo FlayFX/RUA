@@ -1,4 +1,6 @@
-# RUA · Quartier des quais
+# RUA · Le centre et son jardin
+
+[Visite en images](Builds/Apercu-20261220-205609.html) · [Contrôles et limites](Docs/BILAN.md)
 
 Base jouable locale du Projet Unity Steam de Tiago. RUA et Cais do Sol sont des noms de travail. Les noms, les prix, la dotation de 100 $ et la direction artistique restent à éprouver en jeu. Aucun compte Steam requis pour cet essai.
 
@@ -6,11 +8,17 @@ Base jouable locale du Projet Unity Steam de Tiago. RUA et Cais do Sol sont des 
 
 Sur ce PC, ouvre **Jouer à RUA** à la racine du projet ou `Builds/Windows/RUA.exe` et choisis **Nouvelle partie**. En cas de partie existante, utilise **Continuer** ou **Mes mondes** pour en créer une autre. Les données de jeu sont distinctes des essais automatisés. Garde les fichiers du dossier Windows ensemble.
 
+### Autour du jardin
+
+À la porte du 12, tourne-toi vers la fontaine. Le jardin est au centre du quartier. Traverse-le pour aller chez **Décorative**, repérable au néon turquoise et rose. La boutique propose cinq décorations à retirer ou à faire livrer. F-Market reste le magasin des meubles essentiels. Les deux vendeurs travaillent de 7 h à 22 h. **M** permet de choisir une destination.
+
+À la table, une fois ton organisation créée, ouvre **Rénover l’appartement**. Alterne entre **Salon**, **Chambre** et **Pièce libre**. Les cinq réglages ont cinq choix chacun et s’appliquent à l’ensemble du logement. Le bouton **Appliquer au logement** confirme l’aperçu pour tous. **Échap** l’annule. Les modifications sont gratuites pour cet essai et demandent le droit Mobilier.
+
 ### Parcours conseillé
 
 1. Tu as les clés. Avance vers la porte du 12 et appuie sur **F**. Une seule ouverture débloque le logement. Entre et tourne à droite vers la table ronde.
 2. Crée une organisation, donne-lui un nom et dessine son emblème. Le bouton **+** ajoute un calque. Fais glisser la forme, règle sa taille, sa rotation et son opacité. Dépose 5 $ pour voir l’argent sur la table. Ferme le panneau avec **Échap**. Près de la table, **T** permet de s’asseoir ou de se relever. Près du lit, approche-toi des deux vêtements au mur pour changer de tenue.
-3. Avec **M**, repère le magasin sur la carte ou parcours le catalogue. Traverse la rue vers F-Market et parle au vendeur entre 7 h et 22 h. Achète une étagère et une caisse, à emporter. Pour une livraison, retire ton achat en carton près de ta porte.
+3. Avec **M**, repère F-Market sur la carte ou parcours le catalogue. Rejoins le magasin et parle au vendeur entre 7 h et 22 h. Achète une étagère et une caisse, à emporter. Pour une livraison, retire ton achat en carton près de ta porte.
 4. De retour chez toi, va dans la pièce libre à gauche de l’entrée. Sélectionne l’étagère avec la molette. Clique pour prévisualiser et clique de nouveau pour poser quand l’aperçu est vert. Le trait vert délimite la zone où tu peux aménager. Oriente la caisse vers une tablette et pose-la. Vise une caisse et appuie sur **E** pour la reprendre. Vise les montants de l’étagère puis utilise **E** pour ouvrir ses huit emplacements. Clique sur **Déplacer** pour déplacer le meuble avec ses caisses. Tu peux aussi fermer le panneau avec **Échap** et appuyer sur **R** en visant l’étagère. Pour la remettre dans ton sac, vide-la d’abord.
 5. Dès 22 h, dors dans la chambre pour te réveiller à 7 h. **F8** permet à l’hôte de passer directement à 22 h dans cette version d’essai. Sur une partie à plusieurs, il faut deux dormeurs.
 6. Sauvegarde avec **F6**, retourne au menu par **Échap** et continue ta partie. Contrôle l’argent, l’accès, le mobilier et le contenu de l’étagère.
@@ -28,7 +36,7 @@ Sur ce PC, ouvre **Jouer à RUA** à la racine du projet ou `Builds/Windows/RUA.
 | R, Maj + R, G pendant la pose | Rotation, rotation fine, grille |
 | M, F1, Échap | Mobile, aide, pause et options |
 
-Le mobile regroupe plan du quartier, quêtes de découverte, messages, contacts et catalogue. La carte schématise les deux adresses. Le guidage s’arrête automatiquement une fois à destination. Les options enregistrent champ de vision, sensibilité, volume, niveau graphique, limite d’images par seconde, repères, affichage, mouvements de caméra et axe vertical.
+Le mobile regroupe plan du quartier, quêtes de découverte, messages, contacts et catalogue. La carte situe le jardin et permet de rejoindre les trois adresses. Le guidage s’arrête automatiquement une fois à destination. Les options enregistrent champ de vision, sensibilité, volume, niveau graphique, limite d’images par seconde, repères, affichage, mouvements de caméra et axe vertical.
 
 ## Coopération sur un ordinateur
 
@@ -54,4 +62,4 @@ L’éditeur utilisé est Unity 6000.6.12f1, URP 17.6.0. Ouvrir cette racine et 
 - Les dix maquettes de Tiago sont référencées dans la note Obsidian « Interface ». Le lecteur inclut les graisses 400, 600 et 700 d’[Inter 4.1](https://github.com/rsms/inter/releases/tag/v4.1) et la [licence du projet Inter](Docs/Inter-LICENSE.txt).
 - `AGENTS.md` centralise les consignes et les rôles. Le prompt de travail est dans `Docs/MISSION.md`.
 
-La banque, les appels à Pablo et les applications économiques du siège attendent la suite de la conception. La campagne, les autres commerces, la circulation, la police et les autres branches restent hors de cette tranche. Le prototype de connexion locale et les silhouettes de passants ne valident pas encore les fonctions Steam et les routines prévues à terme.
+La banque, les appels à Pablo et les applications économiques du siège attendent la suite de la conception. Les quatre rues annoncent les futurs quartiers. Les façades de la rue festive ne sont pas ouvertes. La campagne, les autres commerces, la circulation, la police et les autres branches restent hors de cette tranche. Le prototype de connexion locale et les silhouettes de passants ne valident pas encore les fonctions Steam et les routines prévues à terme.

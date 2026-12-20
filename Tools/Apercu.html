@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
-<title>RUA · Revue de l’interface</title>
+<title>RUA · Visite du centre et interface</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--text:#f2f2f0;--soft:#c3c6cc;--green:#6ee7a0;--line:#35383c}
@@ -34,10 +34,13 @@ input{position:absolute;left:-9px;width:calc(100% + 18px);top:0;height:100%;marg
 figure:focus-within{outline:2px solid var(--green);outline-offset:2px}
 p{color:var(--soft);margin:0}
 #count{color:var(--green);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:center;min-width:56px}
-#pick,[hidden]{display:none}
+#pick,[hidden]{display:none!important}
+#sections{margin:0 auto 0 18px}#sections button{padding:0 12px}#sections [aria-pressed=true]{background:var(--green)}
+@media(max-width:480px){#sections{margin:0 0 0 auto}#sections button{padding:0 8px;font-size:13px}}
+figure{touch-action:pan-y pinch-zoom}
 #hint{font-size:13px;color:var(--soft);margin-top:10px;text-align:center}
 @media(max-width:930px),(max-height:650px){
- main{display:block;padding-top:16px}article{max-width:100%}nav{display:none}#pick{display:block;width:100%;margin-bottom:16px}header{height:62px}
+ main{display:block;padding-top:16px}article{max-width:100%}nav{display:none}#pick{display:block!important;width:100%;margin-bottom:16px}header{height:62px}
 }
 @media(max-width:650px){
  header>small,h1{display:none}.switch{flex:1}.switch button{flex:1;padding:0 5px;font-size:13px}
@@ -45,7 +48,7 @@ p{color:var(--soft);margin:0}
  footer button{font-size:20px!important}#hint{text-align:left}p{font-size:14px}
 }
 </style>
-<header><div class="brand">RUA <small>Revue de l’interface</small></div><small>Captures du jeu · 1 280 × 720</small></header>
+<header><div class="brand">RUA</div><div class="switch" id="sections" role="group" aria-label="Parcours"><button>Visite du centre</button><button>Interface</button></div><small>Captures du jeu · 1 280 × 720</small></header>
 <main>
 <nav aria-label="Écrans du jeu"></nav>
 <article>
@@ -71,7 +74,7 @@ p{color:var(--soft);margin:0}
 </main>
 <script>
 const images=/* IMAGES */{};
-const views=[
+const screens=[
  ['10','48-interaction','Interaction','E ouvre l’étagère. R déplace le meuble et ses caisses.'],
  ['09','34-placement','Placement','Le cadre indique la zone occupée. G active la grille, R fait pivoter le meuble.'],
  ['08','21-embleme','Emblème','Compose le logo avec huit calques au maximum et déplace chaque forme à la souris.'],
@@ -85,7 +88,22 @@ const views=[
  ['07','13-catalogue','Style des menus','Le catalogue de F-Market applique les couleurs et les contrôles de la planche 07.'],
  ['logo','43-facade','F-Market','Le blanc du fichier source devient transparent. Le symbole or ressort sur le vert de la devanture.']
 ];
+const tour=[
+ ['62-crepuscule','53-jardin','Devant le 12','Dès le seuil, les allées du jardin mènent aux commerces. Compare le jour et la tombée de la nuit.','Jour','Soir'],
+ [null,'59-fontaine','La fontaine','La fontaine marque la croisée des allées. Les premières façades du centre entourent le jardin.'],
+ [null,'60-kiosque','Le kiosque','Au pied des platanes, le kiosque fait face aux immeubles de l’ouest.'],
+ [null,'57-blocs','Les blocs','Les balcons en béton et les tags annoncent le quartier populaire.'],
+ [null,'58-demeures','Les demeures','Ferronnerie, pierre claire et symétrie du côté des grandes maisons.'],
+ [null,'61-residentiel','Les maisons','Façades basses et volets individuels au départ de la rue résidentielle.'],
+ [null,'56-fete','La rue de nuit','Enseignes du bar, du club et du disquaire. Ces premières façades restent fermées.'],
+ [null,'54-decorative','Décorative','Traverse le jardin et parle au vendeur du comptoir de 7 h à 22 h.'],
+ [null,'55-objets','Les cinq objets','Achète un objet à emporter ou fais-le livrer devant le 12. Les prix sont provisoires.'],
+ [null,'06-appart','L’appartement','L’arche lumineuse mène à la chambre. La table ronde permet de créer ton organisation.'],
+ [null,'28-tenue','Le vestiaire','Près du lit, la patère permet de changer de tenue. F5 permet de se voir dans la rue.'],
+ ['52-apercu','51-renovation','La rénovation','À la table, règle les cinq finitions. Compare les néons sur pétrole écaillé et l’ambre sur brique.','Néons','Ambre']
+];
 const el=s=>document.querySelector(s);
+let views;
 const tabs=Array.from(el('#tabs').children),range=el('input');
 let index=0,mode=0;
 function split(){
@@ -102,19 +120,42 @@ function changeMode(m){
 function show(n){
  index=(n+views.length)%views.length;
  const [key,name,label,note]=views[index];
- el('#source').src=images[key];el('#source').alt='Référence de Tiago · '+label;
+ el('#tabs').hidden=!key;
+ if(!key)changeMode(0);
+ el('#source').hidden=!key;
+ el('#source').src=images[key||name];
+ el('#source').alt=(views===tour?'Autre vue du jeu · ':'Référence de Tiago · ')+label;
  el('#game').src=images[name];el('#game').alt='Capture du jeu · '+label;
  el('#title').textContent=label;el('#note').textContent=note;
- tabs[1].textContent=key==='logo'?'Original':'Maquette '+key;
+ tabs[0].textContent=views[index][4]||'En jeu';
+ tabs[1].textContent=views[index][5]||(key==='logo'?'Original':'Maquette '+key);
+ el('#hint').textContent=(views===tour?tabs[1].textContent+' à gauche, '+tabs[0].textContent.toLowerCase()+' à droite.':'Référence à gauche, jeu à droite.')+' Fais glisser la séparation.';
  el('#count').textContent=(index+1)+' / '+views.length;
  Array.from(el('nav').children).forEach((btn,i)=>btn.setAttribute('aria-current',String(index===i)));
  el('#pick').value=String(index);
 }
-views.forEach(([key,name,label],i)=>{
+function selectGroup(group){
+ views=group;
+ Array.from(el('#sections').children).forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===(group===tour?0:1))));
+ el('nav').replaceChildren();el('#pick').replaceChildren();
+ views.forEach(([key,name,label],i)=>{
  const btn=document.createElement('button');
- const number=document.createElement('span');number.textContent=key==='logo'?'F':key;
+ const number=document.createElement('span');number.textContent=group===tour?String(i+1).padStart(2,'0'):key==='logo'?'F':key;
  btn.append(number,label);btn.onclick=()=>show(i);el('nav').append(btn);
  el('#pick').add(new Option(number.textContent+' · '+label,i));
+});
+ show(0);changeMode(0);
+}
+el('#sections').hidden=!images['53-jardin'];
+el('#sections').children[0].onclick=()=>selectGroup(tour);
+el('#sections').children[1].onclick=()=>selectGroup(screens);
+let start;
+el('figure').addEventListener('pointerdown',e=>{start=mode===2?null:[e.clientX,e.clientY]});
+el('figure').addEventListener('pointerup',e=>{
+ if(!start)return;
+ const dx=e.clientX-start[0],dy=e.clientY-start[1];
+ if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)*1.5)show(index+(dx<0?1:-1));
+ start=null;
 });
 tabs.forEach((btn,i)=>btn.onclick=()=>changeMode(i));
 range.oninput=split;
@@ -126,6 +167,6 @@ document.addEventListener('keydown',e=>{
  if(e.key==='ArrowRight')show(index+1);
  if(e.key==='ArrowLeft')show(index-1);
 });
-show(0);changeMode(0);
+selectGroup(images['53-jardin']&&location.hash!=='#interface'?tour:screens);
 </script>
 </html>
