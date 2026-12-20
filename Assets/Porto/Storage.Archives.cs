@@ -122,7 +122,7 @@ namespace Porto
                 throw new InvalidDataException("Archive modifiée depuis la sélection");
             // Reprendre les octets v1 sans les renommer ni les convertir. WriteBytes
             // valide le temporaire avant publication et crée le secours du nouveau monde.
-            WriteBytes(File.ReadAllBytes(entry.path),FileAt(n));
+            WriteBytes(File.ReadAllBytes(entry.path),FileAt(n),createOnly:true);
             return n;
         }
     }

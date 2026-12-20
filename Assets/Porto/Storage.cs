@@ -219,12 +219,15 @@ namespace Porto
             if(world==null || !world.Valid()) throw new InvalidDataException("État à vérifier");
             WriteBytes(Utf8.GetBytes(JsonUtility.ToJson(world,true)),path);
         }
-        void WriteBytes(byte[] bytes,string path)
+        void WriteBytes(byte[] bytes,string path,bool createOnly=false)
         {
             if(bytes.Length>MaxBytes) throw new InvalidDataException("Monde trop volumineux");
             string temp=path+".tmp",previous=path+".prev",backup=path+".bak";
             bool healthy=Read(path,out bool unavailable)!=null;
             if(unavailable) throw new IOException("Fichier indisponible ou version plus récente");
+            if(createOnly && (File.Exists(path) || File.Exists(backup) || File.Exists(previous) ||
+                              Directory.Exists(backup) || Directory.Exists(previous)))
+                throw new IOException("Emplacement indisponible");
             if(File.Exists(temp))
             {
                 // Une coupure lors de la toute première sauvegarde peut n'avoir laissé que le temporaire.
@@ -245,7 +248,8 @@ namespace Porto
                 Read(temp,out _,true);
                 // Le remplacement du principal ne touche jamais à la copie de secours.
                 // En cas de coupure pendant la rotation, Load sait aussi lire .prev.
-                Publish(temp,path,healthy ? previous : null);
+                if(createOnly) File.Move(temp,path);
+                else Publish(temp,path,healthy ? previous : null);
                 created=false;
                 if(healthy) Publish(previous,backup);
                 else if(!File.Exists(backup) && !File.Exists(previous)) File.Copy(path,backup);

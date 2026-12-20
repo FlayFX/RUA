@@ -151,6 +151,21 @@ namespace Porto.Tests
         }
 
         [Test]
+        public void BlockedBackupDoesNotLeaveAHalfRestoredWorld()
+        {
+            disk.Save(Game, 1);
+            disk.Archive(1, Game);
+            var selected = disk.Archives()[0];
+            string backup = disk.FileAt(1) + ".bak";
+            Directory.CreateDirectory(backup);
+            Assert.Catch<IOException>(() => disk.Restore(selected));
+            Assert.That(disk.Load(1), Is.Null);
+            Directory.Delete(backup);
+            Assert.That(disk.Restore(selected), Is.EqualTo(1));
+            Assert.That(disk.Archives().Length, Is.EqualTo(1));
+        }
+
+        [Test]
         public void ForeignOrReplacedArchiveCannotFillAnEmptySlot()
         {
             disk.Save(Game, 1);
