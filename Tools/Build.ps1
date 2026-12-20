@@ -5,6 +5,12 @@ param(
 $ErrorActionPreference = "Stop"
 $project = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot "..")).Path
 if (-not (Test-Path -LiteralPath $Editor)) { throw "Editeur Unity absent : $Editor" }
+if ($Mode -ne "Checks") {
+    $player = [IO.Path]::GetFullPath((Join-Path $project "Builds/$Mode/RUA.exe"))
+    if (Get-Process -Name RUA -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $player }) {
+        throw "Le jeu est ouvert dans Builds/$Mode. Fermer ce lecteur avant sa recompilation."
+    }
+}
 $dir = Join-Path $project "Logs"
 [System.IO.Directory]::CreateDirectory($dir) | Out-Null
 $log = Join-Path $dir ("Unity-" + $Mode + "-" + (Get-Date -Format 'yyyyMMdd-HHmmss') + ".log")
