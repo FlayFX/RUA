@@ -1,0 +1,148 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using UnityEngine;
+using UnityEngine.Profiling;
+
+namespace Porto
+{
+    public sealed partial class Rua
+    {
+        static string Metric(double n) => n.ToString("0.0",CultureInfo.InvariantCulture);
+        static float MemoryMB => Profiler.GetTotalAllocatedMemoryLong()/1048576f;
+
+        // Captured on a private offscreen desktop. Pacing is capped as in a normal play session.
+        IEnumerator Bench()
+        {
+            Begin(0); Act("open");
+            string[] names={"quais","appartement","boutique","soir","rue-nuit"};
+            Vector3[] points={V(-9,0,-2),V(-6,0,-7.2f),V(6,0,7.6f),V(12,0,2),V(-6,0,-2.8f)};
+            float[] facing={57,-125,0,-110,76};
+            float[] hours={13,14,9,19.3f,23};
+            var ms=new List<float>(950);
+            Debug.Log("RUA_BENCH "+Screen.width+"x"+Screen.height+" "+SystemInfo.graphicsDeviceName+" "+SystemInfo.graphicsDeviceType);
+            for(int j=0;j<names.Length;j++)
+            {
+                Warp(points[j],facing[j]);pitch=j==1?13:0;
+                world.minute=hours[j]*60;
+                screenView=j==3?1:0;
+                yield return new WaitForSecondsRealtime(1.3f);
+                float start=Time.realtimeSinceStartup;
+                ms.Clear();
+                while(Time.realtimeSinceStartup-start<8)
+                {
+                    float a=(Time.realtimeSinceStartup-start)*.7854f;
+                    player.eulerAngles=V(0,facing[j]+Mathf.Sin(a)*(j==1||j==2?30:64),0);
+                    FindFocus();
+                    yield return null;
+                    ms.Add(Time.unscaledDeltaTime*1000);
+                }
+                float duration=Time.realtimeSinceStartup-start;
+                Confirm(ms.Count>2,"Mesures disponibles");
+                ms.Sort();
+                Debug.Log("RUA_BENCH "+names[j]+" fps="+Metric(ms.Count/duration)+" p50_ms="+Metric(ms[ms.Count/2])+
+                    " p95_ms="+Metric(ms[(int)(ms.Count*.95f)])+" p99_ms="+Metric(ms[(int)(ms.Count*.99f)])+
+                    " max_ms="+Metric(ms[ms.Count-1])+" alloc_MiB="+Metric(MemoryMB));
+            }
+            Debug.Log("RUA_BENCH_OK");
+            Application.Quit();
+        }
+
+        static int ReadDays()
+        {
+            var args=Environment.GetCommandLineArgs();
+            int i=Array.IndexOf(args,"-days");
+            return i>=0 && i<args.Length-1 && int.TryParse(args[i+1],out int n)?Mathf.Clamp(n,1,6):1;
+        }
+        // Long-running soak with actual network traffic, a fresh folder and no access to player saves.
+        IEnumerator Endurance()
+        {
+            Application.targetFrameRate=20;
+            int players=Arg("-four")?4:Arg("-three")?3:Arg("-solo")?1:2;
+            int days=ReadDays();
+            bool host=Arg("-ruaHost"), quick=Arg("-accelerate");
+            int seat=host?1:Arg("-p4")?4:Arg("-p3")?3:2;
+            if(host)
+            {
+                Begin(0);
+                Act("open");
+                Warp(V(-7.25f,.05f,-8.42f),270);
+                Confirm(Act("org",1,2,0,"Lumière du port"),"Organisation");
+                if(players>1)LaunchHost();
+                Debug.Log("RUA_NET_READY");
+                yield return WaitUntilProof(()=>active.Count==players,"Session complète");
+                world.minute=420;world.day=1;
+                Confirm(Act("cash",25),"Frontière de départ");
+            }
+            else
+            {
+                guestIndex=seat; Connect();
+                yield return WaitUntilProof(()=>Running&&world.deposited&&active.Count==players,"Session au complet");
+            }
+            double start=Time.realtimeSinceStartupAsDouble;
+            float memory=MemoryMB,peak=memory;
+            int last=-1,frames=0,closedCount=0,openCount=0;
+            bool wasOpen=true;
+            while(true)
+            {
+                if(!Running || (active.Count!=players && (world.day<=days || world.minute<420))) {Confirm(false,"Session perdue");yield break;}
+                float elapsed=(world.day-1)*1440+world.minute-420;
+                int hour=Mathf.FloorToInt(elapsed/60);
+                if(wasOpen!=world.ShopOpen)
+                {
+                    if(wasOpen)closedCount++;else openCount++;
+                    wasOpen=!wasOpen;
+                    Debug.Log("RUA_BOUNDARY "+world.day+" "+world.Clock+" open="+wasOpen);
+                }
+                if(elapsed>=1440*days+1)break;
+                if(hour!=last)
+                {
+                    last=hour;
+                    int sum=world.table;
+                    foreach(var member in world.people)sum+=member.cash;
+                    Confirm(sum==100 && world.Valid() && world.people.Count==players && world.org=="Lumière du port","Données à h+"+hour);
+                    if(host && hour<24*days)
+                    {
+                        Warp(V(-7.25f,.05f,-8.42f),270);
+                        Confirm(Act("cash",hour%2==0?5:-5),"Transfert h+"+hour);
+                        var loaded=storage.Load(slot);
+                        Confirm(loaded!=null&&loaded.table==world.table&&loaded.revision==world.revision&&loaded.day==world.day,"Lecture h+"+hour);
+                        if(hour%6==0)
+                        {
+                            storage.Export(world);
+                            var exchange=storage.Read(storage.Exchange);
+                            Confirm(exchange!=null && exchange.table==world.table && exchange.people.Count==players,"Export h+"+hour);
+                        }
+                    }
+                    float mem=MemoryMB;
+                    peak=Mathf.Max(peak,mem);
+                    Debug.Log("RUA_HOUR h="+hour+" day="+world.day+" time="+world.Clock+" real_s="+Metric(Time.realtimeSinceStartupAsDouble-start)+
+                        " members="+active.Count+" frames="+frames+" rev="+world.revision+" memory_MiB="+Metric(mem));
+                }
+                // Walk round the central crossing. Each player has an individual lane.
+                float path=Time.unscaledTime*.66f+seat;
+                float lane=-.75f+(seat-1)*.5f;
+                var pos=V(lane,.02f,Mathf.Sin(path)*3.55f);
+                player.SetPositionAndRotation(pos,Quaternion.Euler(0,Mathf.Cos(path)>0?0:180,0));
+                me.pos=pos;me.yaw=player.eulerAngles.y;
+                lastWalk=Mathf.Abs(Mathf.Cos(path))*2.34f;
+                if(quick&&host)world.Advance(Mathf.Min(10,Time.unscaledDeltaTime*59));
+                frames++;
+                yield return null;
+            }
+            double duration=Time.realtimeSinceStartupAsDouble-start;
+            Confirm(closedCount==days&&openCount==days,"Jours, nuits et ouvertures");
+            if(!quick) Confirm(duration>days*1440-1 && duration<days*1500+50,"Temps de session");
+            if(host)
+            {
+                Confirm(world.table==25 && me.cash==75 && Save(false) && storage.Load(slot)?.table==25,"Solde de fin");
+                yield return new WaitForSecondsRealtime(1.8f);
+            }
+            Debug.Log("RUA_CYCLE_OK players="+players+" days="+days+" quick="+quick+" seconds="+Metric(duration)+
+                " frames="+frames+" memory_start="+Metric(memory)+" memory_peak="+Metric(peak)+" memory_end="+Metric(MemoryMB));
+            Application.Quit();
+        }
+    }
+}

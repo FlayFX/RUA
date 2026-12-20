@@ -1,0 +1,228 @@
+using UnityEngine;
+
+namespace Porto
+{
+    public sealed partial class Rua
+    {
+        GameObject ghost;
+        Furnishing aimed;
+        int placing, shelf;
+        float turn;
+        bool snap=true, legal;
+        void CancelPlace()
+        {
+            ShowGuide(false);
+            if(ghost) Destroy(ghost);
+            ghost=null;placing=0;legal=false;
+        }
+        void StartPlace(Furnishing i)
+        {
+            if(!Home(player.position)) {Notice("Rejoins ton appartement pour aménager",true);return;}
+            if(!me.Allows(Member.Furniture)){Notice("Aménagement désactivé",true);return;}
+            To(Page.None);
+            CancelPlace();
+            ShowGuide(true);
+            ghost=Rooms.Furniture(i.kind,map);
+            ghost.GetComponent<Collider>().enabled=false;
+            placing=i.id;turn=0;
+            if(pitch<19)pitch=28;
+            Preview(false);
+        }
+        Ray Aim => new Ray(cam.transform.position,cam.transform.forward);
+        int HitItem(out RaycastHit result)
+        {
+            if(Physics.Raycast(Aim,out result,screenView==0?4.5f:7.6f,~4))
+            {
+                foreach(var pair in decor) if(result.collider.gameObject==pair.Value)
+                {
+                    // A shelf collider surrounds its cargo. Pick cargo in the same ray first.
+                    int pick=pair.Key;float best=result.distance+.64f;
+                    foreach(var box in world.items)
+                    {
+                        if(box.support!=pair.Key || !decor.TryGetValue(box.id,out var obj))continue;
+                        if(obj.GetComponent<Collider>().Raycast(Aim,out var behind,best))
+                        {pick=box.id;best=behind.distance;result=behind;}
+                    }
+                    return pick;
+                }
+            }
+            return 0;
+        }
+        void Preview(bool respond=true)
+        {
+            var i=world.items.Find(x=>x.id==placing&&x.slot>=0&&x.holder==identity);
+            if(i==null){CancelPlace();return;}
+            if(!me.Allows(Member.Furniture)){CancelPlace();Notice("Aménagement désactivé",true);return;}
+            if(Key(KeyCode.G)){snap=!snap;ShowGuide(true);}
+            if(Key(KeyCode.R)) turn=Mathf.Repeat(turn+(Input.GetKey(KeyCode.LeftShift)?15:90),360);
+            var point=player.position+player.forward*2.45f;
+            var ray=Aim;
+            if(ray.direction.y<-.035f) point=ray.GetPoint(-ray.origin.y/ray.direction.y);
+            point=player.position+Vector3.ClampMagnitude(point-player.position,3.75f);
+            point.y=0;
+            if(snap)point=V(Mathf.Round(point.x*4)*.25f,0,Mathf.Round(point.z*4)*.25f);
+            shelf=0;
+            float yaw=turn;
+            if(i.kind==1)
+            {
+                int id=HitItem(out var hit);
+                var rack=world.items.Find(x=>x.id==id&&x.kind==0);
+                if(rack!=null)
+                {
+                    var tr=decor[id].transform;
+                    var local=tr.InverseTransformPoint(hit.point);
+                    float height=.18f+.52f*Mathf.Clamp(Mathf.RoundToInt((local.y-.33f)/.52f),0,3);
+                    point=tr.TransformPoint(V(local.x<0?-.31f:.31f,height,0));
+                    yaw=rack.yaw;shelf=id;
+                }
+            }
+            ghost.transform.SetPositionAndRotation(point,Quaternion.Euler(0,yaw,0));
+            turnForPlacement=yaw;
+            bool far=Distance(player.position,point)>4.25f;
+            bool blocked=OverlapsPlayer(point,yaw,i.kind);
+            legal=!far && Home(player.position) && !blocked && world.Fits(i.kind,point,yaw,shelf);
+            placeTip=far?"Rapproche-toi du meuble":blocked?"Un joueur se trouve ici":
+                !legal?(shelf!=0?"Case occupée":"Vise un espace libre dans le cadre vert"):
+                shelf!=0?"Ranger sur l’étagère":"Placer ici";
+            ghost.GetComponent<Renderer>().sharedMaterial=legal?validPreview:invalidPreview;
+            if(respond && !automated && (Input.GetMouseButtonDown(0)||Key(KeyCode.F))) ConfirmPlacement();
+        }
+
+        void FindFocus()
+        {
+            var pos=player.position;
+            aimed=null;tip="";focus="";
+            if(Self.seated){focus="desk";tip="Table des affaires";return;}
+            if(!world.unlocked && Distance(pos,DoorPoint)<2.85f){focus="open";tip="Déverrouiller le n° 12";return;}
+            if(!world.ShopOpen && Distance(pos,V(6,0,6))<2.3f && !Shop(pos)){tip="F-Market fermé   •   7 h – 22 h";return;}
+            if(Shop(pos)&&Distance(pos,Rooms.Vendor)<2.9f && world.ShopOpen){focus="shop";tip="Parler au vendeur";return;}
+            if(!Home(pos))return;
+            int id=HitItem(out _);
+            aimed=world.items.Find(x=>x.id==id && Distance(pos,x.pos)<3.1f);
+            if(aimed!=null){focus="take";tip="Reprendre • "+World.Names[aimed.kind];return;}
+            if(Delivered!=null && Distance(pos,ParcelPoint)<1.65f){focus="delivery";tip="Retirer une livraison";return;}
+            if(ByWardrobe(me)){focus="style";tip="Changer de tenue";return;}
+            if(Distance(pos,Rooms.Bed)<2.2f && pos.z< -10.4f){focus="bed";tip=world.Night?"Dormir jusqu’à 7 h":"Lit double   •   Dès 22 h";return;}
+            if(ReachDesk(me)){focus="desk";tip="Table des affaires";return;}
+        }
+        bool creating;
+        void Draft()
+        {
+            creating=world.org=="";
+            orgDraft=world.org==""?"Casa Luz":world.org;
+            badge=world.emblem;tone=world.ink;StartDesign();To(Page.Org);
+        }
+        void Use()
+        {
+            if(focus!=""&&avatar)avatar.Reach();
+            switch(focus)
+            {
+                case "open": if(Act("open")) Notice("Appartement débloqué");break;
+                case "take": Act("take",aimed.id);break;
+                case "delivery": Act("take",Delivered.id);break;
+                case "style": TryOn();break;
+                case "bed":
+                    if(!world.Night){To(Page.Sleep);break;}
+                    if(Act("bed",1)&&(Self.asleep||party.Visiting)) To(Page.Sleep);
+                    break;
+                case "desk": if(world.org=="")Draft();else To(Page.Desk);break;
+                case "shop": delivering=false;if(Act("shop")&&!party.Visiting) To(Page.Shop);break;
+            }
+        }
+        void Back()
+        {
+            if(page==Page.Members){To(Page.Desk);return;}
+            if(page==Page.Options){LoadUserSettings();To(back);return;}
+            if(page==Page.Guide){To(back);return;}
+            if(!Running) {if(!joining)To(Page.Home);return;}
+            if(page==Page.Sleep && (Self.asleep||party.Visiting)) Act("bed",0);
+            if(page==Page.None && ghost){CancelPlace();return;}
+            if(page==Page.None) To(Page.Pause);
+            else To(Page.None);
+        }
+
+        static bool Key(KeyCode key)=>Input.GetKeyDown(key);
+        static bool Down(KeyCode a,KeyCode b)=>Input.GetKey(a)||Input.GetKey(b);
+        void Controls(float dt)
+        {
+            if(Key(KeyCode.Escape)){Back();return;}
+            if(!Running)return;
+            if(page==Page.Phone&&Key(KeyCode.M)){Back();return;}
+            if(Key(KeyCode.Tab)||Key(KeyCode.I))
+            {
+                if(page==Page.Inventory){To(Page.None);return;}
+                if(InWorld){To(Page.Inventory);return;}
+            }
+            if(!InWorld){lastWalk=0;return;}
+            if(Cursor.lockState!=CursorLockMode.Locked)
+            {
+                if(Input.GetMouseButtonDown(0))To(Page.None);
+                return;
+            }
+            if(Key(KeyCode.F5))screenView=(screenView+1)%3;
+            if(Key(KeyCode.M)){To(Page.Phone);return;}
+            if(Key(KeyCode.F1)){To(Page.Guide);return;}
+            if(Key(KeyCode.F6)&&!party.Visiting) Save();
+            if(Key(KeyCode.F8)&&!party.Visiting&&!world.Night)
+            {
+                world.minute=1320;world.revision++;RefreshMap();
+                Notice("Essai • Horloge avancée à 22 h");
+            }
+            if(Key(KeyCode.T)&&ReachDesk(me))
+            {
+                Act("sit");return;
+            }
+            player.Rotate(Vector3.up*Input.GetAxisRaw("Mouse X")*sensitivity);
+            pitch=Mathf.Clamp(pitch-Input.GetAxisRaw("Mouse Y")*sensitivity*(invertY?-1:1),-75,76);
+            if(!Self.seated && !Self.asleep)
+            {
+                bool duck=Down(KeyCode.C,KeyCode.LeftControl);
+                if(!duck&&crouched)
+                    duck=Physics.CheckCapsule(player.position+Vector3.up*1.02f,player.position+Vector3.up*1.53f,.26f,~4,QueryTriggerInteraction.Ignore);
+                crouched=duck;
+                if(!party.Visiting)Self.crouched=crouched;
+                motor.height=crouched?1.28f:1.8f;
+                motor.center=Vector3.up*(motor.height/2);
+                Vector3 axes=V((Input.GetKey(KeyCode.D)?1:0)-(Down(KeyCode.A,KeyCode.Q)?1:0),0,
+                    (Down(KeyCode.W,KeyCode.Z)?1:0)-(Input.GetKey(KeyCode.S)?1:0));
+                float speed=crouched?1.9f:Input.GetKey(KeyCode.LeftShift)?5.9f:3.45f;
+                wish=Vector3.MoveTowards(wish,player.TransformDirection(axes.normalized)*speed,dt*29);
+                if(motor.isGrounded && velocityY<0)velocityY=-2;
+                if(motor.isGrounded && !crouched && Key(KeyCode.Space))velocityY=5.7f;
+                velocityY-=16*dt;
+                var old=player.position;
+                var collision=motor.Move((wish+Vector3.up*velocityY)*dt);
+                if((collision&CollisionFlags.Above)!=0 && velocityY>0)velocityY=0;
+                lastWalk=Distance(player.position,old)/Mathf.Max(.001f,dt);
+                if(!SafePoint(player.position))
+                {
+                    if(SafePoint(old))Warp(old,player.eulerAngles.y);
+                    else Warp(V(-6,.05f,-3.35f),180);
+                }
+                if(motor.isGrounded)
+                {
+                    float prev=stride;
+                    stride+=lastWalk*dt;
+                    if((int)(prev/1.48f)!=(int)(stride/1.48f))Sound(2);
+                }
+            }
+            else lastWalk=0;
+            me.pos=player.position;me.yaw=player.eulerAngles.y;
+            if(ghost)
+            {
+                if(Input.GetMouseButtonDown(1))CancelPlace();else Preview();
+                return;
+            }
+            for(int k=0;k<9;k++)if(Key((KeyCode)((int)KeyCode.Alpha1+k)))selection=k;
+            float wheel=Input.mouseScrollDelta.y;
+            if(wheel!=0)selection=(selection+9-(wheel>0?1:-1))%9;
+            FindFocus();
+            if(Key(KeyCode.F)||Key(KeyCode.E))Use();
+            else if(Input.GetMouseButtonDown(0))
+            {
+                var i=world.At(identity,selection);
+                if(i!=null)StartPlace(i);else if(focus!="")Use();
+            }
+        }
+    }
+}

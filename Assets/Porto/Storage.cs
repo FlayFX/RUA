@@ -1,0 +1,205 @@
+using System;
+using System.IO;
+using System.Text;
+using System.Text.Json;
+using UnityEngine;
+
+namespace Porto
+{
+    public sealed class Storage
+    {
+        const int Capacity=5, MaxBytes=512*1024;
+        static readonly Encoding Utf8=new UTF8Encoding(false,true);
+        readonly string dir;
+        public Storage(string folder)
+        {
+            dir=Path.GetFullPath(folder);
+            // Un dossier momentanément inaccessible ne doit pas empêcher le démarrage.
+            try { Directory.CreateDirectory(dir); }
+            catch(IOException) {}
+            catch(UnauthorizedAccessException) {}
+        }
+        public string FileAt(int n) => Path.Combine(dir, "monde-"+n+".json");
+        public string Exchange => Path.Combine(dir,"Transfert.json");
+        static bool InRange(int n) => n>=1 && n<=Capacity;
+        public bool Exists(int n)
+        {
+            if(!InRange(n)) return false;
+            string path=FileAt(n);
+            return File.Exists(path) || File.Exists(path+".bak") || File.Exists(path+".prev") ||
+                   Directory.Exists(path) || Read(path+".tmp")!=null;
+        }
+        FileStream Lock(string path)
+        {
+            Directory.CreateDirectory(dir);
+            return new FileStream(path+".lock",FileMode.OpenOrCreate,FileAccess.ReadWrite,FileShare.None);
+        }
+        public FileStream Acquire(int n,bool fresh=false)
+        {
+            if(!InRange(n)) throw new InvalidDataException("Emplacement invalide");
+            var lease=Lock(FileAt(n));
+            // La liste du menu peut avoir changé entre le clic et la prise du verrou.
+            if(!fresh || !Exists(n)) return lease;
+            lease.Dispose();
+            throw new IOException("Emplacement déjà occupé");
+        }
+        public int FreeSlot()
+        {
+            for(int n=1;n<=Capacity;n++)
+            {
+                if(Exists(n)) continue;
+                if(!File.Exists(FileAt(n)+".lock")) return n;
+                try { using(Acquire(n,true)) return n; }
+                catch(IOException) {}
+                catch(UnauthorizedAccessException) {}
+            }
+            return 0;
+        }
+        public World Read(string path) => Read(path,out _);
+        // Un fichier illisible temporairement ou d'une version plus récente n'est
+        // pas un fichier corrompu que l'on peut remplacer par une ancienne copie.
+        World Read(string path,out bool unavailable,bool verify=false)
+        {
+            World Reject(string reason)
+            {
+                if(verify) throw new InvalidDataException("Échec de vérification .tmp • "+reason);
+                return null;
+            }
+            unavailable=false;
+            string phase="ouverture";
+            try
+            {
+                if(!File.Exists(path)) return Reject("absent");
+                using(var stream=File.OpenRead(path))
+                {
+                    if(stream.Length==0 || stream.Length>MaxBytes) return Reject("taille hors limite");
+                    using(var reader=new StreamReader(stream,Utf8))
+                    {
+                        phase="décodage";
+                        string json=reader.ReadToEnd();
+                        // JsonUtility complète les champs absents avec des valeurs par défaut.
+                        phase="JsonDocument";
+                        using(var doc=JsonDocument.Parse(json))
+                        {
+                            var root=doc.RootElement;
+                            if(root.ValueKind!=JsonValueKind.Object ||
+                               !root.TryGetProperty("version",out var schema) || schema.ValueKind!=JsonValueKind.Number ||
+                               !schema.TryGetInt32(out int version)) return Reject("version absente ou illisible");
+                            if(version>1) { unavailable=true; return Reject("version future"); }
+                            if(!root.TryGetProperty("people",out var people) || people.ValueKind!=JsonValueKind.Array)
+                                return Reject("champ people absent ou invalide");
+                            if(!root.TryGetProperty("items",out var items) || items.ValueKind!=JsonValueKind.Array)
+                                return Reject("champ items absent ou invalide");
+                        }
+                        phase="JsonUtility";
+                        var data=JsonUtility.FromJson<World>(json);
+                        if(data==null) return Reject("JsonUtility sans résultat");
+                        phase="World.Valid";
+                        return data.Valid() ? data : Reject("World.Valid a refusé la relecture");
+                    }
+                }
+            }
+            catch(JsonException e) { return Reject($"{phase} • JSON ligne {e.LineNumber}, octet {e.BytePositionInLine}"); }
+            catch(ArgumentException e) { return Reject(phase+" • "+e.GetType().Name); }
+            catch(Exception e) when(e is IOException || e is UnauthorizedAccessException)
+            {
+                unavailable=true;
+                return Reject($"{phase} • {e.GetType().Name} (0x{e.HResult:X8})");
+            }
+        }
+        public World Load(int n) => Load(n,out _);
+        public World Load(int n,out bool recovered)
+        {
+            recovered=false;
+            if(!InRange(n)) return null;
+            string path=FileAt(n);
+            var world=Read(path,out bool unavailable);
+            if(world!=null || unavailable) return world;
+            world=Read(path+".prev") ?? Read(path+".bak") ?? Read(path+".tmp");
+            recovered=world!=null;
+            return world;
+        }
+        public void Save(World world,int n)
+        {
+            using(var lease=Acquire(n)) Save(world,n,lease);
+        }
+        public void Save(World world,int n,FileStream lease)
+        {
+            if(!InRange(n) || lease==null || !lease.CanWrite || lease.Name!=FileAt(n)+".lock")
+                throw new InvalidDataException("Emplacement non réservé");
+            Write(world,FileAt(n));
+        }
+        public void Export(World world)
+        {
+            using(Lock(Exchange)) Write(world,Exchange);
+        }
+        public void ExportSlot(int n)
+        {
+            using(Acquire(n)) Export(Load(n));
+        }
+        public int Import()
+        {
+            try
+            {
+                using(Lock(Exchange))
+                {
+                    // Un transfert invalide doit être refusé, même si un ancien export existe.
+                    var w=Read(Exchange);
+                    if(w==null) return 0;
+                    int length=Math.Min(22,w.title.Length);
+                    if(length>0 && char.IsHighSurrogate(w.title[length-1])) length--;
+                    w.title=w.title.Substring(0,length)+" • copie";
+                    int n=FreeSlot();
+                    if(n==0) return 0;
+                    using(var lease=Acquire(n,true)) Save(w,n,lease);
+                    return n;
+                }
+            }
+            catch(IOException) { return 0; }
+            catch(UnauthorizedAccessException) { return 0; }
+        }
+        static void Publish(string source,string path,string previous=null)
+        {
+            if(File.Exists(path)) File.Replace(source,path,previous);
+            else File.Move(source,path);
+        }
+        void Write(World world,string path)
+        {
+            if(world==null || !world.Valid()) throw new InvalidDataException("État à vérifier");
+            var bytes=Utf8.GetBytes(JsonUtility.ToJson(world,true));
+            if(bytes.Length>MaxBytes) throw new InvalidDataException("Monde trop volumineux");
+            string temp=path+".tmp",previous=path+".prev",backup=path+".bak";
+            bool healthy=Read(path,out bool unavailable)!=null;
+            if(unavailable) throw new IOException("Fichier indisponible ou version plus récente");
+            if(File.Exists(temp))
+            {
+                // Une coupure lors de la toute première sauvegarde peut n'avoir laissé que le temporaire.
+                var pending=Read(temp,out bool busy);
+                if(busy) throw new IOException("Fichier temporaire indisponible");
+                if(pending!=null && !healthy && Read(previous)==null && Read(backup)==null) Publish(temp,backup);
+                else File.Delete(temp);
+            }
+            bool created=false;
+            try
+            {
+                using(var stream=new FileStream(temp,FileMode.CreateNew,FileAccess.Write,FileShare.None))
+                {
+                    created=true;
+                    stream.Write(bytes,0,bytes.Length);
+                    stream.Flush(true);
+                }
+                Read(temp,out _,true);
+                // Le remplacement du principal ne touche jamais à la copie de secours.
+                // En cas de coupure pendant la rotation, Load sait aussi lire .prev.
+                Publish(temp,path,healthy ? previous : null);
+                created=false;
+                if(healthy) Publish(previous,backup);
+                else if(!File.Exists(backup) && !File.Exists(previous)) File.Copy(path,backup);
+            }
+            finally
+            {
+                if(created) File.Delete(temp);
+            }
+        }
+    }
+}

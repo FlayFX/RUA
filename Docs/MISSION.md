@@ -1,0 +1,17 @@
+# Mission de démarrage • 20 décembre 2026
+
+Feu vert de Tiago pour construire les bases du Projet Unity Steam. Questions en attente à partir de la seconde partie de C6. RUA est un nom de travail réversible. Référence de conception dans le coffre Obsidian, Projet Unity Steam, D01 à D73. Consignes communes dans AGENTS.md.
+
+## Prompt de travail
+
+Prépare une première tranche jouable originale sur Windows dans Unity 6000.6.12f1 et URP. Montre une rue vivante à échelle humaine, son appartement et F-Market sans écran de chargement. Le joueur démarre avec les clés. Il débloque le logement, crée son organisation, parle au vendeur, achète, place et range des meubles, dépose du liquide sur la table, dort et retrouve son monde après fermeture. Les contrôles, les décisions économiques et l’état sauvegardé doivent être testables. Soigne les vues à pied et la lisibilité des interfaces autant que le menu de lancement. Valide chaque partie en interne avant de livrer un groupe cohérent.
+
+Conserver une autorité de session unique et des identités distinctes. Éprouver le parcours sur une copie locale avant toute intégration Steam. Isoler les tests des sauvegardes de jeu. Ne rien publier. Écarter le scénario définitif, toute autre branche de progression et les choix économiques irréversibles. Dotation de test uniquement. Noter les contrôles réellement exécutés et les écarts sans transformer une cible graphique en validation.
+
+## Responsabilités de ce lot
+
+Boo assure l’intégration, le noyau de simulation, la sauvegarde, l’interface et la livraison. Trois missions GPT-6.3 Astra niveau Ultra se répartissent la rue, les deux rez-de-chaussée et les personnages. Les profils historiques restent spécialisés en cadrage et revue. La seconde passe répartit les contrôles du disque et le son entre deux spécialistes. Une relecture indépendante recherche les blocages de parcours. Aucun appel à Opus dans ce lot Astra.
+
+## Prolongation autonome
+
+Tiago confie quatre heures de travail à Boo le 20 décembre 2026, à partir de 16 h 30 (Suisse). Priorité à la solidité du même parcours P0. Vérifier les options, les interactions d’interface et la prise en main avec des essais isolés. Comparer les quatre tailles de session. Faire tourner les cycles jour et nuit sans avance d’horloge, inspecter les sauvegardes et vérifier la stabilité. Contrôler aussi le rendu après intégration des corrections. Conserver la version testable et ses limites, reporter les autres questions.

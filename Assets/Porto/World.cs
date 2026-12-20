@@ -1,0 +1,203 @@
+using System;
+using System.IO;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Porto
+{
+    [Serializable] public sealed class Member
+    {
+        public string id;
+        public int cash;
+        public bool canManage = true;
+        // The master switch preserves the meaning of early saves; individual toggles are additive.
+        public const int Funds=1, Furniture=2, Branding=4, All=7;
+        public int denied;
+        public bool Allows(int permission) => canManage && (denied&permission)==0;
+        public void Toggle(int permission)
+        {
+            int current=canManage?denied:All;
+            denied=permission==0?(current==0?All:0):current^permission;
+            canManage=denied!=All;
+        }
+        public Vector3 pos = new Vector3(-6, .08f, -3.35f);
+        public float yaw = 180;
+        public int look;
+    }
+
+    [Serializable] public sealed class Furnishing
+    {
+        // A single instance lives in the bag, at the delivery point or in the room.
+        public const int Placed = -1, Delivery = -2;
+        public int id, kind, slot, support;
+        public string holder;
+        public Vector3 pos;
+        public float yaw;
+        public int Width => kind == 4 ? 2 : 1;
+    }
+
+    [Serializable] public sealed class World
+    {
+        public const float Left=-5.25f,Right=-1.35f,Bottom=-13.65f,Top=-6.4f;
+        public static readonly string[] Names = {"Étagère","Caisse","Chaise","Lampadaire","Armoire"};
+        public static readonly int[] Cost = {30, 5, 12, 18, 45};
+        public static readonly Vector3[] Size = {
+            new Vector3(1.4f,1.8f,.55f),new Vector3(.45f,.35f,.4f),new Vector3(.55f,1,.55f),
+            new Vector3(.45f,1.6f,.45f),new Vector3(1.8f,2,.65f)
+        };
+        public int version = 1, next = 1, table, day = 1, emblem, ink, revision;
+        public string title, owner, org = "";
+        public List<Decal> decals=new List<Decal>();
+        public bool unlocked, visited, slept, deposited, arranged, bought;
+        public float minute = 8 * 60;
+        public List<Member> people = new List<Member>();
+        public List<Furnishing> items = new List<Furnishing>();
+        public bool ShopOpen => minute >= 420 && minute < 1320;
+        public bool Night => minute >= 1320 || minute < 420;
+        public string Clock => $"{(int)minute / 60:00}:{(int)minute % 60:00}";
+        public static int Quorum(int online) => online <= 1 ? 1 : 2;
+
+        public Member Person(string id) => people.Find(m=>m.id==id);
+        public Member Join(string id)
+        {
+            var m = Person(id);
+            if (m != null) return m;
+            if (people.Count >= 32) return null;
+            m = new Member { id=id, cash=people.Count==0 ? 100 : 0, look=people.Count==0 ? 0 : people.Count+1 };
+            if (people.Count==0) owner=id;
+            people.Add(m);
+            return m;
+        }
+        public void Advance(float seconds)
+        {
+            minute+=seconds;
+            while (minute>=1440) { minute-=1440; day++; }
+        }
+
+        public Furnishing At(string who, int slot)
+        {
+            if (slot<0 || slot>=36) return null;
+            return items.Find(i=>i.holder==who && i.slot>=0 && slot>=i.slot && slot<i.slot+i.Width);
+        }
+        public int Space(string who, int width)
+        {
+            for (int s=0;s<36;s++)
+                if (At(who,s)==null && (width==1 || (s%9<8 && At(who,s+1)==null))) return s;
+            return -1;
+        }
+        public bool CanMove(Furnishing i) => i!=null && !items.Exists(x=>x.support==i.id);
+        public string Buy(Member m,int kind,bool delivery)
+        {
+            if (kind<0 || kind>=Names.Length) return "Produit inconnu";
+            int price=Cost[kind];
+            if (m.cash<price) return "Espèces insuffisantes";
+            if (items.Count>=128) return "Limite de mobilier atteinte";
+            var item=new Furnishing {kind=kind,holder=m.id};
+            item.slot=Space(m.id,item.Width);
+            if (delivery) item.slot=Furnishing.Delivery;
+            else if(item.slot<0) return "Inventaire plein • essaie la livraison";
+            item.id=next++;
+            m.cash-=price;
+            items.Add(item);
+            bought=true;
+            return null;
+        }
+        public string Transfer(Member m,int amount)
+        {
+            if(amount==0 || amount < -table || amount > m.cash) return "Solde insuffisant";
+            if(amount<0 && !m.Allows(Member.Funds)) return "Retrait désactivé par le patron";
+            m.cash-=amount;
+            table+=amount;
+            if(amount>0) deposited=true;
+            return null;
+        }
+        public string Take(Member m,Furnishing i)
+        {
+            if (i==null || i.slot>=0 || (i.slot==-2 && i.holder!=m.id)) return "Objet indisponible";
+            if (i.slot==-1 && !m.Allows(Member.Furniture)) return "Accès restreint";
+            if (!CanMove(i)) return "Vide l’étagère avant de la déplacer";
+            int slot=Space(m.id,i.Width);
+            if(slot<0) return "Pas assez de place dans le sac";
+            i.holder=m.id; i.slot=slot; i.support=0;
+            return null;
+        }
+        public string Move(Member m,Furnishing i,int dest)
+        {
+            if (i==null || i.slot<0 || i.holder!=m.id || dest<0 || dest>=36 || dest%9+i.Width>9) return "Emplacement impossible";
+            for(int s=dest;s<dest+i.Width;s++)
+            {
+                var other=At(m.id,s);
+                if(other!=null && other!=i) return "Choisis une case libre";
+            }
+            i.slot=dest;
+            return null;
+        }
+        public string Place(Member m,Furnishing i,Vector3 pos,float yaw,int support)
+        {
+            if(i==null || i.slot<0 || i.holder!=m.id) return "Objet indisponible";
+            if(!m.Allows(Member.Furniture)) return "Placement désactivé par le patron";
+            if(!Fits(i.kind,pos,yaw,support)) return "Emplacement occupé ou hors zone";
+            i.pos=pos; i.yaw=yaw; i.slot=-1; i.support=support;
+            arranged=true;
+            return null;
+        }
+        public bool Fits(int kind,Vector3 pos,float yaw,int support,int skip=0)
+        {
+            if(kind<0 || kind>=5 || !Finite(pos) || !Finite(yaw)) return false;
+            if(support!=0)
+            {
+                var parent=items.Find(x=>x.id==support && x.slot==-1 && x.kind==0);
+                if(parent==null || kind!=1) return false;
+                var local=Quaternion.Euler(0,-parent.yaw,0)*(pos-parent.pos);
+                int level=Mathf.RoundToInt((local.y-.18f)/.52f);
+                if (level<0 || level>3 || Mathf.Abs(local.y-(.18f+.52f*level))>.02f ||
+                    Mathf.Abs(Mathf.Abs(local.x)-.31f)>.02f || Mathf.Abs(local.z)>.02f ||
+                    Mathf.Abs(Mathf.DeltaAngle(yaw,parent.yaw))>.1f) return false;
+            }
+            else if(Mathf.Abs(pos.y)>.001f) return false;
+            var a=Quaternion.Euler(0,yaw,0);
+            var size=Size[kind]*.5f;
+            var right=a*Vector3.right; var front=a*Vector3.forward;
+            float dx=Mathf.Abs(right.x)*size.x+Mathf.Abs(front.x)*size.z;
+            float dz=Mathf.Abs(right.z)*size.x+Mathf.Abs(front.z)*size.z;
+            if (pos.x-dx<Left || pos.x+dx>Right || pos.z-dz<Bottom || pos.z+dz>Top) return false;
+            foreach(var b in items)
+            {
+                if (b.slot!=-1 || b.id==skip || b.id==support || (skip!=0 && b.support==skip)) continue;
+                if (pos.y>=b.pos.y+Size[b.kind].y-.005f || b.pos.y>=pos.y+size.y*2-.005f) continue;
+                var rot=Quaternion.Euler(0,b.yaw,0);
+                var r=rot*Vector3.right; var f=rot*Vector3.forward; var ext=Size[b.kind]*.5f;
+                bool Gap(Vector3 axis) => Mathf.Abs(Vector3.Dot(pos-b.pos,axis)) >=
+                    Mathf.Abs(Vector3.Dot(axis,right))*size.x+Mathf.Abs(Vector3.Dot(axis,front))*size.z+
+                    Mathf.Abs(Vector3.Dot(axis,r))*ext.x+Mathf.Abs(Vector3.Dot(axis,f))*ext.z-.002f;
+                if(!Gap(right)&&!Gap(front)&&!Gap(r)&&!Gap(f)) return false;
+            }
+            return true;
+        }
+        public static bool Finite(float v) => !float.IsNaN(v) && !float.IsInfinity(v);
+        public static bool Finite(Vector3 p) => Finite(p.x)&&Finite(p.y)&&Finite(p.z);
+        public bool Valid()
+        {
+            if(version!=1 || !Finite(minute) || minute<0 || minute>=1440 || day<1 || day>1000000 ||
+                title==null || title.Length>32 || string.IsNullOrEmpty(owner) || org==null || org.Length>24 ||
+                people==null || people.Count<1 || people.Count>32 || items==null || items.Count>128 ||
+                !Decal.ValidSet(decals) || ink<0 || ink>=5 || emblem<0 || emblem>=4 || next<1 || next>1000000 || table<0 || table>10000000) return false;
+            var ids=new HashSet<string>();
+            foreach (var m in people)
+                if (m==null || string.IsNullOrEmpty(m.id) || m.id.Length>64 || !ids.Add(m.id) || m.cash<0 ||
+                    m.denied<0 || m.denied>Member.All || m.cash>10000000 || !Finite(m.pos) || m.pos.sqrMagnitude>2500 || !Finite(m.yaw) || !Wardrobe.IsValid(m.look)) return false;
+            if(!ids.Contains(owner)) return false;
+            var seen=new HashSet<int>(); var used=new HashSet<string>();
+            foreach(var i in items)
+            {
+                if(i==null || i.kind<0 || i.kind>4 || i.id<=0 || i.id>=next || !seen.Add(i.id) || !ids.Contains(i.holder) ||
+                    !Finite(i.pos) || !Finite(i.yaw) || i.slot< -2 || i.slot>=36 || (i.slot!=-1 && i.support!=0)) return false;
+                if(i.slot<0) continue;
+                if(i.slot%9+i.Width>9) return false;
+                for(int s=i.slot;s<i.slot+i.Width;s++) if(!used.Add(i.holder+"/"+s)) return false;
+            }
+            foreach(var i in items) if(i.slot==-1 && !Fits(i.kind,i.pos,i.yaw,i.support,i.id)) return false;
+            return true;
+        }
+    }
+}
