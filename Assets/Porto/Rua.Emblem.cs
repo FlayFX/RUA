@@ -71,9 +71,9 @@ namespace Porto
             {
                 float left=x+k*38;
                 var rect=R(left,y,30,30);
-                Block(left,y,30,30,Ink(k),4);
-                Border(left,y,30,30,rect.Contains(Event.current.mousePosition)?milk:A(milk,.35f),4);
-                if(k==chosen)Border(left-4,y-4,38,38,milk,8,2);
+                Block(left,y,30,30,Ink(k),2);
+                if(rect.Contains(Event.current.mousePosition))Border(left,y,30,30,milk,2);
+                if(k==chosen)Border(left-4,y-4,38,38,amber,3,2);
                 if(Hit(rect)){chosen=k;Sound(0);}
             }
         }
@@ -82,8 +82,7 @@ namespace Porto
         {
             const float diameter=128;
             float cx=x+111,cy=y+111;
-            Block(x,y,222,222,A(milk,.05f),6);
-            Border(x,y,222,222,A(milk,.15f));
+            Block(x,y,222,222,sheet,2);
             if(layer>=0)
             {
                 var e=Event.current;
@@ -109,13 +108,13 @@ namespace Porto
 
         void LayerSettings(float x,Decal d)
         {
-            Text("Taille",x,386,70,20,13,milk);
+            Text("Taille",x,386,70,20,14,milk,1);
             d.scale=Mathf.RoundToInt(Slider(x+70,386,205,d.scale,8,60));
             if(Button("−15°",x+286,382,44,30,false,12))d.rotation=(d.rotation+345)%360;
             if(Button("+15°",x+336,382,44,30,false,12))d.rotation=(d.rotation+15)%360;
-            Text("Opacité",x,417,70,20,13,milk);
+            Text("Opacité",x,417,70,20,14,milk,1);
             d.fade=100-Mathf.RoundToInt(Slider(x+70,417,205,100-d.fade,10,100));
-            Right((100-d.fade)+" %",x+282,417,98,20,13,milk);
+            Right((100-d.fade)+" %",x+282,417,98,20,14,milk);
 
             if(Button("Reculer",x,450,90,34,false,13,layer>0))
             {
@@ -136,9 +135,9 @@ namespace Porto
 
         void EditorPanel()
         {
-            Block(24,24,660,538,pane,6);
-            Kicker("ENTREPRISE · IDENTITÉ",44,44,568,muted);
-            Text(creating?"Créer ton organisation":"Modifier l’identité",44,60,568,26,20,milk,2);
+            Block(24,24,660,538,pane,3);
+            Kicker("ENTREPRISE · IDENTITÉ",44,43,568,amber);
+            Text(creating?"Créer ton organisation":"Modifier l’identité",44,58,568,32,24,milk,2);
             if(CloseButton(632,44)){Back();return;}
             Kicker("NOM DE L’ORGANISATION",44,103,620,muted);
             orgDraft=Field(orgDraft,44,122,620,24);
@@ -186,6 +185,7 @@ namespace Porto
                 Swatches(a,338,ref activeLayer.tint,7);
                 LayerSettings(a,activeLayer);
             }
+            Block(44,493,620,1,A(milk,.15f));
             if(EscButton("Annuler",44,502,144))Back();
             if(Button("Confirmer",196,502,468,40,true,14,named&&!Waiting("org")))
                 if(Act("org",badge,tone,creating?0:1,orgDraft,decals:design)&&!party.Visiting)To(Page.Desk);

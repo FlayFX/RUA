@@ -14,7 +14,7 @@ namespace Porto
             // The low islands leave the view to the fountain clear from the door.
             Group("Square • sable stabilisé");
             Stripe(-12, 8.625f, 22, 23.95f, 0x998d7a, Gravel);
-            for (int i = 0; i < 2800; ++i)
+            if(ArtPass.Level==0)for (int i = 0; i < 2800; ++i)
             {
                 var p = V(R(-22.93f,-1.07f), Gravel+.002f, R(-3.28f,20.53f));
                 var a = Radial(i*2.4f)*R(.012f,.055f);
@@ -22,7 +22,7 @@ namespace Porto
                 Tri(p-a,p+b,p+a,i%3 == 0 ? 0xbbae98 : 0x847663);
             }
             // A double row of granite setts frames the entrance.
-            for (int j = 0; j < 2; ++j)
+            if(ArtPass.Level<2)for (int j = 0; j < 2; ++j)
                 for (int i = 0; i < 55; ++i)
                     Stripe(-22.8f+i*.4f,-3.24f+j*.201f,.392f,.192f,
                         Tone(0x756e62, R(.90f,1.10f)), Gravel+.005f);
@@ -106,10 +106,10 @@ namespace Porto
             {
                 float a = Edge(j), b = Edge(j+1);
                 Quad(V(left+Span(a),y,a),V(left+Span(b),y,b),V(right-Span(b),y,b),
-                    V(right-Span(a),y,a), j%2 == 0 ? 0x50603c : 0x53643e);
+                    V(right-Span(a),y,a), j%2 == 0 || ArtPass.Level>=2 ? 0x50603c : 0x53643e);
             }
 
-            int tufts = CeilToInt((right-left)*(far-near)*8);
+            int tufts = CeilToInt((right-left)*(far-near)*(ArtPass.Level==0?8:ArtPass.Level==1?.6f:0));
             for (int i = 0; i < tufts; ++i)
             {
                 float z = R(near+.06f,far-.06f);
@@ -130,6 +130,15 @@ namespace Porto
 
         void ParkShrubs(float x,float z,float scale)
         {
+            if(ArtPass.Level>0)
+            {
+                Solid(x,.42f*scale,z,1.46f*scale,.84f*scale,1.02f*scale);
+                Oval(V(x,.36f*scale,z),V(.84f,.50f,.61f)*scale,0x345238,Clay,20);
+                if(ArtPass.Level<=3)
+                    Oval(V(x-.45f*scale,.29f*scale,z+.05f),V(.52f,.38f,.46f)*scale,0x49673d,Clay,16);
+                if(ArtPass.Level==1) Bloom(x,.087f,z-.48f*scale,.235f*scale,3);
+                return;
+            }
             // Layered boxwood, low roses and a pocket of exposed earth.
             Oval(V(x,.06f,z),V(1.03f,.035f,.66f)*scale,0x4f4033,Clay,14);
             for (int i=0;i<5;++i)
@@ -155,6 +164,17 @@ namespace Porto
             Group("Banc • chêne et fonte",x,z,yaw);
             Solid(0,.257f,0,1.86f,.514f,.57f);
             Solid(0,.69f,.244f,1.86f,.46f,.107f);
+            if(ArtPass.Level>=3)
+            {
+                B(0,.481f,0,1.86f,.078f,.546f,0x93593c);
+                B(0,.77f,.244f,1.86f,.292f,.076f,0x93593c);
+                for(int side=-1;side<=1;side+=2)
+                {
+                    B(side*.716f,.24f,0,.091f,.47f,.425f,ParkIron,Metal);
+                    B(side*.716f,.57f,.276f,.063f,.54f,.07f,ParkIron,Metal);
+                }
+                return;
+            }
             for (int i=0;i<5;++i)
             {
                 B(0,.495f,-.23f+.097f*i,1.88f,.047f,.084f,i%2==0 ? 0x825033 : 0x955937);
@@ -189,7 +209,9 @@ namespace Porto
 
             // Four concentric courses of individually cut stone around the pool.
             Shaft(0,.0225f,0,.006f,3.52f,3.52f,0x615b53,Clay,56);
-            for (int j=0;j<4;++j)
+            if(ArtPass.Level>=2)
+                Shaft(0,.027f,0,.006f,3.31f,3.31f,0x928878,Clay,64);
+            else for (int j=0;j<4;++j)
             {
                 float inner = 2.02f+.37f*j;
                 int count = 34+j*5;
@@ -213,14 +235,30 @@ namespace Porto
             for (int i=0;i<32;++i)
             {
                 var a = Radial(i*PI/16); var b = Radial((i+1)*PI/16);
-                int stone = Tone(Sandstone,R(.95f,1.07f));
+                int stone = ArtPass.Level>=2 ? Sandstone : Tone(Sandstone,R(.95f,1.07f));
                 Vector3 P(Vector3 d,float r,float h) => d*r + Vector3.up*h;
                 Quad(P(a,1.93f,.44f),P(a,2.04f,.52f),P(b,2.04f,.52f),P(b,1.93f,.44f),0x807562);
                 Quad(P(a,2.04f,.52f),P(a,2.04f,.622f),P(b,2.04f,.622f),P(b,2.04f,.52f),stone);
                 Quad(P(a,2.04f,.622f),P(a,2.01f,.65f),P(b,2.01f,.65f),P(b,2.04f,.622f),Cream);
                 Quad(P(a,1.77f,.65f),P(b,1.77f,.65f),P(b,2.01f,.65f),P(a,2.01f,.65f),stone);
                 Quad(P(a,1.77f,.65f),P(a,1.77f,.445f),P(b,1.77f,.445f),P(b,1.77f,.65f),0x71695b);
-                Tube(P(a,1.77f,.65f),P(a,2.015f,.65f),.005f,.005f,0x766c60,Clay,4,false);
+                if(ArtPass.Level<=1) Tube(P(a,1.77f,.65f),P(a,2.015f,.65f),.005f,.005f,0x766c60,Clay,4,false);
+            }
+            if(ArtPass.Level>=3)
+            {
+                Shaft(0,.48f,0,.93f,.435f,.183f,Patina,Metal,36);
+                Shaft(0,1.4f,0,.286f,.234f,.849f,Patina,Metal,40);
+                Shaft(0,1.68f,0,.076f,.85f,.85f,Sandstone,Clay,40);
+                Shaft(0,1.755f,0,.014f,.795f,.795f,0x559396,Gloss,40);
+                if(ArtPass.Level==3)
+                {
+                    Shaft(0,1.763f,0,.4f,.153f,.108f,Patina,Metal,24);
+                    Oval(V(0,2.215f,0),Vector3.one*.156f,Brass,Metal,20);
+                }
+                int jets=ArtPass.Level==3?6:4;
+                for(int j=0;j<jets;j++)
+                    ParkWaterJet(Radial((j+.5f)*2*PI/jets),.799f,1.76f,1.375f,.496f,.115f,.027f);
+                return;
             }
             // Fluted pedestal and verdigris cups.
             Shaft(0,.485f,0,.186f,.51f,.46f,Sandstone,Clay,24);
@@ -248,7 +286,7 @@ namespace Porto
             for (int i=0;i<5;++i)
                 ParkWaterJet(Radial(i*.4f*PI),.02f,2.383f,.24f,2.245f,.43f,.018f);
 
-            for (int i=0;i<115;++i)
+            if(ArtPass.Level==0)for (int i=0;i<115;++i)
             {
                 var p = Radial(R(0,2*PI))*R(.58f,1.65f) + Vector3.up*.497f;
                 var w = Vector3.right*R(.019f,.087f);
@@ -276,7 +314,7 @@ namespace Porto
                 last = next;
             }
             Oval(last,V(3.1f,1.8f,3.1f)*size,0xb4d7cf,Gloss,8);
-            if (level>1) return;
+            if (level>1||ArtPass.Level>0) return;
             for (int j=0;j<2;++j)
             {
                 float r = .105f+j*.089f;
@@ -341,14 +379,14 @@ namespace Porto
                 }
                 // The brackets of each arch spring from the capitals.
                 Vector3 Arch(float t) => Span(.5f-.5f*Cos(PI*t),2.36f+.673f*Sin(PI*t));
-                for (int j=0;j<12;++j)
+                if(ArtPass.Level<3)for (int j=0;j<12;++j)
                 {
                     var u = Arch(j/12f); var v = Arch((j+1)/12f);
                     Tube(u,v,.031f,.031f,Patina,Metal,6,false);
                     if (j%2==1)
                         Tube(u,V(u.x,3.14f,u.z),.013f,.013f,ParkIron,Metal,5,false);
                 }
-                Oval(Span(.5f,2.963f),Vector3.one*.073f,Brass,Metal,8);
+                if(ArtPass.Level<3)Oval(Span(.5f,2.963f),Vector3.one*.073f,Brass,Metal,8);
                 // Wood soffits. Each ridge of the folded zinc roof has its own seam.
                 Tri(Vector3.up*3.156f,A(2.73f,3.156f),Bp(2.73f,3.156f),0x8b6748);
                 Tube(Vector3.up*3.124f,A(2.708f,3.124f),.056f,.052f,ParkIron,Metal,7);
@@ -358,7 +396,7 @@ namespace Porto
                 Quad(A(1.64f,3.64f),A(.405f,4.36f),Bp(.405f,4.36f),Bp(1.64f,3.64f),0x3a5c5d,Metal);
                 Tube(A(2.78f,3.32f),A(1.64f,3.653f),.044f,.039f,Patina,Metal,7);
                 Tube(A(1.64f,3.653f),A(.405f,4.365f),.039f,.029f,Patina,Metal,7);
-                for (int j=0;j<6;++j)
+                if(ArtPass.Level<4)for (int j=0;j<6;++j)
                 {
                     Vector3 Cord(float t) => Vector3.Lerp(a,b,t)*2.64f
                         +Vector3.up*(3.136f-.279f*Sin(t*PI));

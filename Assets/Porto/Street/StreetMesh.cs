@@ -51,8 +51,8 @@ namespace Porto
             if (swatches.TryGetValue((bottom,top), out var uv)) return uv;
             int i = swatches.Count, x = i & 255, y = (i >> 8)*2;
             if (y >= 256) throw new System.InvalidOperationException("Nuancier de la rue plein.");
-            colors[256*y+x] = RGB(bottom);
-            colors[256*y+x+256] = RGB(top);
+            colors[256*y+x] = ArtPass.Paint(bottom);
+            colors[256*y+x+256] = ArtPass.Paint(top);
             uv = new Vector2(x+.5f, y+.5f) / 256f;
             swatches.Add((bottom,top), uv);
             return uv;
@@ -76,6 +76,12 @@ namespace Porto
                 Gloss => .82f, Apartment => .77f, Metal => .46f, FinishType.Porcelain => .34f, _ => .13f
             });
             m.SetFloat("_Metallic", type == Metal ? .4f : type == Gloss ? .28f : 0);
+            if (ArtPass.Level>0)
+            {
+                float matte=ArtPass.Level/5f;
+                m.SetFloat("_Smoothness",m.GetFloat("_Smoothness")*(1-.86f*matte));
+                m.SetFloat("_Metallic",m.GetFloat("_Metallic")*(1-matte));
+            }
             if (type == Glow || type == Apartment || type == Display)
             {
                 m.EnableKeyword("_EMISSION");

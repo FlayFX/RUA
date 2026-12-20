@@ -69,6 +69,13 @@ namespace Porto
         public int version = 1, next = 1, table, day = 1, emblem, ink, revision;
         public string title, owner, org = "";
         public List<Decal> decals=new List<Decal>();
+        // Absent des mondes d’origine. Leurs meubles et leurs collisions gardent le plan initial.
+        public bool loft;
+        public float FloorY => loft ? Station.Height : 0;
+        public float West => loft ? -13.75f : Left;
+        public float East => loft ? -11.14f : Right;
+        public float South => loft ? -28.82f : Bottom;
+        public float North => loft ? -23.94f : Top;
         public bool unlocked, visited, slept, deposited, arranged, bought;
         public float minute = 8 * 60;
         public List<Member> people = new List<Member>();
@@ -89,6 +96,7 @@ namespace Porto
             if (m != null) return m;
             if (people.Count >= 32) return null;
             m = new Member { id=id, cash=people.Count==0 ? 100 : 0, look=people.Count==0 ? 0 : people.Count+1 };
+            if(loft){m.pos=Station.Park;m.yaw=180;}
             if (people.Count==0) owner=id;
             people.Add(m);
             return m;
@@ -113,6 +121,49 @@ namespace Porto
             return -1;
         }
         public bool CanMove(Furnishing i) => i!=null && !items.Exists(x=>x.support==i.id);
+        // Le comptoir valide le panier avant le premier débit. Les prix restent ceux du monde.
+        public string Checkout(Member m,int store,string packed,bool delivery)
+        {
+            const string invalid="Panier incorrect";
+            if((store!=0&&store!=1)||string.IsNullOrEmpty(packed)||packed.Length>Names.Length*4)return invalid;
+            string[] fields=packed.Split(',');
+            if(fields.Length!=Names.Length)return invalid;
+            int cost=0;
+            var order=new List<Furnishing>();
+            var used=new bool[36];
+            if(!delivery)for(int j=0;j<used.Length;j++)used[j]=At(m.id,j)!=null;
+            // Les armoires ont besoin de deux cases contiguës. Les placer avant les petits objets.
+            for(int pass=0;pass<Names.Length;pass++)
+            {
+                int kind=pass==0?4:pass<=4?pass-1:pass;
+                if(!int.TryParse(fields[kind],System.Globalization.NumberStyles.None,
+                    System.Globalization.CultureInfo.InvariantCulture,out int count)||count<0||count>128)return invalid;
+                if(count==0)continue;
+                if(kind/DecorStart!=store)return invalid;
+                if(items.Count+order.Count+count>128||next+order.Count+count>MaxSequence)return "Limite de mobilier atteinte";
+                cost+=count*Cost[kind];
+                if(cost>m.cash)return "Espèces insuffisantes";
+                for(int n=0;n<count;n++)
+                {
+                    var obj=new Furnishing{kind=kind,id=next+order.Count,holder=m.id,slot=Furnishing.Delivery};
+                    if(!delivery)
+                    {
+                        int s=0;
+                        while(s<36&&(used[s]||obj.Width==2&&(s%9==8||used[s+1])))s++;
+                        if(s>=36)return "Inventaire plein • essaie la livraison";
+                        obj.slot=s;
+                        for(int j=s;j<s+obj.Width;j++)used[j]=true;
+                    }
+                    order.Add(obj);
+                }
+            }
+            if(order.Count==0)return invalid;
+            items.AddRange(order);
+            next+=order.Count;
+            m.cash-=cost;
+            bought=true;
+            return null;
+        }
         public string Buy(Member m,int kind,bool delivery)
         {
             if (kind<0 || kind>=Names.Length) return "Produit inconnu";
@@ -206,13 +257,13 @@ namespace Porto
                     Mathf.Abs(Mathf.Abs(local.x)-.31f)>.02f || Mathf.Abs(local.z)>.02f ||
                     Mathf.Abs(Mathf.DeltaAngle(yaw,parent.yaw))>.1f) return false;
             }
-            else if(Mathf.Abs(pos.y)>.001f) return false;
+            else if(Mathf.Abs(pos.y-FloorY)>.001f) return false;
             var a=Quaternion.Euler(0,yaw,0);
             var size=Size[kind]*.5f;
             var right=a*Vector3.right; var front=a*Vector3.forward;
             float dx=Mathf.Abs(right.x)*size.x+Mathf.Abs(front.x)*size.z;
             float dz=Mathf.Abs(right.z)*size.x+Mathf.Abs(front.z)*size.z;
-            if (pos.x-dx<Left || pos.x+dx>Right || pos.z-dz<Bottom || pos.z+dz>Top) return false;
+            if (pos.x-dx<West || pos.x+dx>East || pos.z-dz<South || pos.z+dz>North) return false;
             foreach(var b in items)
             {
                 if (b.slot!=-1 || b.id==skip || b.id==support || (skip!=0 && b.support==skip)) continue;

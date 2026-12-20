@@ -7,13 +7,33 @@ namespace Porto
 {
     public static partial class Rooms
     {
-        internal const int Grain = 1 << 24, Glow = 1 << 25;
+        internal const int Grain = 1 << 24, Glow = 1 << 25, Rock = 1 << 26, Limewash = 1 << 27, Canvas = 1 << 28;
         const int Oak = Grain | 0xC98952, Ash = Grain | 0xE1B579, Walnut = Grain | 0x814530,
             Rosewood = Grain | 0xA8643D, Ink = 0x23313B, Brass = 0xDBA353, Milk = 0xFFF2D8,
             Aqua = 0x16877C, Pine = 0x10534E, Jade = 0x26746A, Clay = 0xD66543, Sand = 0xEDC48E,
             Bone = 0xEAD7B5, Gold = 0xFFB737, Blue = 0x285592, Deep = 0x1A385B, Pearl = 0xFEFCF5;
 
         static Vector3 V(float x, float y, float z) => new(x, y, z);
+        static int Style => ArtPass.Level;
+
+        // Keep labels, renovation samples and emissive colours independent of the furniture.
+        internal static int RoomTone(int key)
+        {
+            if (Style < 2) return key;
+            return key switch
+            {
+                Walnut => Style == 2 ? 0x483B36 : 0x232B40,
+                Rosewood => Style switch { 2 => 0x76574A, 3 => 0x9B5849, 4 => 0x4C4960, _ => 0x303950 },
+                Oak => Style switch { 2 => 0xA67E62, 3 => 0xD48F68, 4 => 0xB97861, _ => 0x536482 },
+                Ash => Style >= 4 ? 0xA48772 : 0xCDAB87,
+                Jade => Style switch { 2 => 0x47736F, 3 => 0x3C8395, 4 => 0x527596, _ => 0x47678B },
+                Deep => Style == 2 ? 0x36434F : 0x233757,
+                Ink => Style == 2 ? 0x38434C : 0x283451,
+                Clay => Style == 2 ? 0xAA6148 : 0xCC6855,
+                Milk => Style >= 4 ? 0xBAC9DC : 0xE8DCCB,
+                _ => key
+            };
+        }
         static Quaternion R(float x, float y, float z) => Quaternion.Euler(x, y, z);
         static Transform Child(Transform parent, string title, Vector3 position = default, float yaw = 0)
         {
@@ -46,7 +66,7 @@ namespace Porto
             Vector3 origin;
             Quaternion pose = Quaternion.identity;
             Vector2 tone;
-            const float UV = .023f;
+            const float UV = .372f / RoomAssets.Side;
 
             public void At(float x = 0, float y = 0, float z = 0, float yaw = 0, float pitch = 0)
             {
@@ -86,6 +106,16 @@ namespace Porto
                 Quad(k, k + 1, k + 2, k + 3);
             }
 
+            // Même projection sur tous les fragments de l’enduit écaillé.
+            public void Plaster(int color,Vector3 a,Vector3 b,Vector3 c,Vector3 d,float l,float r,float lo,float hi)
+            {
+                tone=assets.Pigment(color);
+                int k=points.Count;
+                void Push(Vector3 p)=>Add(p,Vector3.forward,2*(p.x-l)/(r-l)-1,2*(p.y-lo)/(hi-lo)-1);
+                Push(a);Push(b);Push(c);Push(d);
+                Quad(k,k+1,k+2,k+3);
+            }
+
             public void Box(int color, float x, float y, float z, float w, float h, float d,
                             float bevel = 0, float pitch = 0, float yaw = 0, float roll = 0)
             {
@@ -93,7 +123,8 @@ namespace Porto
                 Quaternion rot = R(pitch, yaw, roll);
                 var center = V(x, y, z);
                 float radius = Min(bevel, Min(w, Min(h, d)) * .49f);
-                int n = radius > 0 ? 4 : 2;
+                bool wood = (color & Grain) != 0;
+                int n = radius > 0 ? 6 : 2;
 
                 void Face(Vector3 u, Vector3 v, Vector3 axis, float a, float b, float depth)
                 {
@@ -107,12 +138,17 @@ namespace Porto
                         Vector3 dir = axis;
                         if (radius > 0)
                         {
-                            if (i == 0 || i == n - 1) dir += u * s;
-                            if (j == 0 || j == n - 1) dir += v * t;
+                            int du=Min(i,n-1-i),dv=Min(j,n-1-j);
+                            if (du < 2) dir += u * (s * (du==0?1:.41421356f));
+                            if (dv < 2) dir += v * (t * (dv==0?1:.41421356f));
                             dir.Normalize();
                             p += radius * dir;
                         }
-                        Add(center + rot * p, rot * dir, Vector3.Dot(p, u) * 2 / a, Vector3.Dot(p, v) * 2 / b);
+                        float tu=Vector3.Dot(p,u)*2/a,tv=Vector3.Dot(p,v)*2/b;
+                        // Veines dans la longueur des bastaings, y compris sous les rampants.
+                        if(wood && b>a)(tu,tv)=(tv,tu);
+                        if(wood && center.x+center.y<0)tu=-tu;
+                        Add(center + rot * p, rot * dir, tu, tv);
                         if (i < n - 1 && j < n - 1) Quad(k, k + 1, k + n + 1, k + n);
                         k++;
                     }
@@ -134,6 +170,7 @@ namespace Porto
             public void Rod(int color, Vector3 start, Vector3 end, float radius, float top = -1, int sides = 12)
             {
                 tone = assets.Pigment(color);
+                if (radius>.018f) sides=Max(sides,radius>.072f?24:16);
                 if (top < 0) top = radius;
                 Vector3 axis = (end - start).normalized;
                 Quaternion rotation = Quaternion.FromToRotation(Vector3.up, axis);
@@ -190,10 +227,10 @@ namespace Porto
                 for (int i = 0; i <= steps; i++)
                 {
                     float angle = i * (2 * PI / steps), x = Cos(angle), z = Sin(angle);
-                    float fold = 1 + .075f * Sin(6 * angle);
+                    float fold = Style >= 2 ? 1 : 1 + .075f * Sin(6 * angle);
                     Vector3 a = lower + V(x * width, 0, z * depth * fold);
                     Vector3 b = upper + V(x * topWidth, 0, z * topDepth * fold);
-                    Vector3 tangent = V(-z * width, 0, depth * (x * fold + z * .45f * Cos(6 * angle)));
+                    Vector3 tangent = V(-z * width, 0, depth * (Style >= 2 ? x : x * fold + z * .45f * Cos(6 * angle)));
                     Vector3 normal = Vector3.Cross(b - a, tangent).normalized;
                     int k = points.Count;
                     Add(a, normal, x, -1);

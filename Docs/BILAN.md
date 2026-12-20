@@ -1,4 +1,32 @@
-# RUA · Le jardin et le 12
+# RUA · Du jardin au studio 12
+
+**Essai local du 21 décembre 2026.** [Jouer à Preview](../Builds/Preview/RUA.exe) · [Visite avant et après](../Builds/Apercu-20261220-225951.html) · [Plan modifiable](../Builds/Plan%20de%20RUA.html) · [Plans à imprimer](../Builds/RUA%20-%20Plans.zip) · [Cinq rendus](../Builds/RUA-Styles.html)
+
+Crée un **nouveau monde** dans Preview. Tu arrives au parc. Suis la ruelle vers la gare, longe le bus, déverrouille le 12 au fond du quai avec E ou F et monte. La gare est à une rue du jardin. Le bus reste à quai. Les anciennes parties conservent le logement de plain-pied et leurs meubles.
+
+## À regarder en jeu
+
+- Sous la charpente du studio de 48 m², le lit repose sur un cadre en acier. Le matelas mince s’affaisse sous une couverture rapiécée. Depuis la chaise, on distingue les rayures et la trace d’une tasse dans le bois.
+- Les cinq finitions du logement se règlent à la table, avec cinq variantes chacune. Les deux commerces proposent dix objets. Les équipements du quai, les casiers et les objets récupérés portent des traces d’usage.
+- Le bouton **Comparer** de la visite superpose l’ancienne et la nouvelle capture à cadrage identique. Vérification dans Chrome sur ordinateur et à 390 px de large, 29 vues disponibles dont 7 comparaisons. Le comparateur de rendus propose 42 captures, soit le rendu de référence et cinq essais sur sept cadrages.
+
+## Contrôles du lecteur Preview
+
+| Contrôle | Résultat |
+| --- | --- |
+| [Parcours Windows](../Logs/Controle-20261220-225951/resultats.json) | 264 captures générées, 66 par résolution en 1280 × 720, 1280 × 960, 1920 × 1080 et 2560 × 1080. Scénarios des anciens et des nouveaux mondes réussis. |
+| [Studio](../Logs/Controle-20261220-225951/Visuel-1920x1080.log) | Porte verrouillée puis débloquée, montée et descente à 30, 60 et 120 Hz, collision du radiateur, séparation entre étages, sommeil, rénovation et reprise du mobilier. |
+| [Montée en groupe](../Logs/Montee-20261221/) | Après la première passe, extension du test aux profils 3 et 4. Les 9 journaux des groupes de 2, 3 et 4 confirment les positions distinctes à l’étage et la fin de session. Le contrôle de portée déplace brièvement P2 sous le bureau avant la montée. |
+| [Reprise et échange de monde](../Logs/Montee-20261221/coop-4-p2.log) | Retrait refusé depuis le quai, siège exclusif, achat unique, reconnexion, réveil à deux, import par P2 et droits du patron conservés. |
+| [Mesure à 1080p](../Logs/Controle-20261220-225951/Performance.log) | RTX 4070 et Direct3D 12, de 89,8 à 90 images/s sur sept vues avec une limite de 90. L’image la plus longue du studio a pris 24,9 ms. Ces chiffres ne déterminent pas la configuration minimale. |
+
+## Limites
+
+Le code C# du jeu a été recompilé dans un lecteur Windows Unity existant. La licence de l’éditeur était indisponible. La reconstruction complète, les nouveaux shaders de menu et les suites EditMode et PlayMode restent à confirmer dans l’éditeur. La coopération vérifiée utilise plusieurs processus locaux sur un seul PC. Les invitations Steam et les essais entre PC restent ouverts. Les modifications du plan restent indépendantes de la sauvegarde.
+
+---
+
+## Historique · Le jardin et le 12 avant la gare
 
 **Version locale du 20 décembre 2026** · Windows x64 · Unity 6000.6.12f1 · Révision du jeu `0c46400`
 

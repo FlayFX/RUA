@@ -38,6 +38,17 @@ p{color:var(--soft);margin:0}
 #sections{margin:0 auto 0 18px}#sections button{padding:0 12px}#sections [aria-pressed=true]{background:var(--green)}
 @media(max-width:480px){#sections{margin:0 0 0 auto}#sections button{padding:0 8px;font-size:13px}}
 figure{touch-action:pan-y pinch-zoom}
+body.loft{--green:#f0c580;--line:#323332;background:#101110;font-family:"Courier New",monospace}
+.loft button,.loft select,.loft figure{border-radius:2px}
+.loft nav span{min-width:28px}
+.loft nav button{font-size:13px}
+.loft figure{box-shadow:0 12px 28px #0004}
+.loft nav [aria-current=true]{background:#24251f;border-left:2px solid var(--green)}
+.loft #sections button{font-size:13px}
+.loft header>small{font-size:11px}
+@media(max-width:780px){.loft header>small{display:none}}
+@media(max-width:480px){.loft #sections button{padding:0 4px;font-size:12px}.loft #sections{gap:4px}.loft .brand{font-size:20px}}
+@media(max-width:360px){.loft header{height:auto;flex-wrap:wrap;padding:10px 0}.loft #sections{flex-basis:100%}}
 #hint{font-size:13px;color:var(--soft);margin-top:10px;text-align:center}
 @media(max-width:930px),(max-height:650px){
  main{display:block;padding-top:16px}article{max-width:100%}nav{display:none}#pick{display:block!important;width:100%;margin-bottom:16px}header{height:62px}
@@ -102,7 +113,52 @@ const tour=[
  [null,'28-tenue','Le vestiaire','Près du lit, la patère permet de changer de tenue. F5 permet de se voir dans la rue.'],
  ['52-apercu','51-renovation','La rénovation','À la table, règle les cinq finitions. Compare les néons sur pétrole écaillé et l’ambre sur brique.','Néons','Ambre']
 ];
+const loft=!!images['77-studio'];
 const el=s=>document.querySelector(s);
+const compared=(name,label,note)=>[images['avant-'+name]?'avant-'+name:null,name,label,note,'En jeu','Avant'];
+const studio=[
+ compared('77-studio','Sous les combles','48 m² au-dessus de la gare. La lumière des tubes découpe le bas des murs et les poutres du toit.'),
+ [null,'84-literie','Le lit','Un matelas de 76 mm sur des lattes en acier. La laine rapiécée retombe sur le cadre.'],
+ compared('79-table','Le plateau','Les entailles et la marque de tasse se voient depuis la chaise. Le combiné est relié à son socle par un cordon torsadé.'),
+ [null,'86-bureau','Côté tablette','Le sous-main laisse la place aux liasses. Les pieds du bureau et le dossier de la chaise montrent les premiers signes d’usure.'],
+ [null,'85-cuisine','La cuisine','Le métal apparaît sous l’émail autour des poignées. Deux plaques de cuisson font face à la table.'],
+ compared('78-charpente','La charpente','Voliges, chevrons et poutres apparentes. Le studio suit la pente du toit.'),
+ [null,'87-nuit-studio','À la nuit tombée','Les néons cyan et rose marquent la pièce de vie et le lit, de part et d’autre du bureau.'],
+ [null,'80-travaux','Les travaux','À la table des affaires, essaie cinq options par rubrique. Échap annule la prévisualisation.'],
+ [null,'82-tenue','Le vestiaire','Le sweat près de la rambarde ouvre le vestiaire. Fais tourner le personnage pour vérifier la tenue.']
+];
+const route=[
+ [null,'70-parc','Le jardin','Les nouveaux mondes commencent ici, avec la clé du 12. Suis le repère sur la minicarte.'],
+ [null,'71-ruelle','La ruelle','La rue de la Gare est derrière la première rangée de maisons.'],
+ [null,'72-gare','Le carrefour','Au bout de la ruelle, tourne en direction de la gare.'],
+ compared('73-hangar','Le hangar','Au rez-de-chaussée, la gare routière. Sous les combles, ton premier logement.'),
+ compared('74-quai','Le quai','Longe le bus en suivant les marques jaunes. Le bus reste à quai.'),
+ [null,'75-porte','Le numéro 12','Utilise E ou F devant la porte. Une seule clé débloque le studio pour toute l’organisation.'],
+ [null,'76-escalier','L’escalier','Monte jusqu’au palier. La porte de la salle d’eau est en face.'],
+ [null,'90-caisse','F-Market','De 7 h à 22 h, parle au vendeur pour faire tes achats.'],
+ [null,'88-armoire','Les casiers','Portes en tôle, ouïes embouties et étiquettes numérotées.'],
+ [null,'89-etageres','Les étagères','Huit logements pour les caisses. Une étagère déjà remplie peut être déplacée avec son chargement.']
+];
+const menus=[
+ [null,'00-accueil','L’accueil','Crée un nouveau monde pour essayer le studio de la gare. Les anciens mondes gardent leur logement.'],
+ [null,'12-inventaire','Le sac','Tab ouvre le sac et ses 27 places. Les 9 poches restent accessibles à la molette.'],
+ compared('13-catalogue','F-Market','Les articles affichés sont les modèles du jeu. Cherche un meuble et choisis comment le récupérer.'),
+ compared('55-objets','Décorative','Cinq objets de récupération à emporter ou à faire livrer.'),
+ [null,'15-affaires','Les affaires','Les espèces en poche sont personnelles. Les dépôts sur la table sont communs.'],
+ [null,'21-embleme','L’emblème','Compose le logo de l’organisation avec huit calques au maximum.'],
+ [null,'30-orga','Les permissions','Le patron peut régler les droits de chaque membre.'],
+ [null,'36-quetes','Les quêtes','Le téléphone regroupe les objectifs. Les plus urgents apparaissent sous la minicarte.'],
+ [null,'66-parametres','Les paramètres','Ajuste le rendu et le champ de vision depuis le menu en jeu.'],
+ [null,'65-touches','Les commandes','Les touches du clavier sont regroupées dans les paramètres.']
+];
+if(loft){
+ document.body.classList.add('loft');
+ document.title='RUA · Du jardin au studio 12';
+ el('#sections').replaceChildren(...['Studio','Parcours','Interface'].map(text=>{
+  const b=document.createElement('button');b.textContent=text;return b;
+ }));
+}
+const groups=loft?[studio,route,menus]:[tour,screens];
 let views;
 const tabs=Array.from(el('#tabs').children),range=el('input');
 let index=0,mode=0;
@@ -120,35 +176,35 @@ function changeMode(m){
 function show(n){
  index=(n+views.length)%views.length;
  const [key,name,label,note]=views[index];
+ if(loft)range.setAttribute("aria-label","Part du rendu précédent");
  el('#tabs').hidden=!key;
  if(!key)changeMode(0);
  el('#source').hidden=!key;
  el('#source').src=images[key||name];
- el('#source').alt=(views===tour?'Autre vue du jeu · ':'Référence de Tiago · ')+label;
+ el('#source').alt=(loft||views===tour?'Autre vue du jeu · ':'Référence de Tiago · ')+label;
  el('#game').src=images[name];el('#game').alt='Capture du jeu · '+label;
  el('#title').textContent=label;el('#note').textContent=note;
  tabs[0].textContent=views[index][4]||'En jeu';
  tabs[1].textContent=views[index][5]||(key==='logo'?'Original':'Maquette '+key);
- el('#hint').textContent=(views===tour?tabs[1].textContent+' à gauche, '+tabs[0].textContent.toLowerCase()+' à droite.':'Référence à gauche, jeu à droite.')+' Fais glisser la séparation.';
+ el('#hint').textContent=(loft||views===tour?tabs[1].textContent+' à gauche, '+tabs[0].textContent.toLowerCase()+' à droite.':'Référence à gauche, jeu à droite.')+' Fais glisser la séparation.';
  el('#count').textContent=(index+1)+' / '+views.length;
  Array.from(el('nav').children).forEach((btn,i)=>btn.setAttribute('aria-current',String(index===i)));
  el('#pick').value=String(index);
 }
 function selectGroup(group){
  views=group;
- Array.from(el('#sections').children).forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===(group===tour?0:1))));
+ Array.from(el('#sections').children).forEach((btn,i)=>btn.setAttribute('aria-pressed',String(group===groups[i])));
  el('nav').replaceChildren();el('#pick').replaceChildren();
  views.forEach(([key,name,label],i)=>{
  const btn=document.createElement('button');
- const number=document.createElement('span');number.textContent=group===tour?String(i+1).padStart(2,'0'):key==='logo'?'F':key;
+ const number=document.createElement('span');number.textContent=loft||group===tour?String(i+1).padStart(2,'0'):key==='logo'?'F':key;
  btn.append(number,label);btn.onclick=()=>show(i);el('nav').append(btn);
  el('#pick').add(new Option(number.textContent+' · '+label,i));
 });
  show(0);changeMode(0);
 }
-el('#sections').hidden=!images['53-jardin'];
-el('#sections').children[0].onclick=()=>selectGroup(tour);
-el('#sections').children[1].onclick=()=>selectGroup(screens);
+el('#sections').hidden=!loft&&!images['53-jardin'];
+Array.from(el('#sections').children).forEach((b,i)=>b.onclick=()=>selectGroup(groups[i]));
 let start;
 el('figure').addEventListener('pointerdown',e=>{start=mode===2?null:[e.clientX,e.clientY]});
 el('figure').addEventListener('pointerup',e=>{
@@ -167,6 +223,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='ArrowRight')show(index+1);
  if(e.key==='ArrowLeft')show(index-1);
 });
-selectGroup(images['53-jardin']&&location.hash!=='#interface'?tour:screens);
+selectGroup(loft?(location.hash==='#interface'?menus:location.hash==='#parcours'?route:studio):
+ (images['53-jardin']&&location.hash!=='#interface'?tour:screens));
 </script>
 </html>

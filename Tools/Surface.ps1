@@ -1,4 +1,4 @@
-param([ValidateSet("Windows","Preview")][string]$Player="Windows", [ValidateSet("ruaCheck","ruaBench")][string]$Role="ruaCheck", [ValidatePattern('^\d{3,4} \d{3,4}$')][string]$Size="1440 810", [int]$Timeout=120, [ValidateSet("Auto","D3D11","D3D12")][string]$Graphics="D3D11")
+param([ValidateSet("Windows","Preview")][string]$Player="Windows", [ValidateSet("ruaCheck","ruaBench","ruaArt","ruaStation")][string]$Role="ruaCheck", [ValidatePattern('^\d{3,4} \d{3,4}$')][string]$Size="1440 810", [int]$Timeout=120, [ValidateSet("Auto","D3D11","D3D12")][string]$Graphics="D3D11")
 $ErrorActionPreference="Stop"
 $project=(Resolve-Path -LiteralPath (Join-Path $PSScriptRoot "..")).Path
 $exe=(Resolve-Path -LiteralPath (Join-Path $project "Builds/$Player/RUA.exe")).Path

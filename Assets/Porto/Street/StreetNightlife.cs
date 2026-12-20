@@ -74,6 +74,23 @@ namespace Porto
         {
             bool bar = spot == NightSpot.Bar, vinyl = spot == NightSpot.Vinyl;
             int paint = bar ? 0x123C3A : vinyl ? 0x4C2830 : 0x221B36;
+            int level=ArtPass.Level;
+            if (level>0)
+            {
+                // Mount below the balconies. Leave an uninterrupted line of type.
+                float height=level==1 ? 3.446f : 3.098f;
+                float width=bar ? 3.23f : vinyl ? 4.34f : 3.772f;
+                int light=level==1 ? tubes : bar ? 0xf4b467 : vinyl ? 0xdbc497 :
+                    level==2 ? 0xe48096 : 0xa4abd4;
+                if (level==1) B(0,height,-.116f,width,.816f,.317f,paint);
+                if (level<=2)
+                {
+                    B(0,height-.357f,level==1?-.283f:-.136f,width,.044f,.049f,accent,Glow);
+                    if (level==1) BladeSign(spot,bladeX,paint,tubes,accent);
+                }
+                NeonTitle(title,height,level==1?-.331f:level==2?-.159f:-.136f,light,bar?.86f:.724f,level==1 && !vinyl);
+                return;
+            }
             const float y = 4.04f;
             float z = vinyl ? -1.032f : -.783f;
             float w = bar ? 4.17f : 4.58f;
@@ -173,7 +190,19 @@ namespace Porto
                         points[j] = V(x + p.x * pitch * .343f + (italic ? p.y * .047f : 0),
                                       y + p.y * .273f, z);
                     }
-                    NeonLine(color, .032f, points);
+                    if (ArtPass.Level<3) NeonLine(color, .032f, points);
+                    else
+                    {
+                        // Flat strokes with square caps read clearly across the street.
+                        for (int j=1; j<points.Length; ++j)
+                        {
+                            var unit=(points[j]-points[j-1]).normalized;
+                            var edge=Vector3.Cross(Vector3.forward,unit)*.043f;
+                            var a=points[j-1]-unit*.037f;
+                            var b=points[j]+unit*.037f;
+                            Quad(a-edge,a+edge,b+edge,b-edge,color,Glow);
+                        }
+                    }
                 }
                 switch (title[i])
                 {
@@ -220,6 +249,7 @@ namespace Porto
         void BladeSign(NightSpot spot, float x, int paint, int primary, int accent)
         {
             const float y = 4.364f, z = -1.691f;
+            if (ArtPass.Level==1) B(x,3.857f,-.36f,.121f,.118f,.83f,Ink,Metal);
             B(x, 3.857f, -.764f, .208f, .148f, .128f, Iron, Metal);
             B(x, 3.858f, -1.18f, .102f, .09f, .862f, Ink, Metal);
             Tube(V(x, 3.88f, -.816f), V(x, 4.319f, -1.309f), .048f, .048f, Brass, Metal, 8);

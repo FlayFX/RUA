@@ -134,12 +134,13 @@ namespace Porto
             }
         }
 
+        internal float Ambience {get;set;}=1;
         void Blend(Bed bed, float target, float amount)
         {
             int i = (int)bed;
             levels[i] = Mathf.Lerp(levels[i], target, amount);
             if (Mathf.Abs(target - levels[i]) < .0001f) levels[i] = target;
-            loops[i].volume = master * levels[i];
+            loops[i].volume = master * levels[i] * Ambience;
         }
 
         // day, focus et quay sont des poids de 0 à 1. Le gain des préférences
@@ -176,7 +177,7 @@ namespace Porto
             Blend(Bed.Fan, shop ? bed : 0, amount);
 
             wildlifeLevel = Mathf.Lerp(wildlifeLevel, inside || paused || menu ? 0 : 1, amount);
-            wildlife.volume = wildlifeLevel * master;
+            wildlife.volume = wildlifeLevel * master * Ambience;
             if (now >= nextCall)
             {
                 if (master > 0 && !inside && !paused && !menu)

@@ -24,6 +24,9 @@ namespace Porto
             if(Event.current.type!=EventType.Repaint || string.IsNullOrEmpty(s))return;
             SetType(size,weight);
             lettering.alignment=align;
+            // Une police à chasse fixe élargit certains libellés. Garder les boutons lisibles.
+            measure.text=s;
+            while(lettering.fontSize>10 && lettering.CalcSize(measure).x>w+1)lettering.fontSize--;
             // Les glyphes IMGUI subissent une conversion linéaire supplémentaire dans le lecteur URP.
             lettering.normal.textColor=QualitySettings.activeColorSpace==ColorSpace.Linear?color.gamma:color;
             measure.text=s;
@@ -53,8 +56,7 @@ namespace Porto
         }
         void Keycap(string key,float x,float y,float w,bool primary=false)
         {
-            Block(x,y,w,24,primary?milk:A(milk,.025f),4);
-            Border(x,y,w,24,primary?milk:edge,4);
+            Block(x,y,w,24,primary?milk:A(milk,.12f),2);
             Mid(key,x,y-.5f,w,24,12,primary?dark:milk,1);
         }
 
@@ -78,11 +80,11 @@ namespace Porto
                     e.Use();
                     return over&&pressedAction==action;
                 case EventType.KeyDown:
-                    if(GUIUtility.keyboardControl!=id || (e.keyCode!=KeyCode.Return && e.keyCode!=KeyCode.KeypadEnter && e.keyCode!=KeyCode.Space))break;
+                    if(FullMenu || GUIUtility.keyboardControl!=id || (e.keyCode!=KeyCode.Return && e.keyCode!=KeyCode.KeypadEnter && e.keyCode!=KeyCode.Space))break;
                     e.Use();return true;
                 case EventType.Repaint:
-                    if(GUIUtility.hotControl==id && over)Block(r.x,r.y,r.width,r.height,A(Color.black,.08f),6);
-                    if(keyboardMode && GUIUtility.keyboardControl==id)Border(r.x-4,r.y-4,r.width+8,r.height+8,milk,9,2);
+                    if(GUIUtility.hotControl==id && over)Block(r.x,r.y,r.width,r.height,A(Color.black,.08f),2);
+                    if(keyboardMode && GUIUtility.keyboardControl==id)Border(r.x-4,r.y-4,r.width+8,r.height+8,amber,3,2);
                     break;
             }
             return false;
@@ -91,11 +93,12 @@ namespace Porto
         {
             var r=R(x,y,w,h);
             bool hot=on&&r.Contains(Event.current.mousePosition);
-            var tone=main?milk:danger?A(coral,hot?.18f:.10f):A(milk,!on?.015f:hot?.16f:.08f);
-            Block(x,y,w,h,on?tone:A(milk,.018f),6);
-            if(!main||!on)Border(x,y,w,h,!on?A(edge,.45f):danger?coral:hot?milk:edge);
-            if(hot&&main)Block(x,y,w,h,A(Color.black,.065f),6);
-            if(!string.IsNullOrEmpty(label)) Mid(label,x,y-.5f,w,h,size,!on?edge:main?dark:danger?coral:milk,1);
+            Color tone=main?amber:danger?A(coral,hot?.23f:.13f):A(milk,hot?.235f:.11f);
+            Block(x,y,w,h,on?tone:A(milk,.045f),1);
+            if(!main && !danger)Border(x,y,w,h,A(milk,hot?.63f:on?.23f:.08f),1);
+            if(hot&&main)Block(x,y,w,h,A(milk,.16f),3);
+            if(hot&&!main)Block(x,y,3,h,danger?coral:amber,1);
+            if(!string.IsNullOrEmpty(label))Mid(label,x,y-.5f,w,h,size,!on?edge:main?dark:danger?coral:milk,main?2:1);
             if(!on||!Hit(r))return false;
             Sound(0);return true;
         }
@@ -126,39 +129,38 @@ namespace Porto
             var e=Event.current;
             var bounds=R(x-4,y-4,w+8,28);
             int id=GUIUtility.GetControlID(FocusType.Keyboard,bounds);
-            if(e.type==EventType.MouseDown&&bounds.Contains(e.mousePosition)&&e.button==0)
+            var position=automated?pointerPos/unit:e.mousePosition;
+            bool pressed=e.type==EventType.MouseDown&&bounds.Contains(position)&&e.button==0;
+            if(pressed){GUIUtility.hotControl=id;GUIUtility.keyboardControl=id;}
+            if(pressed || GUIUtility.hotControl==id&&(e.type==EventType.MouseDrag || e.type==EventType.MouseUp))
             {
-                GUIUtility.hotControl=id;GUIUtility.keyboardControl=id;
-            }
-            if(GUIUtility.hotControl==id&&e.isMouse)
-            {
-                value=Mathf.Lerp(min,max,(e.mousePosition.x-x-8)/(w-16));
+                value=Mathf.Lerp(min,max,(position.x-x-8)/(w-16));
                 if(e.type==EventType.MouseUp)GUIUtility.hotControl=0;
                 e.Use();
             }
-            if(e.type==EventType.KeyDown&&GUIUtility.keyboardControl==id&&
+            if(!FullMenu&&e.type==EventType.KeyDown&&GUIUtility.keyboardControl==id&&
                 (e.keyCode==KeyCode.LeftArrow||e.keyCode==KeyCode.RightArrow))
             {
                 value=Mathf.Clamp(value+(e.keyCode==KeyCode.RightArrow?1:-1)*(max-min)*.02f,min,max);
                 e.Use();
             }
             float t=Mathf.InverseLerp(min,max,value);
-            Block(x,y+6,w,8,A(milk,.16f),4); Border(x,y+6,w,8,edge,4);
+            Block(x,y+8,w,4,A(milk,.22f));
             float offset=8+t*(w-16);
-            Block(x,y+6,offset,8,milk,4);
-            Dot(x+offset,y+10,7.6f,milk);
+            Block(x,y+8,offset,4,milk);
+            Dot(x+offset,y+10,5,amber);
             if(keyboardMode&&GUIUtility.keyboardControl==id)Border(x-3,y-3,w+6,26,milk,5,2);
             return value;
         }
 
         string Field(string value,float x,float y,float w,int max)
         {
-            Block(x,y,w,40,sheet,6);
+            Block(x,y,w,40,sheet,2);
             string name="Champ "+page;
             GUI.SetNextControlName(name);
             string written=GUI.TextField(R(x+12,y,w-24,40),value,max,entry);
             bool editing=GUI.GetNameOfFocusedControl()==name;
-            Border(x,y,w,40,editing?milk:edge,6,editing?2:1);
+            Block(x,y+38,w,2,editing?amber:A(edge,.44f));
             return written.Replace("<","").Replace(">","").Replace("\n","").Replace("\r","");
         }
     }

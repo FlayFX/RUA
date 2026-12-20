@@ -2,6 +2,15 @@
 
 Ouvre PowerShell dans le dossier du jeu. La compilation et les tests de l’éditeur nécessitent Unity 6000.6.12f1. Ferme l’éditeur de ce projet avant ces commandes. Une seule session Unity doit modifier Library. La première ouverture peut prendre quelques minutes.
 
+## Vérifier le lecteur Preview existant
+
+- `./Tools/Surface.ps1 -Player Preview -Role ruaStation -Size '1280 720' -Graphics Auto` parcourt le jardin, la gare et le studio. Le contrôle couvre notamment la porte, le radiateur, le sommeil, la rénovation, le placement sur deux niveaux et les escaliers à 30, 60 et 120 Hz.
+- `./Tools/Styles.ps1 -Player Preview` produit les 42 vues comparables dans `Builds/RUA-Styles.html`.
+- `./Tools/Qualify.ps1 -ReusePlayer -Player Preview -ScreenMatrix -Graphics Auto` vérifie le lecteur disponible, sans reconstruction ni tests de l’éditeur. Vérifier que le lecteur correspond aux sources avant d’interpréter les résultats.
+- `./Tools/Verify.ps1 -Mode Coop -Players 4 -Player Preview -Graphics Auto` fait monter les invités au studio. Choisir aussi 2 puis 3 pour couvrir les trois effectifs. Chaque profil doit indiquer `RUA_ASCENT_OK`, `RUA_STUDIO_COOP_OK` et `RUA_NET_OK`. L’hôte et P2 doivent aussi indiquer `RUA_TRANSFER_OK`.
+- `./Tools/Apercu.ps1 -Controle Logs/Controle-AAAAmmjj-HHmmss` crée une visite autonome à partir du dossier de contrôle choisi. Si la série va jusqu’à `90-caisse`, la visite présente le studio, le trajet et les interfaces. Les captures disponibles dans `Logs/Avant-Patine` activent les vues comparées. Le script préserve les visites déjà exportées.
+- Le plan autonome est dans `Tools/PlanVille.html`. Copier le fichier dans Builds puis exporter JSON, SVG et PNG depuis la page. Les croquis de Tiago n’altèrent pas le monde Unity.
+
 ## En une commande
 
 `./Tools/Qualify.ps1 -ScreenMatrix` lance les suites Unity, produit le lecteur Windows puis vérifie le parcours, les différentes résolutions, la coopération à deux, trois et quatre et les temps de rendu en 1080p. Les mesures et captures de cette passe se trouvent dans un nouveau dossier de Logs dont le nom commence par Controle. Le marqueur de réussite est RUA_SUITE_OK. Pour vérifier uniquement le lecteur déjà compilé, ajoute `-ReusePlayer`.

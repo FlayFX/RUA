@@ -14,7 +14,7 @@ namespace Porto
         public readonly Mesh[] items = new Mesh[World.Names.Length];
         readonly List<Object> owned = new();
         readonly Dictionary<int, Vector2> pigments = new();
-        const int Tile = 64, Side = 16;
+        internal const int Tile = 96, Side = 20;
         Texture2D atlas;
 
         public T Keep<T>(T resource) where T : Object
@@ -47,7 +47,7 @@ namespace Porto
             Font.textureRebuilt += RefreshFont;
             surface.name = "Porto · intérieurs";
             surface.SetTexture("_BaseMap", atlas);
-            surface.SetFloat("_Smoothness", .22f);
+            surface.SetFloat("_Smoothness", ArtPass.Level == 0 ? .22f : .16f - ArtPass.Level * .02f);
         }
 
         public void Finish()
@@ -59,24 +59,13 @@ namespace Porto
         // Each tone receives a little texture. Reserve a gutter to prevent colour bleed at distance.
         public Vector2 Pigment(int key)
         {
+            key = Rooms.RoomTone(key) | (key & Rooms.Grain);
             if (pigments.TryGetValue(key, out Vector2 uv)) return uv;
+            if(pigments.Count>=Side*Side)throw new System.InvalidOperationException("Nuancier des intérieurs rempli");
             int x = pigments.Count % Side * Tile, y = pigments.Count / Side * Tile;
             var rgb = new Color32((byte)(key >> 16), (byte)(key >> 8), (byte)key, 255);
             var pixels = new Color32[Tile * Tile];
-            var rng = new System.Random(key);
-            bool wood = (key & Rooms.Grain) != 0;
-            for (int j = 0; j < Tile; j++)
-            {
-                float streak = wood ? .05f * ((float)rng.NextDouble() - .5f) : 0;
-                for (int i = 0; i < Tile; i++)
-                {
-                    float variation = ((float)rng.NextDouble() - .5f) * .046f + streak;
-                    if (wood) variation += .038f * Mathf.Sin(2.2f * j + .05f * i + 1.8f * Mathf.Sin(.22f * j + .09f * i));
-                    float k = .99f + variation;
-                    pixels[j * Tile + i] = new Color32((byte)Mathf.Min(255, rgb.r * k),
-                        (byte)Mathf.Min(255, rgb.g * k), (byte)Mathf.Min(255, rgb.b * k), 255);
-                }
-            }
+            RoomSurface.Paint(key, rgb, pixels);
             atlas.SetPixels32(x, y, Tile, Tile, pixels);
             glow.SetPixel(x / Tile, y / Tile, (key & Rooms.Glow) != 0 ? (Color)rgb : Color.black);
             uv = new Vector2(x + Tile * .5f, y + Tile * .5f) / (Tile * Side);
@@ -84,7 +73,7 @@ namespace Porto
             return uv;
         }
 
-        // LegacyRuntime stores glyph coverage in alpha. Its RGB is black on some players.
+        // The font atlas stores glyph coverage in alpha. Its RGB is black on some players.
         public Material Letters(Font font, int color)
         {
             if (!signShader) return font.material;
@@ -100,7 +89,7 @@ namespace Porto
 
         void RefreshFont(Font font)
         {
-            if (font != Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf")) return;
+            if (font != GameType.Bold) return;
             foreach (var ink in lettering.Values) ink.mainTexture = font.material.mainTexture;
         }
 

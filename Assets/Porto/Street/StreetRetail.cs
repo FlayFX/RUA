@@ -45,6 +45,11 @@ namespace Porto
                 Trade.Bar=>0x18554c, Trade.Club=>0x372642, Trade.Books=>0x923f35, _=>0x9d5140
             };
             float w=width-.98f, edge=w*.5f;
+            if (ArtPass.Level>=2)
+            {
+                ShopFront(width,wall,trade,frame,awning);
+                return;
+            }
             B(0,1.8f,5.1f,width,3.6f,5.8f,0x826246);
             B(0,3.186f,1,width,.85f,2.18f,wall);
             B(0,.078f,1,width,.156f,2.18f,Cream);
@@ -103,6 +108,43 @@ namespace Porto
                 Medallion(-edge+.68f,trade,frame);
         }
 
+        void ShopFront(float width, int wall, Trade trade, int frame, int awning)
+        {
+            int level = ArtPass.Level;
+            bool music = trade==Trade.Bar || trade==Trade.Club;
+            bool fabric = trade==Trade.Pastry || trade==Trade.Florist;
+            float w = width-1.12f, edge = w/2;
+            // A sealed back and side returns keep the display inside the shop collider.
+            B(0,1.8f,4.975f,width,3.6f,6.05f,wall);
+            B(0,3.117f,.977f,width,.966f,1.984f,wall);
+            B(0,.162f,.975f,width,.324f,1.95f,frame);
+            B(0,3.087f,-.046f,w,.917f,.168f,frame);
+            if (level<4) B(0,2.524f,.061f,w,.22f,.197f,frame);
+            int background = music ? 0x212534 : level==2 ? 0x82644c : 0x514841;
+            B(0,1.473f,1.916f,w,2.337f,.092f,background,Display);
+            B(0,1.319f,.314f,1.452f,2.638f,.628f,frame);
+            B(0,1.37f,-.025f,1.172f,2.083f,.071f,Ink);
+            if (level<=3) B(.449f,1.16f,-.091f,.058f,.582f,.099f,Brass);
+            for (int side=-1; side<=1; side+=2)
+            {
+                B(side*(edge+.28f),1.8f,.982f,.56f,3.6f,2.04f,wall);
+                float center = side*(edge+.726f)/2, span = edge-.726f;
+                if (level<=3) B(side*edge,1.445f,.029f,.173f,2.26f,.184f,frame);
+                if (level==2 && !music) Pendant(center,.97f,2.047f);
+                if (level==5)
+                {
+                    B(center,1.479f,.111f,span,2.313f,.206f,music?0x262234:0x283441);
+                    continue;
+                }
+                StillLife(trade,center,span,side,frame);
+            }
+            if (shopGlass && level<=3)
+                Quad(V(-edge,.312f,.046f),V(-edge,2.459f,.046f),
+                     V(edge,2.459f,.046f),V(edge,.312f,.046f),Chalk,FinishType.StoreGlass);
+            if (!music && (level==2 || fabric && level<5)) Canopy(w,awning,false);
+            if (level==2 && fabric) Medallion(-edge+.68f,trade,frame);
+        }
+
         void Pendant(float x,float z,float y)
         {
             Shaft(x,y+.193f,z,2.8f-y-.193f,.012f,.012f,Iron,Clay,6);
@@ -115,6 +157,23 @@ namespace Porto
 
         void Canopy(float w, int dye, bool striped)
         {
+            if (ArtPass.Level>0)
+            {
+                int panels = striped && ArtPass.Level==1 ? 9 : 1;
+                float step = w/panels;
+                for (int i=0; i<panels; ++i)
+                {
+                    float x = -w/2 + i*step;
+                    int color = i%2==0 ? dye : 0xbba990;
+                    var p=V(x,2.753f,-.932f);
+                    var q=V(x,3.219f,0);
+                    var dx=Vector3.right*step;
+                    Quad(p,q,q+dx,p+dx,color);
+                    Quad(q,p,p+dx,q+dx,Tone(color,.79f));
+                    B(x+step/2,2.672f,-.92f,step,.172f,.034f,color);
+                }
+                return;
+            }
             int count=2*RoundToInt(w/.86f)+1;
             float a=(w+.128f)/count;
             for(int i=0;i<count;i++)

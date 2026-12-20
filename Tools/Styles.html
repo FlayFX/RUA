@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>RUA • Cinq études du centre</title>
+<style>
+:root{color-scheme:dark;--base:#101215;--sub:#aab1ba;--fg:#f2f2ed;--active:#9fe7be;--line:#30343b}
+*{box-sizing:border-box}
+body{margin:0 auto;background:var(--base);color:var(--fg);font:14px/1.35 Inter,'Segoe UI',sans-serif;max-width:1680px;padding:0 clamp(16px,4vw,70px) 20px}
+header,nav,section,aside,footer,.buttons{display:flex;gap:8px;align-items:center;justify-content:space-between}
+header{padding:18px 0;border-bottom:1px solid var(--line)}
+header strong{font-size:24px;letter-spacing:2px;font-weight:900}
+header span{color:var(--sub);font-weight:500;letter-spacing:.4px;padding-left:16px}
+small,footer{font-size:12px;color:var(--sub)}
+nav{padding:14px 0;gap:16px;flex-wrap:wrap}
+button{appearance:none;font:inherit;font-weight:600;border:1px solid var(--line);border-radius:6px;background:transparent;cursor:pointer;padding:9px 14px;color:var(--fg);white-space:nowrap}
+button:hover{background:#242930}
+button[aria-pressed=true]{background:var(--fg);color:#141617;border-color:var(--fg)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--active);outline-offset:3px}
+#scenes button{border-color:transparent;border-radius:0;border-bottom:2px solid transparent;color:var(--sub);padding:9px}
+#scenes button[aria-pressed=true]{color:var(--active);background:transparent;border-bottom-color:var(--active)}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(180px,16vw,240px);gap:24px}
+article{max-width:calc((100dvh - 234px) * 16 / 9);width:100%;margin:auto;min-width:0}
+figure{margin:0;position:relative;overflow:hidden;background:#1b2028;aspect-ratio:16/9;border-radius:8px;user-select:none;touch-action:pan-y pinch-zoom}
+img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+#old{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--pos,50%)) 0 0)}
+#rail{position:absolute;top:0;bottom:0;left:var(--pos,50%);width:2px;background:white;filter:drop-shadow(0 1px 3px #101114)}
+#rail:after{content:"↔";position:absolute;top:50%;transform:translate(-50%,-50%);padding:9px;border-radius:32px;font:bold 18px/1 'Segoe UI';color:#111;background:white}
+input{margin:0;position:absolute;top:0;left:-9px;width:calc(100% + 18px);height:100%;opacity:0;cursor:ew-resize}
+figure:focus-within{outline:2px solid var(--active);outline-offset:3px}
+h1{font-size:21px;font-weight:650;letter-spacing:-.4px;margin:0 0 3px}
+section{padding-top:13px}
+p{margin:0;color:var(--sub);max-width:68ch}
+aside{display:grid;grid-template-columns:1fr;align-content:start}
+aside button{display:flex;gap:12px;align-items:center;padding:7px;font-size:13px;white-space:normal;text-align:left}
+aside img{width:40%;height:auto;aspect-ratio:1.42;border-radius:4px}
+aside button span{font-weight:500;font-size:11px;display:block;color:var(--sub);margin-bottom:4px;font-variant-numeric:tabular-nums}
+aside button[aria-pressed=true]{background:#1b2724;color:var(--active);border-color:var(--active)}
+aside button[aria-pressed=true] span{color:inherit}
+#grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#grid button{text-align:left;padding:0 0 11px;white-space:normal;overflow:hidden;background:#181b20}
+#grid img{height:auto;aspect-ratio:16/9;margin-bottom:10px}
+#grid button span{margin:0 10px;color:var(--sub)}
+#grid button[aria-pressed=true]{border-color:var(--active);color:var(--active)}
+footer{border-top:1px solid var(--line);margin-top:19px;padding-top:13px}
+[hidden]{display:none!important}
+@media(max-width:1010px),(max-height:760px){
+ main{display:block}article{max-width:100%}aside{margin-top:18px;grid-template-columns:repeat(6,minmax(0,1fr))}
+ aside button{display:block;padding:5px;text-align:center}aside button span{display:none}aside img{width:100%;aspect-ratio:16/9;margin-bottom:5px}
+ #grid{grid-template-columns:repeat(2,minmax(0,1fr))}header small{display:none}nav{gap:9px}#scenes{flex-wrap:wrap;justify-content:flex-start}
+}
+@media(max-width:700px){
+ body{font-size:13px}header{padding:10px 0}header span{font-size:12px;padding-left:8px}
+ nav{padding:9px 0 12px}#scenes{display:grid;grid-template-columns:repeat(3,1fr);width:100%;gap:2px}
+ #scenes button{padding:7px 0}.buttons{gap:5px}nav>.buttons{width:100%}nav>.buttons button{flex:1;padding:8px 2px}
+ aside{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}aside button{font-size:12px}
+ h1{font-size:18px}p{font-size:12px}footer{display:block}footer span{display:block;margin-bottom:5px}section{align-items:flex-start}
+ #grid{grid-template-columns:1fr;gap:11px}section button{padding:9px 12px}
+}
+</style>
+<header><div><strong>RUA</strong><span>Études du centre-ville</span></div><small>Captures Unity · 1 600 × 900</small></header>
+<nav><div class="buttons" id="scenes" role="group" aria-label="Lieu"></div>
+<div class="buttons" id="modes" role="group" aria-label="Affichage"><button>Une vue</button><button>Comparer</button><button>Les cinq essais</button></div></nav>
+<main><article>
+<figure><img id="current" alt=""><img id="old" alt="Ancien rendu" hidden><div id="rail" hidden></div><input type="range" min="0" max="100" value="50" aria-label="Part visible de l’ancien rendu" hidden></figure>
+<section><div aria-live="polite"><h1></h1><p id="note"></p></div><div class="buttons"><button id="prev" aria-label="Rendu précédent">←</button><button id="next" aria-label="Rendu suivant">→</button></div></section>
+</article><aside aria-label="Rendus"></aside></main>
+<div id="grid"></div>
+<footer><span id="guide"></span><span>Dans le jeu, F7 change le rendu. Maj + F7 revient au précédent.</span></footer>
+<script>
+const images=/* IMAGES */{};
+const styles=[
+ ['Origine','Le centre avant simplification.'],
+ ['Faubourg','Enduits chauds, lumière diffuse et ferronneries conservées.'],
+ ['Ardoise','Pierre grisée, verts sourds et matières mates.'],
+ ['Heure bleue','Bleus profonds, feuillage arrondi et lumières chaudes.'],
+ ['Mauve','Grandes surfaces, ciel rosé et ombres douces.'],
+ ['Encre','Silhouettes réduites à quelques tons froids et points de lumière.']
+];
+const places=[['jardin','Le jardin'],['place','La fontaine'],['gare','La gare'],['salon','Le studio'],['sorties','Rue de nuit'],['soir','Crépuscule'],['hud','HUD']];
+const $=s=>document.querySelector(s);
+const bar=$('aside'), grid=$('#grid'), range=$('input');
+let scene=0, style=3, mode=0;
+const select=(el,i)=>Array.from(el.children).forEach((b,k)=>b.setAttribute('aria-pressed',String(i===k)));
+function setMode(m){
+ if(m===1&&style===0)style=3;
+ mode=m;draw();
+}
+function change(i){
+ style=(i+6)%6;
+ if(mode===1&&!style)mode=0;
+ draw();
+}
+function draw(){
+ const [key,place]=places[scene];
+ select($('#scenes'),scene);select($('#modes'),mode);select(bar,style);select(grid,style);
+ $('main').hidden=mode===2;grid.hidden=mode!==2;
+ $('#current').src=images[style+'-'+key];$('#current').alt=place+' · '+styles[style][0];
+ $('#old').src=images['0-'+key];$('#old').alt=place+' · Origine';
+ for(const el of [$('#old'),$('#rail'),range])el.hidden=mode!==1;
+ for(const root of [bar,grid])Array.from(root.children).forEach((b,k)=>{
+    if(b.dataset.scene!==key){b.firstChild.src=images[k+'-'+key];b.dataset.scene=key}
+ });
+ $('h1').textContent=(style?'0'+style+'   ·   ':'')+styles[style][0];
+ $('#note').textContent=mode===1?'Origine à gauche, '+styles[style][0]+' à droite. Fais glisser la séparation.':styles[style][1];
+ $('#guide').textContent=mode===2?'L’original précède les cinq essais. Sélectionne une vue pour l’agrandir.':'Flèches ou touches 0 à 5 pour changer de rendu.';
+}
+places.forEach(([key,name],i)=>{
+ const b=document.createElement('button');b.textContent=name;b.onclick=()=>{scene=i;draw()};$('#scenes').append(b)
+});
+for(const root of [bar,grid])styles.forEach(([name],i)=>{
+ const b=document.createElement('button');const pic=new Image();pic.alt='';
+ const text=document.createElement('div'),num=document.createElement('span');num.textContent=i?'0'+i:'–';
+ text.append(num,name);b.append(pic,text);b.onclick=()=>{if(mode===2)mode=0;change(i)};root.append(b)
+});
+Array.from($('#modes').children).forEach((b,i)=>b.onclick=()=>setMode(i));
+range.oninput=()=>$('figure').style.setProperty('--pos',range.value+'%');
+$('#prev').onclick=()=>change(style-1);$('#next').onclick=()=>change(style+1);
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||e.target===range)return;
+ if(/^[0-5]$/.test(e.key))change(+e.key);
+ if(e.key==='ArrowRight')change(style+1);
+ if(e.key==='ArrowLeft')change(style-1);
+});
+let start;
+$('figure').onpointerdown=e=>{start=mode===0?[e.clientX,e.clientY]:null};
+$('figure').onpointerup=e=>{
+ if(!start)return;
+ const dx=e.clientX-start[0],dy=e.clientY-start[1];start=null;
+ if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.5)change(style+(dx>0?-1:1))
+};
+draw();
+</script>
+</html>

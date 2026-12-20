@@ -39,7 +39,7 @@ namespace Porto
             }
             for (int i = -1; i <= 1; i++)
                 Pendant(s, 6 + i * 1.084f, 2.571f, 10.159f, i == 0 ? Gold : Clay);
-            for (int i = -15; i <= 15; i++)
+            for (int i = -15; Style < 2 && i <= 15; i++)
                 s.Box(i % 2 == 0 ? Oak : Ash, 6 + i * .176f, 1.739f, 13.731f, .156f, 3.298f, .122f, .012f);
             s.Box(Gold, 6, 2.242f, 13.628f, 4.047f, .939f, .171f, .068f);
             s.Box(Pine, 6, 2.242f, 13.538f, 3.956f, .85f, .092f, .043f);
@@ -57,7 +57,7 @@ namespace Porto
                     s.Box(Brass, 6 + 1.164f * k + j * .766f, .688f, 12.871f, .183f, .034f, .052f, .012f);
                 }
             }
-            PackingBench(s);
+            if (Style < 3) PackingBench(s);
             s.Finish(architecture);
             Counter(shop);
             Vitrines(shop);
@@ -108,12 +108,31 @@ namespace Porto
             Solid(till, V(0, .481f, 0), V(2.909f, .962f, .733f));
             s.Box(Ink, 0, .079f, 0, 2.684f, .158f, .591f, .027f);
             s.Box(Pine, 0, .522f, 0, 2.813f, .79f, .648f, .04f);
-            s.Box(Milk, 0, .921f, 0, 2.909f, .078f, .733f, .025f);
-            s.Box(Brass, 0, .84f, 0, 2.84f, .067f, .677f, .018f);
-            for (int i = -15; i <= 15; i++)
+            s.Box(Rock|0xADA995, 0, .921f, 0, 2.909f, .078f, .733f, .025f);
+            s.Box(Tin, 0, .84f, 0, 2.84f, .067f, .677f, .018f);
+            // Bord de zinc éraflé par le passage des colis et angles vissés.
+            s.Box(Undercoat,0,.92f,-.365f,2.86f,.046f,.012f,.005f);
+            for(int i=-5;i<=5;i++) s.Rod(Tin,V(i*.275f,.92f,-.37f),V(i*.275f,.92f,-.375f),.008f);
+            var rng=new System.Random(981);
+            float F()=>(float)rng.NextDouble();
+            for(int i=0;i<31;i++)
+            {
+                float x=F()*2.61f-1.35f, y=.904f+F()*.031f, z=-.372f-i*.00004f;
+                float span=.008f+.072f*F();
+                s.Panel(i%4==0?Scuff:Charcoal,V(x,y,z),V(x,y+.006f,z),
+                    V(x+span*.67f,y+.005f,z),V(x+span,y+.003f,z));
+            }
+            for(int i=0;i<2;i++)
+            {
+                float x=i==0?-1.31f:1.31f;
+                s.Box(Tin,x,.52f,-.35f,.054f,.706f,.012f,.003f);
+                for(int j=0;j<3;j++)s.Rod(Zinc,V(x,.21f+.31f*j,-.353f),V(x,.21f+.31f*j,-.362f),.009f,sides:6);
+            }
+            for (int i = -15; Style < 2 && i <= 15; i++)
                 s.Box(i % 3 == 0 ? Oak : Ash, i * .086f, .465f, -.327f, .069f, .658f, .028f, .011f);
-            s.Box(Pine, 0, .481f, -.373f, 1.529f, .396f, .085f, .034f);
+            s.Box(Rock|0x154640, 0, .481f, -.373f, 1.529f, .396f, .085f, .034f);
             Lettering(till, "CAISSE", 0, .481f, -.421f, 1.175f, .266f, Milk);
+            EnamelWear(s,0,.481f,-.4168f,1.529f,.396f,727);
             // Customer-facing payment terminal. Keep the seller's face clear from the entrance.
             s.At(-.774f, .96f, .014f, 18);
             s.Disc(Ink, 0, .021f, 0, .132f, .044f);
@@ -149,7 +168,7 @@ namespace Porto
             for (int i = -1; i <= 1; i++)
                 s.Box(i == 1 && j == 0 ? Aqua : Milk, .039f * i, .123f + j * .012f, -.08f + j * .031f, .03f, .011f, .021f, pitch: -21);
             s.At();
-            Plant(s, 1.14f, .96f, .098f, .45f, Clay);
+            if (Style < 4) Plant(s, 1.14f, .96f, .098f, .45f, Clay);
             s.Finish(till);
         }
 
@@ -225,7 +244,7 @@ namespace Porto
             Solid(aisle, V(0, 1.169f, -.391f), V(3.73f, 2.338f, .782f));
             for (int i = -2; i <= 2; i++)
                 s.Box(Ink, .893f * i, 1.137f, -.434f, .047f, 2.276f, .547f);
-            int[] accents = { 0x639894, 0xE88145, 0xF8C95C, 0x9CBEA9, 0x5D769E };
+            int[] accents = { 0x587574, 0xAF6443, 0xAA8440, 0x95A58D, 0x55637A };
             for (int j = 0; j < 4; j++)
             {
                 float y = .218f + .53f * j;
@@ -236,6 +255,24 @@ namespace Porto
                     float x = -.893f * 1.5f + .893f * slot;
                     int color = accents[(j * 3 + slot) % accents.Length];
                     int group = (slot + j + (right ? 3 : 0)) % 4;
+                    if (Style >= 2)
+                    {
+                        float h = .27f + group * .033f;
+                        int tint = Style < 4 ? color : group % 2 == 0 ? Jade : Ash;
+                        s.Box(tint|Limewash, x, y + h / 2, -.449f, .689f, h, .439f, .015f);
+                        if (Style < 4)
+                        {
+                            s.Box(Undercoat,x,y+h-.036f,-.449f,.692f,.014f,.443f);
+                            s.Box(Tin,x,y+h-.023f,-.449f,.708f,.02f,.45f);
+                            s.Box(Bone,x-.114f,y+h*.51f,-.67f,.208f,.081f,.009f);
+                            s.Box(Undercoat,x-.142f,y+h*.562f,-.676f,.121f,.009f,.004f);
+                            s.Box(Undercoat,x-.159f,y+h*.495f,-.676f,.086f,.006f,.004f);
+                            for(int bar=0;bar<5;bar++)
+                                s.Box(Carbon,x-.075f+bar*.011f,y+h*.5f,-.676f,.004f,.045f,.004f);
+                            s.Box(Ink,x+.138f,y+h*.51f,-.67f,.124f,.048f,.011f,.005f);
+                        }
+                        continue;
+                    }
                     s.Box(Pine, x, y - .032f, -.746f, .237f, .073f, .011f);
                     s.Box(Milk, x + .032f, y - .032f, -.753f, .14f, .038f, .004f);
                     s.Box(color, x - .078f, y - .032f, -.753f, .047f, .038f, .004f);

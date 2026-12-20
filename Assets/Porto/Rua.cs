@@ -7,7 +7,7 @@ namespace Porto
 {
     public sealed partial class Rua : MonoBehaviour
     {
-        enum Page { Home, Worlds, Pause, Options, Inventory, Shop, Desk, Org, Phone, Invite, Sleep, None, Guide, Style, Members, Disk, ArchiveConfirm, Archives, Rack, Renovation }
+        enum Page { Home, Worlds, Pause, Options, Inventory, Shop, Desk, Org, Phone, Invite, Sleep, None, Guide, Style, Members, Disk, ArchiveConfirm, Archives, Rack, Renovation, Credits }
         Page page=Page.Home, back=Page.Home;
         World world;
         Member me;
@@ -29,20 +29,24 @@ namespace Porto
         }
         Presence Self => Here(identity);
         bool Running => world!=null && me!=null;
-        bool Paused => Running && !party.Hosting && !party.Visiting && (page==Page.Pause||page==Page.Options||page==Page.Guide||page==Page.Disk);
+        bool away;
+        int resumeFrame;
+        bool Paused => Running && !party.Hosting && !party.Visiting && (away||page==Page.Pause||page==Page.Options||page==Page.Guide||page==Page.Disk);
         bool InWorld => Running && page==Page.None && !joining;
         readonly World[] slots=new World[5];
         readonly bool[] recovered=new bool[5];
         int latest;
-        static readonly Vector3 DoorPoint=new Vector3(-6,0,-6);
-        static readonly Vector3 ParcelPoint=new Vector3(-6.98f,0,-6.78f);
+        bool classicFixture;
+        static Vector3 DoorPoint => Rooms.IsLoft ? Station.Gate : new Vector3(-6,0,-6);
+        Vector3 HomeTarget => !world.loft ? DoorPoint : world.unlocked ? Station.Landing : Station.Approach;
+        static Vector3 ParcelPoint => Rooms.IsLoft ? Station.Parcel : new Vector3(-6.98f,0,-6.78f);
 
         void Awake()
         {
             Application.targetFrameRate=90;
             QualitySettings.vSyncCount=0;
             Application.runInBackground=true;
-            automated=Arg("-ruaCheck") || Arg("-ruaHost") || Arg("-ruaClient") || Arg("-ruaBench") || Arg("-ruaCycle");
+            automated=Arg("-ruaStation") || Arg("-ruaArt") || Arg("-ruaCheck") || Arg("-ruaHost") || Arg("-ruaClient") || Arg("-ruaBench") || Arg("-ruaCycle");
             if(automated)
             {
                 party=new LocalParty(Arg("-ruaCycle")?43874:43873);
@@ -87,6 +91,9 @@ namespace Porto
             if(p==Page.Worlds){archiveCandidate=null;LoadSlots();}
             if(p==Page.Invite&&!Running)guestIndex=profile;
             if(p==Page.Options || p==Page.Guide) back=page;
+            if(p==Page.Options)StartSettings();
+            if(p==Page.Shop)ResetMarket();
+            if(p==Page.Home||p==Page.Pause)menuChoice=0;
             page=p; moving=-1;
             if(p!=Page.None) CancelPlace();
             bool locked=InWorld&&!automated;
@@ -111,7 +118,7 @@ namespace Porto
             if(n<1) { Notice("Les cinq emplacements sont occupés",true);return; }
             if(!Acquire(n,fresh)) return;
             bool rescued=false;
-            world=fresh ? new World{title=string.IsNullOrWhiteSpace(titleDraft)?"Les quais":titleDraft.Trim()} : storage.Load(n,out rescued);
+            world=fresh ? new World{loft=!classicFixture,title=string.IsNullOrWhiteSpace(titleDraft)?"Les quais":titleDraft.Trim()} : storage.Load(n,out rescued);
             if(world==null) { lease.Dispose();lease=null;Notice("Sauvegarde indisponible",true);return;}
             identity="local-"+profile;
             slot=n;
@@ -129,13 +136,14 @@ namespace Porto
         }
         void Enter()
         {
-            selection=0;screenView=0;crouched=false;lastWalk=0;app=destination=0;purchases=default;
+            selection=0;screenView=0;crouched=false;lastWalk=0;app=0;destination=world.loft&&!world.unlocked?1:0;
+            if(Rooms.IsLoft!=world.loft)RebuildDistrict();
             saveAt=Time.unscaledTime+55;
             RefreshMap();
             Physics.SyncTransforms();
             Spawn();
             To(Page.None);
-            Notice(world.unlocked?"Bienvenue sur les quais":"Clés reçues   •   Appartement 12");
+            Notice(world.unlocked?"Bienvenue sur les quais":world.loft?"Clé du studio 12   ·   Rue de la Gare":"Clés reçues   •   Appartement 12");
         }
         bool Save(bool alert=true)
         {
@@ -169,7 +177,20 @@ namespace Porto
         {
             if(automated||storage==null)return;
             if(focus && !Running && !joining)LoadSlots();
-            if(!focus && InWorld && !party.Hosting && !party.Visiting)To(Page.Pause);
+            SetWindowFocus(focus);
+        }
+        // Impr. écran et les outils de capture retirent brièvement le focus.
+        // Geler la simulation solo sans ouvrir de menu ni perdre la pose en cours.
+        void SetWindowFocus(bool focus)
+        {
+            away=!focus;
+            if(!focus) {wish=Vector3.zero;lastWalk=0;return;}
+            resumeFrame=Time.frameCount+1;
+            if(InWorld&&!automated)
+            {
+                Cursor.lockState=CursorLockMode.Locked;
+                Cursor.visible=false;
+            }
         }
         bool CanClose()
         {
@@ -187,6 +208,10 @@ namespace Porto
             Application.wantsToQuit-=CanClose;
             party.Dispose();lease?.Dispose();
             ReleaseGuide();
+            ReleaseContacts();
+            ReleaseVeil();
+            ReleasePortrait();
+            ReleaseProducts();
             sound?.Dispose();
             if(display){QualitySettings.renderPipeline=originalPipeline;Destroy(display);}
         }
@@ -214,14 +239,15 @@ namespace Porto
             }
             if(r.number<=p.last) return;
             p.last=r.number;
-            if(r.verb=="buy")
+            if(r.verb=="buy" || r.verb=="basket")
             {
-                if(p.purchases.Repeats(r.a,r.b,Time.unscaledTime))
+                int product=r.verb=="basket"?-1-r.a:r.a;
+                if(p.purchases.Repeats(product,r.b,Time.unscaledTime))
                 {
                     p.Send(new Snapshot{ticket=r.number,note="Attends la fin de l’achat",sequence=world.revision});
                     return;
                 }
-                p.purchases.Remember(r.a,r.b,Time.unscaledTime);
+                p.purchases.Remember(product,r.b,Time.unscaledTime);
             }
             var member=world.Person(p.id);
             string result=Apply(member,r);
@@ -277,6 +303,7 @@ namespace Porto
                     case "look":
                         if(page==Page.Style){To(Page.None); Notice("Tenue enregistrée");}
                         break;
+                    case "basket": Paid(accepted.a,accepted.b==1);break;
                     case "buy":
                         PurchaseFeedback(accepted.a,accepted.b==1);
                         if(!world.ShopOpen && page==Page.Shop)To(Page.None);
@@ -326,6 +353,7 @@ namespace Porto
         {
             if(party.Visiting && verb!="walk")
             {
+                if(verb=="basket" && CheckoutBusy)return false;
                 if(verb=="buy" && Buying(a,b))return false;
                 if((verb=="shop" || verb=="renovate" || verb=="org" || verb=="place" || verb=="relocate" || verb=="sit" || verb=="look") && Waiting(verb))return false;
                 // Même flux TCP. La position de l'action doit arriver avant l'action elle-même.
@@ -344,7 +372,7 @@ namespace Porto
             return true;
         }
         static float Distance(Vector3 a,Vector3 b) {a.y=b.y=0;return Vector3.Distance(a,b);}
-        static bool Home(Vector3 p) => Access.InHome(p);
+        static bool Home(Vector3 p) => Rooms.IsLoft ? Station.Upstairs(p) : Access.InHome(p);
         static bool Shop(Vector3 p) => Access.InShop(p);
         static bool AtCounter(Vector3 pos,int shop) => shop==0 ? Shop(pos)&&Distance(pos,Rooms.Vendor)<=3.1f :
             shop==1 && pos.z<=26.1f && pos.z>=23.95f && Distance(pos,Street.DecorVendor)<=2.9f;
@@ -366,12 +394,12 @@ namespace Porto
             switch(r.verb)
             {
                 case "open":
-                    if(Distance(m.pos,DoorPoint)>2.9f) return denied;
+                    if(world.loft ? !Station.AtGate(m.pos) : Distance(m.pos,DoorPoint)>2.9f) return denied;
                     world.unlocked=true;break;
                 case "sit":
                     if(!ReachDesk(m)||(!status.seated&&active.Exists(a=>a.seated))) return "Siège indisponible";
                     status.seated=!status.seated;status.crouched=false;
-                    m.pos=status.seated?new Vector3(-8.65f,0,-9.44f):new Vector3(-7.29f,.05f,-9.67f);
+                    m.pos=world.loft ? (status.seated?Station.Seat:Station.Stand) : status.seated?new Vector3(-8.65f,0,-9.44f):new Vector3(-7.29f,.05f,-9.67f);
                     m.yaw=0;
                     if(m==me) Warp(m.pos,0);break;
                 case "org":
@@ -398,6 +426,12 @@ namespace Porto
                     if(!AtCounter(m.pos,r.a)||!world.ShopOpen) return "Le magasin est fermé";
                     shopping[m.id]=r.a;if(r.a==0)world.visited=true;break;
                 case "leave": shopping.Remove(m.id);return null;
+                case "basket":
+                    if(!shopping.TryGetValue(m.id,out int store)||store!=r.a||!AtCounter(m.pos,store)
+                       || (r.b!=0 && r.b!=1))return denied;
+                    error=world.Checkout(m,store,r.text,r.b==1);
+                    if(error==null&&!world.ShopOpen)shopping.Remove(m.id);
+                    break;
                 case "buy":
                     if(!shopping.TryGetValue(m.id,out int counter)||!AtCounter(m.pos,counter)
                        || r.a<0 || r.a>=World.Names.Length || (r.a>=World.DecorStart?1:0)!=counter
@@ -454,6 +488,8 @@ namespace Porto
             foreach(var a in active)
             {
                 var p=Quaternion.Euler(0,-yaw,0)*(world.Person(a.id).pos-pos);
+                // Un visiteur du quai sous le studio n’occupe pas son plancher.
+                if(p.y >= World.Size[type].y || p.y+(a.crouched?1.28f:1.8f)<=0)continue;
                 if(Mathf.Abs(p.x)<World.Size[type].x*.5f+.32f && Mathf.Abs(p.z)<World.Size[type].z*.5f+.32f) return true;
             }
             return false;
@@ -462,8 +498,8 @@ namespace Porto
         {
             Network();
             float dt=Mathf.Min(Time.unscaledDeltaTime,.08f);
-            simTime+=dt;
-            if(Running && !Paused && !party.Visiting)
+            if(!artReview)simTime+=dt;
+            if(!artReview && Running && !Paused && !party.Visiting)
             {
                 bool open=world.ShopOpen;
                 world.Advance(Mathf.Min(.5f,Time.unscaledDeltaTime));
@@ -473,8 +509,19 @@ namespace Porto
             if(Running && ((destination==1 && Home(player.position)) || (destination==2 && Shop(player.position)) || (destination==3 && AtCounter(player.position,1))))
                 destination=0;
             if(Running && page==Page.Rack && !CanBrowseRack())To(Page.None);
-            if(!automated) Controls(dt);
+            if(queuedStyle>=0){SelectStyle(queuedStyle);queuedStyle=-1;}
+            else if(!automated && !away && Time.frameCount>resumeFrame)
+            {
+                if((page==Page.Home || page==Page.Pause || InWorld) && Key(KeyCode.F7))
+                    SelectStyle(ArtPass.Next(Down(KeyCode.LeftShift,KeyCode.RightShift)?-1:1));
+                else Controls(dt);
+            }
             View(dt);
+            UpdateContacts();
+            UpdateTag();
+            PrepareVeil();
+            UpdatePortrait();
+            UpdateProducts();
         }
     }
 }

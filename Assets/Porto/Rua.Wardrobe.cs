@@ -21,6 +21,7 @@ namespace Porto
         void ClearFitting()
         {
             rotatingModel=false;
+            if(avatar)avatar.gameObject.SetActive(true);
             if(model){model.gameObject.SetActive(false);Destroy(model.gameObject);model=null;}
         }
         void RefreshAvatar()
@@ -32,7 +33,7 @@ namespace Porto
         }
         void FittingView()
         {
-            avatar.Pose(0,false);
+            avatar.gameObject.SetActive(false);
             sun.transform.rotation=Quaternion.Euler(32,151,0);
             sun.intensity=1.58f;
             if(!model||model.Look!=fitting)
@@ -42,13 +43,25 @@ namespace Porto
             }
             // The aisle between the table and the furnishing zone stays free.
             // Align the model with the rotation controls at 250 UI pixels per metre.
-            const float distance=2.52f, pixelsPerMetre=250;
+            float distance=world.loft?1.88f:2.52f;
+            const float pixelsPerMetre=250;
             float halfHeight=Mathf.Max(360,640/cam.aspect);
-            Vector3 spot=V(-6.15f,0,-9.78f);
+            Vector3 spot=world.loft ? Station.At(-7.31f,4.2f,-10.92f) : V(-6.15f,0,-9.78f);
             cam.fieldOfView=2*Mathf.Rad2Deg*Mathf.Atan(halfHeight/(distance*pixelsPerMetre));
-            cam.transform.SetPositionAndRotation(spot+V(-190/pixelsPerMetre,.75f,distance),Quaternion.Euler(0,180,0));
+            var look=Quaternion.Euler(0,180,0);
+            cam.transform.SetPositionAndRotation(spot+V(-190/pixelsPerMetre,.75f,distance),look);
             model.transform.SetPositionAndRotation(spot,Quaternion.Euler(0,fittingYaw,0));
             model.Pose(0,false);
+        }
+
+        // Même repère dans les deux aperçus 3D. Il suit les flèches, sans ajouter de contrôle.
+        void PreviewRow(float x,float y,float w,float h,float prevX,float nextX,float arrowY,bool changed)
+        {
+            Block(x,y+h+2,w,1,A(milk,.15f));
+            var mouse=Event.current.mousePosition;
+            if(R(prevX,arrowY,32,32).Contains(mouse)||R(nextX,arrowY,32,32).Contains(mouse))
+                Block(x,y,w,h,sheet,2);
+            if(changed)Tilt(15,new Vector2(x+2,y+h*.5f),()=>Block(x,y+h*.5f-9,4,18,amber));
         }
 
         bool WardrobeArrow(float x,float y,float size,int direction)
@@ -65,19 +78,20 @@ namespace Porto
         void StylePanel()
         {
             float x=width-464, a=x+20;
-            Block(x,24,440,484,pane,6);
-            Kicker("APPARTEMENT · 12",a,44,350,muted);
-            Text("Mon vestiaire",a,60,350,26,20,milk,2);
+            Block(x,24,440,484,pane,3);
+            Kicker("APPARTEMENT · 12",a,43,350,amber);
+            Text("Mon vestiaire",a,58,350,32,24,milk,2);
             if(CloseButton(a+368,44)){Back();return;}
             for(int i=0;i<Wardrobe.Categories.Length;i++)
             {
                 float t=102+i*56;
                 int n=Wardrobe.Count(i), index=Wardrobe.Index(fitting,i);
-                Block(a,t,400,50,A(milk,.05f),6);
-                Kicker(Wardrobe.Categories[i].ToUpperInvariant(),a+12,t+7,248,muted);
-                Text(Wardrobe.Label(fitting,i),a+12,t+22,248,20,15,milk,1);
+                bool changed=index!=Wardrobe.Index(me.look,i);
+                PreviewRow(a,t,400,50,a+268,a+360,t+9,changed);
+                Kicker(Wardrobe.Categories[i],a+12,t+6,248,muted);
+                Text(Wardrobe.Label(fitting,i),a+12,t+21,248,22,16,changed?amber:milk,1);
                 if(WardrobeArrow(a+268,t+9,32,-1))fitting=Wardrobe.Cycle(fitting,i,-1);
-                Mid((index+1)+" / "+n,a+300,t+9,60,32,13,muted,0);
+                Mid((index+1)+" / "+n,a+300,t+9,60,32,13,milk);
                 if(WardrobeArrow(a+360,t+9,32,1))fitting=Wardrobe.Cycle(fitting,i,1);
             }
             if(Button("Réinitialiser",a,448,108,40,false,14))fitting=me.look;
@@ -87,12 +101,12 @@ namespace Porto
             }
 
             float left=X-340, row=Y+230;
-            Block(left,row,40,40,pane,6);
-            Block(left+46,row,208,40,A(dark,.84f),6);
-            Block(left+260,row,40,40,pane,6);
+            Block(left,row,40,40,pane,2);
+            Block(left+46,row,208,40,pane,2);
+            Block(left+260,row,40,40,pane,2);
             if(WardrobeArrow(left,row,40,-1))fittingYaw-=45;
             if(WardrobeArrow(left+260,row,40,1))fittingYaw+=45;
-            Mid("Fais glisser pour tourner",left+46,row,208,40,13,muted,0);
+            Mid("Fais glisser pour tourner",left+46,row,208,40,13,milk);
             var e=Event.current;
             if(e.type==EventType.MouseDown && e.button==0 && R(left,row-520,300,500).Contains(e.mousePosition))
             {

@@ -30,12 +30,12 @@ namespace Porto
             void Strip(float x0,float x1,float z0,float z1)
             {
                 int k=points.Count;
-                float y=grid?.008f:.011f;
+                float y=world.FloorY+(grid?.008f:.011f);
                 points.Add(V(x0,y,z0));points.Add(V(x0,y,z1));
                 points.Add(V(x1,y,z1));points.Add(V(x1,y,z0));
                 indices.AddRange(new[]{k,k+1,k+2,k,k+2,k+3});
             }
-            float left=World.Left,right=World.Right,lower=World.Bottom,upper=World.Top;
+            float left=world.West,right=world.East,lower=world.South,upper=world.North;
             if(grid)
             {
                 for(float x=left+.25f;x<right;x+=.25f)Strip(x-.004f,x+.004f,lower,upper);

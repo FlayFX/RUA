@@ -82,21 +82,27 @@ namespace Porto
             yield return null;FindFocus();
             Confirm(focus=="rack","Interaction sur étagère chargée");
             yield return Shot("48-interaction");
+            Confirm(promptRoot && promptRoot.gameObject.activeSelf,"Interaction dans le monde");
+            Vector3 anchor=promptRoot.position;
+            pitch+=4;
+            yield return null;yield return null;
+            Confirm(Vector3.Distance(promptRoot.position,anchor)<.002f,"Ancrage stable quand la caméra pivote");
+            pitch-=4;
             Use();yield return null;
             Confirm(page==Page.Rack,"Accès au contenu");
             yield return Shot("49-etagere");
-            yield return Tap(width-127,263);
+            yield return Tap(X+474,Y-14);
             Confirm(box.slot>=0 && box.support==0,"Retrait depuis l’étagère");
-            yield return Tap(width-127,263);
+            yield return Tap(X+474,Y-14);
             Confirm(box.slot==-1 && box.support==rack.id,"Rangement depuis le sac");
             int previous=rack.change;
-            yield return Tap(width-127,263,()=>Confirm(Act("take",box.id),"Retrait concurrent simulé"));
+            yield return Tap(X+474,Y-14,()=>Confirm(Act("take",box.id),"Retrait concurrent simulé"));
             Confirm(box.slot>=0,"Pas de dépôt involontaire au relâchement");
-            yield return Tap(width-127,263);
+            yield return Tap(X+474,Y-14);
             Confirm(box.support==rack.id && rack.change!=previous,"Caisse revenue à sa place");
             Confirm(!Act("relocate",rack.id,0,previous,point:rack.pos,angle:90),"Refus du déplacement périmé");notice=0;
             Vector3 before=rack.pos,stored=box.pos;
-            yield return Tap(width-127,420);
+            yield return Tap(X+474,Y+240);
             Confirm(InWorld && movingRack && ghost,"Déplacement du meuble chargé");
             CancelPlace();
             Confirm(rack.pos==before && box.pos==stored && !ghost && decor[rack.id].GetComponent<Renderer>().enabled,"Annulation sans déplacement");
@@ -153,13 +159,20 @@ namespace Porto
             Confirm(destination==0,"Guidage terminé dans le magasin");
             FindFocus();Use();
             Confirm(page==Page.Shop,"Catalogue disponible");
-            yield return Tap(X+232,Y-144);
-            yield return Tap(X+232,Y-144);
+            yield return Tap(X-355,Y+246);
+            yield return Tap(X-199,Y+246);
+            Confirm(basket[0]==1&&basket[1]==1&&me.cash==100,"Deux articles sans débit");
+            yield return Shot("13-catalogue");
+            yield return Tap(X+477,Y+282);
+            Confirm(basket[0]==0&&basket[1]==0,"Vider le panier");
+            yield return Tap(X-355,Y+246);
+            yield return Tap(X+477,Y+238);
+            yield return Tap(X+477,Y+238);
             Confirm(world.items.Count==1&&me.cash==70,"Double clic à la caisse");
             notice=0;
-            yield return Shot("13-catalogue");
             world.minute=1320;
-            yield return Tap(X+232,Y-82);
+            yield return Tap(X-199,Y+246);
+            yield return Tap(X+477,Y+238);
             Confirm(page==Page.None && world.items.Count==2 && me.cash==65 && !Act("buy",1),"Deuxième ligne et dernier achat avant sortie");
             notice=0;
             destination=1;
@@ -171,6 +184,16 @@ namespace Porto
             yield return WalkTo(-4.8f,-8.5f);
             Confirm(destination==0,"Guidage terminé dans le logement");
             var rack=world.At(identity,0); var crate=world.At(identity,1);
+            To(Page.Inventory);yield return null;
+            yield return Tap(X-340,Y+238);
+            Confirm(moving==rack.id,"Sélection dans les poches");
+            yield return Tap(X-340,Y+41);
+            Confirm(rack.slot==9&&moving<0,"Poche vers le sac");
+            yield return Tap(X-340,Y+41);
+            yield return Shot("69-sac-charge");
+            yield return Tap(X-340,Y+238);
+            Confirm(rack.slot==0&&moving<0,"Sac vers la poche");
+            Back();
             Warp(V(-7.2f,.05f,-12),90);
             yield return AimPlacement(0,V(-4,0,-12));
             Confirm(!legal && ghost && world.Fits(0,ghost.transform.position,0,0)
@@ -239,11 +262,14 @@ namespace Porto
             Confirm(test(),label);
         }
         // The second process imports a copy and becomes the new host; the first rejoins it.
+        // Le second processus importe la copie et ouvre la session au premier patron.
         IEnumerator PassWorld(bool originalHost)
         {
             var args=Environment.GetCommandLineArgs();
             int i=Array.IndexOf(args,"-transfer");
-            if(i<0 || i+1>=args.Length || !Guid.TryParseExact(args[i+1],"N",out var id)) yield break;
+            Guid id=default;
+            Confirm(i>=0 && i+1<args.Length && Guid.TryParseExact(args[i+1],"N",out id),
+                "Identifiant de transfert commun aux deux processus");
             var dir=Path.Combine(Application.temporaryCachePath,"RuaChecks",id.ToString("N"));
             Directory.CreateDirectory(dir);
             string transfer=Path.Combine(dir,"Transfert.json");
@@ -256,13 +282,16 @@ namespace Porto
                 yield return WaitUntilProof(()=>File.Exists(ready),"Hôte suivant disponible");
                 guestIndex=1;Connect();
                 yield return WaitUntilProof(()=>Running&&active.Count==2,"Premier hôte réinvité");
+                ConfirmStudioArrival(1);
                 Confirm(me.id=="local-1"&&me.cash==75&&world.owner==identity&&world.table==20&&
                     world.At(identity,0)==null&&world.At("local-2",0)?.kind==1,"Personnages séparés après inversion");
-                Warp(V(-7.25f,.02f,-8.45f),270);
-                Act("rights",Member.Funds,text:"local-2");
+                Warp(Station.At(-6.32f,Station.Height,-9.13f),180);
+                Confirm(ReachDesk(me)&&Act("rights",Member.Funds,text:"local-2"),"Demande du patron à la table du studio");
                 yield return WaitUntilProof(()=>world.table==15&&world.Person("local-2").cash==5,"Droit transmis au nouvel hôte");
+                Confirm(!Waiting("rights"),"Réponse reçue pour le droit de retrait");
                 Confirm(!world.Person("local-2").Allows(Member.Furniture),"Autres droits conservés");
                 Confirm(storage.Load(1)?.table==20,"Ancien monde intact");
+                Confirm(storage.Load(1)?.loft==true&&storage.Load(1)?.interior==782,"Studio d’origine conservé");
                 File.WriteAllText(Path.Combine(dir,"vu"),"1");
             }
             else
@@ -276,53 +305,136 @@ namespace Porto
                 Begin(slotId);
                 Confirm(InWorld && world.owner=="local-1" && me.id=="local-2" && !me.canManage &&
                     world.At(me.id,0)?.kind==1 && me.cash==0,"Identité après import");
-                Warp(V(-7.25f,.02f,-8.45f),270);
+                ConfirmStudioArrival(2);
+                Warp(Station.Stand,270);
+                Confirm(ReachDesk(me),"Le nouvel hôte est à portée de la table");
                 Confirm(!Act("cash",-5),"Héberger ne donne pas les droits du patron");
+                Confirm(me.cash==0&&world.table==20,"Solde de la copie inchangé après le refus");
                 LaunchHost();
                 Confirm(party.Hosting,"Nouvel hôte en écoute");
                 File.WriteAllText(ready,"1");
                 yield return WaitUntilProof(()=>active.Count==2 && me.Allows(Member.Funds),"Retour du patron et droit partiel");
+                Confirm(Station.Upstairs(world.Person("local-1").pos),"Le patron a rejoint le studio transféré");
                 Confirm(Act("cash",-5)&&me.cash==5&&!me.Allows(Member.Furniture),"Retrait autorisé dans la copie");
                 yield return WaitUntilProof(()=>File.Exists(Path.Combine(dir,"vu")),"Contrôle de la copie");
                 Confirm(Save(false)&&storage.Load(slot)?.table==15,"Copie indépendante sauvegardée");
+                var saved=storage.Load(slot);
+                Confirm(saved.loft&&saved.interior==782&&saved.owner=="local-1"&&saved.Valid(),"Copie du studio valide");
             }
             Debug.Log("RUA_TRANSFER_OK");
         }
 
+        void ConfirmStudioArrival(int number)
+        {
+            Confirm(InWorld&&world.loft&&Rooms.IsLoft&&world.unlocked&&!Rooms.Door.gameObject.activeSelf&&
+                world.interior==782&&shownFinish==782&&world.Valid(),"Studio rénové ouvert pour P"+number);
+            Confirm(profile==number&&identity=="local-"+number&&me.id==identity&&
+                Vector3.Distance(player.position,Station.Park)<.03f,"Apparition de P"+number+" au parc");
+        }
+
+        // Trajet de chaque profil dans son propre lecteur, avec la même capsule qu'en partie.
+        IEnumerator ParkToGate()
+        {
+            yield return WalkTo(-6,-4.7f);
+            yield return WalkTo(-9.32f,-4.7f);
+            yield return WalkTo(-9.32f,-18);
+            yield return WalkTo(-17,-18);
+            yield return WalkTo(-17,Station.Approach.z);
+            yield return WalkTo(Station.Approach.x,Station.Approach.z);
+            player.eulerAngles=Vector3.zero;
+            pitch=6;
+            Confirm(Station.AtGate(player.position)&&!Home(player.position),"Parc vers porte P"+profile);
+        }
+
+        IEnumerator WalkUpstairs(Vector3 goal)
+        {
+            yield return WalkTo(Station.Landing.x,Station.Landing.z);
+            Confirm(Home(player.position)&&SafePoint(player.position),"Montée au palier de P"+profile);
+            yield return WalkTo(Station.Parcel.x,Station.Landing.z);
+            yield return WalkTo(goal.x,goal.z);
+            Confirm(Station.Upstairs(player.position)&&Distance(player.position,goal)<.14f,"Position dans le 12 de P"+profile);
+        }
+
         IEnumerator CoopProof()
         {
+            // Proof garde les autres scénarios sur la sauvegarde historique.
+            classicFixture=false;
             int count=Arg("-four")?4:Arg("-three")?3:2;
+            var desk=Station.At(-6.32f,Station.Height,-9.13f);
+            var bedside=Station.At(-7.5f,Station.Height+.02f,-10.89f);
+            Vector3 Spot(int index)=>index switch {
+                1=>Station.Seat,2=>desk,
+                3=>Station.At(-4.18f,Station.Height,-9.11f),
+                _=>Station.At(-3.04f,Station.Height,-9.11f)
+            };
+            bool Together()
+            {
+                if(!Running||active.Count!=count)return false;
+                for(int i=1;i<=count;i++)
+                {
+                    var member=world.Person("local-"+i);
+                    if(member==null||!Station.Upstairs(member.pos)||Vector3.Distance(member.pos,Spot(i))>.15f)return false;
+                }
+                return true;
+            }
             if(Arg("-ruaHost"))
             {
                 Begin(0);
-                Act("open");
-                Warp(V(-7.16f,.05f,-8.38f),270);
+                Confirm(InWorld&&world.loft&&Rooms.IsLoft&&Vector3.Distance(player.position,Station.Park)<.03f,
+                    "Départ de l’hôte au parc");
+                Confirm(!world.unlocked&&!Act("open")&&!SafePoint(desk),"Studio verrouillé depuis le parc");
+                yield return ParkToGate();
+                FindFocus();
+                Confirm(focus=="open"&&Act("open")&&world.unlocked&&!Rooms.Door.gameObject.activeSelf,
+                    "Déverrouillage au fond du quai");
+                yield return WalkUpstairs(desk);
                 Confirm(Act("org",2,1,0,"Equipe Azur"),"Création");
                 Confirm(Act("renovate",782,0),"Finitions de l’hôte");
                 Confirm(Act("cash",25),"Dépôt");
+                Confirm(Act("sit")&&Self.seated&&Vector3.Distance(me.pos,Station.Seat)<.03f,
+                    "Siège occupé avant l’arrivée des invités");
                 LaunchHost();Confirm(party.Hosting,"Serveur");
                 Debug.Log("RUA_NET_READY");
                 yield return WaitUntilProof(()=>active.Count==count,"Arrivée à "+count);
+                Confirm(world.people.Count==count&&world.Valid(),"Un personnage distinct par profil connecté");
+                yield return WaitUntilProof(Together,"Les "+count+" profils réunis à l’étage chez l’hôte");
+                Debug.Log("RUA_ASCENT_OK players="+count+" profil=1");
                 yield return WaitUntilProof(()=>world.table==20,"Retrait invité");
+                Confirm(Station.Upstairs(world.Person("local-2").pos)&&ReachDesk(world.Person("local-2"))&&
+                    Self.seated&&!Here("local-2").seated,"Retrait à l’étage et siège toujours réservé");
                 Confirm(Act("rights",Member.Funds,text:"local-2") && !world.Person("local-2").Allows(Member.Funds)
                     && world.Person("local-2").Allows(Member.Branding),"Droits indépendants");
                 Confirm(Act("rights",Member.Funds,text:"local-2") && Act("rights",text:"local-2"),"Restriction activée");
                 yield return WaitUntilProof(()=>Here("local-2")==null,"Départ du membre");
+                Confirm(!shopping.ContainsKey("local-2")&&world.people.Count==count,"Comptoir fermé, profil conservé");
                 yield return WaitUntilProof(()=>Here("local-2")!=null,"Reconnexion du membre");
                 Confirm(world.Person("local-2").cash==0 && !world.Person("local-2").canManage && world.table==20 &&
                     world.items.Count==1 && world.items[0].holder=="local-2","État invité conservé");
+                // Le premier instantané peut encore décrire le comptoir. L'hôte doit
+                // recevoir la nouvelle position avant de donner le signal du coucher.
+                yield return WaitUntilProof(()=>Vector3.Distance(world.Person("local-2").pos,Station.Park)<.03f,
+                    "Retour de l’invité au parc confirmé par l’hôte");
+                Confirm(active.Count==count&&world.people.Count==count&&world.At("local-2",0)?.kind==1&&
+                    world.Valid(),"Aucun doublon de membre ni d’objet après reconnexion");
+                Confirm(Act("sit")&&!Self.seated&&Vector3.Distance(player.position,Station.Stand)<.03f,
+                    "L’hôte libère la chaise du studio");
                 world.minute=1325;
-                Warp(V(-7.21f,.03f,-12.1f),265);
+                Warp(bedside,180);
                 Confirm(Act("bed",1)&&Self.asleep,"Quorum à deux");
                 yield return WaitUntilProof(()=>world.day==2&&world.ShopOpen,"Réveil simultané");
+                Confirm(world.slept&&!Self.asleep&&Station.Upstairs(world.Person("local-2").pos),
+                    "Les deux dormeurs ont rejoint le studio");
                 yield return new WaitForSecondsRealtime(.8f);
                 Confirm(Save(false)&&storage.Load(slot).table==20&&storage.Load(slot).interior==782,"Persistance hôte");
+                Confirm(storage.Load(slot).loft&&storage.Load(slot).people.Count==count,"Studio et effectif sauvegardés");
                 storage.Export(world);
                 var copy=storage.Import();
+                Confirm(copy>0,"Copie exportée puis importée");
                 QuitWorld();
                 profile=2;Begin(copy);
                 Confirm(Running&&copy>0&&slot==copy&&world.interior==782&&me.id=="local-2"&&world.owner=="local-1"&&me.cash==0&&
                     world.table==20&&world.At(identity,0)?.kind==1&&!me.canManage,"Inversion hôte sans transfert du patron");
+                ConfirmStudioArrival(2);
                 yield return PassWorld(true);
             }
             else
@@ -332,42 +444,81 @@ namespace Porto
                 yield return WaitUntilProof(()=>Running&&world.org=="Equipe Azur","Identité commune");
                 yield return WaitUntilProof(()=>active.Count==count,"Membres en ligne");
                 Confirm(world.interior==782,"Appartement partagé à l’arrivée");
+                ConfirmStudioArrival(guestIndex);
+                Confirm(party.Visiting&&world.people.Count==count&&Here("local-1")?.seated==true&&
+                    Vector3.Distance(world.Person("local-1").pos,Station.Seat)<.03f,"Siège de l’hôte visible à l’arrivée");
+                Confirm(me.cash==0&&me.canManage&&world.unlocked&&profile==guestIndex,"Nouveau membre et profil de cette fenêtre");
+                yield return ParkToGate();
+                if(guestIndex==2)
+                {
+                    // Même X/Z que la table. Vérifier la portée à travers la dalle.
+                    Warp(V(desk.x,.025f,desk.z),180);
+                    Confirm(SafePoint(player.position)&&!Home(player.position)&&Act("cash",-5),"Demande depuis le quai");
+                    yield return WaitUntilProof(()=>!Waiting("cash"),"Réponse au retrait depuis le quai");
+                    Confirm(toastError&&me.cash==0&&world.table==25,"Retrait depuis le rez-de-chaussée refusé");
+                    Warp(Station.Approach,0);
+                }
+                yield return WalkUpstairs(Spot(guestIndex));
+                yield return WaitUntilProof(Together,"Positions des "+count+" profils reçues par P"+guestIndex);
+                Debug.Log("RUA_ASCENT_OK players="+count+" profil="+guestIndex);
                 if(guestIndex>2)
                 {
                     yield return WaitUntilProof(()=>Running&&world.day==2&&world.ShopOpen,"Réveil sans coucher");
-                    Confirm(me.cash==0&&me.canManage&&!Self.asleep&&world.table==20&&world.items.Count==1,"Profil spectateur");
+                    Confirm(me.cash==0&&me.canManage&&!Self.asleep&&world.table==20&&world.items.Count==1&&
+                        Station.Upstairs(me.pos)&&Distance(me.pos,Spot(guestIndex))<.14f,"Invité resté au studio pendant la nuit");
+                    Confirm(world.slept&&world.loft&&world.interior==782&&world.people.Count==count&&
+                        world.At("local-2",0)?.kind==1&&world.At(identity,0)==null,"Panier et réveil vus par P"+guestIndex);
+                    Debug.Log("RUA_STUDIO_COOP_OK players="+count+" profil="+guestIndex);
                     Debug.Log("RUA_NET_OK");
                     Application.Quit();
                     yield break;
                 }
-                Confirm(me.cash==0&&me.canManage&&world.unlocked&&profile==guestIndex,"Nouveau membre et profil de cette fenêtre");
-                Warp(V(-7.16f,.05f,-8.38f),270);
-                yield return new WaitForSecondsRealtime(.35f);
-                Act("cash",-5);
+                Confirm(Act("sit"),"Demande du siège occupé");
+                yield return WaitUntilProof(()=>!Waiting("sit"),"Réponse au second occupant");
+                Confirm(toastError&&toast=="Siège indisponible"&&!Self.seated&&Here("local-1").seated,"Une seule personne assise");
+                Confirm(Act("cash",-5),"Retrait de l’invité demandé à la table");
                 yield return WaitUntilProof(()=>me.cash==5&&!me.canManage,"Droits mis à jour");
-                Act("cash",-5);
-                yield return new WaitForSecondsRealtime(.5f);
+                Confirm(!Waiting("cash")&&!me.Allows(Member.Funds)&&!me.Allows(Member.Furniture),
+                    "Révocation des droits reçue");
+                Confirm(Act("cash",-5),"Nouvelle demande après révocation");
+                yield return WaitUntilProof(()=>!Waiting("cash"),"Réponse au retrait sans autorisation");
                 Confirm(me.cash==5&&world.table==20,"Retrait non autorisé refusé");
+                Confirm(toastError&&toast=="Retrait désactivé par le patron","Motif du refus de retrait");
                 Confirm(Act("renovate",2,782),"Essai sans permission de mobilier");
                 yield return WaitUntilProof(()=>!Waiting("renovate"),"Réponse décoration");
                 Confirm(world.interior==782&&toastError,"Rénovation interdite à l’invité");
+                Confirm(toast=="Aménagement non autorisé"&&shownFinish==782,"Finitions visibles inchangées");
                 Warp(V(6,0,8.48f),0);FindFocus();Use();
                 yield return WaitUntilProof(()=>page==Page.Shop,"Arrivée rapide au vendeur");
-                Act("buy",1);
+                Confirm(shopIndex==0&&!delivering&&basket[1]==0,"Panier F-Market vide");
+                ChangeBasketItem(1,1);
+                PayBasket();
+                int ticket=edition;
+                Confirm(CheckoutBusy&&basket[1]==1,"Commande en attente de l’hôte");
+                PayBasket();
+                Confirm(edition==ticket,"Deuxième paiement bloqué pendant la commande");
                 yield return WaitUntilProof(()=>me.cash==0&&world.At(identity,0)?.kind==1,"Achat invité");
+                Confirm(!CheckoutBusy&&basket[1]==0&&world.items.Count==1&&world.table==20,"Paiement unique confirmé");
+                int crate=world.At(identity,0).id;
                 To(Page.None);
+                yield return WaitUntilProof(()=>!Waiting("leave"),"Sortie du comptoir confirmée");
                 QuitWorld();yield return new WaitForSecondsRealtime(.55f);
                 Connect();yield return WaitUntilProof(()=>Running&&world.Night,"Reconnexion invité");
+                ConfirmStudioArrival(2);
                 Confirm(me.cash==0&&!me.canManage&&world.At(identity,0)?.kind==1,"Personnage restauré");
-                Warp(V(-7.21f,.03f,-12.1f),265);
-                yield return new WaitForSecondsRealtime(.3f);
-                Act("bed",1);
+                Confirm(world.At(identity,0).id==crate&&world.items.Count==1&&world.people.Count==count&&
+                    active.Count==count&&Here("local-1").asleep,"Même caisse et premier dormeur en attente");
+                Warp(Station.At(-8.18f,Station.Height+.02f,-10.89f),180);
+                Confirm(Act("bed",1),"Demande du deuxième dormeur");
                 yield return WaitUntilProof(()=>world.day==2&&world.ShopOpen&&!Self.asleep,"Réveil invité");
+                Confirm(!Waiting("bed")&&world.slept&&world.interior==782,"Coucher confirmé par l’hôte");
                 yield return PassWorld(false);
             }
+            Debug.Log("RUA_STUDIO_COOP_OK players="+count+" role="+(Arg("-ruaHost")?"hote":"invite"));
             Debug.Log("RUA_NET_OK");
             Application.Quit();
         }
+
         void CheckMarketAlpha()
         {
             var original=RenderTexture.active;
@@ -390,9 +541,17 @@ namespace Porto
         {
             Directory.CreateDirectory(proofDir);
             yield return new WaitForSecondsRealtime(2.5f);
+            if(Arg("-ruaArt")){yield return ArtReview();yield break;}
+            if(Arg("-ruaStation"))
+            {
+                yield return StationProof();
+                Application.Quit();
+                yield break;
+            }
             if(Arg("-ruaCycle")){yield return Endurance();yield break;}
             if(Arg("-ruaBench")){yield return Bench();yield break;}
             if(Arg("-ruaHost")||Arg("-ruaClient")){ yield return CoopProof(); yield break; }
+            classicFixture=true;
             yield return Shot("00-accueil");
             CheckMarketAlpha();
             yield return InterfaceProof();
@@ -483,6 +642,7 @@ namespace Porto
             yield return RefusalProof();
             yield return ArchiveProof();
             yield return DecorProof();
+            yield return StationProof();
             Debug.Log("RUA_CAPTURE_OK");
             Application.Quit();
         }

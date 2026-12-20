@@ -40,15 +40,16 @@ namespace Porto.Tests
         }
 
         [TestCase("Regular")]
-        [TestCase("SemiBold")]
         [TestCase("Bold")]
-        public void InterIsIncludedAndSupportsFrench(string weight)
+        public void CourierPrimeIsIncludedAndSupportsFrench(string weight)
         {
-            var font=Resources.Load<Font>("Fonts/Inter-"+weight);
+            var font=Resources.Load<Font>("Fonts/CourierPrime-"+weight);
             Assert.That(font,Is.Not.Null);
             foreach(char letter in "Ééèêçàœ")Assert.That(font.HasCharacter(letter),Is.True);
         }
 
+        [TestCase("MenuVeil")]
+        [TestCase("RuaCash")]
         [TestCase("Ceu")]
         [TestCase("Enseigne")]
         [TestCase("MarketMask")]

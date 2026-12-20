@@ -11,6 +11,15 @@ namespace Porto
         // also baked here so a walk along the whole street needs only two quads.
         Texture2D Grain(FinishType type)
         {
+            int style=ArtPass.Level;
+            int baseColor=type==FinishType.Asphalt?0x565760:type==FinishType.Porcelain?0x70888d:0xa69c8f;
+            if(style>=3 || (style>0 && type==FinishType.Porcelain))
+            {
+                var flat=owner.Own(new Texture2D(1,1,TextureFormat.RGBA32,false){name=type.ToString()});
+                flat.SetPixel(0,0,ArtPass.Paint(baseColor));
+                flat.Apply(false,true);
+                return flat;
+            }
             const int size = 512;
             var tex = owner.Own(new Texture2D(size,size,TextureFormat.RGBA32,true) {
                 name = type.ToString(), anisoLevel = 8, filterMode = FilterMode.Trilinear
@@ -27,6 +36,7 @@ namespace Porto
                 return Lerp(Lerp(noise[b*size+a],noise[b*size+c],u),
                             Lerp(noise[d*size+a],noise[d*size+c],u),v);
             }
+            Color baseTint=ArtPass.Paint(baseColor);
             for(int y=0; y<size; ++y)
             for(int x=0; x<size; ++x)
             {
@@ -52,7 +62,7 @@ namespace Porto
                     if(Max(Abs(a),Abs(b))>.975f) hue=0x8b928b;
                     value = 1+(value-1)*.14f;
                 }
-                pixels[i] = RGB(Tone(hue,value));
+                pixels[i] = style==0 ? RGB(Tone(hue,value)) : (Color32)Color.Lerp(baseTint, RGB(Tone(hue,value)),style==1?.33f:.12f);
             }
             tex.SetPixels32(pixels);
             tex.Apply(true,true);
@@ -131,7 +141,7 @@ namespace Porto
                 Panel(V(-38,0,lo),V(-38,0,hi),V(38,0,hi),V(38,0,lo),19,.6f,FinishType.Limestone);
                 Stripe(0,s*3.55f,68,.1f,0x494448);
                 Stripe(0,s*3.72f,76,.24f,0x88796b);
-                for (int i=0;i<95;i++)
+                if(ArtPass.Level<3)for (int i=0;i<95;i++)
                 {
                     float center=-37.6f+i*.8f;
                     Stripe(center,s*3.72f,.791f,.229f,Tone(0xe8d8c1,R(.93f,1.02f)),.005f);
@@ -141,7 +151,7 @@ namespace Porto
                 for(int i=0;i<8;i++)
                     Stripe(s*(3.7f+i*4),0,1.75f,.115f,0xf4e4c9);
                 Stripe(0,3.32f*s,67.95f,.067f,0xcdbca7);
-                for(int i=-3;i<=3;i++)
+                if(ArtPass.Level<2)for(int i=-3;i<=3;i++)
                 {
                     float p=i*10+s*1.9f;
                     Stripe(p,s*3.425f,.67f,.3f,Iron,.006f);
@@ -150,6 +160,7 @@ namespace Porto
                 // Wheel tracks wear through the middle of the paint.
                 for(int i=0;i<4;i++)
                     Stripe(0,s*(.48f+i*.78f),2.65f,.398f,i==2?0xdccfbf:0xece1ce);
+                if(ArtPass.Level>=2)continue;
                 for (int i=0; i<3; i++)
                 {
                     float mx=s*(7.5f+11*i);
@@ -159,7 +170,7 @@ namespace Porto
                         Stripe(mx+j*.056f,.54f*s,.02f,2*Sqrt(.071f-j*j*.0031f),0x434142,.01f);
                 }
                 // Short repairs in the asphalt, with broken, tapering branches.
-                for(int i=0; i<15; ++i)
+                if(ArtPass.Level==0)for(int i=0; i<15; ++i)
                 {
                     var p=V(s*R(2.3f,31),.001f,R(-2.25f,2.25f));
                     for(int j=0;j<8;j++)

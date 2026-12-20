@@ -16,16 +16,16 @@ namespace Porto
         // Captured on a private offscreen desktop. Pacing is capped as in a normal play session.
         IEnumerator Bench()
         {
-            Begin(0); Act("open");
-            string[] names={"quais","appartement","boutique","soir","rue-nuit"};
-            Vector3[] points={V(-9,0,-2),V(-6,0,-7.2f),V(6,0,7.6f),V(12,0,2),V(-6,0,-2.8f)};
-            float[] facing={57,-125,0,-110,76};
-            float[] hours={13,14,9,19.3f,23};
+            Begin(0); Warp(Station.Approach,0); Confirm(Act("open"),"Ouverture du studio");
+            string[] names={"quais","studio","boutique","soir","rue-nuit","gare","bus"};
+            Vector3[] points={V(-9,0,-2),Station.At(-8.41f,4.23f,-9.31f),V(6,0,7.6f),V(12,0,2),V(-6,0,-2.8f),V(-9.32f,0,-15.26f),V(-17,0,-23.1f)};
+            float[] facing={57,113,0,-110,76,215,150};
+            float[] hours={13,14,9,19.3f,23,13,22};
             var ms=new List<float>(950);
             Debug.Log("RUA_BENCH "+Screen.width+"x"+Screen.height+" "+SystemInfo.graphicsDeviceName+" "+SystemInfo.graphicsDeviceType);
             for(int j=0;j<names.Length;j++)
             {
-                Warp(points[j],facing[j]);pitch=j==1?13:0;
+                Warp(points[j],facing[j]);pitch=j==1?4:j==5?-12:0;
                 world.minute=hours[j]*60;
                 screenView=j==3?1:0;
                 yield return new WaitForSecondsRealtime(1.3f);
@@ -59,9 +59,9 @@ namespace Porto
         // L’invité déplace l’étagère chargée puis l’hôte retire et rétablit son accès.
         IEnumerator ShareRack(bool host,int players)
         {
-            var initial=V(-3,0,-10);
-            var moved=V(-3.25f,0,-10.5f);
-            var desk=V(-7.25f,.05f,-8.42f);
+            var initial=Station.At(-3,4.2f,-10);
+            var moved=Station.At(-3.25f,4.2f,-10.5f);
+            var desk=Station.At(-6.32f,4.23f,-9.13f);
             if(host)
             {
                 yield return WaitUntilProof(()=>world.items[0].yaw==90,"Rotation de l’invité reçue");
@@ -69,14 +69,14 @@ namespace Porto
                 Confirm(Act("rights",Member.Furniture,text:"local-2"),"Aménagement désactivé");
                 yield return WaitUntilProof(()=>Distance(world.Person("local-2").pos,desk)<.2f,"Retour de l’invité à la table");
                 Confirm(world.items[0].yaw==90 && Act("rights",Member.Furniture,text:"local-2"),"Seconde rotation refusée");
-                Warp(V(-4.75f,.02f,-8.4f),128);
+                Warp(Station.At(-4.84f,4.22f,-8.59f),128);
                 Confirm(Act("relocate",1,0,world.items[0].change,point:initial,angle:0),"Retour de l’étagère par l’hôte");
                 Warp(desk,270);
             }
             else
             {
                 yield return WaitUntilProof(()=>Running&&world.items.Count==2&&active.Count==players,"Étagère accessible à l’invité");
-                Warp(V(-3,.02f,-7.52f),180);
+                Warp(Station.At(-3,4.22f,-7.91f),180);
                 Confirm(Act("relocate",1,0,world.items[0].change,point:moved,angle:90),"Déplacement par invité");
                 yield return WaitUntilProof(()=>!Waiting("relocate")&&!me.Allows(Member.Furniture),"Restriction reçue");
                 Confirm(world.items[1].yaw==90&&Act("relocate",1,0,world.items[0].change,point:initial,angle:0),"Tentative sans droit");
@@ -99,14 +99,14 @@ namespace Porto
             if(host)
             {
                 Begin(0);
-                Act("open");
-                Warp(V(-7.25f,.05f,-8.42f),270);
+                Warp(Station.Approach,0); Confirm(Act("open"),"Ouverture du studio");
+                Warp(Station.At(-6.32f,4.23f,-9.13f),270);
                 Confirm(Act("org",1,2,0,"Lumière du port"),"Organisation");
                 Warp(V(6,.02f,9.4f),0);
-                Confirm(Act("shop")&&Act("buy",0)&&Act("buy",1)&&Act("leave"),"Mobilier de contrôle");
-                Warp(V(-4.75f,.02f,-8.4f),128);
-                Confirm(Act("place",1,point:V(-3,0,-10)) && Act("place",2,1,point:V(-2.69f,.7f,-10)),"Installation");
-                Warp(V(-7.25f,.05f,-8.42f),270);
+                Confirm(Act("shop")&&Act("basket",0,0,text:"1,1,0,0,0,0,0,0,0,0")&&Act("leave"),"Mobilier de contrôle");
+                Warp(Station.At(-4.84f,4.22f,-8.59f),128);
+                Confirm(Act("place",1,point:Station.At(-3,4.2f,-10)) && Act("place",2,1,point:Station.At(-2.69f,4.9f,-10)),"Installation");
+                Warp(Station.At(-6.32f,4.23f,-9.13f),270);
                 if(players>1)LaunchHost();
                 Debug.Log("RUA_NET_READY");
                 yield return WaitUntilProof(()=>active.Count==players,"Session complète");
@@ -162,12 +162,12 @@ namespace Porto
                     {
                         if(hour%4==2)
                         {
-                            Warp(V(-4.75f,.02f,-8.4f),128);
+                            Warp(Station.At(-4.84f,4.22f,-8.59f),128);
                             int move=hour/4;
-                            var point=V(-3+(move%2==0?-.31f:.31f),.18f+.52f*(move%4),-10);
+                            var point=Station.At(-3+(move%2==0?-.31f:.31f),4.38f+.52f*(move%4),-10);
                             Confirm(Act("take",2)&&Act("place",2,1,point:point),"Rangement h+"+hour);
                         }
-                        Warp(V(-7.25f,.05f,-8.42f),270);
+                        Warp(Station.At(-6.32f,4.23f,-9.13f),270);
                         Confirm(Act("cash",hour%2==0?5:-5),"Transfert h+"+hour);
                         var loaded=storage.Load(slot);
                         Confirm(loaded!=null&&loaded.table==world.table&&loaded.revision==world.revision&&loaded.day==world.day,"Lecture h+"+hour);

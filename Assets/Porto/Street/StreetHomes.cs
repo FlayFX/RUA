@@ -17,6 +17,7 @@ namespace Porto
                 House(-18.6f,-11.65f,s,Style.Mansard,3,north?0x826052:0x978d7d,0x344344);
                 House(north?-11:-10.52f,north?1:.1f,s,north?Style.Mansard:Style.Stucco,2,north?0x91786c:0xb2a390,north?0x304947:0x55534a);
                 if (north) House(1,11,s,Style.Mansard,2,0xab9e88,0x334646,true);
+                else if(Rooms.IsLoft)House(1,7,s,Style.Mansard,2,0x908071,0x304a4b);
                 else House(1,11,s,Style.Mansard,2,0x908071,0x304a4b,true);
                 House(11.64f,18.82f,s,north?Style.Stucco:Style.Mansard,2,north?0x855e51:0x8e968d,0x593c36);
                 House(19.8f,29.3f,s,north?Style.Mansard:Style.Stucco,2,north?0x777f83:0x967660,0x37464b);
@@ -32,12 +33,17 @@ namespace Porto
             float h=3.6f+floors*3.12f;
             B(0,(3.6f+h)/2,4,width,h-3.6f,8,stucco);
             Solid(0,(3.6f+h)/2,4,width,h-3.6f,8);
-            B(0,3.71f,-.085f,width,.22f,.22f,Cream);
+            if (ArtPass.Level < 4) B(0,3.71f,-.085f,width,.22f,.22f,ArtPass.Level<2 ? Cream : Iron);
             if (!occupied)
             {
                 if(side<0&&x>11)ResidentialEntry(width,wood,stucco);
                 else Retail(width,x,side,wood,stucco);
                 Solid(0,1.8f,4,width,3.6f,8);
+            }
+            if (ArtPass.Level > 0)
+            {
+                Townhouse(width, h, floors, style, stucco, wood);
+                return;
             }
             bool modern = style==Style.Modern;
             bool gable = style==Style.Gable;
@@ -153,11 +159,106 @@ namespace Porto
             }
         }
 
+        // Keep the same eaves, footprint and storeys as the occupied rooms below.
+        void Townhouse(float w, float h, int floors, Style style, int wall, int wood)
+        {
+            int level = ArtPass.Level;
+            bool slate = style == Style.Mansard;
+            int bays = Max(2, RoundToInt(w / (level < 3 ? 3.15f : level < 5 ? 3.7f : 4.85f)));
+            float pitch = w/bays;
+            for (int floor=0; floor<floors; ++floor)
+            {
+                float y = 3.6f + floor*3.12f;
+                if (floor>0 && level==1) B(0,y,-.056f,w,.16f,.164f,Cream);
+                for (int i=0; i<bays; ++i)
+                {
+                    float x = (i+.5f-bays*.5f)*pitch;
+                    bool balcony = floor==0 && (level==1 ? i%2==0 || bays==2 :
+                        level==2 ? i==bays/2 : level==3 && slate && i==1 && bays==3);
+                    float height = balcony ? 2.32f : level<3 ? 1.88f : 2.04f;
+                    float width = level==1 ? 1.31f : level==2 ? 1.46f : Min(2.14f,pitch*.47f);
+                    if (level==5 && !slate && i==0 && floor==1) continue;
+                    Window(x,y+2.72f-height,width,height,style,wood);
+                    if (!balcony) continue;
+                    B(x,y+.28f,-.332f,2.25f,.162f,.8f,level==1?Cream:Iron);
+                    if (level==1)
+                    {
+                        Rail(x,y+.36f,-.68f,2.1f,Ink);
+                        if (i==0) Basket(x,y+1.055f,-.73f,1.22f);
+                    }
+                    else B(x,y+.756f,-.68f,2.1f,.82f,.112f,wood);
+                    for (int s=-1; s<=1; s+=2)
+                        B(x+s*1.025f,y+(level==1?1.29f:.756f),-.36f,.08f,level==1?.07f:.82f,.66f,Ink);
+                }
+            }
+            if (level==1)
+            {
+                for (int s=-1; s<=1; s+=2)
+                    B(s*(w/2-.15f),(h+3.6f)/2,-.048f,.28f,h-3.6f,.122f,Cream);
+                Shaft(w/2-.15f,3.61f,-.159f,h-3.61f,.065f,.065f,Iron,Metal,8);
+            }
+            int roof = slate ? 0x394352 : level<3 ? 0x754536 : 0x514648;
+            if (level<5) B(0,h-.064f,-.115f,w,.19f,.36f,level<3?Cream:Iron);
+            float ridge = h+(slate?2.1f:1.65f), back = slate?1.48f:3.9f, r = w/2;
+            Quad(V(-r,h,-.24f),V(-r,ridge,back),V(r,ridge,back),V(r,h,-.24f),roof);
+            Quad(V(-r,h,0),V(-r,h,-.24f),V(r,h,-.24f),V(r,h,0),roof);
+            B(0,(h+ridge)/2,(8+back)/2,w,ridge-h,8-back,roof);
+            Tri(V(r,h,-.24f),V(r,ridge,back),V(r,h,back),roof);
+            Tri(V(-r,h,back),V(-r,ridge,back),V(-r,h,-.24f),roof);
+            if (slate && level<=3)
+            {
+                int count = level==1 ? bays : level==2 && bays>2 ? 2 : 1;
+                for (int i=0; i<count; ++i)
+                {
+                    float x = (i+.5f-count*.5f)*w/count;
+                    B(x,h+.807f,.69f,1.23f,1.624f,1.49f,level<3?wall:Iron);
+                    B(x,h+1.61f,.637f,1.38f,.158f,1.66f,Ink);
+                    B(x,h+.815f,-.074f,.854f,1.203f,.08f,0x1f2a36);
+                    if (level==1) B(x,h+.815f,-.125f,.062f,1.203f,.048f,Cream);
+                }
+            }
+            if (level==5 && !slate) return;
+            B(w*.315f,h+1.78f,4.46f,.79f,2.46f,.93f,level<3?wall:roof);
+            if (level<3) B(w*.315f,h+3.033f,4.46f,.93f,.142f,1.074f,Iron);
+        }
+
+        void Casement(float x, float y, float w, float h, Style style, int wood, int variant)
+        {
+            int level = ArtPass.Level;
+            float mid = y+h*.5f;
+            bool lit = variant==0 || (level==1 && variant==1);
+            int frame = level==1 && style!=Style.Modern ? Cream : Ink;
+            int pane = lit ? (level<3 ? 0xd8a771 : 0xd3985e) : (level<3 ? 0x344752 : 0x1c2937);
+            if (level>=4)
+            {
+                // Bring the glazing almost flush, even against the thicker end wall.
+                float depth = style==Style.Modern ? .138f : .027f;
+                B(x,mid,-depth/2,w,h,depth,pane,lit?Apartment:Clay);
+                return;
+            }
+            B(x,mid,-.057f,w+.18f,h+.17f,.149f,frame);
+            const float z = -.143f;
+            Quad(V(x-w/2,y,z),V(x-w/2,y+h,z),V(x+w/2,y+h,z),V(x+w/2,y,z),
+                level<=2 ? Tone(pane,.64f) : pane,lit ? Apartment : level==1 ? Gloss : Clay,pane);
+            if (level<=2 || level==3 && w>2)
+                B(x,mid,-.166f,.073f,h,.058f,frame);
+            if (level==1) B(x,y+h*.73f,-.17f,w,.059f,.056f,frame);
+            if (level<=2 && style!=Style.Modern) B(x,y-.071f,-.131f,w+.34f,.138f,.313f,0xb6a99a);
+            if (style==Style.Stucco && level<=2)
+                for (int s=-1; s<=1; s+=2)
+                    B(x+s*(w/2+.345f),mid,-.064f,.44f,h,.146f,wood);
+        }
+
         void Window(float x,float y,float width,float height,Style style,int wood)
         {
             bool modern=style==Style.Modern, dutch=style==Style.Gable;
             int frame=modern?Ink:dutch?Cream:Chalk;
             int variant = seed.Next(6);
+            if (ArtPass.Level > 0)
+            {
+                Casement(x, y, width, height, style, wood, variant);
+                return;
+            }
             bool occupied = variant < 2;
             int glass=variant switch {
                 0 => 0xd69e65, 1=>0xb89577, 2=>0x263847, _=>0x405967

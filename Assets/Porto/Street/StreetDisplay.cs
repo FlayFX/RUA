@@ -10,6 +10,53 @@ namespace Porto
             0x346674, 0xcc6542, 0xe4bb6a, 0xf1ddb1, 0x823b37, 0x497468, 0x323d52
         };
 
+        // A single, readable motif above each counter. No props outside the glass.
+        void StillLife(Trade trade,float x,float w,int side,int frame)
+        {
+            int level=ArtPass.Level;
+            bool night=trade==Trade.Bar || trade==Trade.Club;
+            float top=night ? 1.07f : .805f;
+            B(x,(top+.31f)/2,.631f,w-.018f,top-.31f,.874f,frame);
+            if (level<=3) B(x,top-.049f,.639f,w-.016f,.098f,.918f,night?0x865947:0x926e54,Display);
+            if (level==4 && side==1) return;
+            int n=level==2 ? 5 : level==3 ? 3 : 1;
+            for (int i=0; i<n; ++i)
+            {
+                float slot=w/(n+.6f), cx=x+slot*(i-(n-1)*.5f);
+                float h=.414f+.12f*((i+side+1)%3);
+                int dye=i%2==0 ? 0xb48352 : 0x596960;
+                switch (trade)
+                {
+                    case Trade.Bar:
+                        Shaft(cx,top,.66f,h*.68f,.103f,.098f,dye,Display,10);
+                        Shaft(cx,top+h*.68f,.66f,h*.32f,.048f,.044f,dye,Display,10);
+                        break;
+                    case Trade.Club:
+                        B(cx,top+h*.58f,1.854f,Min(.27f,slot*.61f),h*1.16f,.086f,
+                            level==2 ? 0xc8687e : 0x986483,Display);
+                        break;
+                    case Trade.Books:
+                        B(cx,top+h*.5f,.67f,Min(.44f,slot*.91f),h,.343f,dye,Display);
+                        break;
+                    case Trade.Records:
+                        Album(cx,top+Min(.482f,slot*.46f),.715f,Min(.964f,slot*.92f),i%2);
+                        break;
+                    case Trade.Florist:
+                        Shaft(cx,top,.674f,.319f,.115f,.167f,dye,Display,10);
+                        Oval(V(cx,top+.347f+h*.313f,.674f),V(Min(slot*.46f,.322f),h*.447f,.24f),0x4d735b,Display,12);
+                        break;
+                    case Trade.Pastry:
+                        Oval(V(cx,top+.123f,.67f),V(Min(.36f,slot*.45f),.144f,.198f),0xc18749,Display,12);
+                        break;
+                    case Trade.Ceramics:
+                        float r=Min(slot*.432f,.251f);
+                        Shaft(cx,top,.705f,h*.46f,r*.65f,r,dye,Display,12);
+                        Shaft(cx,top+h*.46f,.705f,h*.54f,r,r*.37f,dye,Display,12);
+                        break;
+                }
+            }
+        }
+
         void ShopDisplay(Trade trade,float x,float w,int side,int wood)
         {
             const float z=1.781f;

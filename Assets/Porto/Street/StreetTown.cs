@@ -27,10 +27,13 @@ namespace Porto
             {
                 foreach(float x in new[]{-30.15f,-19.17f,-11.32f,11.3f,19.3f,30.16f})
                 {
+                    if(Rooms.IsLoft && side<0 && Abs(x-11.3f)<.05f)continue;
                     float z=side==1&&x<0?26:6*side;
                     Group("Passage privé",x*side,z,side==1?0:180);
                     B(0,-.115f,3,2.6f,.22f,7,0x5c5750);
-                    B(0,1.38f,4,2.45f,2.76f,.33f,0x595652);
+                    // Keep the rear panel inside the gap, clear of the walls of the 12 and F-Market.
+                    float panelWidth=Abs(x+11.32f)<.05f || Abs(x-11.3f)<.05f ? .68f : 1.75f;
+                    B(0,1.38f,4,panelWidth,2.76f,.33f,0x595652);
                     Solid(0,1.55f,.065f,1.79f,3.1f,.19f);
                     B(0,.23f,.22f,1.77f,.46f,.22f,0x675f54);
                     for(int i=-6;i<=6;i++)
@@ -86,6 +89,28 @@ namespace Porto
         {
             int bark=0x5d5141;
             Solid(x,h*.37f,z,.44f,h*.74f,.44f);
+            if(ArtPass.Level>0)
+            {
+                // Smooth, broad crowns. Keep the trunk and all pedestrian clearances unchanged.
+                int level=ArtPass.Level;
+                int forks=level==1?5:level==2?4:level<=4?3:2;
+                Shaft(x,0,z,h*.69f,.235f,.103f,bark,Clay,16);
+                Shaft(x,0,z,.47f,.302f,.215f,0x51443b,Clay,16);
+                float spread=level>=4?.74f:.96f;
+                for(int i=0;i<forks;i++)
+                {
+                    float a=i*2*PI/forks+x*.89f+z;
+                    var fork=V(x,h*(.41f+.04f*i),z);
+                    var top=V(x,h*(.829f+.038f*Sin(2*a)),z)+Radial(a)*spread;
+                    Tube(fork,top,.119f,.041f,bark,Clay,12);
+                    float r=1.08f+.11f*Cos(3*a);
+                    int green=level>=4 ? 0x4b6244 : i%2==0 ? 0x425934 : 0x53683e;
+                    Oval(top,V(r,r*(level==2?1.15f:.89f),r),green,Clay,20);
+                }
+                Oval(V(x,h*.94f,z),V(1.53f,level==5?1.66f:1.34f,1.54f),
+                    level==5?0x4b6244:0x5b7248,Clay,24);
+                return;
+            }
             Shaft(x,0,z,h*.55f,.235f,.145f,bark,Clay,10);
             Shaft(x,0,z,.53f,.33f,.215f,0x51443b);
             for(int i=0;i<6;i++)

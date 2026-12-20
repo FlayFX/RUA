@@ -9,16 +9,24 @@ namespace Porto
         void Medallion(float x,Trade kind,int enamel)
         {
             const float y=2.965f, z=-1.516f;
-            Tube(V(x,3.438f,.041f),V(x,3.438f,z-.303f),.026f,.026f,Iron,Metal,9);
-            Tube(V(x,3.268f,-.12f),V(x,3.438f,-.82f),.022f,.022f,Iron,Metal,8);
-            Oval(V(x,3.438f,z-.303f),Vector3.one*.05f,Brass,Metal,8);
-            for(int s=-1;s<=1;s+=2)
-                Shaft(x,y+.281f,z+s*.152f,.213f,.013f,.013f,Brass,Metal,6);
             void Disk(float depth,float radius,int c,FinishType mat)
                 => Tube(V(x-depth,y,z),V(x+depth,y,z),radius,radius,c,mat,36);
-            Disk(.044f,.366f,Ink,Metal);
-            Disk(.049f,.344f,Brass,Metal);
-            Disk(.054f,.316f,enamel,Display);
+            if (ArtPass.Level>0)
+            {
+                B(x,3.321f,-.774f,.092f,.09f,1.609f,Iron);
+                Disk(.054f,.381f,enamel,Clay);
+            }
+            else
+            {
+                Tube(V(x,3.438f,.041f),V(x,3.438f,z-.303f),.026f,.026f,Iron,Metal,9);
+                Tube(V(x,3.268f,-.12f),V(x,3.438f,-.82f),.022f,.022f,Iron,Metal,8);
+                Oval(V(x,3.438f,z-.303f),Vector3.one*.05f,Brass,Metal,8);
+                for(int s=-1;s<=1;s+=2)
+                    Shaft(x,y+.281f,z+s*.152f,.213f,.013f,.013f,Brass,Metal,6);
+                Disk(.044f,.366f,Ink,Metal);
+                Disk(.049f,.344f,Brass,Metal);
+                Disk(.054f,.316f,enamel,Display);
+            }
 
             for(int side=-1;side<=1;side+=2)
             {

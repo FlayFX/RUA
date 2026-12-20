@@ -11,8 +11,9 @@ namespace Porto
                 foreach(float x in new []{-33.1f,-11.5f,11.64f,22.82f,34.7f})
                 {
                     if(s>0 && x<0 || s<0 && x< -29) continue;
-                    Group("Platane de rue",x*s,s*3.96f);
-                    Contact(x*s,s*3.96f,2.252f,1.13f);
+                    float site=ArtPass.Level>0 && s>0 && x==22.82f ? 20.08f : x*s;
+                    Group("Platane de rue",site,s*3.96f);
+                    Contact(site,s*3.96f,2.252f,1.13f);
                     float h=R(4.64f,5.65f);
                     Solid(0,.266f,0,1.64f,.532f,.672f);
 
@@ -36,6 +37,20 @@ namespace Porto
         {
             owner.Lights.Lantern(group.TransformPoint(V(x,3.47f,0)));
             Solid(x,1.973f,0,.259f,3.946f,.259f);
+            if(ArtPass.Level>=3)
+            {
+                Shaft(x,.005f,0,.33f,.133f,.108f,Ink,Metal);
+                Shaft(x,.32f,0,3.24f,.074f,.059f,Ink,Metal);
+                Shaft(x,3.51f,0,.084f,.098f,.158f,Ink,Metal);
+                if(ArtPass.Level>=4)
+                    Oval(V(x,3.78f,0),V(.216f,.267f,.216f),0xffe2a4,Glow,20);
+                else
+                {
+                    Shaft(x,3.594f,0,.435f,.155f,.226f,0xffdc9e,Glow,8);
+                    Shaft(x,4.02f,0,.148f,.29f,.051f,Ink,Metal,8);
+                }
+                return;
+            }
             Shaft(x,.005f,0,.1f,.168f,.157f,Iron,Metal);
             Shaft(x,.083f,0,.573f,.131f,.101f,Ink,Metal);
             Shaft(x,.634f,0,.097f,.126f,.088f,Brass,Metal);
@@ -62,6 +77,8 @@ namespace Porto
 
         void Bloom(float x,float y,float z,float radius,int n)
         {
+            if(ArtPass.Level>=3)return;
+            if(ArtPass.Level>0)n=ArtPass.Level==1?3:1;
             int blossom=seed.Next(3) switch { 0=>0xef4056,1=>0xff9b17,_=>0xfff1ca };
             bool curb=radius>.2f;
             var soil=V(x,y,z);

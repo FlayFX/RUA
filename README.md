@@ -1,26 +1,28 @@
-# RUA · Le centre et son jardin
+# RUA · Du jardin au studio 12
 
-[Visite en images](Builds/Apercu-20261220-205609.html) · [Contrôles et limites](Docs/BILAN.md)
+[Essai Windows](Builds/Preview/RUA.exe) · [Visite avant et après](Builds/Apercu-20261220-225951.html) · [Plan modifiable](Builds/Plan%20de%20RUA.html) · [Plans à annoter](Builds/RUA%20-%20Plans.zip) · [Comparer les cinq rendus](Builds/RUA-Styles.html) · [Contrôles](Docs/BILAN.md)
 
-Base jouable locale du Projet Unity Steam de Tiago. RUA et Cais do Sol sont des noms de travail. Les noms, les prix, la dotation de 100 $ et la direction artistique restent à éprouver en jeu. Aucun compte Steam requis pour cet essai.
+Base jouable locale du Projet Unity Steam de Tiago. RUA et Cais do Sol sont des noms de travail. Les prix, la dotation de 100 $ et le choix du rendu restent à éprouver en jeu.
 
-## Lancer la version Windows
+## Essai du studio dans Preview
 
-Sur ce PC, ouvre **Jouer à RUA** à la racine du projet ou `Builds/Windows/RUA.exe` et choisis **Nouvelle partie**. En cas de partie existante, utilise **Continuer** ou **Mes mondes** pour en créer une autre. Les données de jeu sont distinctes des essais automatisés. Garde les fichiers du dossier Windows ensemble.
+Sur ce PC ouvre **Jouer aux essais RUA** ou `Builds/Preview/RUA.exe`. Crée un **nouveau monde** depuis le menu pour découvrir le trajet de la gare. Les mondes existants conservent l’appartement de plain-pied et la position des meubles. Le raccourci initial **Jouer à RUA** et le dossier **Windows** gardent la version précédente.
+
+Preview utilise le lecteur Unity Windows existant avec le code du jeu recompilé. La dernière reconstruction complète par l’éditeur reste à faire. Utilise les sauvegardes de la nouvelle version dans Preview uniquement. Les contrôles automatisés travaillent sur des copies isolées.
 
 ### Autour du jardin
 
-À la porte du 12, tourne-toi vers la fontaine. Le jardin est au centre du quartier. Traverse-le pour aller chez **Décorative**, repérable au néon turquoise et rose. La boutique propose cinq décorations à retirer ou à faire livrer. F-Market reste le magasin des meubles essentiels. Les deux vendeurs travaillent de 7 h à 22 h. **M** permet de choisir une destination.
+Au départ, suis le guidage en haut à gauche. La rue au sud du jardin mène au hangar de la gare routière. L’escalier du studio se trouve à droite, au fond du quai. Le bus reste à quai. La touche **M** propose les destinations. F-Market vend les meubles essentiels, Décorative les cinq objets de décoration. Les deux boutiques ouvrent de 7 h à 22 h.
 
-À la table, une fois ton organisation créée, ouvre **Rénover l’appartement**. Alterne entre **Salon**, **Chambre** et **Pièce libre**. Les cinq réglages ont cinq choix chacun et s’appliquent à l’ensemble du logement. Le bouton **Appliquer au logement** confirme l’aperçu pour tous. **Échap** l’annule. Les modifications sont gratuites pour cet essai et demandent le droit Mobilier.
+À la table des affaires, crée ton organisation puis ouvre les travaux. Les trois angles **Studio**, **Entrée** et **Charpente** permettent d’essayer cinq variantes pour les murs, le sol, le plafond, le plafonnier et la lumière. Confirme le changement pour tout le monde ou annule avec **Échap**. Ces travaux sont gratuits dans P0 et demandent le droit Mobilier.
 
 ### Parcours conseillé
 
-1. Tu as les clés. Avance vers la porte du 12 et appuie sur **F**. Une seule ouverture débloque le logement. Entre et tourne à droite vers la table ronde.
-2. Crée une organisation, donne-lui un nom et dessine son emblème. Le bouton **+** ajoute un calque. Fais glisser la forme, règle sa taille, sa rotation et son opacité. Dépose 5 $ pour voir l’argent sur la table. Ferme le panneau avec **Échap**. Près de la table, **T** permet de s’asseoir ou de se relever. Près du lit, approche-toi des deux vêtements au mur pour changer de tenue.
-3. Avec **M**, repère F-Market sur la carte ou parcours le catalogue. Rejoins le magasin et parle au vendeur entre 7 h et 22 h. Achète une étagère et une caisse, à emporter. Pour une livraison, retire ton achat en carton près de ta porte.
-4. De retour chez toi, va dans la pièce libre à gauche de l’entrée. Sélectionne l’étagère avec la molette. Clique pour prévisualiser et clique de nouveau pour poser quand l’aperçu est vert. Le trait vert délimite la zone où tu peux aménager. Oriente la caisse vers une tablette et pose-la. Vise une caisse et appuie sur **E** pour la reprendre. Vise les montants de l’étagère puis utilise **E** pour ouvrir ses huit emplacements. Clique sur **Déplacer** pour déplacer le meuble avec ses caisses. Tu peux aussi fermer le panneau avec **Échap** et appuyer sur **R** en visant l’étagère. Pour la remettre dans ton sac, vide-la d’abord.
-5. Dès 22 h, dors dans la chambre pour te réveiller à 7 h. **F8** permet à l’hôte de passer directement à 22 h dans cette version d’essai. Sur une partie à plusieurs, il faut deux dormeurs.
+1. Tu as les clés. Appuie sur **E** ou **F** devant la porte du 12 derrière le bus. Le premier déverrouillage donne accès au studio pour toute l’organisation. Monte à pied jusqu’à la table sous les poutres.
+2. Crée une organisation, donne-lui un nom et dessine son emblème. Le bouton **+** ajoute un calque. Fais glisser la forme, règle sa taille, sa rotation et son opacité. Dépose 5 $ pour voir l’argent sur la table. Ferme le panneau avec **Échap**. Près de la table, **T** permet de s’asseoir ou de se relever. Près du lit, approche-toi du sweat suspendu pour changer de tenue.
+3. Avec **M**, repère F-Market sur la carte ou parcours le catalogue. Rejoins le magasin et parle au vendeur entre 7 h et 22 h. Achète une étagère et une caisse, à emporter. Pour une livraison, retire ton achat en carton près du palier.
+4. De retour chez toi, va dans l’espace libre près des fenêtres. Sélectionne l’étagère avec la molette. Clique pour prévisualiser et clique de nouveau pour poser quand « Placer ici » est affiché. Oriente la caisse vers une tablette et pose-la. Vise une caisse et appuie sur **E** pour la reprendre. Vise les montants de l’étagère puis utilise **E** pour ouvrir ses huit emplacements. Clique sur **Déplacer** pour déplacer le meuble avec ses caisses. Tu peux aussi fermer le panneau avec **Échap** et appuyer sur **R** en visant l’étagère. Pour la remettre dans ton sac, vide-la d’abord.
+5. Dès 22 h, dors dans le lit près de la rambarde pour te réveiller à 7 h. **F8** permet à l’hôte de passer directement à 22 h dans cette version d’essai. Sur une partie à plusieurs, il faut deux dormeurs.
 6. Sauvegarde avec **F6**, retourne au menu par **Échap** et continue ta partie. Contrôle l’argent, l’accès, le mobilier et le contenu de l’étagère.
 
 | Commandes | Action |
@@ -28,6 +30,7 @@ Sur ce PC, ouvre **Jouer à RUA** à la racine du projet ou `Builds/Windows/RUA.
 | ZQSD ou WASD, souris | Marche et regard |
 | Maj, Espace, Ctrl | Course, saut, accroupissement |
 | E ou F, T | Interagir, s’asseoir à la table ou se relever |
+| F7 | Comparer les rendus, de 0 à 5 |
 | F5 | Vue subjective, de dos puis de face |
 | Tab ou I | Sac de 27 cases et barre de 9 cases |
 | 1–9 ou molette | Choix d’objet |
@@ -59,7 +62,7 @@ L’éditeur utilisé est Unity 6000.6.12f1, URP 17.6.0. Ouvrir cette racine et 
 - `Tools/Verify.ps1 Coop -Players 4` vérifie la coopération et le transfert de monde sur cette machine.
 - `Tools/Tests.ps1 -Mode EditMode` et `Tools/Tests.ps1 -Mode PlayMode` lancent les suites Unity.
 - `Tools/Qualify.ps1 -ScreenMatrix` relance les tests, la compilation, le parcours sur plusieurs résolutions, la coopération et les mesures de rendu. Les détails et les durées sont dans `Docs/CONTROLES.md`.
-- Les dix maquettes de Tiago sont référencées dans la note Obsidian « Interface ». Le lecteur inclut les graisses 400, 600 et 700 d’[Inter 4.1](https://github.com/rsms/inter/releases/tag/v4.1) et la [licence du projet Inter](Docs/Inter-LICENSE.txt).
+- La police des interfaces est [Courier Prime](Docs/CourierPrime-LICENSE.txt), en romain et gras. Les maquettes de Tiago sont référencées dans Obsidian, note « Interface ».
 - `AGENTS.md` centralise les consignes et les rôles. Le prompt de travail est dans `Docs/MISSION.md`.
 
 La banque, les appels à Pablo et les applications économiques du siège attendent la suite de la conception. Les quatre rues annoncent les futurs quartiers. Les façades de la rue festive ne sont pas ouvertes. La campagne, les autres commerces, la circulation, la police et les autres branches restent hors de cette tranche. Le prototype de connexion locale et les silhouettes de passants ne valident pas encore les fonctions Steam et les routines prévues à terme.

@@ -1,6 +1,12 @@
 # Mission de démarrage • 20 décembre 2026
 
-Feu vert de Tiago pour construire les bases du Projet Unity Steam. Questions en attente à partir de la seconde partie de C6. RUA est un nom de travail réversible. Référence de conception dans le coffre Obsidian, Projet Unity Steam, D01 à D79. Consignes communes dans AGENTS.md.
+Feu vert de Tiago pour construire les bases du Projet Unity Steam. Questions en attente à partir de la seconde partie de C6. RUA est un nom de travail réversible. Référence de conception dans le coffre Obsidian, Projet Unity Steam, D01 à D93. Consignes communes dans AGENTS.md.
+
+## Priorités actuelles de P0
+
+D80 à D93, 20 décembre 2026. Le parc est le départ des nouvelles parties. La gare est une rue plus loin. Son étage est un studio de 8 × 6 m. Conserver le plan de Tiago, le volume de charpente et les rares néons. Garder des formes sobres, avec davantage de relief sur les objets proches. Le mobilier de collectivité porte les marques du temps. Préserver le rôle de chaque lieu et ne pas charger la rue. Comparer les cinq rendus avec le même cadrage.
+
+Minicarte carrée, quêtes courtes sous la carte, neuf poches et indications dans l’espace du monde. Courier Prime, écrans monochromes et catalogues noir mat adaptés aux magasins. Les essais locaux continuent jusqu’à demande d’arrêt, dans le périmètre du premier groupe jouable. La validation du découpage et du style revient à Tiago. Les indications historiques ci-dessous permettent de suivre l’évolution.
 
 ## Prompt de travail
 

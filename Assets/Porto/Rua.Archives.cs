@@ -29,9 +29,10 @@ namespace Porto
             var chosen=archiveCandidate;
             Panel("MES MONDES    /    "+archiveSlot.ToString("00"),"Archiver cette partie ?",682,408);
             float x=X-305;
-            Block(x,Y-89,610,84,sheet,6);
-            Text(chosen.title,x+19,Y-83,574,38,22,milk,1);
-            Text("Jour "+chosen.day+"    /    "+chosen.Clock+"      "+chosen.org,x+19,Y-45,574,32,16,mint);
+            Block(x,Y-89,610,84,sheet,2);
+            Block(x,Y-79,3,64,amber);
+            FittedName(chosen.title,x+19,Y-83,574,38,22);
+            Text("Jour "+chosen.day+"    /    "+chosen.Clock+"      "+chosen.org,x+19,Y-45,574,32,16,muted);
             Text("Cette place sera libérée. Ton monde restera dans les archives.",x,Y+7,617,38,18,milk);
             Text("Tu pourras en restaurer une copie dans un emplacement libre.",x,Y+46,617,35,17,muted);
             if(Button("Annuler",x,Y+115,225,40))Back();
@@ -53,7 +54,7 @@ namespace Porto
             float x=X-426;
             bool space=storage.FreeSlot()>0;
             Text(space?"Restaurer crée une copie. L’archive est conservée.":"Toutes les places sont prises. Archive d’abord un monde.",
-                x,Y-219,845,42,18,space?mint:coral,1);
+                x,Y-219,845,42,17,space?milk:coral,1);
             int pages=Mathf.Max(1,(archiveList.Length+4)/5);
             if(archiveList.Length==0)
             {
@@ -66,10 +67,10 @@ namespace Porto
                 if(index>=archiveList.Length)break;
                 var item=archiveList[index];
                 float top=Y-160+row*73;
-                Block(x,top,852,65,sheet,6);
-                Text(item.title,x+18,top+2,517,32,19,milk,1);
-                Text("Jour "+item.day+"      "+item.org,x+18,top+31,517,27,15,muted);
-                Right(item.archivedAt.ToString("dd.MM.yyyy  HH:mm"),x+470,top,195,64,16,muted);
+                Block(x,top+68,852,1,A(milk,.15f));
+                FittedName(item.title,x+12,top+2,453,32,17);
+                Text("Jour "+item.day+"      "+item.org,x+12,top+31,453,27,14,muted);
+                Right(item.archivedAt.ToString("dd.MM.yyyy  HH:mm"),x+470,top,195,64,14,muted);
                 if(Button("Restaurer",x+689,top+12,151,40,true,14,space))
                 {
                     try

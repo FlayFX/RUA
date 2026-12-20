@@ -37,35 +37,22 @@ namespace Porto
             var volume=cam.gameObject.AddComponent<Volume>();
             volume.isGlobal=true;
             var profile=ScriptableObject.CreateInstance<VolumeProfile>();
-            var color=profile.Add<ColorAdjustments>(true);
-            color.saturation.value=-19; color.contrast.value=9; color.postExposure.value=-.25f;
-            var vignette=profile.Add<Vignette>(true);
-            vignette.intensity.value=.195f;vignette.smoothness.value=.46f;
-            var bloom=profile.Add<Bloom>(true);
-            bloom.intensity.value=.12f;bloom.threshold.value=1.05f;
+            color=profile.Add<ColorAdjustments>(true);
+            vignette=profile.Add<Vignette>(true);
+            vignette.smoothness.value=.46f;
+            bloom=profile.Add<Bloom>(true);
+            bloom.threshold.value=1.05f;
             volume.sharedProfile=profile;
             sky=new Material(Resources.Load<Shader>("Ceu"));
             RenderSettings.skybox=sky;
             RenderSettings.fog=true; RenderSettings.fogMode=FogMode.ExponentialSquared;
-            RenderSettings.fogDensity=.0115f;
-            RenderSettings.reflectionIntensity=.34f;
             sun=new GameObject("Soleil").AddComponent<Light>();
             sun.type=LightType.Directional; sun.shadows=LightShadows.Soft;
-            sun.shadowStrength=.82f; sun.shadowBias=.045f;sun.shadowNormalBias=.29f;
+            sun.shadowBias=.045f;sun.shadowNormalBias=.29f;
             RenderSettings.sun=sun;
-            Street.Build(map);
-            Rooms.Build(map);
-            Street.DressDecorShop(map);
-            Physics.SyncTransforms();
-            vendor=Citizen.Create(map,1); vendor.transform.position=Rooms.Vendor;
-            vendor.transform.rotation=Quaternion.Euler(0,180,0);
-            Rooms.ShopIdentity.Stamp(vendor.Chest,V(0,.252f,.154f),.134f,180,3.5f);
+            BuildScenery();
             for(int j=0;j<walkers.Length;j++) walkers[j]=Citizen.Create(map,2+j);
             closed=Access.MakeGate();
-            parcel=Rooms.Furniture(1,map);
-            parcel.transform.position=ParcelPoint;
-            parcel.transform.localScale=Vector3.one*1.4f;
-            parcel.SetActive(false);
             var money=new Material(Resources.Load<Material>("Solid")){color=new Color(.35f,.6f,.37f)};
             var paper=new Material(money){color=new Color(1,.85f,.56f)};
             for(int i=0;i<8;i++)
@@ -108,7 +95,7 @@ namespace Porto
             {
                 case "cash": sound.Play(Cue.Deposit);break;
                 case "open": sound.Play(Cue.Key);break;
-                case "buy": sound.Play(Cue.Buy);break;
+                case "basket": case "buy": sound.Play(Cue.Buy);break;
                 case "take": case "place": case "move": case "look":sound.Play(Cue.Object);break;
                 case "bed":if(request.a!=0&&Self.asleep)sound.Play(Cue.Sleep);break;
             }
@@ -117,6 +104,12 @@ namespace Porto
         {
             player.gameObject.SetActive(true);
             RefreshAvatar();
+            if(world.loft)
+            {
+                Warp(Station.Park,180);
+                pitch=4;wish=Vector3.zero;
+                return;
+            }
             var p=me.pos;
             if(Distance(p,V(-8.65f,0,-9.44f))<.24f)p=V(-7.29f,.05f,-9.67f);
             if(!SafePoint(p) || Physics.CheckCapsule(p+V(0,.39f,0),p+V(0,1.48f,0),.25f,~4))
@@ -124,8 +117,8 @@ namespace Porto
             Warp(p,me.yaw);
             pitch=4;wish=Vector3.zero;
         }
-        bool SafePoint(Vector3 p)=>World.Finite(p) && Mathf.Abs(p.x)<39 && p.y>-.45f && p.y<5 &&
-                (Mathf.Abs(p.z)<=6.1f || (p.z>6&&p.z<=26.1f&&p.x<1.05f&&p.x> -38) || (Home(p)&&world.unlocked) || Shop(p));
+        bool SafePoint(Vector3 p)=>World.Finite(p) && Mathf.Abs(p.x)<39 && p.y>-.45f && p.y<(world.loft?6:5) &&
+                (Mathf.Abs(p.z)<=6.1f || (p.z>6&&p.z<=26.1f&&p.x<1.05f&&p.x> -38) || (world.loft?Station.Walkable(p,world.unlocked):Home(p)&&world.unlocked) || Shop(p));
         void Warp(Vector3 point,float angle)
         {
             motor.enabled=false;
@@ -157,14 +150,18 @@ namespace Porto
             Rooms.Door.gameObject.SetActive(!world.unlocked);
             vendor.gameObject.SetActive(world.ShopOpen || page==Page.Shop&&shopIndex==0);
             parcel.SetActive(Delivered!=null);
-            for(int i=0;i<piles.Count;i++)piles[i].SetActive(world.table>i*12);
+            for(int i=0;i<piles.Count;i++)
+            {
+                piles[i].transform.position=Rooms.Table+V(i%3*.17f-.17f,.028f+.034f*(i/3),0);
+                piles[i].SetActive(world.table>i*12);
+            }
             var gone=new List<int>();
             foreach(var pair in decor) if(!world.items.Exists(i=>i.id==pair.Key&&i.slot==-1)) gone.Add(pair.Key);
             foreach(int id in gone){ Destroy(decor[id]);decor.Remove(id); }
             foreach(var i in world.items)
             {
                 if(i.slot!=-1) continue;
-                if(!decor.TryGetValue(i.id,out var go)) decor.Add(i.id,go=Rooms.Furniture(i.kind,map));
+                if(!decor.TryGetValue(i.id,out var go)) decor.Add(i.id,go=Rooms.Furniture(i.kind,scenery));
                 go.transform.SetPositionAndRotation(i.pos,Quaternion.Euler(0,i.yaw,0));
             }
         }
@@ -174,9 +171,10 @@ namespace Porto
             float hour=page==Page.Style?13.5f:Running?world.minute/60:20.52f;
             float day=Mathf.SmoothStep(0,1,Mathf.InverseLerp(5.6f,7.4f,hour))*Mathf.SmoothStep(0,1,Mathf.InverseLerp(21.4f,19,hour));
             float dusk=1-Mathf.Clamp01(Mathf.Abs(hour-19.2f)*.45f);
+            sound.Ambience=ambience;
             sound.Mix(gain,day,Running&&Home(player.position),Running&&Shop(player.position),!Running,Paused,
-                Application.isFocused?1f:.1f,Running?Mathf.InverseLerp(18f,38f,Mathf.Abs(player.position.x)):0);
-            Street.SetNight(1-day);
+                (Application.isFocused||!quietBackground)?1f:.1f,Running?Mathf.InverseLerp(18f,38f,Mathf.Abs(player.position.x)):0);
+            Street.SetNight(streetLights?1-day*(1-lanternFill):0);
             Rooms.SetNight(1-day);
             sky.SetFloat("_Day",day); sky.SetFloat("_Dusk",dusk*.85f);
             sun.transform.rotation=Quaternion.Euler(52+14*Mathf.Cos((hour-13)*.25f),-55+(hour-13)*6,0);
@@ -187,6 +185,7 @@ namespace Porto
             RenderSettings.ambientEquatorColor=Color.Lerp(new Color(.15f,.22f,.38f),new Color(.63f,.675f,.73f),day);
             RenderSettings.ambientGroundColor=Color.Lerp(new Color(.18f,.17f,.26f),new Color(.52f,.46f,.415f),day);
             RenderSettings.fogColor=Color.Lerp(new Color(.1f,.18f,.31f),new Color(.59f,.66f,.73f),day);
+            if(ArtPass.Level!=0) LightStyle(day);
         }
         void View(float dt)
         {
@@ -217,9 +216,9 @@ namespace Porto
             }
             if(!Running)
             {
-                cam.fieldOfView=59;
-                cam.transform.position=V(-6.65f+Mathf.Sin(simTime*.088f)*.44f,2.17f,-4.64f);
-                cam.transform.LookAt(V(-14.6f,2.83f,9.16f));return;
+                cam.fieldOfView=page==Page.Options?fov:59;
+                cam.transform.position=V(-7.65f+Mathf.Sin(simTime*.088f)*.44f,2.15f,-3.3f);
+                cam.transform.LookAt(V(-15.4f,3.07f,9.16f));return;
             }
             RefreshAvatar();
             if(page==Page.Style){FittingView();return;}
@@ -260,7 +259,7 @@ namespace Porto
                 if(length<.82f)first=true;
                 else
                 {
-                    cam.fieldOfView=62;
+                    cam.fieldOfView=fov-10;
                     cam.transform.SetPositionAndRotation(center+length*ray,orbit);
                 }
             }

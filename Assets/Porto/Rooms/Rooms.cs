@@ -11,11 +11,20 @@ namespace Porto
     {
         public static Transform Door;
         public static Vector3 Bed = new(-8.85f, .58f, -12.52f);
-        public static readonly Vector3 Wardrobe = new(-10.66f, 1.48f, -11.60f);
+        public static Vector3 Wardrobe = new(-10.66f, 1.48f, -11.60f);
         public static Vector3 Table = new(-8.65f, .79f, -8.35f);
         public static Vector3 Vendor = new(6, 0, 11.30f);
         static RoomAssets assets;
         internal static MarketBrand ShopIdentity => assets.market;
+
+        public static bool IsLoft {get; private set;}
+        internal static void SelectHome(bool loft)
+        {
+            IsLoft=loft;
+            Bed=loft ? Station.At(-7.62f,4.61f,-12.10f) : V(-8.85f,.58f,-12.52f);
+            Table=loft ? Station.At(-6,4.99f,-10) : V(-8.65f,.79f,-8.35f);
+            Wardrobe=loft ? Station.At(-5.28f,5.6f,-12.69f) : V(-10.66f,1.48f,-11.60f);
+        }
 
         public static void Build(Transform parent)
         {
@@ -25,12 +34,23 @@ namespace Porto
             Catalog();
 
             // Both envelopes face local -Z. Furniture and interaction markers use world axes.
-            var home = Child(rooms, "Appartement n° 12");
+            var home = Child(rooms, IsLoft ? "Gare routière · Studio 12" : "Appartement n° 12");
             var shop = Child(rooms, "F-Market");
-            Shell(Child(home, "Maison", V(-6, 0, -6), 180), false);
+            if (IsLoft)
+            {
+                BuildTerminal(home);
+                BuildStudio(home);
+                home.localPosition=Station.Offset;
+                Lettering(rooms,"GARE", -8.31f,3.31f,-6.16f,1.56f,.43f,0xFFDC9A,180);
+                Lettering(rooms,"RUE DE LA GARE", -8.66f,3.07f,-21.85f,1.75f,.21f,0xFCEDCF,180);
+            }
+            else
+            {
+                Shell(Child(home, "Maison", V(-6, 0, -6), 180), false);
+                Apartment(home);
+                PrepareRenovation(home);
+            }
             Shell(Child(shop, "Boutique", V(6, 0, 6)), true);
-            Apartment(home);
-            PrepareRenovation(home);
             Renovate(0, 0, 0, 0, 0);
             Store(shop);
             assets.Finish();
@@ -39,7 +59,7 @@ namespace Porto
         static void Shell(Transform root, bool shop)
         {
             var s = new Shape();
-            int walls = shop ? 0xF1EBDA : Soot;
+            int walls = shop ? Limewash|0xCBC6B6 : Soot;
             int trim = shop ? 0x195658 : Steel;
             int accent = shop ? 0x316B63 : Soot;
             int cornice = shop ? Bone : Steel;
@@ -81,22 +101,25 @@ namespace Porto
             var s = new Shape();
             var rng = new System.Random(1819);
             int[] stone = { 0xDFDAC9, 0xE7E0CE, 0xE3DDCE, 0xEEE8D7 };
-            const int rows = 13;
+            if (Style >= 2) stone = new[] { Style >= 4 ? 0x939FAB : 0xB6B8B5 };
+            int rows = Style switch { 2 => 8, 3 => 5, 4 => 3, 5 => 1, _ => 13 };
+            float width = Style switch { 2 => .96f, 3 => 1.6f, 4 => 2.4f, 5 => 9.6f, _ => .6f };
             float d = 7.8f / rows;
             for (int j = 0; j < rows; j++)
             {
                 float start = -4.8f;
-                float end = start + .6f;
+                float end = start + width;
                 while (start < 4.799f)
                 {
-                    int color = stone[rng.Next(stone.Length)];
+                    int color = Rock | stone[rng.Next(stone.Length)];
                     float u = start + .003f, v = j * d + .003f;
                     float x = end - .003f, z = (j + 1) * d - .003f;
                     s.Panel(color, V(u, 0, z), V(x, 0, z), V(x, 0, v), V(u, 0, v));
                     start = end;
-                    end = Min(start + .6f, 4.8f);
+                    end = Min(start + width, 4.8f);
                 }
             }
+            if (Style == 0)
             {
                 // Glazed inlays follow the grout from the mat to the till.
                 for (int side = -1; side <= 1; side += 2)
@@ -140,6 +163,18 @@ namespace Porto
             s.Disc(pot, x, y + h * .143f, z, h * .119f, h * .286f, h * .16f);
             s.Disc(pot, x, y + h * .264f, z, h * .165f, h * .051f, h * .169f);
             s.Disc(0x543226, x, y + h * .29f, z, h * .149f, h * .005f);
+            if (Style >= 2)
+            {
+                // Broader leaves share a common base at the pot rim.
+                int count = Style switch { 2 => 9, 3 => 7, 4 => 5, _ => 3 };
+                for (int i = 0; i < count; i++)
+                {
+                    float tilt = 52f * i / (count - 1), yaw = i * 137.5f;
+                    Vector3 p = V(x, y + h * .282f, z) + R(tilt, yaw, 0) * Vector3.up * (h * .33f);
+                    s.Oval(i % 2 == 0 ? Jade : Pine, p.x, p.y, p.z, h * .086f, h * .34f, h * .03f, tilt, yaw, 0, 12);
+                }
+                return;
+            }
             s.Disc(Brass, x, y + h * .213f, z, h * .151f, h * .01f);
             int[] leaf = { 0x60983B, 0x388154, 0x83AA46, 0x20664B };
             for (int i = 0; i < 13; i++)

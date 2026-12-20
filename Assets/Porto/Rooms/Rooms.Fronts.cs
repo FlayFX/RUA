@@ -35,9 +35,9 @@ namespace Porto
         {
             Transform t = Child(root, text, V(x, y, z), yaw);
             var label = t.gameObject.AddComponent<TextMesh>();
-            label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            label.font = GameType.Bold;
             label.fontSize = 112;
-            label.fontStyle = FontStyle.Bold;
+            label.fontStyle = FontStyle.Normal;
             label.anchor = TextAnchor.MiddleCenter;
             label.alignment = TextAlignment.Center;
             label.characterSize = 1;
@@ -79,7 +79,7 @@ namespace Porto
 
         static void HomeFront(Transform root)
         {
-            const int Apricot = 0xEBA855;
+            int Apricot = Style switch { 2 => 0xB39477, 3 => 0xAF7662, 4 => 0x956659, 5 => 0x605C68, _ => 0xEBA855 };
             var s = new Shape();
             s.Box(Apricot, 0, 3.18f, .1f, 10, .48f, .2f);
             s.Box(Bone, 0, 3.495f, .093f, 10, .20f, .247f);
@@ -109,7 +109,7 @@ namespace Porto
 
                 // Cobalt and ochre azulejo frieze between curb and window.
                 s.Box(Deep, side * 3, .513f, .002f, 3.998f, .50f, .033f);
-                for (int i = 0; i < 16; i++)
+                for (int i = 0; Style < 2 && i < 16; i++)
                 for (int j = 0; j < 2; j++)
                 {
                     float u = side * (1.125f + .25f * i), v = .389f + j * .248f;
@@ -125,21 +125,27 @@ namespace Porto
                 s.Box(Milk, x, 2.797f, .043f, 2.2f, .16f, .291f, .018f);
                 s.Box(Pine, x, 1.776f, .092f, .077f, 1.924f, .096f);
                 s.Box(Pine, x, 2.24f, .092f, 1.95f, .075f, .096f);
-                s.Box(Milk, x, 1.562f, .092f, 1.95f, .036f, .053f);
+                if (Style < 2) s.Box(Milk, x, 1.562f, .092f, 1.95f, .036f, .053f);
                 for (int k = -1; k <= 1; k += 2)
                 {
                     s.Box(Milk, x + k * .981f, 1.79f, .083f, .114f, 1.913f, .235f);
                     s.Box(Pine, x + k * .904f, 1.79f, .091f, .065f, 1.913f, .098f);
                     s.Box(Pine, x + k * 1.25f, 1.79f, -.035f, .403f, 1.866f, .057f, .011f);
-                    for (int slat = 0; slat < 16; slat++)
+                    for (int slat = 0; Style < 3 && slat < 16; slat++)
                         s.Box(Jade, x + k * 1.25f, .962f + .11f * slat, -.077f, .347f, .085f, .034f, pitch: 19);
+                    if (Style >= 4) continue;
+                    if (Style >= 2)
+                    {
+                        s.Box(Bone, x + k * .81f, 1.82f, .245f, .279f, 1.975f, .076f, .037f);
+                        continue;
+                    }
                     for (int fold = 0; fold < 4; fold++)
                         s.Disc(fold % 2 == 0 ? Milk : Bone, x + k * (.69f + .068f * fold), 1.82f, .245f, .046f, 1.975f, .04f, 10);
                     s.Box(Brass, x + k * .8f, 1.415f, .273f, .28f, .066f, .049f);
                 }
-                s.Rod(Brass, V(x - 1.087f, 2.819f, .243f), V(x + 1.087f, 2.819f, .243f), .022f);
+                if (Style < 4) s.Rod(Brass, V(x - 1.087f, 2.819f, .243f), V(x + 1.087f, 2.819f, .243f), .022f);
                 s.Box(Ink, x, 1.145f, -.096f, 2.035f, .039f, .049f, .01f);
-                for (int bar = -6; bar <= 6; bar++)
+                for (int bar = -6; bar <= 6; bar += Style >= 3 ? 3 : 1)
                     s.Box(Ink, x + bar * .164f, .998f, -.095f, .018f, .28f, .018f);
 
                 // Brass wall lanterns flanking the entrance.
@@ -212,12 +218,14 @@ namespace Porto
                 s.Box(Pine, side * 1.551f, 1.04f, -.012f, .044f, .763f, .061f, .01f);
                 s.Box(Brass, side * 1.551f, 1.04f, -.055f, .026f, .705f, .026f, .01f);
                 // Cream and mint canvas over the display windows, suspended from brass stays.
-                for (int j = -4; j <= 4; j++)
+                int stripes = Style >= 4 ? 1 : (Style >= 2 ? 5 : 9);
+                float span = 3.249f / stripes;
+                for (int j = -stripes / 2; j <= stripes / 2; j++)
                 {
-                    float u = x + j * .361f;
+                    float u = x + j * span;
                     int canvas = j % 2 == 0 ? 0x38A48F : Milk;
-                    s.Box(canvas, u, 2.568f, -.557f, .363f, .06f, 1.119f, pitch: -14);
-                    s.Box(canvas, u, 2.363f, -1.089f, .363f, .178f, .055f, .02f);
+                    s.Box(canvas, u, 2.568f, -.557f, span + .002f, .06f, 1.119f, pitch: -14);
+                    s.Box(canvas, u, 2.363f, -1.089f, span + .002f, .178f, .055f, .02f);
                 }
                 s.Rod(Ink, V(x - 1.62f, 2.405f, -1.066f), V(x + 1.62f, 2.405f, -1.066f), .028f);
                 for (int k = -1; k <= 1; k += 2)
@@ -231,7 +239,7 @@ namespace Porto
             SetNight(0);
             s.Box(Pine, 0, .01f, .7f, 2.841f, .019f, 1.005f);
             s.Box(Jade, 0, .02f, .7f, 2.731f, .009f, .89f);
-            for (int i = -8; i <= 8; i++) s.Box(Pine, i * .143f, .026f, .7f, .033f, .006f, .847f);
+            for (int i = -8; Style < 2 && i <= 8; i++) s.Box(Pine, i * .143f, .026f, .7f, .033f, .006f, .847f);
             s.Finish(Child(root, "Vitrines et stores"));
             Shutter(root);
         }

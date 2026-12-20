@@ -22,127 +22,89 @@ namespace Porto
                 default:return false;
             }
         }
-        int CurrentStep()
+        int CurrentStep(int from=0)
         {
-            for(int i=0;i<FirstSteps.Length;i++)
+            for(int i=from;i<FirstSteps.Length;i++)
                 if(!StepDone(i)&&(i!=4||me.cash>0))return i;
             return -1;
         }
-        string TaskName()
+
+        string StepLabel(int step) => world.loft && step==0 ? "Récupérer le studio 12" :
+            world.loft && step==3 ? "Aménager le studio" : FirstSteps[step];
+
+        string TaskName(int step)
         {
-            int current=CurrentStep();
-            if(current<0)return world.deposited?"Quartier exploré":"Dépôt facultatif";
-            if(current==2&&!world.ShopOpen)return "Acheter un meuble dès 7 h";
-            if(current==3&&Delivered!=null)return "Retirer le colis au n° 12";
-            return FirstSteps[current];
+            if(world.loft && step==0)
+            {
+                var p=player.position;
+                return Station.AtGate(p)?"Ouvrir le studio 12":Station.Inside(p)?"Escalier au fond à droite":
+                    p.z> -6?"Rejoindre la gare":"Entrer dans le hangar";
+            }
+            if(world.loft && step==1 && !Home(player.position))return "Monter au studio 12";
+            if(step==0)return "Ouvrir le n° 12";
+            if(step==2&&!world.ShopOpen)return "Acheter un meuble dès 7 h";
+            if(step==3)return Delivered!=null?"Retirer le colis au n° 12":"Aménager la pièce";
+            return StepLabel(step);
         }
+        static readonly Color HudLime=C(0xdcff57),HudPaper=C(0xfff6e5);
         void Objectives()
         {
-            int done=0,current=CurrentStep(),rows=1;
-            for(int i=0;i<FirstSteps.Length;i++)
-            {
-                if(StepDone(i))done++;
-                else if(i>current&&current>=0&&!ghost&&rows<3)rows++;
-            }
-            float x=width-314;
-            Block(x,24,290,68+(rows-1)*24.5f,A(dark,.84f),6);
-            Kicker("PREMIERS PAS",x+16,37,174,muted);
-            Right(done+"  /  "+FirstSteps.Length,x+194,37,80,14,11,muted,1);
-            if(current>=0)Block(x+16,65,8,8,mint);
-            else if(done==FirstSteps.Length)
-            {
-                Tilt(45,new Vector2(x+17,69),()=>Block(x+17,68,5,2,mint));
-                Tilt(-48,new Vector2(x+20,72),()=>Block(x+20,71,10,2,mint));
-            }
-            else Border(x+16,65,8,8,edge,0);
-            Text(TaskName(),x+34,58,242,22,15,milk,1);
-            int line=1;
-            for(int i=current+1;i<FirstSteps.Length&&line<rows;i++)
-            {
-                if(StepDone(i))continue;
-                float cy=95+(line++-1)*24;
-                Border(x+16,cy-4,8,8,edge,0);
-                Text(FirstSteps[i],x+34,cy-10,242,20,13,muted);
-            }
+            int current=CurrentStep();
+            if(current<0)return;
+            float x=MapBounds.x,y=MapBounds.yMax+6;
+            var accent=C(0xffcf83);
+            string task=TaskName(current);
+            float w=Mathf.Ceil(TextWidth(task,12,2))+33;
+            Block(x,y,w,25,A(Color.black,.62f));
+            Border(x+8,y+7.5f,10,10,accent,0,1.5f);
+            Text(task,x+24,y,w-28,25,12,accent,2);
+            int next=CurrentStep(current+1);
+            if(next<0)return;
+            string following=StepLabel(next);
+            w=Mathf.Ceil(TextWidth(following,11,1))+29;
+            Block(x+12,y+27,w,22,A(Color.black,.57f));
+            Border(x+19,y+34,8,8,HudPaper,0);
+            Text(following,x+33,y+27,w-25,22,11,HudPaper,1);
         }
-        void Mark(string name,Vector3 where,Color color)
-        {
-            float dist=Distance(player.position,where);
-            if(dist<2.5f)return;
-            Vector3 v=cam.WorldToScreenPoint(where);
-            string label=name+"   "+Mathf.CeilToInt(dist)+" m";
-            float w=Mathf.Ceil(TextWidth(label,13,1))+24;
-            float x=v.x/unit,y=height-v.y/unit;
-            if(v.z<=0){x=x>X?0:width;y=Y;}
-            x=Mathf.Clamp(x,24+w*.5f,width-24-w*.5f);
-            y=Mathf.Clamp(y,166,height-178);
-            if(Mathf.Abs(x-X)<w*.5f+12&&Mathf.Abs(y-Y)<38)y=Y-46;
-            Block(x-w*.5f,y-15,w,30,A(dark,.84f),6);
-            Mid(label,x-w*.5f,y-15,w,30,13,color);
-            Tilt(45,new Vector2(x,y+21),()=>Block(x-3,y+18,6,6,color));
-        }
+
         void Hud()
         {
             if(Event.current.type!=EventType.Repaint)return;
             if(ghost)PlacementHud();
-            else if(markers||destination!=0)
-            {
-                if(!Home(player.position)&&!Shop(player.position))
-                {
-                    if(destination==0||destination==1)Mark("N° 12",DoorPoint+Vector3.up*2.84f,milk);
-                    if(destination==0||destination==2)Mark("F-Market",V(6,3,6),mint);
-                    if(destination==3 || destination==0&&Distance(player.position,Street.DecorVendor)<18f)
-                        Mark("Décorative",Street.DecorVendor+V(0,2.8f,-1),C(0xffabd3));
-                }
-                if(Home(player.position)&&focus=="")
-                {
-                    if(world.org==""||world.arranged&&!world.deposited&&me.cash>0)
-                        Mark("Affaires",Rooms.Table+Vector3.up*.61f,milk);
-                    if(Delivered!=null)Mark("Livraison",ParcelPoint+Vector3.up,mint);
-                }
-            }
-            string time=world.Clock,day="Jour "+world.day;
-            float timeWidth=Mathf.Max(72,Mathf.Ceil(TextWidth(time,24,2)));
-            float w=Mathf.Max(147,timeWidth+38+Mathf.Ceil(TextWidth(day,13)));
-            Block(24,24,w,50,A(dark,.84f),6);
-            Text(time,38,33,timeWidth+4,32,24,milk,2);
-            Text(day,48+timeWidth,42,w-timeWidth-34,20,13,muted);
+            else InteractionHud();
+            Minimap();
             Objectives();
-            Dot(X,Y,5,A(dark,.72f));Dot(X,Y,3,milk);
-            if(!ghost)InteractionHud();
-            QuickBar();
+            for(int i=0;i<9;i++)Slot(i,X-261+i*59,height-70,50,false);
         }
+        void ActionLabel(string key,string label,float x,float y,float width,bool primary)
+        {
+            if(key!="")
+            {
+                float size=key.Length==1?20:44;
+                Block(x-size-4,y+4,size,20,A(Color.black,.74f));
+                Mid(key,x-size-4,y+4,size,20,11,HudPaper,2);
+            }
+            Block(x,y,width,28,A(Color.black,.65f));
+            if(primary)Border(x,y,width,28,HudLime,0,1.5f);
+            Mid(label,x,y,width,28,12,HudPaper,1);
+        }
+        int lastPlaceKind=-1;
+        string placeLabel;
         void InteractionHud()
         {
             if(tip=="")
             {
                 var selected=world.At(identity,selection);
                 if(selected==null||!Home(player.position)||!me.Allows(Member.Furniture))return;
-                string label="Placer · "+World.Names[selected.kind];
-                float w=Mathf.Ceil(TextWidth(label,13,1))+80;
-                Block(X-w*.5f,height-136,w,40,A(dark,.84f),6);
-                Keycap("Clic G",X-w*.5f+8,height-128,50,true);
-                Text(label,X-w*.5f+66,height-136,w-74,40,13,milk,1);
+                if(lastPlaceKind!=selected.kind)
+                {
+                    lastPlaceKind=selected.kind;
+                    placeLabel="Placer · "+World.Names[selected.kind];
+                }
+                float w=Mathf.Ceil(TextWidth(placeLabel,12,1))+24;
+                ActionLabel("Clic G",placeLabel,X-(w-48)*.5f,height-128,w,true);
                 return;
             }
-            bool action=focus!="";
-            float panel=Mathf.Ceil(TextWidth(tip,15,1))+(action?58:28);
-            float x=X-panel*.5f;
-            Block(x,Y+32,panel,42,A(dark,.84f),6);
-            if(action)
-            {
-                Block(x+8,Y+40,26,26,milk,4);
-                Mid("E",x+8,Y+40,26,26,13,dark,1);
-            }
-            Text(tip,x+(action?44:14),Y+32,panel-(action?52:22),42,15,milk,1);
-            if(focus!="rack"&&focus!="desk")return;
-            string second=focus=="rack"?"Déplacer":Self.seated?"Se lever":"S’asseoir";
-            float sub=Mathf.Ceil(TextWidth(second,12))+44;
-            x=X-sub*.5f;
-            Block(x,Y+80,sub,30,A(dark,.72f),6);
-            Border(x+6,Y+85,20,20,edge,4);
-            Mid(focus=="rack"?"R":"T",x+6,Y+85,20,20,11,muted,1);
-            Text(second,x+34,Y+80,sub-40,30,12,muted);
         }
 
         // Projeter les huit coins locaux garde le cadre ajusté quand le meuble pivote.
@@ -170,53 +132,28 @@ namespace Porto
         }
         void PlacementHud()
         {
-            Color color=legal?mint:coral;
+            Color color=legal?HudLime:coral;
             float w=Mathf.Ceil(TextWidth(placeTip,12,2))+20;
             float x=X-w*.5f,y=height-168;
             if(PreviewFrame(out var frame))
             {
-                Block(frame.x,frame.y,frame.width,frame.height,A(color,.1f),6);
-                Border(frame.x,frame.y,frame.width,frame.height,color,6,2);
+                Block(frame.x,frame.y,frame.width,frame.height,A(color,.07f));
+                Border(frame.x,frame.y,frame.width,frame.height,color,0,1.5f);
                 x=Mathf.Clamp(frame.x,24,width-w-24);
                 y=Mathf.Clamp(frame.y-32,unwritten&&!party.Visiting?139:100,height-168);
+                if(x<MapBounds.x+234)y=Mathf.Max(y,MapBounds.yMax+61);
                 if(x<X+7&&x+w>X-7&&y<Y+7&&y+26>Y-7)y=Y-40;
             }
-            Block(x,y,w,26,color,4);
-            Mid(placeTip,x,y,w,26,12,dark,2);
+            Block(x,y,w,26,A(Color.black,.7f));
+            Mid(placeTip,x,y,w,26,12,color,2);
 
-            x=X-225;y=height-136;
-            Block(x,y,450,40,A(dark,.84f),6);
-            Keycap("Clic G",x+8,y+8,50,true);
-            Text("Poser",x+66,y,51,40,13,milk,1);
-            Keycap("R",x+120,y+8,24);
-            Text("Tourner",x+152,y,63,40,13,muted);
-            Keycap("G",x+218,y+8,24);
-            Text(snap?"Grille · oui":"Grille · non",x+251,y,78,40,13,muted);
-            Keycap("Clic D",x+330,y+8,50);
-            Text("Annuler",x+388,y,60,40,13,muted);
+            x=X-215;y=height-128;
+            ActionLabel("Clic G","Poser",x+48,y,55,true);
+            ActionLabel("R","Tourner",x+135,y,66,false);
+            ActionLabel("G",snap?"Grille · oui":"Grille · non",x+233,y,80,false);
+            ActionLabel("Clic D","Annuler",x+369,y,62,false);
         }
-        void QuickBar()
-        {
-            float y=height-80;
-            for(int i=0;i<9;i++)Slot(i,X-276+i*62,y,56,false);
-            float x=X+290;
-            string cash=me.cash+" $";
-            float w=Mathf.Max(96,Mathf.Ceil(TextWidth(cash,20,2))+28);
-            Block(x,y,w,56,A(dark,.84f),6);
-            Kicker("EN POCHE",x+14,y+8,w-20,muted);
-            Text(cash,x+14,y+22,w-22,26,20,mint,2);
-
-            y=height-55;
-            Block(24,y,193,31,A(dark,.72f),6);
-            Text("Tab",36,y,25,31,12,milk,2);Text("Sac",61,y,32,31,12,muted);
-            Text("M",96,y,14,31,12,milk,2);Text("Mobile",111,y,49,31,12,muted);
-            Text("F1",163,y,18,31,12,milk,2);Text("Aide",181,y,35,31,12,muted);
-            if(active.Count>1)
-            {
-                Block(width-152,y,128,31,A(dark,.72f),6);
-                Mid(active.Count+" / 4 en local",width-152,y,128,31,12,milk);
-            }
-        }
+        static readonly string[] SlotKeys={"1","2","3","4","5","6","7","8","9"};
         void Slot(int index,float x,float y,float sz,bool bag)
         {
             var item=world.At(identity,index);
@@ -224,27 +161,39 @@ namespace Porto
             bool hover=bag&&rect.Contains(Event.current.mousePosition);
             bool chosen=bag?item!=null&&moving==item.id:
                 ghost?item!=null&&item.id==placing:index==selection;
-            Block(x,y,sz,sz,bag?sheet:A(dark,chosen?.84f:.72f),6);
-            if(chosen||hover)Border(x,y,sz,sz,chosen?milk:edge,6,chosen?2:1);
+            if(bag)
+            {
+                Block(x,y,sz,sz,C(0x0c0c0d,.66f),4);
+                Border(x,y,sz,sz,A(milk,.16f),4);
+                if(chosen||hover||index==selection)Border(x,y,sz,sz,chosen?amber:index==selection?milk:edge,4,chosen||index==selection?2:1);
+            }
+            else
+            {
+                Block(x,y,sz,sz,A(Color.black,chosen?.46f:item!=null?.36f:.24f),4);
+                if(chosen)Border(x,y,sz,sz,HudPaper,4,1.6f);
+                Mid(SlotKeys[index],x+.7f,y+sz-8,sz,19,14,A(Color.black,.78f),2);
+                Mid(SlotKeys[index],x,y+sz-9.5f,sz,19,14,chosen?milk:A(milk,.91f),2);
+            }
             if(item!=null)
             {
-                float side=sz*24/56;
+                float side=bag?sz*24/56:22;
                 if(item.slot==index)
                 {
-                    ItemIcon(item.kind,x+(sz-side)*.5f,y+(sz-side)*.5f,side);
-                    if(item.Width==2)Right("1/2",x+2,y+sz-17,sz-7,15,10,milk);
+                    ItemIcon(item.kind,x+(sz-side)*.5f,y+(sz-side)*.5f-(bag?3:1),side);
+                    if(bag && item.Width==1)Right(World.Cost[item.kind]+" $",x+2,y+sz-14,sz-5,13,11,milk,2);
+                    if(item.Width==2)Right("1/2",x+2,y+sz-(bag?17:13),sz-7,bag?15:12,bag?10:9,milk);
                 }
                 else Mid("2/2",x,y,sz,sz,12,muted);
             }
-            if(index<9)Text((index+1).ToString(),x+6,y+3,18,14,10,chosen?milk:muted,chosen?1:0);
-            if(bag&&Hit(rect))
+            if(bag&&index<9)Text(SlotKeys[index],x+6,y+3,18,14,10,chosen?milk:muted,chosen?1:0);
+            if(bag&&Hit(rect,item!=null?item.id:-index-1))
             {
                 if(moving>=0)
                 {
                     if(item!=null&&moving==item.id) moving=-1;
                     else if(Act("move",moving,index)) moving=-1;
                 }
-                else if(item!=null){moving=item.id;selection=Mathf.Min(index,8);}
+                else if(item!=null){moving=item.id;if(index<9)selection=index;}
             }
         }
         void ItemIcon(int type,float x,float y,float s)

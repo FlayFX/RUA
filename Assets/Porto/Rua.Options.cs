@@ -12,10 +12,17 @@ namespace Porto
         {
             public float fov=72, sensitivity=2.15f, gain=.72f;
             public bool markers=true, invertY, bob=true, full;
-            public int detail=2, rate=1;
+            public int detail=2, rate=1, art=ArtPass.Default;
+            public int scale,reach,antialias,shadows;
+            public bool blur=true,contacts=true,lights=true,halos=true,background=true;
+            public float ambience=1,exposure;
         }
+        const float MinFov=55,MaxFov=110;
         static readonly int[] caps={60,90,120,144};
-        int detail=2, rate=1;
+        int detail=2,rate=1,renderPct=100,shadowReach=65,aaMode=2,shadeMode=2;
+        float ambience=1,exposure;
+        bool menuBlur=true,useContacts=true,streetLights=true,halos=true,quietBackground=true;
+        Config savedSettings;
         bool invertY, bob=true, full;
         RenderPipelineAsset originalPipeline;
         UniversalRenderPipelineAsset display;
@@ -36,11 +43,27 @@ namespace Porto
                 Debug.LogWarning("Réglages restaurés par défaut");
                 options=new Config();
             }
-            fov=World.Finite(options.fov)?Mathf.Clamp(options.fov,55,95):72;
+            ReadConfig(options);
+        }
+        void ReadConfig(Config options)
+        {
+            fov=World.Finite(options.fov)?Mathf.Clamp(options.fov,MinFov,MaxFov):72;
             sensitivity=World.Finite(options.sensitivity)?Mathf.Clamp(options.sensitivity,.55f,5):2.15f;
             gain=World.Finite(options.gain)?Mathf.Clamp01(options.gain):.72f;
             markers=options.markers; bob=options.bob; invertY=options.invertY;
-            full=options.full;detail=Mathf.Clamp(options.detail,0,2);rate=Mathf.Clamp(options.rate,0,3);
+            if(!scenery)ArtPass.Select(options.art);
+            full=options.full;rate=Mathf.Clamp(options.rate,0,3);
+            Preset(Mathf.Clamp(options.detail,0,3));
+            if(options.scale>=60 && options.scale<=120)
+            {
+                renderPct=options.scale;shadowReach=Mathf.Clamp(options.reach,15,100);
+                aaMode=Mathf.Clamp(options.antialias,0,3);shadeMode=Mathf.Clamp(options.shadows,0,2);
+                menuBlur=options.blur;useContacts=options.contacts;streetLights=options.lights;halos=options.halos;
+                if(options.detail==4)detail=4;
+            }
+            ambience=World.Finite(options.ambience)?Mathf.Clamp01(options.ambience):1;
+            exposure=World.Finite(options.exposure)?Mathf.Clamp(options.exposure,-.65f,.65f):0;
+            quietBackground=options.background;
         }
         void ApplyDisplay()
         {
@@ -58,20 +81,54 @@ namespace Porto
                 display=Instantiate(urp);
                 QualitySettings.renderPipeline=display;
             }
+            PreviewSettings();
+        }
+        void PreviewSettings()
+        {
             if(display)
             {
-                display.renderScale=detail==2?1:detail==1?.88f:.73f;
-                display.shadowDistance=detail==2?65:detail==1?42:26;
+                display.renderScale=renderPct/100f;
+                display.shadowDistance=shadeMode==0?0:shadowReach;
             }
             var rendering=cam.GetUniversalAdditionalCameraData();
-            rendering.antialiasing=detail==0?AntialiasingMode.FastApproximateAntialiasing:AntialiasingMode.SubpixelMorphologicalAntiAliasing;
-            rendering.antialiasingQuality=detail==2?AntialiasingQuality.High:AntialiasingQuality.Medium;
-            sun.shadows=detail==0?LightShadows.Hard:LightShadows.Soft;
+            rendering.antialiasing=aaMode==0?AntialiasingMode.None:aaMode==1?
+                AntialiasingMode.FastApproximateAntialiasing:AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+            rendering.antialiasingQuality=aaMode==3?AntialiasingQuality.High:AntialiasingQuality.Medium;
+            sun.shadows=shadeMode==0?LightShadows.None:shadeMode==1?LightShadows.Hard:LightShadows.Soft;
+            Grade();
+        }
+        Config CurrentConfig()=>new Config
+        {
+            fov=fov,sensitivity=sensitivity,gain=gain,markers=markers,bob=bob,invertY=invertY,
+            full=full,detail=detail,rate=rate,art=ArtPass.Level,scale=renderPct,reach=shadowReach,
+            antialias=aaMode,shadows=shadeMode,blur=menuBlur,contacts=useContacts,lights=streetLights,
+            halos=halos,ambience=ambience,exposure=exposure,background=quietBackground
+        };
+        void StartSettings()
+        {
+            savedSettings=CurrentConfig();settingsTab=2;settingRow=2;
+        }
+        void CancelSettings()
+        {
+            if(savedSettings==null)return;
+            ReadConfig(savedSettings);
+            queuedStyle=-1;
+            if(ArtPass.Level!=savedSettings.art)SelectStyle(savedSettings.art);
+            PreviewSettings();
+        }
+        void Preset(int p)
+        {
+            detail=p;
+            renderPct=p switch {0=>73,1=>88,2=>100,_=>115};
+            shadowReach=p switch {0=>26,1=>42,2=>65,_=>90};
+            aaMode=p==0?1:p==1?2:3;
+            shadeMode=p==0?1:2;
+            useContacts=streetLights=halos=menuBlur=p!=0;
         }
         void OptionsSave()
         {
             ApplyDisplay();
-            var settings=new Config{fov=fov,sensitivity=sensitivity,gain=gain,markers=markers,bob=bob,invertY=invertY,full=full,detail=detail,rate=rate};
+            var settings=CurrentConfig();
             string temp=settingsPath+"."+Guid.NewGuid().ToString("N")+".tmp";
             try
             {
@@ -81,32 +138,6 @@ namespace Porto
             }
             catch(Exception e) when(e is IOException || e is UnauthorizedAccessException)
             {Notice("Réglages non enregistrés",true);}
-        }
-        void OptionsPanel()
-        {
-            Panel("Réglages","Options",636,542);
-            float x=X-298,y=Y-185;
-            void Setting(string label,ref float value,float low,float high,float offset,string view)
-            {
-                Text(label,x,y+offset,184,32,14,milk,1);
-                value=Slider(x+186,y+offset+6,320,value,low,high);
-                Right(view,x+508,y+offset,88,32,14,milk);
-            }
-            Setting("Champ de vision",ref fov,55,95,0,$"{fov:0}°");
-            Setting("Sensibilité",ref sensitivity,.55f,5,40,$"{sensitivity:0.0}");
-            Setting("Volume",ref gain,0,1,80,$"{gain*100:0} %");
-            Kicker("Rendu",x,y+139,270,muted);
-            Kicker("Images par seconde",x+322,y+139,263,muted);
-            string[] graphic={"Léger","Équilibré","Élevé"};
-            for(int i=0;i<3;i++)if(Button(graphic[i],x+i*100,y+163,94,40,detail==i))detail=i;
-            for(int i=0;i<caps.Length;i++)if(Button(caps[i].ToString(),x+322+i*70,y+163,64,40,rate==i))rate=i;
-            Block(x,y+224,596,1,A(edge,.32f));
-            if(Button(markers?"Repères activés":"Repères désactivés",x,y+245,295,40))markers=!markers;
-            if(Button(full?"Plein écran":"Mode fenêtré",x+301,y+245,295,40))full=!full;
-            if(Button(bob?"Mouvement de marche":"Caméra stabilisée",x,y+291,295,40))bob=!bob;
-            if(Button(invertY?"Axe vertical inversé":"Axe vertical normal",x+301,y+291,295,40))invertY=!invertY;
-            if(EscButton("Annuler",x,y+396,150))Back();
-            if(Button("Appliquer et revenir",x+156,y+396,440,40,true)){OptionsSave();Back();}
         }
     }
 }

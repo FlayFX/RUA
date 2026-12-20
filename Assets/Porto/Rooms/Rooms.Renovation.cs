@@ -17,7 +17,9 @@ namespace Porto
         // selects existing meshes and recolours the two circuits, never touching a collider.
         public static void Renovate(int walls, int floor, int ceiling, int fixture, int light)
         {
-            if (!assets || !surfaces[0]) return;
+            if (!assets) return;
+            if (IsLoft) { StudioFinish(walls,floor,ceiling,fixture,light); return; }
+            if (!surfaces[0]) return;
             walls = Clamp(walls, 0, 4);
             floor = Clamp(floor, 0, 4);
             ceiling = Clamp(ceiling, 0, 4);
@@ -33,8 +35,14 @@ namespace Porto
 
             Color Tint(int rgb) => new Color32((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb, 255);
             Color a = Tint(lampColors[light]), b = light == 0 ? Tint(0xFF398D) : a;
-            coldTubes.SetColor("_EmissionColor", a.linear * 2.35f);
-            warmTubes.SetColor("_EmissionColor", b.linear * 2.35f);
+            if (light == 0 && Style >= 2)
+            {
+                a = Tint(Style switch { 2 => 0x90E4E8, 3 => 0x67C8FF, 4 => 0x60DCFA, _ => 0x8CDEFF });
+                b = Tint(Style switch { 2 => 0xFFA1BB, 3 => 0xFF8390, 4 => 0xFF729A, _ => 0xFF879C });
+            }
+            float emission = Style == 0 ? 2.35f : 1.95f - .105f * Style;
+            coldTubes.SetColor("_EmissionColor", a.linear * emission);
+            warmTubes.SetColor("_EmissionColor", b.linear * emission);
             for (int i = 0; i < apartmentLights.Length; ++i)
                 apartmentLights[i].color = i == 2 || i == 4 || i == 6 ? b : a;
         }
@@ -97,15 +105,17 @@ namespace Porto
                 // Facing towards local +Z. The original structure forms a dark mortar joint.
                 if (option == 0)
                 {
-                    float edge = Clamp(1.09f - sill, 0, height);
-                    if (edge > 0) Face(0x15282D, 0, 0, width, edge, .004f);
-                    if (edge < height) Face(0x284044, 0, edge, width, height, .004f);
-                    if (edge > .04f && edge < height)
+                    int upper = Style switch { 2 => 0x3D4952, 3 => 0x283E61, 4 => 0x33405B, 5 => 0x233554, _ => 0x284044 };
+                    int lower = Style switch { 2 => 0x243039, 3 => 0x17263E, _ => 0x15282D };
+                    float edge = Style >= 4 ? 0 : Clamp(1.09f - sill, 0, height);
+                    if (edge > 0) Face(lower, 0, 0, width, edge, .004f);
+                    if (edge < height) Face(upper, 0, edge, width, height, .004f);
+                    if (Style <= 1 && edge > .04f && edge < height)
                     {
                         Face(Patina, 0, edge - .04f, width, edge, .006f);
                         Face(0xBF8B5F, 0, edge - .016f, width, edge - .009f, .007f);
                     }
-                    if (height > 2) WornPlaster(s, rng, width);
+                    if (Style == 0 && height > 2) WornPlaster(s, rng, width);
                     return;
                 }
                 if (option == 4)
@@ -115,6 +125,12 @@ namespace Porto
                 }
                 float row = option == 1 ? .133f : option == 2 ? 1.13f : height;
                 float span = option == 1 ? .35f : option == 2 ? 1.48f : .145f;
+                if (Style >= 2)
+                {
+                    float scale = 1 + .42f * (Style - 1);
+                    if (option != 3) row *= scale;
+                    span *= scale;
+                }
                 for (int j = 0; j * row < height - .01f; j++)
                 for (float u = option == 1 && j % 2 == 1 ? -span * .5f : 0; u < width - .01f; u += span)
                 {
@@ -122,7 +138,7 @@ namespace Porto
                         option == 3 ? timber[rng.Next(timber.Length)] : rng.Next(2) == 1 ? 0x7C7D79 : 0x82817C;
                     float left = Max(0, u), right = Min(width, u + span);
                     Face(tint, left + .003f, j * row + .003f, right - .003f, Min(height, (j + 1) * row) - .003f, .005f);
-                    if (option != 2 || right - left < .26f || height - j * row < .27f) continue;
+                    if (Style > 0 || option != 2 || right - left < .26f || height - j * row < .27f) continue;
                     for (int k = 0; k < 4; k++)
                     {
                         float px = (k % 2 == 0 ? left + .095f : right - .095f);
@@ -209,7 +225,20 @@ namespace Porto
             int[] palette = colors[option];
             bool wood = option == 1 || option == 4;
             int rows = wood ? 38 : option == 0 ? 10 : option == 2 ? 13 : 26;
-            float d = 7.8f / rows, step = wood ? 2.22f : option == 0 ? .8f : option == 2 ? .6f : .3f;
+            float step = wood ? 2.22f : option == 0 ? .8f : option == 2 ? .6f : .3f;
+            if (Style >= 2 && option == 0)
+            {
+                rows = Style switch { 2 => 7, 3 => 4, _ => 1 };
+                step = 9.6f / (Style == 2 ? 8 : Style == 3 ? 5 : 1);
+                int slate = Style switch { 2 => 0x383E44, 3 => 0x2E3B54, 4 => 0x28324A, _ => 0x1A243B };
+                palette = new[] { slate };
+            }
+            else if (Style >= 3)
+            {
+                rows = Max(5, rows * 2 / (Style + 1));
+                step = wood ? 3.2f : 9.6f / Round(rows * 9.6f / 7.8f);
+            }
+            float d = 7.8f / rows;
             float RandomUnit() => (float)rng.NextDouble();
             for (int j = 0; j < rows; ++j)
             {
@@ -220,7 +249,7 @@ namespace Porto
                     int color = palette[option == 2 ? (i + j) % 2 : rng.Next(palette.Length)];
                     float a = u + .003f, b = end - .003f, z = -6 - j * d - .003f, far = z - d + .006f;
                     s.Panel(color, V(a, 0, z), V(b, 0, z), V(b, 0, far), V(a, 0, far));
-                    if (option == 0)
+                    if (Style == 0 && option == 0)
                     {
                         // Frayed grout, scuffs in the direction of travel and chipped corners.
                         for (int k = 0; k < 11; ++k)
@@ -249,6 +278,12 @@ namespace Porto
             var s = new Shape();
             int columns = option switch { 0 => 16, 1 => 6, 2 => 56, 3 => 8, _ => 1 };
             int rows = option switch { 0 => 3, 1 => 5, 3 => 6, _ => 1 };
+            if (Style > 0)
+            {
+                columns = Max(1, columns / (Style + 1));
+                rows = Max(1, rows / (Style + 1));
+                if (option == 0 && Style >= 4) columns = 1;
+            }
             float w = 9.6f / columns, d = 7.6f / rows;
             for (int i = 0; i < columns; ++i)
             for (int j = 0; j < rows; ++j)
@@ -263,7 +298,7 @@ namespace Porto
                     _ => 0xE8E2D6
                 };
                 s.Box(tint, x, 3.4f, z, w - .008f, .023f, d - .008f);
-                if (option == 0)
+                if (option == 0 && Style == 0)
                 {
                     for (int k = -1; k <= 1; k++)
                         s.Box(0x30333A, x + k * .186f, 3.372f, z, .035f, .04f, d - .008f, .008f);
@@ -349,28 +384,31 @@ namespace Porto
             var warm = new Shape();
             foreach (var s in new[] { metal, cool, warm }) s.At(-3.85f, 2.04f, -13.765f);
 
-            for (int j = -1; j <= 1; ++j)
+            if (Style <= 1)
             {
-                metal.Box(Soot, 0, .37f * j, 0, 2.46f, .038f, .052f);
-                for (int k = -1; k <= 1; k += 2)
-                    metal.Rod(Patina, V(1.17f * k, .37f * j, 0), V(1.17f * k, .37f * j, .045f), .025f);
+                for (int j = -1; j <= 1; ++j)
+                {
+                    metal.Box(Soot, 0, .37f * j, 0, 2.46f, .038f, .052f);
+                    for (int k = -1; k <= 1; k += 2)
+                        metal.Rod(Patina, V(1.17f * k, .37f * j, 0), V(1.17f * k, .37f * j, .045f), .025f);
+                }
+                for (int j = -1; j <= 1; j += 2)
+                    metal.Box(Steel, .44f * j, .093f, .022f, .03f, 1.01f, .02f);
             }
-            for (int j = -1; j <= 1; j += 2)
-                metal.Box(Steel, .44f * j, .093f, .022f, .03f, 1.01f, .02f);
 
             Vector3 Sun(int j) => V(.62f * Cos(j * PI / 36), .62f * Sin(j * PI / 36) + .046f, .066f);
             for (int j = 0; j < 36; ++j) warm.Rod(Tube, Sun(j), Sun(j + 1), .023f);
-            for (int j = 1; j < 5; ++j)
+            for (int j = 1; j < 5 - Style; ++j)
             {
                 float y = .113f * j, x = Sqrt(.56f * .56f - y * y);
                 warm.Rod(Tube, V(-x, y + .036f, .066f), V(x, y + .036f, .066f), .014f);
             }
-            for (int j = 0; j < 4; ++j)
+            for (int j = 0; j < Clamp(6 - Style, 1, 4); ++j)
             {
                 float half = 1.16f - j * .196f, y = -.047f - .128f * j;
                 cool.Rod(Tube, V(-half, y, .068f), V(half, y, .068f), .021f);
             }
-            for (int j = -1; j <= 1; j += 2)
+            for (int j = -1; Style <= 1 && j <= 1; j += 2)
             {
                 float x = j * .89f, y = j == -1 ? .337f : .47f;
                 warm.Rod(Tube, V(x - .124f, y + .073f, .065f), V(x, y, .065f), .014f);
@@ -390,10 +428,36 @@ namespace Porto
             {
                 float x = -7.29f + j * .866f;
                 warm.Disc(Tube, x, 1.317f, -10.321f, .016f, 1.526f);
-                for (int k = 0; k < 3; ++k)
+                for (int k = 0; Style <= 1 && k < 3; ++k)
                     metal.Box(Patina, x, .566f + k * .716f, -10.329f, .049f, .039f, .059f);
             }
 
+            if (Style == 0) Conduits(metal);
+            if (Style >= 2)
+            {
+                metal.Box(Steel, -1.266f, 2.783f, -10, .116f, .11f, 5.076f);
+                cool.Rod(Tube, V(-1.348f, 2.78f, -12.48f), V(-1.348f, 2.78f, -7.52f), .026f);
+            }
+            else
+            {
+                metal.Box(Steel, -1.266f, 2.783f, -10, .116f, .144f, 5.076f, .015f);
+                for (int j = 0; j < 3; ++j)
+                {
+                    float z = -12.48f + j * 1.677f;
+                    cool.Rod(Tube, V(-1.348f, 2.78f, z), V(-1.348f, 2.78f, z + 1.592f), .026f);
+                }
+            }
+            metal.Finish(Child(root, "Conduites et ferrures"));
+            var water = Child(root, "Néon · baie");
+            var sunset = Child(root, "Néon · soleil et arche");
+            cool.Finish(water);
+            warm.Finish(sunset);
+            water.GetComponent<MeshRenderer>().sharedMaterial = coldTubes;
+            sunset.GetComponent<MeshRenderer>().sharedMaterial = warmTubes;
+        }
+
+        static void Conduits(Shape metal)
+        {
             // Exposed conduits, rusted straps and a slack wire back to the junction box.
             for (int j = 0; j < 2; ++j)
             {
@@ -412,20 +476,6 @@ namespace Porto
             Vector3 Wire(float t) => V(-2.03f - .66f * t, 2.75f - .71f * t - .306f * Sin(PI * t), -13.684f);
             for (int j = 0; j < 15; ++j) metal.Rod(Soot, Wire(j / 15f), Wire((j + 1) / 15f), .012f, sides: 8);
 
-            // A second line of cold light grazes the east wall, visible from the doorway.
-            metal.Box(Steel, -1.266f, 2.783f, -10, .116f, .144f, 5.076f, .015f);
-            for (int j = 0; j < 3; ++j)
-            {
-                float z = -12.48f + j * 1.677f;
-                cool.Rod(Tube, V(-1.348f, 2.78f, z), V(-1.348f, 2.78f, z + 1.592f), .026f);
-            }
-            metal.Finish(Child(root, "Conduites et ferrures"));
-            var water = Child(root, "Néon · baie");
-            var sunset = Child(root, "Néon · soleil et arche");
-            cool.Finish(water);
-            warm.Finish(sunset);
-            water.GetComponent<MeshRenderer>().sharedMaterial = coldTubes;
-            sunset.GetComponent<MeshRenderer>().sharedMaterial = warmTubes;
         }
     }
 }

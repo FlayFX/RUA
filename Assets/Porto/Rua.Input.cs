@@ -52,6 +52,7 @@ namespace Porto
         }
         void Preview(bool respond=true)
         {
+            if(!Home(player.position)){CancelPlace();FindFocus();return;}
             var i=world.items.Find(x=>x.id==placing && (movingRack?
                 x.slot==Furnishing.Placed&&x.kind==0&&rackRevision==x.change:
                 x.slot>=0&&x.holder==identity));
@@ -61,10 +62,10 @@ namespace Porto
             if(respond && Key(KeyCode.R)) turn=Mathf.Repeat(turn+(Input.GetKey(KeyCode.LeftShift)?15:90),360);
             var point=player.position+player.forward*2.45f;
             var ray=Aim;
-            if(ray.direction.y<-.035f) point=ray.GetPoint(-ray.origin.y/ray.direction.y);
+            if(ray.direction.y<-.035f) point=ray.GetPoint((world.FloorY-ray.origin.y)/ray.direction.y);
             point=player.position+Vector3.ClampMagnitude(point-player.position,3.75f);
-            point.y=0;
-            if(snap)point=V(Mathf.Round(point.x*4)*.25f,0,Mathf.Round(point.z*4)*.25f);
+            point.y=world.FloorY;
+            if(snap)point=V(Mathf.Round(point.x*4)*.25f,world.FloorY,Mathf.Round(point.z*4)*.25f);
             shelf=0;
             float yaw=turn;
             if(i.kind==1)
@@ -99,7 +100,7 @@ namespace Porto
             var pos=player.position;
             aimed=null;tip="";focus="";
             if(Self.seated){focus="desk";tip="Table des affaires";return;}
-            if(!world.unlocked && Distance(pos,DoorPoint)<2.85f){focus="open";tip="Déverrouiller le n° 12";return;}
+            if(!world.unlocked && (world.loft?Station.AtGate(pos):Distance(pos,DoorPoint)<2.85f)){focus="open";tip=world.loft?"Récupérer le studio 12":"Déverrouiller le n° 12";return;}
             if(!world.ShopOpen && Distance(pos,V(6,0,6))<2.3f && !Shop(pos)){tip="F-Market fermé   •   7 h – 22 h";return;}
             if(AtCounter(pos,1)){if(world.ShopOpen)focus="deco";tip=world.ShopOpen?"Décorative · Voir les objets":"Décorative fermé   •   7 h – 22 h";return;}
             if(Shop(pos)&&Distance(pos,Rooms.Vendor)<2.9f && world.ShopOpen){focus="shop";tip="Parler au vendeur";return;}
@@ -110,7 +111,7 @@ namespace Porto
             if(aimed!=null){focus="take";tip="Reprendre • "+World.Names[aimed.kind];return;}
             if(Delivered!=null && Distance(pos,ParcelPoint)<1.65f){focus="delivery";tip="Retirer une livraison";return;}
             if(ByWardrobe(me)){focus="style";tip="Changer de tenue";return;}
-            if(Distance(pos,Rooms.Bed)<2.2f && pos.z< -10.4f){focus="bed";tip=world.Night?"Dormir jusqu’à 7 h":"Lit double   •   Dès 22 h";return;}
+            if(Distance(pos,Rooms.Bed)<(world.loft?1.65f:2.2f) && pos.z<(world.loft?-26.6f:-10.4f)){focus="bed";tip=world.Night?"Dormir jusqu’à 7 h":"Lit double   •   Dès 22 h";return;}
             if(ReachDesk(me)){focus="desk";tip="Table des affaires";return;}
         }
         bool creating;
@@ -125,7 +126,7 @@ namespace Porto
             if(focus!=""&&avatar)avatar.Reach();
             switch(focus)
             {
-                case "open": if(Act("open")) Notice("Appartement débloqué");break;
+                case "open": if(Act("open")) Notice(world.loft?"Studio 12 débloqué   ·   Monte l’escalier":"Appartement débloqué");break;
                 case "rack": rackId=aimed.id;To(Page.Rack);break;
                 case "take": Act("take",aimed.id);break;
                 case "delivery": Act("take",Delivered.id);break;
@@ -147,7 +148,7 @@ namespace Porto
             if(page==Page.Archives || page==Page.ArchiveConfirm){To(Page.Worlds);return;}
             if(page==Page.Disk){quitting=false;To(Page.Pause);return;}
             if(page==Page.Members||page==Page.Renovation){To(Page.Desk);return;}
-            if(page==Page.Options){LoadUserSettings();To(back);return;}
+            if(page==Page.Options){CancelSettings();To(back);return;}
             if(page==Page.Guide){To(back);return;}
             if(!Running) {if(!joining)To(Page.Home);return;}
             if(page==Page.Sleep && (Self.asleep||party.Visiting)) Act("bed",0);
@@ -158,21 +159,52 @@ namespace Porto
 
         static bool Key(KeyCode key)=>Input.GetKeyDown(key);
         static bool Down(KeyCode a,KeyCode b)=>Input.GetKey(a)||Input.GetKey(b);
+        void MovePlayer(float dt,Vector3 target,bool jump)
+        {
+            wish=Vector3.MoveTowards(wish,target,dt*29);
+            if(motor.isGrounded && velocityY<0)velocityY=-2;
+            if(motor.isGrounded && !crouched && jump)velocityY=5.7f;
+            velocityY-=16*dt;
+            var old=player.position;
+            var collision=motor.Move((wish+Vector3.up*velocityY)*dt);
+            if((collision&CollisionFlags.Above)!=0 && velocityY>0)velocityY=0;
+            lastWalk=Distance(player.position,old)/Mathf.Max(.001f,dt);
+            if(!SafePoint(player.position))
+            {
+                if(SafePoint(old))Warp(old,player.eulerAngles.y);
+                else Warp(world.loft?Station.Park:V(-6,.05f,-3.35f),180);
+            }
+            if(motor.isGrounded)
+            {
+                float prev=stride;
+                stride+=lastWalk*dt;
+                if((int)(prev/1.48f)!=(int)(stride/1.48f))Sound(2);
+            }
+        }
+
         void Controls(float dt)
         {
             if(Key(KeyCode.Escape)){Back();return;}
+            if(FullMenu){MenuCommands();return;}
             if(!Running)return;
             if(page==Page.Phone&&Key(KeyCode.M)){Back();return;}
             if(Key(KeyCode.Tab)||Key(KeyCode.I))
             {
-                if(page==Page.Inventory){To(Page.None);return;}
+                if(Inspecting){To(Page.None);return;}
                 if(InWorld){To(Page.Inventory);return;}
             }
+            if(Inspecting)PocketInput();
             if(!InWorld){lastWalk=0;return;}
             if(Cursor.lockState!=CursorLockMode.Locked)
             {
                 if(Input.GetMouseButtonDown(0))To(Page.None);
                 return;
+            }
+            if(Key(KeyCode.KeypadPlus)||Key(KeyCode.KeypadMinus))
+            {
+                fov=Mathf.Clamp(fov+(Key(KeyCode.KeypadPlus)?2:-2),MinFov,MaxFov);
+                Notice("Champ de vision   "+Mathf.RoundToInt(fov)+"°");
+                OptionsSave();
             }
             if(Key(KeyCode.F5))screenView=(screenView+1)%3;
             if(Key(KeyCode.M)){To(Page.Phone);return;}
@@ -201,25 +233,7 @@ namespace Porto
                 Vector3 axes=V((Input.GetKey(KeyCode.D)?1:0)-(Down(KeyCode.A,KeyCode.Q)?1:0),0,
                     (Down(KeyCode.W,KeyCode.Z)?1:0)-(Input.GetKey(KeyCode.S)?1:0));
                 float speed=crouched?1.9f:Input.GetKey(KeyCode.LeftShift)?5.9f:3.45f;
-                wish=Vector3.MoveTowards(wish,player.TransformDirection(axes.normalized)*speed,dt*29);
-                if(motor.isGrounded && velocityY<0)velocityY=-2;
-                if(motor.isGrounded && !crouched && Key(KeyCode.Space))velocityY=5.7f;
-                velocityY-=16*dt;
-                var old=player.position;
-                var collision=motor.Move((wish+Vector3.up*velocityY)*dt);
-                if((collision&CollisionFlags.Above)!=0 && velocityY>0)velocityY=0;
-                lastWalk=Distance(player.position,old)/Mathf.Max(.001f,dt);
-                if(!SafePoint(player.position))
-                {
-                    if(SafePoint(old))Warp(old,player.eulerAngles.y);
-                    else Warp(V(-6,.05f,-3.35f),180);
-                }
-                if(motor.isGrounded)
-                {
-                    float prev=stride;
-                    stride+=lastWalk*dt;
-                    if((int)(prev/1.48f)!=(int)(stride/1.48f))Sound(2);
-                }
+                MovePlayer(dt,player.TransformDirection(axes.normalized)*speed,Key(KeyCode.Space));
             }
             else lastWalk=0;
             me.pos=player.position;me.yaw=player.eulerAngles.y;

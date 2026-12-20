@@ -82,8 +82,10 @@ namespace Porto
             FindFocus();Use();
             Confirm(page==Page.Shop&&shopIndex==1&&!Act("buy",1),"Comptoir et séparation des catalogues");
             notice=0;
+            yield return Tap(X-199,Y+246);
+            Confirm(basket[6]==1 && me.cash==40,"Panier de Décorative");
             yield return Shot("55-objets");
-            yield return Tap(X+232,Y-82);
+            yield return Tap(X+477,Y+238);
             Confirm(me.cash==26&&world.At(identity,0)?.kind==6,"Achat du tube néon");
             To(Page.None);world.minute=1321;FindFocus();
             Confirm(focus==""&&!Act("shop",1),"Fermeture de Décorative");
@@ -116,12 +118,33 @@ namespace Porto
             yield return Tap(219,Y+130);
             Confirm(page==Page.Options,"Clic sur Options");
             yield return Shot("16-options");
-            yield return Tap(X-225,Y+91);
+            yield return Tap(346,301);
+            Confirm(!useContacts && detail==4,"Réglage personnalisé");
+            yield return Tap(340,177);
+            Confirm(useContacts && detail==2,"Préréglage Beau");
+            yield return Tap(370,125);
+            Confirm(settingsTab==3,"Son");
+            yield return Shot("64-son");
+            yield return Tap(445,125);
+            Confirm(settingsTab==4,"Touches");
+            yield return Shot("65-touches");
+            yield return Tap(160,125);
+            Confirm(settingsTab==1,"Affichage");
+            yield return Tap(313,259);
+            yield return Shot("67-affichage");
+            Confirm(fov>95,"Augmenter le champ de vision · "+fov);
+            yield return Tap(75,125);
+            Confirm(settingsTab==0,"Jeu");
+            yield return Shot("63-jeu");
+            yield return Tap(350,295);
             Confirm(!markers,"Repères désactivés");
-            yield return Tap(X+114,Y+231);
-            markers=true;LoadUserSettings();
-            Confirm(page==Page.Home&&!markers,"Préférence conservée après lecture");
-            markers=true;OptionsSave();
+            yield return Tap(width-115,height-53);
+            markers=true;fov=72;LoadUserSettings();
+            Confirm(page==Page.Home&&!markers&&fov>95,"Préférences conservées après lecture");
+            markers=true;fov=72;OptionsSave();
+            yield return Tap(210,Y+186);
+            Confirm(page==Page.Credits,"Crédits");
+            Back();
             yield return Tap(215,Y+38);
             Confirm(page==Page.Worlds,"Clic sur Mes mondes");
             yield return Shot("17-mondes");
@@ -129,6 +152,17 @@ namespace Porto
             Confirm(page==Page.Home,"Retour au menu");
             yield return Tap(215,Y);
             Confirm(Running&&InWorld,"Nouvelle partie depuis le menu");
+            Back();yield return Shot("68-pause");
+            yield return Tap(205,289);
+            Confirm(page==Page.Options,"Options en partie");
+            yield return Shot("66-parametres");
+            yield return Tap(160,125);
+            yield return Tap(316,259);
+            Confirm(cam.fieldOfView>95,"Champ de vision en direct");
+            Back();
+            yield return null;
+            Confirm(page==Page.Pause&&fov==72,"Annuler restaure la caméra");
+            Back();
         }
     }
 }
