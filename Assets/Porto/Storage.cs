@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using System.Text.Json;
@@ -56,6 +57,57 @@ namespace Porto
             return 0;
         }
         public World Read(string path) => Read(path,out _);
+        // Vérifier le format avant que JsonUtility ne remplace un champ manquant par zéro.
+        // World.Valid reste responsable des valeurs, des droits et des liens entre objets.
+        static string CheckV1(JsonElement root)
+        {
+            var keys=new HashSet<string>();
+            bool Record(JsonElement obj)
+            {
+                if(obj.ValueKind!=JsonValueKind.Object) return false;
+                keys.Clear();
+                foreach(var field in obj.EnumerateObject())
+                    if(!keys.Add(field.Name)) return false;
+                return true;
+            }
+            bool Integer(JsonElement obj,string name,bool optional=false) =>
+                obj.TryGetProperty(name,out var v) ? v.ValueKind==JsonValueKind.Number && v.TryGetInt32(out _) : optional;
+            bool Real(JsonElement obj,string name) =>
+                obj.TryGetProperty(name,out var v) && v.ValueKind==JsonValueKind.Number &&
+                v.TryGetSingle(out var value) && World.Finite(value);
+            bool Flag(JsonElement obj,string name) => obj.TryGetProperty(name,out var v) &&
+                (v.ValueKind==JsonValueKind.True || v.ValueKind==JsonValueKind.False);
+            bool Text(JsonElement obj,string name) => obj.TryGetProperty(name,out var v) &&
+                v.ValueKind==JsonValueKind.String && v.GetString()!=null;
+            bool Position(JsonElement obj) => obj.TryGetProperty("pos",out var pos) && Record(pos) &&
+                Real(pos,"x") && Real(pos,"y") && Real(pos,"z") && Real(obj,"yaw");
+
+            if(!Record(root) || !Integer(root,"next") || !Integer(root,"table") || !Integer(root,"day") ||
+                !Integer(root,"emblem") || !Integer(root,"ink") || !Integer(root,"revision") || !Real(root,"minute") ||
+                !Text(root,"title") || !Text(root,"owner") || !Text(root,"org") || !Flag(root,"unlocked") ||
+                !Flag(root,"visited") || !Flag(root,"slept") || !Flag(root,"deposited") ||
+                !Flag(root,"arranged") || !Flag(root,"bought")) return "champs du monde invalides";
+            if(!root.TryGetProperty("people",out var people) || people.ValueKind!=JsonValueKind.Array)
+                return "champ people absent ou invalide";
+            foreach(var m in people.EnumerateArray())
+                if(!Record(m) || !Text(m,"id") || !Integer(m,"cash") || !Flag(m,"canManage") ||
+                    !Integer(m,"look") || !Integer(m,"denied",optional:true) || !Position(m)) return "membre incomplet ou invalide";
+            if(!root.TryGetProperty("items",out var items) || items.ValueKind!=JsonValueKind.Array)
+                return "champ items absent ou invalide";
+            foreach(var i in items.EnumerateArray())
+                if(!Record(i) || !Integer(i,"id") || !Integer(i,"kind") || !Integer(i,"slot") ||
+                    !Integer(i,"support") || !Text(i,"holder") || !Position(i)) return "objet incomplet ou invalide";
+            // Les premières sauvegardes v1 précèdent les permissions détaillées et les calques.
+            if(root.TryGetProperty("decals",out var decals))
+            {
+                if(decals.ValueKind!=JsonValueKind.Array) return "champ decals invalide";
+                foreach(var d in decals.EnumerateArray())
+                    if(!Record(d) || !Integer(d,"shape") || !Integer(d,"tint") || !Integer(d,"x") || !Integer(d,"y") ||
+                        !Integer(d,"scale") || !Integer(d,"rotation") || !Integer(d,"fade",optional:true))
+                        return "calque incomplet ou invalide";
+            }
+            return null;
+        }
         // Un fichier illisible temporairement ou d'une version plus récente n'est
         // pas un fichier corrompu que l'on peut remplacer par une ancienne copie.
         World Read(string path,out bool unavailable,bool verify=false)
@@ -77,7 +129,6 @@ namespace Porto
                     {
                         phase="décodage";
                         string json=reader.ReadToEnd();
-                        // JsonUtility complète les champs absents avec des valeurs par défaut.
                         phase="JsonDocument";
                         using(var doc=JsonDocument.Parse(json))
                         {
@@ -86,10 +137,9 @@ namespace Porto
                                !root.TryGetProperty("version",out var schema) || schema.ValueKind!=JsonValueKind.Number ||
                                !schema.TryGetInt32(out int version)) return Reject("version absente ou illisible");
                             if(version>1) { unavailable=true; return Reject("version future"); }
-                            if(!root.TryGetProperty("people",out var people) || people.ValueKind!=JsonValueKind.Array)
-                                return Reject("champ people absent ou invalide");
-                            if(!root.TryGetProperty("items",out var items) || items.ValueKind!=JsonValueKind.Array)
-                                return Reject("champ items absent ou invalide");
+                            if(version!=1) return Reject("version non reconnue");
+                            string error=CheckV1(root);
+                            if(error!=null) return Reject(error);
                         }
                         phase="JsonUtility";
                         var data=JsonUtility.FromJson<World>(json);
@@ -100,6 +150,7 @@ namespace Porto
                 }
             }
             catch(JsonException e) { return Reject($"{phase} • JSON ligne {e.LineNumber}, octet {e.BytePositionInLine}"); }
+            catch(InvalidOperationException) when(phase=="JsonDocument") { return Reject("texte JSON invalide"); }
             catch(ArgumentException e) { return Reject(phase+" • "+e.GetType().Name); }
             catch(Exception e) when(e is IOException || e is UnauthorizedAccessException)
             {

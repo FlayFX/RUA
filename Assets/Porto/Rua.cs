@@ -7,7 +7,7 @@ namespace Porto
 {
     public sealed partial class Rua : MonoBehaviour
     {
-        enum Page { Home, Worlds, Pause, Options, Inventory, Shop, Desk, Org, Phone, Invite, Sleep, None, Guide, Style, Members }
+        enum Page { Home, Worlds, Pause, Options, Inventory, Shop, Desk, Org, Phone, Invite, Sleep, None, Guide, Style, Members, Disk }
         Page page=Page.Home, back=Page.Home;
         World world;
         Member me;
@@ -16,19 +16,24 @@ namespace Porto
         int slot, selection, moving=-1, screenView, edition, guestIndex=2, badge, tone;
         readonly Dictionary<int,Request> pending=new Dictionary<int,Request>();
         readonly Queue<Snapshot> confirmed=new Queue<Snapshot>();
-        bool joining, delivering, automated;
+        bool joining, delivering, automated, unwritten, abandon, quitting;
         Storage storage;
         FileStream lease;
         LocalParty party=new LocalParty();
         readonly List<Presence> active=new List<Presence>();
         readonly HashSet<string> shopping=new HashSet<string>();
-        Presence Here(string id) => active.Find(a=>a.id==id);
+        Presence Here(string id)
+        {
+            foreach(var a in active)if(a.id==id)return a;
+            return null;
+        }
         Presence Self => Here(identity);
         bool Running => world!=null && me!=null;
-        bool Paused => Running && !party.Hosting && !party.Visiting && (page==Page.Pause||page==Page.Options||page==Page.Guide);
+        bool Paused => Running && !party.Hosting && !party.Visiting && (page==Page.Pause||page==Page.Options||page==Page.Guide||page==Page.Disk);
         bool InWorld => Running && page==Page.None && !joining;
         readonly World[] slots=new World[5];
         readonly bool[] recovered=new bool[5];
+        int latest;
         static readonly Vector3 DoorPoint=new Vector3(-6,0,-6);
         static readonly Vector3 ParcelPoint=new Vector3(-6.98f,0,-6.78f);
 
@@ -51,12 +56,23 @@ namespace Porto
             ApplyDisplay();
             LoadSlots();
             if(automated) StartCoroutine(Proof());
+            else Application.wantsToQuit+=CanClose;
         }
 
         static bool Arg(string flag) => Array.IndexOf(Environment.GetCommandLineArgs(),flag)>=0;
         void LoadSlots()
         {
-            for(int i=0;i<5;i++) slots[i]=storage.Load(i+1,out recovered[i]);
+            latest=0;
+            DateTime newest=DateTime.MinValue;
+            for(int i=0;i<5;i++)
+            {
+                slots[i]=storage.Load(i+1,out recovered[i]);
+                if(slots[i]==null)continue;
+                DateTime written=DateTime.MinValue;
+                try{ written=File.GetLastWriteTimeUtc(storage.FileAt(i+1)); }
+                catch(Exception e) when(e is IOException || e is UnauthorizedAccessException){}
+                if(latest==0||written>newest){latest=i+1;newest=written;}
+            }
         }
         void Notice(string text,bool error=false)
         {
@@ -67,6 +83,8 @@ namespace Porto
         {
             if(page==Page.Shop && p!=Page.Shop && Running) Act("leave");
             if(page==Page.Style && p!=Page.Style)ClearFitting();
+            if(p==Page.Worlds)LoadSlots();
+            if(p==Page.Invite&&!Running)guestIndex=profile;
             if(p==Page.Options || p==Page.Guide) back=page;
             page=p; moving=-1;
             if(p!=Page.None) CancelPlace();
@@ -98,9 +116,15 @@ namespace Porto
             slot=n;
             me=world.Join(identity);
             if(me==null) { lease.Dispose();lease=null;world=null; Notice("Registre des joueurs plein",true);return; }
+            if(!Save(false))
+            {
+                lease.Dispose();lease=null;slot=0;world=null;me=null;unwritten=false;
+                LoadSlots();
+                return;
+            }
             active.Add(new Presence{id=identity});
             Enter();
-            if(Save(false)&&rescued)Notice("Monde récupéré depuis la copie de secours");
+            if(rescued)Notice("Monde récupéré depuis la copie de secours");
         }
         void Enter()
         {
@@ -118,26 +142,49 @@ namespace Porto
             try
             {
                 storage.Save(world,slot,lease);
-                if(alert) Notice("Partie sauvegardée");
+                if(alert || unwritten)Notice("Partie sauvegardée");
+                unwritten=false;
                 return true;
             }
-            catch(Exception e){Debug.LogWarning("RUA_SAVE_ERROR "+e.Message);Notice("Échec de sauvegarde • "+e.Message,true);return false;}
+            catch(Exception e)
+            {
+                unwritten=true;
+                Debug.LogWarning((testHold&&automated?"RUA_SAVE_EXPECTED ":"RUA_SAVE_ERROR ")+e.Message);
+                Notice("Écriture impossible • vérifie le dossier",true);
+                return false;
+            }
         }
         void QuitWorld()
         {
-            if(!Save(false)) return;
+            if(!abandon&&!Save(false)){quitting=false;To(Page.Disk);return;}
+            unwritten=abandon=quitting=false;
             party.Dispose(); lease?.Dispose();lease=null;
             if(page==Page.Shop) page=Page.None;
             active.Clear(); shopping.Clear();pending.Clear();confirmed.Clear();world=null;me=null;joining=false;
-            identity="local-1"; selection=0; edition=0;slot=0;
+            identity="local-"+profile; selection=0; edition=0;slot=0;
             HideMap(); LoadSlots();To(Page.Home);
+        }
+        void OnApplicationFocus(bool focus)
+        {
+            if(automated||storage==null)return;
+            if(focus && !Running && !joining)LoadSlots();
+            if(!focus && InWorld && !party.Hosting && !party.Visiting)To(Page.Pause);
+        }
+        bool CanClose()
+        {
+            if(abandon || Save(false))return true;
+            quitting=true;To(Page.Disk);
+            return false;
         }
         void OnApplicationQuit()
         {
-            Save(false);
+            if(!abandon)Save(false);
             party.Dispose();lease?.Dispose();lease=null;
         }
-        void OnDestroy(){party.Dispose();lease?.Dispose(); if(podiumMaterial)Destroy(podiumMaterial);
+        void OnDestroy()
+        {
+            Application.wantsToQuit-=CanClose;
+            party.Dispose();lease?.Dispose(); if(podiumMaterial)Destroy(podiumMaterial);
             ReleaseGuide();
             sound?.Dispose();
             if(display){QualitySettings.renderPipeline=originalPipeline;Destroy(display);}
@@ -152,7 +199,7 @@ namespace Porto
         {
             identity="local-"+guestIndex;
             try {party.Connect(identity); joining=true; waitUntil=Time.unscaledTime+6; edition=0; Notice("Connexion en cours…");}
-            catch(Exception){ identity="local-1"; Notice("Aucun hôte local disponible",true);}
+            catch(Exception){ identity="local-"+profile; Notice("Aucun hôte local disponible",true);}
         }
         void Handle(LocalParty.Peer p, Request r)
         {
@@ -203,7 +250,7 @@ namespace Porto
             world=s.world; me=world.Person(identity);
             active.Clear();active.AddRange(s.online);
             if(me==null || Self==null) throw new InvalidDataException();
-            if(joining) {joining=false;Enter();}
+            if(joining) {joining=false;profile=guestIndex;Enter();}
             else
             {
                 bool changed=old!=null && old.seated!=Self.seated;
@@ -287,8 +334,8 @@ namespace Porto
             return true;
         }
         static float Distance(Vector3 a,Vector3 b) {a.y=b.y=0;return Vector3.Distance(a,b);}
-        static bool Home(Vector3 p) => p.z< -6.05f && p.z> -14 && p.x> -11 && p.x< -1;
-        static bool Shop(Vector3 p) => p.z>6 && p.z<14 && p.x>1 && p.x<11;
+        static bool Home(Vector3 p) => Access.InHome(p);
+        static bool Shop(Vector3 p) => Access.InShop(p);
         static bool ReachDesk(Member m) => Home(m.pos)&&Distance(m.pos,Rooms.Table)<2.55f;
 
         string Apply(Member m,Request r)
@@ -365,7 +412,7 @@ namespace Porto
         void TryRest()
         {
             if(!world.Night || active.FindAll(a=>a.asleep).Count<World.Quorum(active.Count)) return;
-            if(world.minute>=1320) world.day++;
+            if(world.minute>=1320 && world.day<World.MaxDay) world.day++;
             world.minute=420;world.slept=true;world.revision++;
             Wake(); RefreshMap(); Save(false);
             Notice("7 h • Une nouvelle journée commence");

@@ -131,6 +131,7 @@ namespace Porto
         }
         void Back()
         {
+            if(page==Page.Disk){quitting=false;To(Page.Pause);return;}
             if(page==Page.Members){To(Page.Desk);return;}
             if(page==Page.Options){LoadUserSettings();To(back);return;}
             if(page==Page.Guide){To(back);return;}

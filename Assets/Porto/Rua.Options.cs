@@ -44,7 +44,13 @@ namespace Porto
         }
         void ApplyDisplay()
         {
-            if(!automated && Screen.fullScreen!=full) Screen.fullScreen=full;
+            if(!automated && !File.Exists(settingsPath) && !full)
+            {
+                int maxWidth=Mathf.Min(1600,Screen.currentResolution.width-60,(Screen.currentResolution.height-120)*16/9);
+                int w=Mathf.Max(854,maxWidth);
+                Screen.SetResolution(w,w*9/16,FullScreenMode.Windowed);
+            }
+            else if(!automated && Screen.fullScreen!=full) Screen.fullScreen=full;
             Application.targetFrameRate=automated&&Arg("-ruaCycle")?20:caps[rate];
             if(!display && GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset urp)
             {

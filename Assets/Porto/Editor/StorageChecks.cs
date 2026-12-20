@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Text.Json.Nodes;
 using UnityEngine;
 
 namespace Porto
@@ -31,7 +32,8 @@ namespace Porto
             {
                 var world=new World{title="La jetée"};
                 var host=world.Join("local-1");
-                world.Join("local-2");
+                world.Join("local-2").canManage=false;
+                world.decals.Add(new Decal{shape=1,tint=2,scale=20,fade=40});
                 world.Transfer(host,25);
                 world.Buy(host,1,false);
                 Expect(disk.FreeSlot()==1 && disk.Load(1)==null && disk.Import()==0,"dossier vide");
@@ -50,6 +52,56 @@ namespace Porto
                 string first=File.ReadAllText(backup), second=File.ReadAllText(main);
                 bool Intact() => File.ReadAllText(main)==second && File.ReadAllText(backup)==first;
                 Expect(disk.Load(1)?.day==2 && disk.Read(backup)?.day==1 && !File.Exists(temp),"rotation");
+
+                // Éditer du JSON syntaxiquement valide, y compris les champs dont zéro est une valeur admise.
+                var edited=JsonNode.Parse(second).AsObject();
+                void RefuseEdit(string label)
+                {
+                    string json=edited.ToJsonString();
+                    File.WriteAllText(main,json);
+                    var saved=disk.Load(1,out bool rescued);
+                    File.WriteAllText(main,second);
+                    File.WriteAllText(exchange,json);
+                    Expect(rescued && saved?.day==1 && saved.table==25 && saved.Person(host.id)?.cash==70 &&
+                        saved.items.Count==1 && disk.Import()==0 && disk.FreeSlot()==2 && Intact() &&
+                        File.ReadAllText(exchange)==json,"repli et refus de l'import • "+label);
+                }
+                void CheckField(JsonObject fields,string key,bool optional=false)
+                {
+                    var original=fields[key] ?? throw new Exception("RUA FAIL champ témoin absent • "+key);
+                    fields.Remove(key);
+                    if(!optional) RefuseEdit(key+" absent");
+                    fields[key]=new JsonObject();
+                    RefuseEdit(key+" de type incorrect");
+                    fields[key]=original;
+                }
+                foreach(string key in new[]{"table","owner","minute","unlocked"}) CheckField(edited,key);
+                var member=edited["people"][1].AsObject();
+                foreach(string key in new[]{"cash","canManage","look"}) CheckField(member,key);
+                CheckField(member["pos"].AsObject(),"x");
+                CheckField(member,"denied",optional:true);
+                var item=edited["items"][0].AsObject();
+                foreach(string key in new[]{"kind","slot","support","holder","yaw"}) CheckField(item,key);
+                CheckField(edited,"decals",optional:true);
+                var layer=edited["decals"][0].AsObject();
+                CheckField(layer,"rotation");
+                CheckField(layer,"fade",optional:true);
+                layer.Remove("fade");
+                File.WriteAllText(main,edited.ToJsonString());
+                var oldLayer=disk.Load(1,out recovered);
+                Expect(!recovered && oldLayer?.decals.Count==1 && oldLayer.decals[0].fade==0,"calque v1 sans transparence");
+                foreach(var player in edited["people"].AsArray()) player.AsObject().Remove("denied");
+                edited.Remove("decals");
+                string legacy=edited.ToJsonString();
+                File.WriteAllText(main,legacy);
+                var old=disk.Load(1,out recovered);
+                Expect(!recovered && old?.day==2 && old.Person(host.id)?.cash==70 &&
+                    old.Person("local-2")?.canManage==false && old.items.Count==1,"monde v1 sans calques ni droits détaillés");
+                edited.Remove("table");
+                File.WriteAllText(main,edited.ToJsonString());
+                disk.Save(disk.Load(1),1);
+                Expect(File.ReadAllText(backup)==first && disk.Load(1)?.table==25,"réparation d'un solde absent sans perte du secours");
+                File.WriteAllText(main,second);
                 world.day=3;
                 Expect(Refused(()=>disk.Save(null,1)) && Refused(()=>disk.Save(new World(),1)) && Intact(),"état invalide");
                 Directory.CreateDirectory(temp);
@@ -106,7 +158,10 @@ namespace Porto
                     copy.Person(host.id)?.cash==70 && copy.Person("local-2")?.cash==0 && copy.table==25 &&
                     copy.items.Count==1 && copy.items[0].holder==host.id && File.ReadAllText(exchange)==valid,
                     "personnages, argent et objet dans la copie");
-                Expect(disk.FreeSlot()==2 && disk.Import()==2,"ancien verrou réutilisé");
+                File.WriteAllText(exchange,legacy);
+                Expect(disk.FreeSlot()==2 && disk.Import()==2 && disk.Load(2)?.Person("local-2")?.canManage==false,
+                    "ancien verrou réutilisé et import v1");
+                File.WriteAllText(exchange,valid);
                 Expect(Refused(()=>{using(other.Acquire(2,true)) {}}) && disk.Load(2)?.table==25,
                     "création refusée après l'import");
 

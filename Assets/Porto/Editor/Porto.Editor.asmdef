@@ -1,0 +1,18 @@
+{
+    "name": "Porto.Editor",
+    "rootNamespace": "Porto",
+    "references": [
+        "Porto.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

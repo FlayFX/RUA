@@ -7,7 +7,35 @@ namespace Porto
 {
     public sealed partial class Rua
     {
-        bool clean;
+        bool clean, testHold;
+        IEnumerator RefusalProof()
+        {
+            int oldSlot=slot;
+            QuitWorld();
+            Confirm(!Running,"Retour préalable au menu");
+            string path=storage.FileAt(oldSlot);
+            testHold=true;
+            using(var blocker=File.Open(path,FileMode.Open,FileAccess.Read,FileShare.Read))
+            {
+                Begin(oldSlot);
+                Confirm(!Running&&lease==null&&page==Page.Home,"Ouverture bloquée si enregistrement impossible");
+            }
+            testHold=false;
+            Begin(oldSlot);
+            Confirm(Running&&!unwritten&&me.cash==40,"Reprise après levée du verrou");
+            testHold=true;
+            using(var blocker=File.Open(path,FileMode.Open,FileAccess.Read,FileShare.Read))
+            {
+                Confirm(!CanClose()&&page==Page.Disk&&unwritten,"Fermeture interrompue si écriture impossible");
+                notice=0;
+                yield return Shot("42-reprise");
+                Back();
+                Confirm(Running&&page==Page.Pause&&unwritten,"Le monde reste en mémoire");
+            }
+            testHold=false;
+            Confirm(Save(false)&&!unwritten&&storage.Load(oldSlot)?.table==25,"Réessai après déverrouillage");
+            Debug.Log("RUA_DISK_OK");
+        }
         string proofDir => Path.Combine(Application.dataPath,"..","..","..","Logs","Captures");
         IEnumerator Shot(string name)
         {
@@ -193,7 +221,7 @@ namespace Porto
                 QuitWorld();
                 yield return WaitUntilProof(()=>File.Exists(transfer+".ok"),"Fichier transféré");
                 File.Copy(transfer,storage.Exchange);
-                profile=2;
+                Confirm(profile==2,"Profil invité conservé au retour au menu");
                 var slotId=storage.Import();
                 Confirm(slotId>0,"Import par le second joueur");
                 Begin(slotId);
@@ -261,7 +289,7 @@ namespace Porto
                     Application.Quit();
                     yield break;
                 }
-                Confirm(me.cash==0&&me.canManage&&world.unlocked,"Nouveau membre");
+                Confirm(me.cash==0&&me.canManage&&world.unlocked&&profile==guestIndex,"Nouveau membre et profil de cette fenêtre");
                 Warp(V(-7.16f,.05f,-8.38f),270);
                 yield return new WaitForSecondsRealtime(.35f);
                 Act("cash",-5);
@@ -375,6 +403,7 @@ namespace Porto
             To(Page.Guide);yield return Shot("20-commandes");
             To(Page.None);
             yield return RouteProof();
+            yield return RefusalProof();
             Debug.Log("RUA_CAPTURE_OK");
             Application.Quit();
         }

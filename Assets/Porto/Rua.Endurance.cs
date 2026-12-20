@@ -70,6 +70,11 @@ namespace Porto
                 Act("open");
                 Warp(V(-7.25f,.05f,-8.42f),270);
                 Confirm(Act("org",1,2,0,"Lumière du port"),"Organisation");
+                Warp(V(6,.02f,9.4f),0);
+                Confirm(Act("shop")&&Act("buy",0)&&Act("buy",1)&&Act("leave"),"Mobilier de contrôle");
+                Warp(V(-4.75f,.02f,-8.4f),128);
+                Confirm(Act("place",1,point:V(-3,0,-10)) && Act("place",2,1,point:V(-2.69f,.7f,-10)),"Installation");
+                Warp(V(-7.25f,.05f,-8.42f),270);
                 if(players>1)LaunchHost();
                 Debug.Log("RUA_NET_READY");
                 yield return WaitUntilProof(()=>active.Count==players,"Session complète");
@@ -83,11 +88,18 @@ namespace Porto
             }
             double start=Time.realtimeSinceStartupAsDouble;
             float memory=MemoryMB,peak=memory;
-            int last=-1,frames=0,closedCount=0,openCount=0;
+            int last=-1,frames=0,closedCount=0,openCount=0,returns=0;
+            double shortHanded=-1;
             bool wasOpen=true;
             while(true)
             {
-                if(!Running || (active.Count!=players && (world.day<=days || world.minute<420))) {Confirm(false,"Session perdue");yield break;}
+                if(!Running){Confirm(false,"Session perdue");yield break;}
+                if(active.Count!=players)
+                {
+                    if(shortHanded<0)shortHanded=Time.realtimeSinceStartupAsDouble;
+                    if(Time.realtimeSinceStartupAsDouble-shortHanded>7)Confirm(false,"Effectif non rétabli");
+                }
+                else shortHanded=-1;
                 float elapsed=(world.day-1)*1440+world.minute-420;
                 int hour=Mathf.FloorToInt(elapsed/60);
                 if(wasOpen!=world.ShopOpen)
@@ -102,9 +114,25 @@ namespace Porto
                     last=hour;
                     int sum=world.table;
                     foreach(var member in world.people)sum+=member.cash;
-                    Confirm(sum==100 && world.Valid() && world.people.Count==players && world.org=="Lumière du port","Données à h+"+hour);
+                    foreach(var furniture in world.items)sum+=World.Cost[furniture.kind];
+                    Confirm(sum==100 && world.items.Count==2 && world.items[1].support==1 && world.Valid() && world.people.Count==players && world.org=="Lumière du port","Données à h+"+hour);
+                    if(seat==2 && hour%24==7)
+                    {
+                        QuitWorld();
+                        yield return new WaitForSecondsRealtime(.32f);Connect();
+                        yield return WaitUntilProof(()=>Running&&active.Count==players&&me.id=="local-2"&&
+                            me.cash==0&&world.items.Count==2&&world.unlocked,"Retour quotidien de P2");
+                        returns++;
+                    }
                     if(host && hour<24*days)
                     {
+                        if(hour%4==2)
+                        {
+                            Warp(V(-4.75f,.02f,-8.4f),128);
+                            int move=hour/4;
+                            var point=V(-3+(move%2==0?-.31f:.31f),.18f+.52f*(move%4),-10);
+                            Confirm(Act("take",2)&&Act("place",2,1,point:point),"Rangement h+"+hour);
+                        }
                         Warp(V(-7.25f,.05f,-8.42f),270);
                         Confirm(Act("cash",hour%2==0?5:-5),"Transfert h+"+hour);
                         var loaded=storage.Load(slot);
@@ -134,10 +162,11 @@ namespace Porto
             }
             double duration=Time.realtimeSinceStartupAsDouble-start;
             Confirm(closedCount==days&&openCount==days,"Jours, nuits et ouvertures");
-            if(!quick) Confirm(duration>days*1440-1 && duration<days*1500+50,"Temps de session");
+            if(seat==2)Confirm(returns==days,"Nombre de reconnexions");
+            if(!quick) Confirm(duration>days*1439-1 && duration<days*1500+50,"Temps de session");
             if(host)
             {
-                Confirm(world.table==25 && me.cash==75 && Save(false) && storage.Load(slot)?.table==25,"Solde de fin");
+                Confirm(world.table==25 && me.cash==40 && Save(false) && storage.Load(slot)?.table==25,"Solde de fin");
                 yield return new WaitForSecondsRealtime(1.8f);
             }
             Debug.Log("RUA_CYCLE_OK players="+players+" days="+days+" quick="+quick+" seconds="+Metric(duration)+

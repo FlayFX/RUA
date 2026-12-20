@@ -38,6 +38,7 @@ namespace Porto
 
     [Serializable] public sealed class World
     {
+        public const int MaxDay=1000000,MaxFunds=10000000,MaxSequence=1000000;
         public const float Left=-5.25f,Right=-1.35f,Bottom=-13.65f,Top=-6.4f;
         public static readonly string[] Names = {"Étagère","Caisse","Chaise","Lampadaire","Armoire"};
         public static readonly int[] Cost = {30, 5, 12, 18, 45};
@@ -57,7 +58,11 @@ namespace Porto
         public string Clock => $"{(int)minute / 60:00}:{(int)minute % 60:00}";
         public static int Quorum(int online) => online <= 1 ? 1 : 2;
 
-        public Member Person(string id) => people.Find(m=>m.id==id);
+        public Member Person(string id)
+        {
+            foreach(var m in people)if(m.id==id)return m;
+            return null;
+        }
         public Member Join(string id)
         {
             var m = Person(id);
@@ -71,13 +76,15 @@ namespace Porto
         public void Advance(float seconds)
         {
             minute+=seconds;
-            while (minute>=1440) { minute-=1440; day++; }
+            while (minute>=1440) { minute-=1440; if(day<MaxDay)day++; }
         }
 
         public Furnishing At(string who, int slot)
         {
             if (slot<0 || slot>=36) return null;
-            return items.Find(i=>i.holder==who && i.slot>=0 && slot>=i.slot && slot<i.slot+i.Width);
+            foreach(var i in items)
+                if(i.holder==who && i.slot>=0 && slot>=i.slot && slot<i.slot+i.Width)return i;
+            return null;
         }
         public int Space(string who, int width)
         {
@@ -91,7 +98,7 @@ namespace Porto
             if (kind<0 || kind>=Names.Length) return "Produit inconnu";
             int price=Cost[kind];
             if (m.cash<price) return "Espèces insuffisantes";
-            if (items.Count>=128) return "Limite de mobilier atteinte";
+            if (items.Count>=128 || next>=MaxSequence) return "Limite de mobilier atteinte";
             var item=new Furnishing {kind=kind,holder=m.id};
             item.slot=Space(m.id,item.Width);
             if (delivery) item.slot=Furnishing.Delivery;
@@ -105,6 +112,7 @@ namespace Porto
         public string Transfer(Member m,int amount)
         {
             if(amount==0 || amount < -table || amount > m.cash) return "Solde insuffisant";
+            if(table+amount>MaxFunds || m.cash-amount>MaxFunds)return "Plafond atteint";
             if(amount<0 && !m.Allows(Member.Funds)) return "Retrait désactivé par le patron";
             m.cash-=amount;
             table+=amount;
@@ -178,14 +186,14 @@ namespace Porto
         public static bool Finite(Vector3 p) => Finite(p.x)&&Finite(p.y)&&Finite(p.z);
         public bool Valid()
         {
-            if(version!=1 || !Finite(minute) || minute<0 || minute>=1440 || day<1 || day>1000000 ||
+            if(version!=1 || !Finite(minute) || minute<0 || minute>=1440 || day<1 || day>MaxDay ||
                 title==null || title.Length>32 || string.IsNullOrEmpty(owner) || org==null || org.Length>24 ||
                 people==null || people.Count<1 || people.Count>32 || items==null || items.Count>128 ||
-                !Decal.ValidSet(decals) || ink<0 || ink>=5 || emblem<0 || emblem>=4 || next<1 || next>1000000 || table<0 || table>10000000) return false;
+                !Decal.ValidSet(decals) || ink<0 || ink>=5 || emblem<0 || emblem>=4 || next<1 || next>MaxSequence || table<0 || table>MaxFunds) return false;
             var ids=new HashSet<string>();
             foreach (var m in people)
                 if (m==null || string.IsNullOrEmpty(m.id) || m.id.Length>64 || !ids.Add(m.id) || m.cash<0 ||
-                    m.denied<0 || m.denied>Member.All || m.cash>10000000 || !Finite(m.pos) || m.pos.sqrMagnitude>2500 || !Finite(m.yaw) || !Wardrobe.IsValid(m.look)) return false;
+                    m.denied<0 || m.denied>Member.All || m.cash>MaxFunds || !Finite(m.pos) || m.pos.sqrMagnitude>2500 || !Finite(m.yaw) || !Wardrobe.IsValid(m.look)) return false;
             if(!ids.Contains(owner)) return false;
             var seen=new HashSet<int>(); var used=new HashSet<string>();
             foreach(var i in items)

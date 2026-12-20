@@ -147,7 +147,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: babc852205c169c478c995831b3fef09, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Porto.Rua
+  m_EditorClassIdentifier: Porto.Runtime::Porto.Rua
 --- !u!4 &1236482897
 Transform:
   m_ObjectHideFlags: 0

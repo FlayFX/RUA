@@ -20,7 +20,7 @@ if ($Mode -eq "Visual" -or $Mode -eq "Bench") {
     & (Join-Path $PSScriptRoot "Surface.ps1") -Player $Player -Role $role -Size $Size -Timeout 240
     if ((Select-String -Path $log -Pattern $invalid -Quiet)) {throw "Erreur dans $log"}
     if ($Mode -eq "Visual") {
-        foreach ($marker in @("RUA_CAPTURE_OK","RUA_ROUTE_OK")){
+        foreach ($marker in @("RUA_CAPTURE_OK","RUA_ROUTE_OK","RUA_DISK_OK")){
             if(!(Select-String -Path $log -Pattern $marker -Quiet)){throw "$marker absent dans $log"}
         }
         foreach ($image in @("00-accueil","02-marche","06-appart","11-hud","12-inventaire","13-catalogue","14-creation","15-affaires")){

@@ -135,11 +135,17 @@ namespace Porto
                     case Page.Shop: Market();break;
                     case Page.Desk: Desk();break;
                     case Page.Members: Members();break;
+                    case Page.Disk: DiskPanel();break;
                     case Page.Org: EditorPanel();break;
                     case Page.Phone: Phone();break;
                     case Page.Invite: InvitePanel();break;
                     case Page.Sleep: RestPanel();break;
                 }
+            }
+            if(unwritten && page!=Page.Disk && !party.Visiting)
+            {
+                Block(X-219,94,438,45,dark,12);
+                Mid("Sauvegarde en attente   •   F6 pour réessayer",X-216,94,432,44,17,coral);
             }
             if(notice>Time.unscaledTime)
             {
@@ -165,14 +171,8 @@ namespace Porto
             {
                 profile=profile%4+1; RememberProfile();
             }
-            int resume=-1;
-            DateTime newest=DateTime.MinValue;
-            for(int i=0;i<5;i++)if(slots[i]!=null)
-            {
-                var date=File.GetLastWriteTimeUtc(storage.FileAt(i+1));
-                if(date>newest){resume=i+1;newest=date;}
-            }
-            if(MenuRow(resume>0?"Continuer":"Nouvelle partie",top,true))
+            int resume=latest;
+            if(MenuRow(resume>0?"Continuer    /    P"+profile:"Nouvelle partie",top,true))
             {
                 if(resume>0)Begin(resume);else Begin(0);
             }
@@ -259,6 +259,24 @@ namespace Porto
             if(Button(party.Visiting?"Sauvegarde par l’hôte":"Sauvegarder",x,y+256,418,54,false,18,!party.Visiting))Save();
             if(Button("Retour à l’entrée",x,y+320,418,54,false,18,!Self.seated)) {Warp(V(-6,.06f,-3.35f),180);To(Page.None);}
             if(Button("Menu principal",x,y+384,418,54))QuitWorld();
+        }
+        void DiskPanel()
+        {
+            Panel("SAUVEGARDE","Écriture impossible",735,414);
+            float x=X-325,y=Y-89;
+            Text("Le dernier enregistrement reste sur le disque.",x,y,656,41,20,milk,1);
+            Text("Vérifie l’espace libre et l’accès au dossier, puis réessaie.",x,y+46,656,40,18,muted);
+            Text("Si tu quittes, tu perdras les changements récents.",x,y+87,662,43,19,coral,1);
+            if(Button("Revenir",x,y+174,144,58))Back();
+            if(Button("Quitter sans enregistrer",x+155,y+174,294,58,false,17))
+            {
+                abandon=true;
+                if(quitting)Application.Quit();else QuitWorld();
+            }
+            if(Button("Réessayer",x+460,y+174,191,58,true))
+            {
+                if(Save()){if(quitting)Application.Quit();else QuitWorld();}
+            }
         }
         void Guide()
         {
@@ -534,7 +552,7 @@ namespace Porto
             }
             else
             {
-                Text("Choisis ton profil sur cet ordinateur.",x,y,600,55,21,milk,1);
+                Text("Prends un autre profil que celui de l’hôte.",x,y,600,55,21,milk,1);
                 for(int i=1;i<=4;i++)if(Button("P"+i,x+(i-1)*153,y+84,140,60,guestIndex==i))guestIndex=i;
                 Text("La session doit être ouverte depuis le menu Pause de l’hôte.",x,y+164,600,35,17,muted);
                 if(Button(joining?"Connexion en cours…":"Rejoindre",x,y+253,600,60,true,18,!joining)) Connect();

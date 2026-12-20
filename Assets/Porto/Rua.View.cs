@@ -59,10 +59,7 @@ namespace Porto
             vendor=Citizen.Create(map,1); vendor.transform.position=Rooms.Vendor;
             vendor.transform.rotation=Quaternion.Euler(0,180,0);
             for(int j=0;j<walkers.Length;j++) walkers[j]=Citizen.Create(map,2+j);
-            closed=new GameObject("Porte du magasin");
-            closed.transform.position=V(6,1.2f,6.04f);
-            closed.AddComponent<BoxCollider>().size=V(2.85f,2.4f,.075f);
-            closed.SetActive(false);
+            closed=Access.MakeGate();
             validPreview=Tint(new Color(.12f,.95f,.62f,.64f));
             invalidPreview=Tint(new Color(1,.12f,.08f,.62f));
             parcel=Rooms.Furniture(1,map);
@@ -86,10 +83,7 @@ namespace Porto
                 piles.Add(stack);stack.SetActive(false);
             }
             player=new GameObject("Joueur local").transform;
-            player.gameObject.layer=2;
-            motor=player.gameObject.AddComponent<CharacterController>();
-            motor.radius=.275f; motor.height=1.8f;motor.center=Vector3.up*.90f;
-            motor.skinWidth=.025f; motor.stepOffset=.24f;motor.minMoveDistance=0;
+            motor=Access.AddMotor(player.gameObject);
             player.gameObject.SetActive(false);
             sound=new HarbourAudio(gameObject);
         }
@@ -148,7 +142,7 @@ namespace Porto
             decor.Clear();
             foreach(var o in guests.Values) Destroy(o.gameObject);
             guests.Clear();
-            parcel.SetActive(false);closed.SetActive(false);Rooms.SetClosed(false); vendor.gameObject.SetActive(true);
+            parcel.SetActive(false);Access.UpdateGate(closed,true,Vector3.zero); vendor.gameObject.SetActive(true);
             foreach(var p in piles)p.SetActive(false);
             Rooms.Door.gameObject.SetActive(true);
             lastRevision=-1;
@@ -213,9 +207,7 @@ namespace Porto
             }
             RefreshAvatar();
             if(page==Page.Style){FittingView();return;}
-            bool insideShop=Shop(player.position);
-            closed.SetActive(!world.ShopOpen&&!insideShop);
-            Rooms.SetClosed(closed.activeSelf);
+            Access.UpdateGate(closed,world.ShopOpen,player.position);
             foreach(var a in active)
             {
                 if(a.id==identity)continue;

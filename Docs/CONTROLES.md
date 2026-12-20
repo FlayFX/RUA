@@ -1,0 +1,30 @@
+# Contrôles du projet
+
+Ouvre PowerShell dans le dossier du jeu. La compilation et les tests de l’éditeur nécessitent Unity 6000.6.12f1. Ferme l’éditeur de ce projet avant ces commandes. Une seule session Unity doit modifier Library. La première ouverture peut prendre quelques minutes.
+
+## En une commande
+
+`./Tools/Qualify.ps1 -ScreenMatrix` lance les suites Unity, produit le lecteur Windows puis vérifie le parcours, les différentes résolutions, la coopération à deux, trois et quatre et les temps de rendu en 1080p. Les mesures et captures de cette passe se trouvent dans un nouveau dossier de Logs dont le nom commence par Controle. Le marqueur de réussite est RUA_SUITE_OK. Pour vérifier uniquement le lecteur déjà compilé, ajoute `-ReusePlayer`.
+
+## Par étape
+
+| Commande PowerShell | Résultat attendu |
+| --- | --- |
+| `./Tools/Tests.ps1 -Mode EditMode` | Rapport NUnit de simulation, sérialisation, ressources et démarrage |
+| `./Tools/Tests.ps1 -Mode PlayMode` | Rapport NUnit des collisions, portes, modèles et poses en scène |
+| `./Tools/Build.ps1 -Mode Windows` | RUA_CHECKS_OK et RUA_BUILD_OK dans le journal de compilation |
+| `./Tools/Verify.ps1 -Mode Visual -Size "1920 1080"` | RUA_ROUTE_OK, RUA_DISK_OK et RUA_CAPTURE_OK dans Logs/ruaCheck.log |
+| `./Tools/Verify.ps1 -Mode Coop -Players 4` | RUA_NET_OK par processus et RUA_TRANSFER_OK pour les deux premiers profils |
+| `./Tools/Verify.ps1 -Mode Bench -Size "1920 1080"` | Cinq mesures dans Logs/ruaBench.log, valeur médiane et percentiles en millisecondes |
+| `./Tools/Verify.ps1 -Mode Cycle -Players 4 -Days 1` | Une journée de jeu en 24 minutes et RUA_CYCLE_OK pour chaque profil |
+| `py -3 Tools/InstallTeam.py --check` | Vérification des entrées de Codex et Claude sans changement |
+
+## Ce que ces essais mesurent
+
+**Parcours.** Le lecteur crée des mondes temporaires et une surface graphique isolée du bureau de Tiago. Les clics sont des événements IMGUI internes au jeu. Le trajet utilise la capsule et les collisions, les interactions de proximité et les commandes de la simulation. Les captures de détail placent aussi la caméra à des points connus. Le test bloque son propre fichier pour vérifier le refus d’ouverture et la reprise. Seuls les deux avertissements RUA_SAVE_EXPECTED correspondants sont attendus. Aucun contrôle de la souris de l’utilisateur.
+
+**Session.** Le test utilise des connexions TCP sur la boucle locale. Les ports sont 43872 pour la partie normale, 43873 pour le test de coopération et 43874 pour l’endurance. Le propriétaire de l’organisation accorde ou retire des droits. Un invité paie, quitte et revient. Après la nuit, une deuxième instance récupère une copie, héberge et reçoit le joueur initial. L’ancien fichier est vérifié séparément. Cette méthode ne mesure ni la latence Internet ni l’authentification Steam.
+
+**Durée.** Les contrôles d’endurance lancent des fenêtres masquées à 20 images par seconde. Chaque heure de jeu, ils contrôlent espèces, objets, organisation et enregistrement. Le deuxième profil rejoint de nouveau la partie une fois par journée. L’option `-Accelerate` sert uniquement à contrôler rapidement l’enchaînement des étapes. La cadence de rendu se mesure avec Bench, sur le matériel indiqué dans le rapport.
+
+**Validation humaine.** Le confort des commandes, l’écoute du mixage, le style définitif et le rythme de découverte restent à apprécier sur le parcours du [guide](../README.md). Les tests ne modifient pas les mondes de jeu. Les journaux et les captures restent locaux.

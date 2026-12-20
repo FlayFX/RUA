@@ -4,14 +4,14 @@ Base jouable locale du Projet Unity Steam de Tiago. RUA et Cais do Sol sont des 
 
 ## Lancer la version Windows
 
-Ouvre `Builds/Windows/RUA.exe` et choisis **Nouvelle partie**. En cas de partie existante, utilise **Continuer** ou **Mes mondes** pour en créer une autre. Les données de jeu sont distinctes des essais automatisés. Garde les fichiers du dossier Windows ensemble.
+Sur ce PC, ouvre **Jouer à RUA** à la racine du projet ou `Builds/Windows/RUA.exe` et choisis **Nouvelle partie**. En cas de partie existante, utilise **Continuer** ou **Mes mondes** pour en créer une autre. Les données de jeu sont distinctes des essais automatisés. Garde les fichiers du dossier Windows ensemble.
 
 ### Parcours conseillé
 
 1. Tu as les clés. Avance vers la porte du 12 et appuie sur **F**. Une seule ouverture débloque le logement. Entre et tourne à droite vers la table ronde.
-2. Crée une organisation, donne-lui un nom et choisis son emblème. Dépose 5 $ pour voir l’argent sur la table. **T** permet de s’asseoir et de se relever près de la table.
-3. Traverse la rue vers F-Market et parle au vendeur entre 7 h et 22 h. Achète une étagère et une caisse, à emporter. Pour une livraison, retire ton achat en carton près de ta porte.
-4. De retour chez toi, va dans la pièce libre à gauche de l’entrée. Sélectionne l’étagère avec la molette. Clique pour prévisualiser et clique de nouveau pour poser quand l’aperçu est vert. Oriente la caisse vers une tablette et pose-la. Vise l’objet et appuie sur **F** pour le récupérer. Vide l’étagère avant de la reprendre.
+2. Crée une organisation, donne-lui un nom et dessine son emblème. Le bouton **+** ajoute un calque. Fais glisser la forme, règle sa taille, sa rotation et son opacité. Dépose 5 $ pour voir l’argent sur la table. **T** permet de s’asseoir et de se relever près de la table. Près du lit, approche-toi des deux vêtements au mur pour changer de tenue.
+3. Avec **M**, repère le magasin sur la carte ou parcours le catalogue. Traverse la rue vers F-Market et parle au vendeur entre 7 h et 22 h. Achète une étagère et une caisse, à emporter. Pour une livraison, retire ton achat en carton près de ta porte.
+4. De retour chez toi, va dans la pièce libre à gauche de l’entrée. Sélectionne l’étagère avec la molette. Clique pour prévisualiser et clique de nouveau pour poser quand l’aperçu est vert. Le trait vert délimite la zone où tu peux aménager. Oriente la caisse vers une tablette et pose-la. Vise l’objet et appuie sur **F** pour le récupérer. Vide l’étagère avant de la reprendre.
 5. Dès 22 h, dors dans la chambre pour te réveiller à 7 h. **F8** permet à l’hôte de passer directement à 22 h dans cette version d’essai. Sur une partie à plusieurs, il faut deux dormeurs.
 6. Sauvegarde avec **F6**, retourne au menu par **Échap** et continue ta partie. Contrôle l’argent, l’accès, le mobilier et le contenu de l’étagère.
 
@@ -27,15 +27,17 @@ Ouvre `Builds/Windows/RUA.exe` et choisis **Nouvelle partie**. En cas de partie 
 | R, Maj + R, G | Rotation, rotation fine, grille |
 | M, F1, Échap | Mobile, aide, pause et options |
 
+Le mobile regroupe plan du quartier, quêtes de découverte, messages, contacts et catalogue. La carte schématise les deux adresses. Le guidage place un repère dans la rue. Les options enregistrent champ de vision, sensibilité, volume, niveau graphique, limite d’images par seconde, repères, affichage, mouvements de caméra et axe vertical.
+
 ## Coopération sur un ordinateur
 
 Une instance représente un joueur. L’hôte choisit **Échap → Coopération locale → Ouvrir la session**. Lance une autre instance du même exécutable et choisis **Rejoindre en local** avec un profil différent. Le transport de test utilise seulement la boucle locale du PC. Quatre profils sont prévus, sans invitation Steam, accès Internet ou réseau local externe. Les profils de test P1 à P4 ne sont pas des comptes authentifiés.
 
-Chaque profil garde son inventaire et ses espèces dans ce monde. Un invité commence à zéro et peut retirer les fonds déposés par l’hôte, sauf restriction à la table. Quand l’hôte quitte la partie, la session ferme. Les deux fenêtres doivent rester ouvertes. Le temps continue dans les menus de coopération.
+Chaque profil garde son inventaire et ses espèces dans ce monde. Un invité commence à zéro et peut retirer les fonds déposés par l’hôte, sauf restriction à la table. Dans **Membres et accès**, le patron règle séparément les retraits, l’aménagement et la modification de l’identité. Quand l’hôte quitte la partie, la session ferme. Une fenêtre par joueur doit rester ouverte. Le temps continue dans les menus de coopération.
 
 ## Sauvegarde
 
-Dans **Mes mondes**, choisis un profil local avant d’ouvrir une copie. Exporter remplace le fichier d’échange `Transfert.json`. Importer crée une copie dans un emplacement libre et conserve le propriétaire d’origine. Le bouton Dossier ouvre les données du jeu. Pour tester un changement d’hôte, crée une copie avec un deuxième membre déjà enregistré puis ouvre cette copie avec son profil.
+Les cinq emplacements et leurs copies de secours sont dans `%USERPROFILE%\AppData\LocalLow\Tiago\Rua - Atelier\Mondes`. Dans **Mes mondes**, choisis un profil local avant d’ouvrir une copie. Exporter remplace le fichier d’échange `Transfert.json`. Importer crée une copie dans un emplacement libre et conserve le propriétaire d’origine. Le bouton Dossier ouvre les données du jeu. Pour tester un changement d’hôte, crée une copie avec un deuxième membre déjà enregistré puis ouvre cette copie avec son profil.
 
 ## Projet
 
@@ -43,7 +45,9 @@ L’éditeur utilisé est Unity 6000.6.12f1, URP 17.6.0. Ouvrir cette racine et 
 
 - `Tools/Build.ps1 -Mode Windows` prépare les ressources, vérifie la simulation et compile le lecteur.
 - `Tools/Verify.ps1 Visual` contrôle le parcours et génère des images dans Logs/Captures.
-- `Tools/Verify.ps1 Coop` lance les deux processus de test avec des données temporaires.
+- `Tools/Verify.ps1 Coop -Players 4` vérifie la coopération et le transfert de monde sur cette machine.
+- `Tools/Tests.ps1 -Mode EditMode` et `Tools/Tests.ps1 -Mode PlayMode` lancent les suites Unity.
+- `Tools/Qualify.ps1 -ScreenMatrix` relance les tests, la compilation, le parcours sur plusieurs résolutions, la coopération et les mesures de rendu. Les détails et les durées sont dans `Docs/CONTROLES.md`.
 - `AGENTS.md` centralise les consignes et les rôles. Le prompt de travail est dans `Docs/MISSION.md`.
 
-Cette tranche ne livre pas la campagne, les cinq commerces complets, la circulation, les systèmes de police ou les missions des autres branches. Le prototype de connexion locale et les silhouettes de passants ne valident pas encore les fonctions Steam et les routines prévues à terme.
+La banque, les appels à Pablo et les applications économiques du siège attendent la suite de la conception. La campagne, les autres commerces, la circulation, la police et les autres branches restent hors de cette tranche. Le prototype de connexion locale et les silhouettes de passants ne valident pas encore les fonctions Steam et les routines prévues à terme.
