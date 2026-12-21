@@ -7,17 +7,17 @@ namespace Porto
     internal sealed partial class StreetBuilder
     {
         static bool HasShowroom(Lot l)=>l.name=="Garage"||
-            l.name=="Commissariat"||l.name=="Poste"||l.name=="Outillage"||l.name=="Agence immobilière"||l.name=="Centre d’emploi";
+            l.name=="Commissariat"||l.name=="Poste"||l.name=="Outillage";
 
         // 3,60 m de profondeur réelle derrière le vitrage. Le rez-de-chaussée
         // conserve son volume de collision tant que le commerce n'est pas jouable.
         void Showroom(Lot l,int stone)
         {
             bool garage=l.name=="Garage",tools=l.name=="Outillage";
-            bool jobs=l.name=="Centre d’emploi",police=l.name=="Commissariat",post=l.name=="Poste";
+            bool police=l.name=="Commissariat",post=l.name=="Poste";
             float w=l.w,edge=w/2,bay=edge-1.52f;
-            int frame=garage?0x5c2a20:tools?0x4f493b:police?0x19304a:post?0x273c58:jobs?0x1d3549:0x214944;
-            int band=garage?0xb3432e:tools?0xd99439:post?0xf4b62a:police?0x6481ae:jobs?0x6da3a9:0xb7a477;
+            int frame=garage?0x5c2a20:tools?0x4f493b:police?0x19304a:0x273c58;
+            int band=garage?0xb3432e:tools?0xd99439:post?0xf4b62a:0x6481ae;
             int lamp=garage?0xcbedea:police?0xcce5ff:0xffe8bb;
             int wall=garage?0xa1a193:tools?0x828880:0xd2c7ad;
             B(0,1.8f,(l.d+3.6f)/2,w,3.6f,l.d-3.6f,wall);
@@ -63,8 +63,7 @@ namespace Porto
                 owner.Lights.Showcase(group.TransformPoint(V(x,2.343f,.089f)),group.forward,garage||police);
                 if(garage&&s>0)ServiceLift(x);
                 else if(tools||garage)ShopTools(x,bay,garage);
-                else if(police||post)CivicWindow(x,bay,police);
-                else AgencyWindow(x,bay,jobs);
+                else CivicWindow(x,bay,police);
             }
         }
 

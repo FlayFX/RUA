@@ -7,7 +7,7 @@ namespace Porto
         const int Ivory = 0xF3EBDD, Ink = 0x232334, Brass = 0xE1A444, Steel = 0xB4B5BC;
         readonly int face, cut, top, pants, hat, bag;
         readonly int skin, hair, iris, coat, rib, denim, accent;
-        readonly bool vendor, cafe;
+        readonly bool vendor, cafe, advisor;
         internal bool Slim => face is 1 or 4 or 6 or 7;
         internal bool Broad => vendor || face is 2 or 3;
         internal float Shoulder => Slim ? 174 : 203;
@@ -19,7 +19,8 @@ namespace Porto
 
         internal CitizenModel(int look, Citizen.Uniform uniform = Citizen.Uniform.None)
         {
-            cafe = uniform != Citizen.Uniform.None;
+            cafe = uniform is Citizen.Uniform.Bakery or Citizen.Uniform.Brasserie;
+            advisor = uniform == Citizen.Uniform.Advisor;
             vendor = look == 1 || cafe;
             face = uniform == Citizen.Uniform.Bakery ? 5 : uniform == Citizen.Uniform.Brasserie ? 3 :
                 vendor ? 8 : Wardrobe.Index(look, 0);
@@ -54,6 +55,7 @@ namespace Porto
             };
             if (uniform == Citizen.Uniform.Bakery) (coat, rib) = (0xFFF0DA, 0xA05537);
             if (uniform == Citizen.Uniform.Brasserie) (coat, rib) = (0xF5ECE3, 0x462532);
+            if (advisor) (coat, rib) = (0xC3D3D6, 0x27445D);
             denim = pants switch
             {
                 1 => 0x516075, 2 => 0x826349, 3 => 0x262334, 4 => 0x333542, _ => 0x4D5148
@@ -314,7 +316,17 @@ namespace Porto
         {
             if (top == 4) Polo();
             else Loft(rib, 0, .95f, 0, new(1489, 108, 82), new(1499, 86, 74), new(1511, 74, 68));
-            if (Tank) Necklace();
+            if (advisor)
+            {
+                foreach (int s in new[] { -1, 1 })
+                    Ribbon(0x2D626C, 14, 4, Vector3.right, Surface(s*91, 1485, 8),
+                        Surface(s*70, 1440, 12), Surface(s*49, 1378, 10), Surface(s*6, 1270, 12));
+                var p = Surface(0, 1238, 15);
+                Loft(Ivory, 0, .15f, 0, new(1208, 45, 5, p.z), new(1268, 45, 5, p.z));
+                Loft(rib, 0, .15f, 0, new(1252, 45, 6, p.z), new(1268, 45, 6, p.z));
+                Oval(Brass, Surface(0, 1270, 22), 6, 6, 5);
+            }
+            else if (Tank) Necklace();
             else if (top == 2)
             {
                 for (int i = 0; i < 4; ++i) Trim(1058 + i * 83, 40, rib);

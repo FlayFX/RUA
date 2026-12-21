@@ -96,7 +96,7 @@ namespace Porto
                 {
                     var p=lot.Center;
                     Roof(p.x,p.z,lot.Width,lot.Depth,lot.kind==CityPlan.Kind.Entresol||lot.kind==CityPlan.Kind.Hall||
-                        lot.Cafe||lot.name=="Concessionnaire"||lot.name=="Halle des taxis");
+                        lot.PublicRoom||lot.name=="Concessionnaire"||lot.name=="Halle des taxis");
                 }
                 Roof(-3.9f,-26,9.8f,8);
                 float stair=Station.Foot.x,front=Station.Offset.z+Station.StreetZ;

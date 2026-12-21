@@ -96,7 +96,91 @@ namespace Porto
             Confirm(Act("take",neon)&&Act("take",lamp),"Studio · retirer les deux luminaires");
             yield return null;yield return null;
             Confirm(Lamps()==0,"Studio · extinction complète");
+            LampBudgetProof();
             Debug.Log("RUA_LIGHTS_OK");
+        }
+
+        // Monde en mémoire, sans achat ni sauvegarde. Les lumières du lecteur sont
+        // partagées avec la scène, donc toute la vérification tient dans une image.
+        void LampBudgetProof()
+        {
+            const int limit=6;
+            var trial=new World{version=2,loft=true};
+            var start=Station.At(-2.8f,Station.Height,-7.65f);
+            for(int i=0;i<9;i++)
+                trial.items.Add(new Furnishing{id=i+1,kind=3,slot=Furnishing.Placed,pos=start+Vector3.back*(.66f*i)});
+
+            // Vérifier les six positions distinctes des ampoules, quel que soit
+            // l’ordre des composants Unity. Une source doublée est une erreur.
+            int allocated=-1;
+            bool Match(int first)
+            {
+                int active=0,found=0,total=0;
+                foreach(var light in scenery.GetComponentsInChildren<Light>(true))
+                {
+                    if(light.name!=Rooms.FurnishingLightName)continue;
+                    total++;
+                    if(!light.enabled)continue;
+                    if(first<0||!light.isActiveAndEnabled||light.intensity<=.01f)return false;
+                    active++;
+                    for(int j=0;j<limit;j++)
+                    {
+                        var bulb=trial.items[first+j].pos+Vector3.up*1.368f;
+                        if((light.transform.position-bulb).sqrMagnitude<.0001f)found|=1<<j;
+                    }
+                }
+                if(allocated<0)allocated=total;
+                return total==allocated&&(first<0?active==0:active==limit&&found==(1<<limit)-1);
+            }
+
+            try
+            {
+                var side=Vector3.right*.8f;
+                Rooms.SetFurnishingLights(trial,start+side,1,1);
+                Confirm(Match(0),"Studio · les six premiers lampadaires sur neuf éclairent");
+                float PowerAt(int index)
+                {
+                    var point=trial.items[index].pos+Vector3.up*1.368f;
+                    foreach(var l in scenery.GetComponentsInChildren<Light>())
+                        if(l.name==Rooms.FurnishingLightName&&l.enabled&&(point-l.transform.position).sqrMagnitude<.0001f)
+                            return l.intensity;
+                    return 0;
+                }
+                // À 2,14 m, la septième lampe dépasse la première au classement.
+                var edge=start+side+Vector3.back*2.14f;
+                float full=PowerAt(0);
+                Rooms.SetFurnishingLights(trial,edge,1,.06f);
+                Confirm(Mathf.Abs(PowerAt(0)-full*.5f)<.01f&&PowerAt(6)==0&&Match(0),
+                    "Studio · fondu sortant sans dépasser le budget");
+                Rooms.SetFurnishingLights(trial,edge,1,.06f);
+                Confirm(PowerAt(0)==0&&Mathf.Abs(PowerAt(6)-full*.5f)<.01f&&Match(1),
+                    "Studio · passage de relais entre sixième et septième appareils");
+                Rooms.SetFurnishingLights(trial,edge,1,.06f);
+                Confirm(Mathf.Abs(PowerAt(6)-full)<.01f&&Match(1),"Studio · fondu entrant terminé");
+                Rooms.SetFurnishingLights(trial,trial.items[8].pos+side,1,1);
+                Confirm(Match(3),"Studio · priorité inversée à l’autre bout de la rangée");
+                Rooms.SetFurnishingLights(trial,start+Vector3.right*25,1,1);
+                Confirm(Match(-1),"Studio · neuf lampadaires éteints hors de portée");
+                Rooms.SetFurnishingLights(trial,start+side,1,1);
+                Confirm(Match(0),"Studio · retour sans nouvelle source");
+                // Reprendre le sortant pendant le fondu ne doit pas allumer
+                // brutalement son remplaçant quand il reste six appareils.
+                trial.items[7].slot=1;trial.items[8].slot=2;
+                Rooms.SetFurnishingLights(trial,edge,1,.06f);
+                trial.items[0].slot=3;
+                Rooms.SetFurnishingLights(trial,edge,1,.06f);
+                Confirm(Match(1)&&Mathf.Abs(PowerAt(6)-full*.5f)<.01f,
+                    "Studio · reprise du sortant pendant un fondu");
+                Rooms.SetFurnishingLights(trial,edge,1,.06f);
+                Confirm(Match(1)&&Mathf.Abs(PowerAt(6)-full)<.01f,
+                    "Studio · pleine puissance après reprise du sortant");
+            }
+            finally
+            {
+                Rooms.SetFurnishingLights(world,player.position,1,1);
+            }
+            Confirm(Match(-1),"Studio · aucune source du monde d’essai ne reste allumée");
+            Debug.Log("RUA_LIGHT_BUDGET_OK");
         }
     }
 }

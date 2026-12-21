@@ -16,7 +16,7 @@ namespace Porto
         float pitch, velocityY, stride, lastWalk;
         Vector3 wish;
         bool crouched;
-        Citizen vendor, avatar, baker, waiter;
+        Citizen vendor, avatar, baker, waiter, broker, counsellor;
         readonly Citizen[] walkers=new Citizen[Walks.Length];
         readonly Dictionary<string,Citizen> guests=new Dictionary<string,Citizen>();
         readonly Dictionary<int,GameObject> decor=new Dictionary<int,GameObject>();
@@ -86,7 +86,8 @@ namespace Porto
             {
                 bool indoor=Home(player.position)||Shop(player.position)||Access.InDecor(player.position)||
                     (world!=null&&world.loft&&(UnderHall(player.position,MotorsId)||
-                        UnderHall(player.position,AlmaId)||UnderHall(player.position,RotondeId)));
+                        UnderHall(player.position,AlmaId)||UnderHall(player.position,RotondeId)||
+                        UnderHall(player.position,RealtyId)||UnderHall(player.position,EmploymentId)));
                 sound.Play(indoor?Cue.IndoorStep:Cue.OutdoorStep,crouched?.6f:1f);
             }
             else sound.Play(kind==1?Cue.Denied:kind==3?Cue.Object:Cue.Click);
@@ -180,7 +181,7 @@ namespace Porto
                 (Application.isFocused||!quietBackground)?1f:.1f,Running?Mathf.InverseLerp(18f,38f,Mathf.Abs(player.position.x)):0);
             Street.SetNight(streetLights?1-day*(1-lanternFill):0,streetLights,Mathf.FloorToInt(hour*60+.0001f));
             Rooms.SetNight(1-day);
-            Rooms.SetFurnishingLights(Running?world:null,player.position,1-day);
+            Rooms.SetFurnishingLights(Running?world:null,player.position,1-day,Time.unscaledDeltaTime);
             sky.SetFloat("_Day",day); sky.SetFloat("_Dusk",dusk*.85f);
             sun.transform.rotation=Quaternion.Euler(52+14*Mathf.Cos((hour-13)*.25f),-55+(hour-13)*6,0);
             sun.color=Color.Lerp(new Color(.55f,.71f,1),Color.Lerp(new Color(1,.947f,.85f),new Color(1,.57f,.3f),dusk),day);
@@ -192,7 +193,7 @@ namespace Porto
             RenderSettings.fogColor=Color.Lerp(new Color(.1f,.18f,.31f),new Color(.59f,.66f,.73f),day);
             if(ArtPass.Level!=0) LightStyle(day);
         }
-        void CafeStaff(Citizen actor)
+        void DayStaff(Citizen actor)
         {
             if(!actor)return;
             bool open=!Running||world.ShopOpen;
@@ -209,8 +210,10 @@ namespace Porto
                 Access.UpdateDecor(closed,world.ShopOpen||page==Page.Shop&&shopIndex==1,player.position);
             }
             if(vendor.gameObject.activeSelf)vendor.Pose(0,false);
-            CafeStaff(baker);
-            CafeStaff(waiter);
+            DayStaff(baker);
+            DayStaff(waiter);
+            DayStaff(broker);
+            DayStaff(counsellor);
             MoveWalkers(dt);
             if(!Rooms.IsLoft)for(int i=0;i<CentrePhases.Length;i++)
             {

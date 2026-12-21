@@ -22,6 +22,8 @@ namespace Porto
             internal float Width => yaw%180==0?w:d;
             internal float Depth => yaw%180==0?d:w;
             internal bool Cafe => name=="Chez Alma" || name=="La Rotonde";
+            internal bool Agency => name=="Agence immobilière" || name=="Centre d’emploi";
+            internal bool PublicRoom => Cafe || Agency;
             internal bool Contains(Vector3 p)
             {
                 var diff=p-Center;
@@ -121,16 +123,19 @@ namespace Porto
             foreach(var lot in Lots)
             {
                 if(lot.kind==Kind.Entresol||lot.name=="Halle des taxis")continue;
-                if(lot.Cafe)
+                if(lot.PublicRoom)
                 {
                     if(!lot.Contains(p))continue;
                     // Seules les salles publiques sont libres. Les réserves et le
                     // dos des comptoirs ne sont pas des positions de visiteur.
-                    bool alma=lot.yaw==180;
-                    float lateral=alma?Mathf.Abs(p.x-lot.x):Mathf.Abs(p.z-lot.z);
-                    float depth=alma?lot.z-p.z:lot.x-p.x;
-                    if(lateral>lot.w/2-.22f || depth>(alma?5.06f:6.36f) ||
-                        (depth<.20f && lateral>(alma?1.19f:1.1f)))return false;
+                    bool side=lot.yaw==-90;
+                    float lateral=side?Mathf.Abs(p.z-lot.z):Mathf.Abs(p.x-lot.x);
+                    float depth=side?lot.x-p.x:lot.yaw==180?lot.z-p.z:p.z-lot.z;
+                    float limit=lot.name switch{
+                        "Chez Alma"=>5.06f,"La Rotonde"=>6.36f,
+                        "Agence immobilière"=>5.49f,_=>5.62f};
+                    if(lateral>lot.w/2-.22f || depth>limit ||
+                        (depth<.20f && lateral>(lot.name=="Chez Alma"?1.19f:1.1f)))return false;
                     continue;
                 }
                 if(lot.kind==Kind.Hall)

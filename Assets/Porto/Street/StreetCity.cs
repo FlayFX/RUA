@@ -212,6 +212,7 @@ namespace Porto
             Group(lot.name,lot.x,lot.z,lot.yaw);
             if(lot.name=="Chez Alma")Alma(lot);
             else if(lot.name=="La Rotonde")Rotonde(lot);
+            else if(lot.Agency)Agency(lot);
             else if(!upper)
             {
                 if(!hall)Solid(0,1.8f,d/2,w,3.6f,d);
@@ -236,18 +237,7 @@ namespace Porto
             }
             CityThreshold(lot,id,trim,stone,eave);
             if(lot.name=="Garage")LiftCar(lot);
-            if(lot.name=="Centre d’emploi")
-            {
-                // Deux petits maillages indépendants, sans reconstruire la façade à chaque minute.
-                for(int h=0;h<2;h++)
-                {
-                    Group(h==0?"Heure":"Minutes");
-                    group.position=owner.Clock;
-                    owner.Hands[h]=group;
-                    float z=h==0?0:-.02f;
-                    Tube(V(0,-.032f,z),V(0,h==0?.188f:.257f,z),h==0?.021f:.014f,.011f,h==0?0x355573:Ink);
-                }
-            }
+            if(lot.name=="Centre d’emploi")OfficeClock();
             var c=lot.Center;
             Contact(c.x,c.z,lot.Width+1.55f,lot.Depth+1.54f);
             // Les quatre façades existent réellement, y compris les pignons vus depuis les venelles.
@@ -258,6 +248,7 @@ namespace Porto
                 var pos=lot.Front+turn*(face switch{0=>Vector3.zero,1=>V(-w*.5f,0,d*.5f),2=>V(0,0,d),_=>V(w*.5f,0,d*.5f)});
                 Group(lot.name+" · façade",pos.x,pos.z,lot.yaw+90*face);
                 if(living){HouseWall(lot,house,cladding,face,span,eave,id);continue;}
+                if(upper && face!=0)MarcheJardin(face,span);
                 float y0=upper || face==0 ? 3.69f : 0;
                 float edge=span*.5f;
                 if(face!=0&&!upper)
@@ -529,8 +520,16 @@ namespace Porto
                 }
                 // L’activité se lit dans la devanture. Seuls les commerces avec
                 // un nom propre et les services d’accueil portent un lettrage.
+                if(lot.name=="Centre d’emploi")
+                {
+                    // Inscription déportée sur la baie de l'attente. L'auvent
+                    // du passage central la masquait depuis le trottoir opposé.
+                    var p=lot.Front+Quaternion.Euler(0,lot.yaw,0)*new Vector3(-3.37f,3.057f,-.25f);
+                    Lettering(root,"EMPLOI",p.x,p.y,p.z,2.63f,.397f,0xffefd5,lot.yaw);
+                    continue;
+                }
                 string label=lot.name switch {
-                    "Commissariat"=>"POLICE", "Poste"=>"POSTE", "Centre d’emploi"=>"EMPLOI",
+                    "Commissariat"=>"POLICE", "Poste"=>"POSTE",
                     "Chez Alma"=>"Chez Alma", "La Rotonde"=>"La Rotonde", "Casino Bellevue"=>"BELLEVUE",
                     "Velours"=>"Velours", "Le Silo"=>"SILO", "Bar du Port"=>"Le Port", _=>null };
                 if(label==null)continue;

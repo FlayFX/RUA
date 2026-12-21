@@ -315,8 +315,8 @@ namespace Porto
                 return;
             }
 
-            if(VisitStart(p,id,MotorsId)||VisitStart(p,id,TaxiId)||
-               VisitStart(p,id,RotondeId)||VisitStart(p,id,AlmaId))return;
+            foreach(int venue in PublicAddresses)
+                if(VisitStart(p,id,venue))return;
             var foot=Station.Foot;
             float baseZ=Station.Offset.z+Station.StreetZ;
             var bottom=V(foot.x,0,baseZ);

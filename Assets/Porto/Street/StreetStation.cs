@@ -72,6 +72,7 @@ namespace Porto
             }
             // Le côté ouest accueille l’escalier extérieur du 12.
             Corner(-8.8f,1,0x87776a,0x394647);
+            CourAteliers();
             Group("Plaque émaillée");
             B(-7.60f,3.07f,-21.93f,2.04f,.4f,.08f,0x273744);
         }

@@ -79,7 +79,7 @@ namespace Porto
             Warp(V(15,.025f,-18),180);wish=Vector3.zero;
             Leg(15,-34.1f);Leg(15,-31.5f);
             LeaveHall(TaxiId,MotorsId,-18);
-            void CheckCafe(int venue,int next,Vector3 inside)
+            void CheckRoom(int venue,int next,Vector3 inside)
             {
                 BuildRoute(player.position,venue);
                 Confirm(route.Count==1 && SafePoint(player.position) && Distance(player.position,inside)<.3f,
@@ -94,12 +94,45 @@ namespace Porto
             }
             Warp(V(11,.03f,0),180);wish=Vector3.zero;
             Leg(11,-9.82f);Leg(9.31f,-9.82f);
-            CheckCafe(AlmaId,RotondeId,V(9.31f,0,-9.82f));
+            CheckRoom(AlmaId,RotondeId,V(9.31f,0,-9.82f));
             Warp(V(-29.95f,.03f,24),270);wish=Vector3.zero;
             Leg(-38.65f,24);Leg(-38.65f,25.86f);
-            CheckCafe(RotondeId,AlmaId,V(-38.65f,0,25.86f));
+            CheckRoom(RotondeId,AlmaId,V(-38.65f,0,25.86f));
             Confirm(!SafePoint(V(11,0,-13.4f))&&!SafePoint(V(-42,0,24)),"Réserves et comptoirs hors parcours");
             Debug.Log("RUA_CAFES_OK");
+
+            Warp(V(-19,.03f,21.6f),0);wish=Vector3.zero;
+            Leg(-19,30.42f);Leg(-19,29.55f);Leg(-20.5f,29.55f);
+            CheckRoom(RealtyId,EmploymentId,V(-20.5f,0,29.55f));
+            Warp(V(-29.95f,.03f,10),270);wish=Vector3.zero;
+            Leg(-38.5f,10);Leg(-37.55f,10);Leg(-37.55f,11.7f);
+            CheckRoom(EmploymentId,RealtyId,V(-37.55f,0,11.7f));
+            Confirm(!SafePoint(V(-19,.04f,32.39f))&&!SafePoint(V(-40.6f,.045f,9.7f)),
+                "Guichets · personnel séparé des visiteurs");
+            Warp(V(-13.76f,.04f,28),270);wish=Vector3.zero;
+            CheckRoom(RealtyId,EmploymentId,V(-13.76f,0,28));
+            void AuditOffice(int id)
+            {
+                var lot=guideLots[id];
+                var turn=Quaternion.Euler(0,lot.yaw,0);
+                int checkedCount=0,blocked=0;
+                for(float x=-lot.w*.5f+.57f;x<lot.w*.5f-.39f;x+=.26f)
+                for(float z=.41f;z<5.46f;z+=.26f)
+                {
+                    var at=lot.Front+turn*V(x,0,z);
+                    if(Physics.CheckCapsule(at+Vector3.up*.426f,at+Vector3.up*1.399f,.313f,~4,
+                        QueryTriggerInteraction.Ignore))continue;
+                    route.Clear();route.Add(at);
+                    venueExits[id].Leave(route);
+                    checkedCount++;
+                    if(route.Count>1&&Distance(route[route.Count-1],forecourts[id])<.02f)continue;
+                    if(++blocked<=8)Debug.Log("RUA_OFFICE_GAP "+id+" "+x+" / "+z);
+                }
+                Debug.Log("RUA_OFFICE_AUDIT "+id+" tests "+checkedCount+" / bloqués "+blocked);
+                Confirm(blocked==0&&checkedCount>240,"Guidage en salle de "+guideNames[id]);
+            }
+            AuditOffice(RealtyId);AuditOffice(EmploymentId);
+            Debug.Log("RUA_OFFICES_OK");
             Debug.Log("RUA_HALLS_OK");
             Warp(Station.Park,180);
             for(int i=4;i<guideNames.Length;i++)
@@ -214,7 +247,11 @@ namespace Porto
             yield return Scene("tri",26.97f,22.95f,355,6);
             yield return Scene("police",20,2.96f,4,7);
             yield return Scene("veille",27.65f,3.03f,352,5);
-            yield return Scene("jardin-marche",10.98f,21.48f,207,18);
+            yield return Scene("jardin-marche",10.98f,21.48f,207,14);
+            yield return Scene("treille",-2.08f,12.89f,131,1);
+            yield return Scene("livraisons",14.26f,15.4f,226,1);
+            yield return Scene("ateliers-cour",6.42f,-42.14f,334,-4);
+            yield return Scene("ateliers-velos",4.6f,-32.6f,314,-12);
             yield return Scene("agapanthes",-11.62f,34.24f,32,20);
             yield return Scene("stipas",6.42f,-42.14f,334,19);
             yield return Scene("poste-fleurs",22.92f,34.66f,319,23);
@@ -223,10 +260,20 @@ namespace Porto
             yield return Scene("tournant",-89.37f,-39.5f,152,4);
             yield return Scene("outils",-60.1f,-2.93f,158,8);
             yield return Scene("peinture",-67.3f,-3.39f,168,8);
-            yield return Scene("emploi",-31.26f,6.78f,266,6);
-            yield return Scene("offres",-31.09f,13.69f,267,5);
-            yield return Scene("agence",-22.8f,23.05f,8,7);
-            yield return Scene("biens",-16.23f,23.87f,12,8);
+            yield return Scene("emploi",-27.33f,8.76f,281,-4);
+            yield return Scene("offres",-37.34f,8.59f,225,1);
+            yield return Scene("agence",-18.26f,19.68f,354,-3);
+            yield return Scene("biens",-22.37f,24.11f,0,7);
+            yield return Scene("immobilier",-19,27.14f,0,4);
+            yield return Scene("maquette",-17.96f,27.27f,70,12);
+            yield return Scene("emploi-accueil",-35.52f,10,270,3);
+            yield return Scene("bornes",-37.05f,11.45f,319,10);
+            yield return Scene("attente",-36.28f,7.35f,242,7);
+            Confirm(broker.gameObject.activeSelf&&counsellor.gameObject.activeSelf,"Accueil des agences en journée");
+            var district=scenery.GetComponentInChildren<StreetContent>();
+            Confirm(district.Hands[0]&&district.Hands[1]&&Distance(district.Hands[0].position,V(-41.81f,0,11.75f))<.04f,
+                "Centre d’emploi · aiguilles rattachées à la nouvelle horloge");
+            var hourHand=district.Hands[0].localRotation;
             yield return Scene("velos",-23.12f,-20.86f,211,17);
             yield return Scene("canal",9,70.74f,27,4);
             yield return Scene("viaduc",-7,-70.72f,147,0);
@@ -234,6 +281,10 @@ namespace Porto
             world.minute=1050;
             yield return Scene("quai-nord",0,39.75f,64,-4);
             world.minute=1368;
+            yield return Scene("agence-nuit",-17.62f,21.32f,346,-3);
+            yield return Scene("emploi-nuit",-34.27f,10,270,2);
+            Confirm(!broker.gameObject.activeSelf&&!counsellor.gameObject.activeSelf&&
+                Quaternion.Angle(hourHand,district.Hands[0].localRotation)>80,"Agences · départ et horloge en soirée");
             yield return Scene("alma-nuit",13.24f,1.1f,201,-3);
             yield return Scene("bistrot-nuit",-35.63f,23.1f,280,6);
             Confirm(!baker.gameObject.activeSelf&&!waiter.gameObject.activeSelf,"Fin du service des cafés");
