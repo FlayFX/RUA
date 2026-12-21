@@ -12,11 +12,11 @@ namespace Porto
         static readonly Vector3 marketExit=V(6,0,4);
         // Les repères d'exploration se terminent dans la rue, sans proposer
         // d'ouvrir une boutique encore en décor. Les trois premiers restent jouables.
-        static readonly string[] guidePages={"Essentiels","Ateliers","Services","Fournisseurs","Vie nocturne","En ville","Cafés"};
+        static readonly string[] guidePages={"Essentiels","Ateliers","Services","Fournisseurs","Vie nocturne","En ville","Cafés","Les Forges"};
         static readonly string[] guideNames={"","Studio 12","F-Market","Décorative",
             "Garage","Concessionnaire","Outillage","Agence immobilière","Centre d’emploi","Poste",
             "Serres du Canal","Armurerie","Le Casse","Casino Bellevue","Le Silo","Velours",
-            "Commissariat","Les Archives","Halle des taxis","La Rotonde","Chez Alma","Bar du Port"};
+            "Commissariat","Les Archives","Halle des taxis","La Rotonde","Chez Alma","Bar du Port","Maison de quartier"};
         static readonly string[] placeLetters={"A","B","C"};
         static readonly bool[] sideDoors=new bool[guideNames.Length];
         static readonly CityPlan.Lot[] guideLots=new CityPlan.Lot[guideNames.Length];
@@ -41,7 +41,7 @@ namespace Porto
             return result;
         }
 
-        // Le repère libre est une destination locale, sans entrée dans les sept pages du mobile.
+        // Le repère libre est une destination locale, sans entrée dans les pages du mobile.
         static int PinId=>guideNames.Length;
         Vector3 MapGoal(int id)=>id==PinId?streets.Pin:
             id switch{1=>HomeTarget,2=>marketDoor,3=>GuideToTill?decorCounter:decorStop,_=>forecourts[id]};
@@ -132,6 +132,12 @@ namespace Porto
                     Point(stop);
                     (across?ew:ns).Add(new Vector4(along,Mathf.Min(road,at),Mathf.Max(road,at),0));
                 }
+                // Raccorder la venelle après les accès sur rue pour conserver leurs axes.
+                // Raccourci piéton entre La Rotonde et le Centre d'emploi.
+                ew.Add(new Vector4(CityPlan.PassageZ,-47.5f,-29.95f,0));
+                var contact=forecourts[ForgesId];
+                ns.Add(new Vector4(CityPlan.ForgesLane,contact.z,45,0));
+                ew.Add(new Vector4(contact.z,CityPlan.ForgesLane,contact.x,0));
                 foreach(var h in ew)foreach(var v in ns)
                     if(h.x>=v.y&&h.x<=v.z&&v.x>=h.y&&v.x<=h.z)Point(V(v.x,0,h.x));
                 Point(marketExit);

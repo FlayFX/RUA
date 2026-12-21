@@ -49,7 +49,9 @@ namespace Porto
         readonly string[] tripLabels=new string[guideNames.Length];
         readonly string[] pageLabels=new string[guidePages.Length];
         int FirstGuide=>1+guidePage*3;
-        bool OtherGuide=>destination>0&&(destination<FirstGuide||destination>=FirstGuide+3);
+        // La dernière page peut être incomplète. Ne jamais y inclure le repère libre.
+        int EndGuide=>Mathf.Min(FirstGuide+3,guideNames.Length);
+        bool OtherGuide=>destination>0&&(destination<FirstGuide||destination>=EndGuide);
         string GuideTitle(int id)=>id==PinId?"Repère libre":id==1&&!world.loft?"Appartement 12":guideNames[id];
 
         string GuideStatus(int id)=>CityPlan.Evening(id)?(world.VenuesOpen?"Ferme à 5 h":"Ouvre à 23 h"):
@@ -83,7 +85,7 @@ namespace Porto
                 mapOrigin=mapFrame.center+(world.loft?Vector2.zero:new Vector2(0,31));
                 Block(x,y,mapFrame.width,mapFrame.height,C(0x181a1d),2);
                 MapDistrict();
-                for(int id=first;id<first+3;id++)
+                for(int id=first;id<EndGuide;id++)
                 {
                     int meters=Mathf.CeilToInt(MapGuide(id,destination==id));
                     if(tripMeters[id]==meters&&tripLabels[id]!=null)continue;
@@ -94,9 +96,9 @@ namespace Porto
                 MapMarkers(true);
             }
             if(world.loft&&Hit(R(x,y,292,232))){OpenOverview();return;}
-            for(int i=0;i<3;i++)
+            for(int id=first;id<EndGuide;id++)
             {
-                int id=first+i;
+                int i=id-first;
                 bool selected=destination==id;
                 float top=y+280+i*56;
                 Rect row=R(x,top,208,49);

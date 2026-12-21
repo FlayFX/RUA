@@ -78,6 +78,14 @@ namespace Porto
                 foreach(var lane in CityPlan.QuayPaths)
                     Area(lane.x-lane.w*.5f,lane.x+lane.w*.5f,lane.y,lane.z,path,.12f);
 
+                Area(-47.5f,-29.95f,CityPlan.PassageZ-.82f,CityPlan.PassageZ+.82f,path);
+                var home=CityPlan.Forges;
+                const float mid=CityPlan.ForgesLane, margin=CityPlan.ForgesRadius;
+                float turn=CityPlan.ForgesTurn;
+                Area(mid-margin,mid+margin,turn-margin,45,path);
+                Area(mid,home.x+margin,turn-margin,turn+margin,path);
+                Area(home.x-margin,home.x+margin,turn,home.z,path);
+
                 // D'abord tous les contours, puis les chaussées afin d'ouvrir les carrefours.
                 void Road(Vector4 road,bool vertical,bool outline)
                 {
@@ -96,16 +104,23 @@ namespace Porto
                     Road(CityPlan.StationLane,false,pass==0);
                 }
                 // Garder les traversées plus discrètes que le tracé du guidage.
-                foreach(var crossing in CityPlan.Crossings)
-                foreach(var lane in CityPlan.EastWest)
+                void CrossingBands(Vector4[] lanes,bool vertical)
                 {
-                    if(lane.x!=crossing.y || crossing.x<lane.y || crossing.x>lane.z)continue;
-                    for(int i=0;i<CityPlan.BandCount(lane.w);i++)
+                    foreach(var crossing in CityPlan.Crossings)
+                    foreach(var lane in lanes)
                     {
-                        float z=crossing.y+CityPlan.BandHeight(lane.w,i);
-                        Area(crossing.x-.93f,crossing.x+.93f,z-.215f,z+.215f,0xe2e3dd);
+                        if(!CityPlan.Crosses(crossing,lane,vertical))continue;
+                        for(int i=0;i<CityPlan.BandCount(lane.w);i++)
+                        {
+                            float offset=CityPlan.BandHeight(lane.w,i);
+                            float x=crossing.x+(vertical?offset:0),z=crossing.y+(vertical?0:offset);
+                            float rx=vertical?.215f:.93f,rz=vertical?.93f:.215f;
+                            Area(x-rx,x+rx,z-rz,z+rz,0xe2e3dd);
+                        }
                     }
                 }
+                CrossingBands(CityPlan.EastWest,false);
+                CrossingBands(CityPlan.NorthSouth,true);
                 for(int i=0;i<6;i++)Area(-10.17f,-8.43f,-16.245f-.77f*i,-15.875f-.77f*i,0xe2e3dd);
                 foreach(var lot in CityPlan.Lots)
                 {
@@ -234,6 +249,9 @@ namespace Porto
             at=Origin(19);Line(2,6,11,6,11,10,9,12,4,12,2,10,2,6);Line(11,6,14,6,14,9,11,10);
             Line(4,2,4,3);Line(8,2,8,3);Line(2,14,12,14);
             at=Origin(20);Line(5,2,5,14);Line(2,2,2,6,5,8,8,6,8,2);Line(13,14,13,2,11,5,11,9,13,9);
+            // Deux personnes sous un toit pour la Maison de quartier.
+            at=Origin(ForgesId);Line(1,6,8,2,15,6);Ring(5,8,1.25f);Ring(11,8,1.25f);
+            Line(2,14,2,12,5,11,8,12,11,11,14,12,14,14);Line(8,12,8,14);
             at=Origin(21);Line(2,3,14,3,8,9,2,3);Line(8,9,8,14);Line(5,14,11,14);
             return ChartImage("RUA · Repères",w,h,pixels);
         }

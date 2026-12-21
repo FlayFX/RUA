@@ -50,14 +50,14 @@ namespace Porto
             internal bool Cafe => name=="Chez Alma" || name=="La Rotonde";
             internal bool Agency => name=="Agence immobilière" || name=="Centre d’emploi";
             internal bool PublicRoom => Cafe || Agency || name=="Poste" || name=="Outillage" ||
-                name=="Garage" || name=="Serres du Canal" || name=="Commissariat" || name=="Les Archives" ||
+                name=="Garage" || name=="Serres du Canal" || name=="Commissariat" || name=="Les Archives" || name=="Maison de quartier" ||
                 kind==Kind.Nuit || name=="Armurerie" || name=="Le Casse";
             internal float VisitorDepth => name switch
             {
                 "Chez Alma"=>5.06f, "La Rotonde"=>6.36f, "Agence immobilière"=>5.49f,
                 "Centre d’emploi"=>5.62f, "Poste"=>5.34f, "Outillage"=>6.65f,
                 "Concessionnaire"=>9.15f, "Garage"=>11.7f, "Serres du Canal"=>8.76f,
-                "Commissariat"=>7.4f, "Les Archives"=>5.95f,
+                "Commissariat"=>7.4f, "Les Archives"=>5.95f, "Maison de quartier"=>5.95f,
                 "Armurerie"=>7.3f, "Le Casse"=>6.7f,
                 "Bar du Port"=>7.70f, "Le Silo"=>10f, "Casino Bellevue"=>9.8f, "Velours"=>8.8f,
                 _=>0
@@ -131,12 +131,19 @@ namespace Porto
                 new(46,2.2f),new(69,-2.2f),new(-58,-22.37f),new(4,-19.36f),
                 new(-20,43),new(60,43),new(72,-48),new(-43.4f,-48)};
 
-        // Traversées de quartier sur les axes est-ouest. La petite rue de la
+        // Traversées de quartier sur les deux axes. La petite rue de la
         // gare a son propre pavage et son passage face à la venelle du jardin.
         internal static readonly Vector2[] Crossings={
             new(-62.4f,0),new(-51.1f,0),new(-25.68f,0),new(18.27f,0),new(40.27f,0),new(80.73f,0),
             new(-80.1f,-21),new(-63,-21),new(15,-18),new(-62.8f,23),new(24,22),new(55,25),new(55.6f,-24),
-            new(-10.6f,45),new(18.3f,45),new(39.4f,-46),new(-66,-46),new(-34.48f,-46)};
+            new(ForgesLane,45),new(-10.6f,45),new(18.3f,45),new(39.4f,-46),new(-66,-46),new(-34.48f,-46),
+            new(-47.5f,PassageZ),new(-29.95f,PassageZ)};
+        internal const float PassageZ=17.5f;
+        internal static bool Crosses(Vector2 point,Vector4 lane,bool vertical)
+        {
+            float offset=vertical?point.y:point.x;
+            return (vertical?point.x:point.y)==lane.x&&offset>=lane.y&&offset<=lane.z;
+        }
         internal static int BandCount(float width)=>Mathf.RoundToInt(width/.89f);
         internal static float BandHeight(float width,int index)=>
             (width-.74f)*((float)index/(BandCount(width)-1)-.5f);
@@ -151,6 +158,10 @@ namespace Porto
         // Sentiers entre boulevard et chemin de halage. Les mêmes axes servent
         // au sol, à la carte et au calcul de trajet, largeur utile comprise.
         internal const float Towpath=69f;
+        // Venelle entre la cité et la Maison de quartier, puis retour sous le porche.
+        internal const float ForgesLane=-56.25f, ForgesRadius=.92f;
+        internal static Lot Forges=>System.Array.Find(Lots,lot=>lot.name=="Maison de quartier");
+        internal static float ForgesTurn=>Forges.z-1.72f;
         internal static readonly Vector4[] QuayPaths={
             new(-89.4f,45,Towpath,2.12f),new(-33,45,Towpath,1.92f),
             new(15,45,Towpath,2.22f),new(82.7f,45,Towpath,2.08f),
@@ -233,7 +244,8 @@ namespace Porto
                     if((lot.name=="Armurerie"&&lateral>4.25f) || (lot.name=="Le Casse"&&lateral>5.20f) ||
                        (lot.name=="Casino Bellevue"&&lateral>7.80f) ||
                        (lot.name=="Velours"&&lateral>7.35f))return false;
-                    float doorway=lot.name switch{"Garage"=>1.24f,"Chez Alma" or "Bar du Port"=>1.19f,"Le Silo" or "Casino Bellevue" or "Velours" or "Armurerie" or "Le Casse"=>1.39f,_=>1.1f};
+                    if(lot.name=="Maison de quartier" && lateral>3.85f)return false;
+                    float doorway=lot.name switch{"Maison de quartier"=>1.32f,"Garage"=>1.24f,"Chez Alma" or "Bar du Port"=>1.19f,"Le Silo" or "Casino Bellevue" or "Velours" or "Armurerie" or "Le Casse"=>1.39f,_=>1.1f};
                     if(lateral>lot.w/2-.22f || depth>lot.VisitorDepth ||
                         (depth<.20f && lateral>doorway))return false;
                     continue;

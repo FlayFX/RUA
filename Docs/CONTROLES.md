@@ -83,11 +83,17 @@ Après la passe 1080p puis `Tools/VisiteVille.py`, sélectionner Les Arcades dan
 
 ## Quai de la Traverse et boulevard sud
 
-Dans le parcours `ruaVille`, attendre `RUA_CROSSINGS 18`, `RUA_DOCKS_OK bâtiments=3 portes=6 traversées=2` et `RUA_VILLE_OK`. Chaque livraison est contrôlée depuis la chaussée au centre et sur les deux bords, puis à pied jusqu’aux butoirs et retour. Le passage le long des trois façades et le guidage depuis les passages piétons du boulevard vers le quai sont parcourus avec le personnage. Les sites industriels restent fermés.
+Dans le parcours `ruaVille`, attendre `RUA_CROSSINGS 21`, `RUA_DOCKS_OK bâtiments=3 portes=6 traversées=2` et `RUA_VILLE_OK`. Chaque livraison est contrôlée depuis la chaussée au centre et sur les deux bords, puis à pied jusqu’aux butoirs et retour. Le passage le long des trois façades et le guidage depuis les passages piétons du boulevard vers le quai sont parcourus avec le personnage. Les sites industriels restent fermés.
 
 Comparer les vues `ville-docks`, `ville-sheds` et `ville-regie` avec leurs versions `-nuit` dans `Logs/Captures`. La fourgonnette rouge ne doit masquer ni le portail bleu ni le passage piéton. Vérifier le raccord des bandes d’enrobé sur `ville-portillon.png`, le trajet entre les Ateliers et les Entrepôts sur `ville-radar-docks.png` et l’autre accès sur `ville-plan-docks.png`.
 
 Sur le plan modifiable, sélectionner les Entrepôts et faire pivoter leur façade. Les trois aires grises et leurs traits jaunes doivent tourner avec le bâtiment. Déplacer une autre parcelle sur une aire doit déclencher une alerte. Vérifier aussi les deux accès du dépôt, le portail de l’atelier, les liens vers les façades et la présence des six aires dans l’export SVG.
+
+## Maison de quartier et deux raccourcis des Forges
+
+Sur Atelier, attendre `RUA_FORGES_OK`, deux lignes `RUA_FORGES_ROUTE`, `RUA_OFFICE_AUDIT 22` sans départ bloqué et `RUA_VILLE_OK`. La marche part du quai nord puis du Grand Jardin. Elle emprunte respectivement la venelle du martin-pêcheur et le passage entre La Rotonde et le Centre d’emploi. Les deux circuits entrent par le porche, longent le coin lecture puis les céramiques et ressortent avec les Archives comme destination. Contrôler la présence du bénévole en journée et son absence le soir. Les objets exposés restent décoratifs.
+
+Sur la carte P, vérifier le clic sur la Maison et la dernière ligne de la liste. Sur le téléphone, ouvrir la huitième page avec un repère libre. Une seule ligne doit apparaître avec « Maison de quartier » et le bouton du repère libre doit rester utilisable. Vérifier le lancement et l’arrêt du guidage puis le retour aux essentiels. Sur le plan modifiable, le lien de la Maison mène à la façade. Une parcelle déplacée sur l’un des deux raccourcis doit déclencher une alerte. Vérifier leur présence dans l’export SVG.
 
 ## Jardin, vitrines et rénovation
 

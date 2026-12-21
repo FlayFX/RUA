@@ -19,6 +19,7 @@ namespace Porto
             else if(lot.name=="Serres du Canal")SerresOuvertes(lot);
             else if(lot.name=="Commissariat")CommissariatOuvert(lot);
             else if(lot.name=="Les Archives")ArchivesOuvertes(lot);
+            else if(lot.name=="Maison de quartier"){MaisonForges(lot);MobilierForges();}
             else throw new System.InvalidOperationException(lot.name);
         }
     }

@@ -89,12 +89,13 @@ namespace Porto
             CityPark();
             CityEdges();
             CanalPaths();
+            VenelleForges();
             CityFurniture();
             PocketGardens();
             JardinsFleuris();
             // Les arceaux restent sur les places et les trottoirs, en retrait des parcours.
             BikeStand(-24.83f,-23.6f,0,1);
-            BikeStand(-38f,17.5f,0,2);
+            BikeStand(-42f,40.35f,0,2);
             BikeStand(9f,22.41f,0,3);
             BikeStand(-59f,19.4f,0,4);
             BikeStand(40.9f,-12f,90,5);
@@ -117,30 +118,31 @@ namespace Porto
             }
             if(upright)CityTile(at-h,at+h,start,end,.002f,FinishType.Asphalt);
             else CityTile(start,end,at-h,at+h,0,FinishType.Asphalt);
-            if(!upright)foreach(var crossing in CityPlan.Crossings)
+            foreach(var crossing in CityPlan.Crossings)
             {
-                if(at!=crossing.y||crossing.x<start||crossing.x>end)continue;
-                // Sur les voies étroites, réduire le nombre de bandes plutôt
-                // que de déborder sur les trottoirs.
+                if(!CityPlan.Crosses(crossing,lane,upright))continue;
+                float along=upright?crossing.y:crossing.x;
+                void Mark(float x,float y,float w,float d,int pigment,float height)=>
+                    Strip(y-d/2,y+d/2,x-w/2,x+w/2,pigment,height);
                 for(int i=0;i<CityPlan.BandCount(lane.w);i++)
-                    Stripe(crossing.x,at+CityPlan.BandHeight(lane.w,i),1.86f,.435f,i%3==1?0xc7c3b9:0xd4d0c4,.009f);
+                    Mark(along,at+CityPlan.BandHeight(lane.w,i),1.86f,.435f,i%3==1?0xc7c3b9:0xd4d0c4,.009f);
                 foreach(int sign in new[]{-1,1})
                 {
                     float z=at+sign*(h+.5f);
                     for(int i=-1;i<=1;i++)
                     {
-                        float x=crossing.x+i*.605f;
-                        Stripe(x,z,.596f,.435f,0xc2b69c,.009f);
+                        float x=along+i*.605f;
+                        Mark(x,z,.596f,.435f,0xc2b69c,.009f);
                         for(int m=-2;m<=2;m++)
                         for(int n=-1;n<=1;n++)
-                            Stripe(x+m*.115f+(n==0?.032f:0),z+n*.117f,.047f,.047f,0x978a73,.012f);
+                            Mark(x+m*.115f+(n==0?.032f:0),z+n*.117f,.047f,.047f,0x978a73,.012f);
                     }
                 }
             }
             bool ThroughCrossing(float x,float radius)
             {
-                if(!upright)foreach(var c in CityPlan.Crossings)
-                    if(at==c.y&&Abs(c.x-x)<radius+.96f)return true;
+                foreach(var c in CityPlan.Crossings)
+                    if(CityPlan.Crosses(c,lane,upright)&&Abs((upright?c.y:c.x)-x)<radius+.96f)return true;
                 return false;
             }
             // Marquage interrompu aux intersections.
@@ -294,7 +296,7 @@ namespace Porto
                 B(w*.21f,eave+.74f,d*.61f,3.42f,1.21f,2.2f,0x626968,Metal);
                 for(int j=0;j<6;j++)B(w*.21f,eave+.39f+.138f*j,d*.61f-1.11f,3.08f,.068f,.051f,Ink);
             }
-            CityThreshold(lot,id,trim,stone,eave);
+            if(lot.name!="Maison de quartier")CityThreshold(lot,id,trim,stone,eave);
             if(lot.name=="Centre d’emploi")OfficeClock(StreetContent.Employment);
             if(lot.name=="Commissariat")OfficeClock(StreetContent.Police);
             var c=lot.Center;
@@ -307,6 +309,7 @@ namespace Porto
                 var pos=lot.Front+turn*(face switch{0=>Vector3.zero,1=>V(-w*.5f,0,d*.5f),2=>V(0,0,d),_=>V(w*.5f,0,d*.5f)});
                 Group(lot.name+" · façade",pos.x,pos.z,lot.yaw+90*face);
                 if(living){HouseWall(lot,house,cladding,face,span,eave,id);continue;}
+                if(face==0&&lot.name=="Maison de quartier"){ForgesEtage(eave);continue;}
                 if(face==0&&lot.name=="Armurerie"){EtageBriqueterie(eave);continue;}
                 if(face==0&&lot.name=="Le Casse"){EtageColombages(eave);continue;}
                 if(face==0&&lot.name=="Casino Bellevue"){BellevueEtages(eave);continue;}
@@ -324,6 +327,11 @@ namespace Porto
                 float pitch=span/count;
                 for(int floor=face==0||upper?1:0;floor<lot.floors;floor++)
                 {
+                    if(face==1&&floor==0&&lot.name=="Maison de quartier")
+                    {
+                        MartinPecheur();
+                        continue;
+                    }
                     float y=floor==0?1.04f:4.21f+(floor-1)*3.09f;
                     for(int j=0;j<count;j++)
                     {
@@ -492,7 +500,7 @@ namespace Porto
             new Vector2(27f,36f),
             new Vector2(-55f,6f),
             new Vector2(40.62f,12f),
-            new Vector2(-58f,27f),
+            new Vector2(-59.15f,27f),
             new Vector2(78f,29.5f),
             new Vector2(20f,-38f),
             new Vector2(-69f,-41f),
@@ -502,7 +510,7 @@ namespace Porto
             new Vector2(1.4f,38.2f),
             new Vector2(-40f,31.5f),
             new Vector2(-84f,27.9f),
-            new Vector2(-56.5f,33.1f),
+            new Vector2(-79f,40.4f),
             new Vector2(-70.5f,14f),
             new Vector2(-39f,-41f),
             new Vector2(-63f,-41.3f),
@@ -518,6 +526,28 @@ namespace Porto
             new Vector2(48f,20.68f),
             new Vector2(15.5f,-36.92f)
         };
+
+        void VenelleForges()
+        {
+            Group("Passage de la Rotonde");
+            const float through=CityPlan.PassageZ;
+            CityTile(-44.5f,-33.55f,through-.82f,through+.82f,.008f,FinishType.GravelPath);
+            for(int side=-1;side<=1;side+=2)
+                Stripe(-39.025f,through+side*.735f,10.95f,.1f,0x9e6351,.011f);
+            Group("Venelle des Forges");
+            const float x=CityPlan.ForgesLane,h=CityPlan.ForgesRadius;
+            float z=CityPlan.ForgesTurn,door=CityPlan.Forges.x;
+            // Pavés clairs et fils de brique, affleurant le trottoir. Pas de marche au seuil.
+            CityTile(x-h,x+h,z-h,41.8f,.012f,FinishType.GravelPath);
+            CityTile(x+h,door+h,z-h,z+h,.012f,FinishType.GravelPath);
+            CityTile(door-h,door+h,z+h,CityPlan.Forges.z,.012f,FinishType.GravelPath);
+            for(int side=-1;side<=1;side+=2)
+            {
+                float edge=side*(h-.085f);
+                Stripe(x+edge,(28.2f+41.8f)*.5f,.105f,13.6f,0x9e6351,.015f);
+                Stripe((door+x)*.5f,z+edge,door-x-2*h,.105f,0x9e6351,.015f);
+            }
+        }
 
         void CityFurniture()
         {
@@ -560,6 +590,12 @@ namespace Porto
                     // Les mâts se placent entre les portes de livraison.
                     if(road.x==-46 && x==-69.5f)Lamp(-68.37f);
                     else if(road.x==-46 && x==-53)Lamp(-55.65f);
+                    else if(road.x==23 && x==-53)
+                    {
+                        Group("Lampadaire des Forges",0,26.13f);
+                        Lamp(x);
+                        Group("Éclairage public",0,road.x+s*(road.w*.5f+.83f));
+                    }
                     else Lamp(x);
                 }
             }

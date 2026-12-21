@@ -252,7 +252,7 @@ namespace Porto
             if(destination>0)Pin(destination);
             if(phone)
             {
-                for(int i=FirstGuide;i<FirstGuide+3;i++)if(i!=destination)Pin(i);
+                for(int i=FirstGuide;i<EndGuide;i++)if(i!=destination)Pin(i);
             }
             else if(markers)
             {

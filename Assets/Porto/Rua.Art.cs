@@ -72,6 +72,7 @@ namespace Porto
                 Dancer(5,5,-4.19f,7.77f,45);
                 AtDesk(PortId,105442,V(-1.3f,.04f,9.25f),Citizen.Uniform.Brasserie);
                 AtDesk(ArchivesId,8,V(0,.04f,6.96f),Citizen.Uniform.Archivist);
+                AtDesk(ForgesId,105419,V(.36f,.04f,7.15f));
             }
             vendor=Citizen.Create(scenery,1);
             vendor.transform.position=Rooms.Vendor;

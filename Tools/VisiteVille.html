@@ -113,7 +113,7 @@ function init(n) {
  if(!group)chapters[0][1].forEach(([key,name],i)=>make($("options"),name,()=>{screen=i;go(places[0])}));
  else {
   const links=[[],
-   [["ville-jardin","Jardin"],["ville-gare","Gare"],["ville-platelage","Canal"],["ville-auto","Voitures"],["ville-carte","Carte"],["ville-carte-seuil","Seuil"],["ville-arcades","Maisons"],["ville-graminees","Jardins"],["ville-docks","Entrepôts"],["ville-sheds","Ateliers"],["ville-regie","Dépôt"],["ville-veille","Police"],["ville-lecture","Archives"],["ville-alma","Cafés"],["ville-marine","Port"],["ville-piste","Silo"],["ville-atrium","Bellevue"],["ville-foyer","Velours"]],
+   [["ville-jardin","Jardin"],["ville-gare","Gare"],["ville-platelage","Canal"],["ville-auto","Voitures"],["ville-carte","Carte"],["ville-carte-seuil","Seuil"],["ville-arcades","Maisons"],["ville-graminees","Jardins"],["ville-docks","Entrepôts"],["ville-sheds","Ateliers"],["ville-regie","Dépôt"],["ville-maison-forges","Forges"],["ville-veille","Police"],["ville-lecture","Archives"],["ville-alma","Cafés"],["ville-marine","Port"],["ville-piste","Silo"],["ville-atrium","Bellevue"],["ville-foyer","Velours"]],
    [["76-escalier","Accès"],["77-studio","Studio"],["79-table","Table"],["80-travaux","Travaux"],["ville-apres-lampes","Éclairage"]],
    [["ville-epicerie","F-Market"],["ville-deco","Décorative"],["ville-tout-terrain","4×4"],["ville-cabine-break","Habitacles"],["ville-entree-garage","Garage"],["ville-outils","Outils"],["ville-agence","Agences"],["ville-horticulture","Serres"],["ville-blason","Armurerie"],["ville-bagagerie","Le Casse"],["ville-main-0","En main"]]];
   for(const [id,name] of links[n]){
@@ -154,6 +154,10 @@ function go(i) {
   /^ville-(verriere|belvedere|roches|passerelle|porte-pins|rives-nuit)$/.test(key)?"Côté nord du canal, chaque villa a son propre porche. Les logements privés restent fermés.":
   /^ville-(azulejos|alizes|moulin|arcades|lucarnes|entree-marees|arcades-nuit)$/.test(key)?"Les entrées, baies et toitures distinguent les maisons du quartier. Les logements privés restent fermés.":
   key==="ville-carte-seuil"?"À la porte du garage, le pictogramme se décale sur le toit. Clique sur le symbole ou sur l’entrée pour sélectionner le lieu.":
+  /^ville-(maison-forges|porche-forges|agora|benevole|bibliotheque|poterie)/.test(key)?"La Maison de quartier est en accès libre. Un bénévole tient le comptoir de 7 h à 22 h. Le coin lecture et la céramique sont décoratifs.":
+  /^ville-(venelle|martin-pecheur|radar-forges)$/.test(key)?"Depuis le boulevard nord, suis le martin-pêcheur jusqu’à l’entrée de la Maison de quartier.":
+  key==="ville-traverse-rotonde"?"Entre le Centre d’emploi et La Rotonde, ce raccourci relie le jardin aux Forges.":
+  /^ville-(carte-forges|mobile-forges|repere-forges)$/.test(key)?"Sur la carte P ou dans la rubrique Les Forges du téléphone, choisis la Maison de quartier pour rejoindre le parvis.":
   key==="ville-radar-vela"?"En partant du 4×4, le tracé violet guide entre les voitures jusqu’au passage piéton puis vers le garage.":
   /^ville-(auto|auto-nuit|hall|parvis|galerie-vela|conseiller|coupe|fourgon|tout-terrain|tout-terrain-nuit|cabine-terrain|jante-terrain|hayon-terrain)$/.test(key)?"Véla expose quatre véhicules sur le parvis et deux dans le hall. Le conseiller est présent de 7 h à 22 h. Achat et conduite à venir.":
   /^ville-(carte|repere|radar|zoom|plan|guide)/.test(key)?"En jeu, P ouvre la carte. Clique sur un bâtiment pour rejoindre son entrée ou sur une rue pour poser un repère.":

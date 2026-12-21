@@ -25,17 +25,20 @@ namespace Porto
                 }
                 foreach(var crossing in CityPlan.Crossings)
                 {
-                    var road=System.Array.Find(CityPlan.EastWest,l=>crossing.y==l.x&&crossing.x-1>=l.y&&crossing.x+1<=l.z);
-                    var start=V(crossing.x,0,crossing.y-road.w/2-.72f);
+                    var road=System.Array.Find(CityPlan.EastWest,l=>CityPlan.Crosses(crossing,l,false));
+                    bool vertical=road.w==0;
+                    if(vertical)road=System.Array.Find(CityPlan.NorthSouth,l=>CityPlan.Crosses(crossing,l,true));
+                    var across=vertical?Vector3.right:Vector3.forward;
+                    var start=V(crossing.x,0,crossing.y)-across*(road.w/2+.72f);
                     var width=road.w+1.44f;
                     bool clear=road.w>0;
                     foreach(float flank in new[]{-.54f,0,.54f})
                     {
-                        var foot=start+Vector3.right*flank;
+                        var foot=start+(vertical?Vector3.forward:Vector3.right)*flank;
                         var low=foot+Vector3.up*.43f;
                         var high=foot+Vector3.up*1.4f;
                         if(Physics.CheckCapsule(low,high,.28f,~4,QueryTriggerInteraction.Ignore)||
-                            Physics.CapsuleCast(low,high,.28f,Vector3.forward,width,~4,QueryTriggerInteraction.Ignore))clear=false;
+                            Physics.CapsuleCast(low,high,.28f,across,width,~4,QueryTriggerInteraction.Ignore))clear=false;
                     }
                     if(clear)continue;
                     Debug.Log("RUA_CROSSING_BLOCKED "+crossing);
@@ -419,6 +422,44 @@ namespace Porto
                 "Accueils publics · comptoirs réservés");
             AuditOffice(PoliceId);AuditOffice(ArchivesId);
             Debug.Log("RUA_CIVIC_OK");
+
+            // L'itinéraire depuis le quai doit emprunter la venelle, pas le tour de la cité.
+            var corner=V(CityPlan.ForgesLane,0,CityPlan.ForgesTurn);
+            var threshold=MapGoal(ForgesId);
+            const float edgeMargin=CityPlan.ForgesRadius-.33f;
+            foreach(float side in new[]{-edgeMargin,0,edgeMargin})
+            {
+                var bend=corner+V(side,0,side);
+                foreach(var end in new[]{V(bend.x,0,45),V(threshold.x,0,bend.z)})
+                {
+                    var d=end-bend;
+                    Confirm(!Physics.CheckCapsule(bend+Vector3.up*.42f,bend+Vector3.up*1.5f,.313f,
+                        ~4,QueryTriggerInteraction.Ignore)&&!Physics.CapsuleCast(bend+Vector3.up*.42f,bend+Vector3.up*1.5f,.313f,
+                        d.normalized,d.magnitude,~4,QueryTriggerInteraction.Ignore),"Forges · largeur de la venelle "+side);
+                }
+            }
+            foreach(var start in new[]{V(-33,0,CityPlan.Towpath),Station.Park})
+            {
+                Warp(start+Vector3.up*.04f,180);wish=Vector3.zero;
+                BuildRoute(player.position,ForgesId);
+                var path=route.ToArray();
+                float length=0;
+                for(int j=1;j<path.Length;j++)
+                {
+                    length+=Distance(path[j-1],path[j]);
+                    Leg(path[j].x,path[j].z);
+                }
+                Confirm(Distance(player.position,threshold)<.32f&&length>5&&
+                    length<(start.z==CityPlan.Towpath?74:71),"Forges · trajet depuis "+start);
+                Debug.Log("RUA_FORGES_ROUTE "+start+" mètres="+length);
+                Leg(-49,30.6f);Leg(-52.32f,30.6f);Leg(-52.32f,34.42f);
+                Leg(-45.68f,34.42f);Leg(-45.68f,30.6f);
+                CheckRoom(ForgesId,ArchivesId,V(-45.68f,0,30.6f));
+            }
+            Confirm(!SafePoint(dayStaff[ForgesId].transform.position)&&!SafePoint(V(-53.2f,0,32))&&
+                !SafePoint(V(-44.8f,0,32)),"Forges · comptoir et étagères hors visite");
+            AuditOffice(ForgesId);
+            Debug.Log("RUA_FORGES_OK");
             float previousTime=world.minute;
             void GateAt(float minute)
             {
@@ -736,6 +777,16 @@ namespace Porto
             yield return Scene("classeurs",-23.09f,-7.18f,232,4);
             Confirm(dayStaff[PoliceId].gameObject.activeSelf&&dayStaff[ArchivesId].gameObject.activeSelf,
                 "Les deux accueils sont tenus en journée");
+            yield return Scene("maison-forges",-54.58f,19.65f,29,-9);
+            yield return Scene("traverse-rotonde",-31.62f,17.48f,270,5);
+            yield return Scene("venelle",-56.23f,40.4f,172,2);
+            yield return Scene("martin-pecheur",-57.43f,33.95f,96,-7);
+            yield return Scene("porche-forges",-49.33f,25.19f,5,-6);
+            yield return Scene("agora",-49.04f,29.84f,1,4);
+            yield return Scene("benevole",-49.66f,33.36f,17,9);
+            yield return Scene("bibliotheque",-48.33f,30.69f,288,7);
+            yield return Scene("poterie",-50.17f,33.58f,108,8);
+            Confirm(dayStaff[ForgesId].gameObject.activeSelf,"Forges · accueil en journée");
             yield return Scene("jardin-marche",10.98f,21.48f,207,14);
             yield return Scene("treille",-2.08f,12.89f,131,1);
             yield return Scene("livraisons",14.26f,15.4f,226,1);
@@ -830,6 +881,9 @@ namespace Porto
             Confirm(!dayStaff[GarageId].gameObject.activeSelf&&!dayStaff[NurseryId].gameObject.activeSelf,
                 "Ateliers · départ du personnel le soir");
             yield return Scene("archives-nuit",-18.85f,-7.09f,180,3);
+            yield return Scene("maison-forges-nuit",-54.58f,19.65f,29,-9);
+            yield return Scene("agora-nuit",-49.04f,29.84f,1,4);
+            Confirm(!dayStaff[ForgesId].gameObject.activeSelf,"Forges · accueil vide le soir");
             yield return Scene("police-nuit",24,7.45f,0,4);
             Confirm(!dayStaff[PoliceId].gameObject.activeSelf&&!dayStaff[ArchivesId].gameObject.activeSelf,
                 "Départ du personnel des deux accueils le soir");
@@ -886,6 +940,9 @@ namespace Porto
             destination=PinId;
             yield return Shot("ville-radar-docks");
             Confirm(symbolIds[1]==PinId&&MapGuide(PinId,false)<27,"Traverse · radar vers la rive");
+            Warp(V(-56.25f,.035f,37.9f),180);pitch=3;destination=ForgesId;
+            yield return Shot("ville-radar-forges");
+            Confirm(symbolIds[1]==ForgesId&&MapGuide(ForgesId,false)<19,"Forges · radar jusqu’au parvis");
             Warp(V(-73.04f,.035f,-31.20f),278);pitch=2;
             destination=GarageId;
             yield return Shot("ville-radar-vela");
@@ -986,6 +1043,10 @@ namespace Porto
                 Confirm(destination==id&&GuideStatus(destination)=="Entrée libre","Carte · accès à "+guideNames[id]);
             }
             yield return Shot("ville-carte-archives");
+            var community=MapPoint(guideLots[ForgesId].Center);
+            yield return Tap(community.x,community.y);
+            Confirm(destination==ForgesId&&GuideStatus(ForgesId)=="Entrée libre","Forges · clic sur le bâtiment");
+            yield return Shot("ville-carte-forges");
             var building=MapPoint(guideLots[PostId].Center);
             yield return Tap(building.x,building.y);
             Confirm(destination==PostId&&GuideStatus(destination)=="Entrée libre","Carte · sélectionner le bâtiment de la poste");
@@ -1015,6 +1076,13 @@ namespace Porto
             Back();yield return null;
             Confirm(OtherGuide && GuideTitle(destination)=="Repère libre","Mobile · guidage vers un repère libre");
             yield return Shot("ville-repere-mobile");
+            yield return Tap(X-128,Y+16);
+            yield return Tap(X-128,Y+16);
+            Confirm(guidePage==guidePages.Length-1&&FirstGuide==ForgesId&&EndGuide==PinId&&
+                OtherGuide&&drawnSymbols==2&&symbolIds[1]==PinId&&symbolIds[2]==ForgesId,
+                "Forges · page partielle avec repère libre");
+            yield return Shot("ville-repere-forges");
+            yield return Tap(X+128,Y+16);yield return Tap(X+128,Y+16);
             OpenOverview();yield return null;yield return null;
             Debug.Log("RUA_PIN_OK");
             var taxiPin=MapPoint(MapGoal(TaxiId));
@@ -1023,6 +1091,8 @@ namespace Porto
             yield return Tap(91,height-35);
             Confirm(overviewZoom>1,"Carte · zoom");
             yield return Shot("ville-zoom");
+            yield return Tap(width-230,112+(ForgesId-.5f)*Mathf.Min(34,(height-182)/(guideNames.Length-1)));
+            Confirm(destination==ForgesId,"Forges · dernière ligne de la carte");
             yield return Tap(width-230,112+(5-.5f)*Mathf.Min(34,(height-182)/(guideNames.Length-1)));
             Confirm(destination==5,"Carte · itinéraire depuis la liste");
             Back();
@@ -1031,7 +1101,13 @@ namespace Porto
             Confirm(guidePage==2&&destination==5,"Plan · guidage conservé sur une autre page");
             yield return Tap(X+107,Y+234);
             Confirm(destination==0,"Plan · arrêt sur une autre page");
-            for(int k=3;k<=7;k++)yield return Tap(X+128,Y+16);
+            for(int k=3;k<guidePages.Length;k++)yield return Tap(X+128,Y+16);
+            yield return Tap(X+107,Y+62);
+            Confirm(destination==ForgesId&&!OtherGuide,"Forges · guidage sur mobile");
+            yield return Shot("ville-mobile-forges");
+            yield return Tap(X+107,Y+62);
+            Confirm(destination==0,"Forges · arrêt du guidage");
+            yield return Tap(X+128,Y+16);
             Confirm(guidePage==0,"Plan · retour aux essentiels");
             To(Page.None);
             // Figer le passage des piétons durant les comparaisons des cinq interfaces.
