@@ -321,6 +321,7 @@ namespace Porto
                 var saved=storage.Load(slot);
                 Confirm(saved.loft&&saved.interior==782&&saved.owner=="local-1"&&saved.Valid(),"Copie du studio valide");
             }
+            if(!Arg("-three")&&!Arg("-four"))yield return LampCoopProof(originalHost,dir);
             Debug.Log("RUA_TRANSFER_OK");
         }
 

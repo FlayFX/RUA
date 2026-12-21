@@ -117,7 +117,7 @@ namespace Porto
                 var turn=Quaternion.Euler(0,lot.yaw,0);
                 int checkedCount=0,blocked=0;
                 for(float x=-lot.w*.5f+.57f;x<lot.w*.5f-.39f;x+=.26f)
-                for(float z=.41f;z<5.46f;z+=.26f)
+                for(float z=.41f;z<lot.VisitorDepth;z+=.26f)
                 {
                     var at=lot.Front+turn*V(x,0,z);
                     if(Physics.CheckCapsule(at+Vector3.up*.426f,at+Vector3.up*1.399f,.313f,~4,
@@ -133,6 +133,19 @@ namespace Porto
             }
             AuditOffice(RealtyId);AuditOffice(EmploymentId);
             Debug.Log("RUA_OFFICES_OK");
+
+            Warp(V(24,.035f,22),0);wish=Vector3.zero;
+            Leg(24,30.42f);Leg(24,29.55f);Leg(20.9f,29.55f);
+            CheckRoom(PostId,ToolsId,V(20.9f,0,29.55f));
+            Warp(V(-62,.035f,0),180);wish=Vector3.zero;
+            // Faire le tour de l’îlot avant le retour depuis le rayon.
+            Leg(-62,-9.19f);Leg(-67.98f,-9.19f);Leg(-67.98f,-11.8f);
+            Leg(-62,-11.8f);Leg(-56.02f,-11.8f);Leg(-56.02f,-10.4f);
+            CheckRoom(ToolsId,PostId,V(-56.02f,0,-10.4f));
+            Confirm(!SafePoint(V(23.64f,.04f,32.53f))&&!SafePoint(V(-62,.04f,-13.99f)),
+                "Services · espaces du personnel hors de la zone de visite");
+            AuditOffice(PostId);AuditOffice(ToolsId);
+            Debug.Log("RUA_SERVICES_OK");
             Debug.Log("RUA_HALLS_OK");
             Warp(Station.Park,180);
             for(int i=4;i<guideNames.Length;i++)
@@ -224,7 +237,7 @@ namespace Porto
             yield return Scene("hall",-80.1f,-35.03f,180,4);
             yield return Scene("fourgon",-79.77f,-33.59f,237,6);
             yield return Scene("alma",9.2f,1.1f,165,-6);
-            Confirm(baker.gameObject.activeSelf&&waiter.gameObject.activeSelf,"Personnel des cafés en journée");
+            Confirm(dayStaff[AlmaId].gameObject.activeSelf&&dayStaff[RotondeId].gameObject.activeSelf,"Personnel des cafés en journée");
             yield return Scene("terrasse",11.46f,-3.46f,126,14);
             yield return Scene("pain",11,-6.57f,180,5);
             yield return Scene("gateaux",11,-9.56f,145,12);
@@ -243,8 +256,11 @@ namespace Porto
             yield return Scene("taxis",11.73f,-14.88f,165,-4);
             yield return Scene("station-taxi",15.78f,-22.56f,137,5);
             yield return Scene("abri",14.08f,-28.4f,228,2);
-            yield return Scene("poste",21.15f,22.94f,1,7);
-            yield return Scene("tri",26.97f,22.95f,355,6);
+            yield return Scene("poste",22.67f,19.99f,11,-4);
+            yield return Scene("courrier",24,27.15f,0,3);
+            yield return Scene("automate",22.31f,26.71f,323,11);
+            yield return Scene("paquets",25.36f,27.16f,57,16);
+            yield return Scene("tri",24,29.55f,16,5);
             yield return Scene("police",20,2.96f,4,7);
             yield return Scene("veille",27.65f,3.03f,352,5);
             yield return Scene("jardin-marche",10.98f,21.48f,207,14);
@@ -259,6 +275,14 @@ namespace Porto
             yield return Scene("prairie",3.25f,-37.2f,80,0);
             yield return Scene("tournant",-89.37f,-39.5f,152,4);
             yield return Scene("outils",-60.1f,-2.93f,158,8);
+            yield return Scene("facade-outils",-64.84f,2.31f,161,-4);
+            yield return Scene("quincaillerie",-62,-8.96f,180,3);
+            yield return Scene("compresseur",-63.25f,-9.20f,243,9);
+            yield return Scene("touret",-60.75f,-9.20f,117,9);
+            yield return Scene("rayons",-67.88f,-11.74f,58,6);
+            yield return Scene("comptoir-outils",-61.25f,-11.49f,191,4);
+            Confirm(dayStaff[ToolsId].gameObject.activeSelf&&dayStaff[PostId].gameObject.activeSelf,
+                "Services · accueil de jour");
             yield return Scene("peinture",-67.3f,-3.39f,168,8);
             yield return Scene("emploi",-27.33f,8.76f,281,-4);
             yield return Scene("offres",-37.34f,8.59f,225,1);
@@ -269,7 +293,7 @@ namespace Porto
             yield return Scene("emploi-accueil",-35.52f,10,270,3);
             yield return Scene("bornes",-37.05f,11.45f,319,10);
             yield return Scene("attente",-36.28f,7.35f,242,7);
-            Confirm(broker.gameObject.activeSelf&&counsellor.gameObject.activeSelf,"Accueil des agences en journée");
+            Confirm(dayStaff[RealtyId].gameObject.activeSelf&&dayStaff[EmploymentId].gameObject.activeSelf,"Accueil des agences en journée");
             var district=scenery.GetComponentInChildren<StreetContent>();
             Confirm(district.Hands[0]&&district.Hands[1]&&Distance(district.Hands[0].position,V(-41.81f,0,11.75f))<.04f,
                 "Centre d’emploi · aiguilles rattachées à la nouvelle horloge");
@@ -281,19 +305,27 @@ namespace Porto
             world.minute=1050;
             yield return Scene("quai-nord",0,39.75f,64,-4);
             world.minute=1368;
+            yield return Scene("poste-nuit",24.67f,24.22f,344,2);
+            yield return Scene("bricolage-nuit",-62,-9.18f,180,3);
+            Confirm(!dayStaff[ToolsId].gameObject.activeSelf&&!dayStaff[PostId].gameObject.activeSelf,
+                "Services · guichets inoccupés de nuit");
             yield return Scene("agence-nuit",-17.62f,21.32f,346,-3);
             yield return Scene("emploi-nuit",-34.27f,10,270,2);
-            Confirm(!broker.gameObject.activeSelf&&!counsellor.gameObject.activeSelf&&
+            Confirm(!dayStaff[RealtyId].gameObject.activeSelf&&!dayStaff[EmploymentId].gameObject.activeSelf&&
                 Quaternion.Angle(hourHand,district.Hands[0].localRotation)>80,"Agences · départ et horloge en soirée");
             yield return Scene("alma-nuit",13.24f,1.1f,201,-3);
             yield return Scene("bistrot-nuit",-35.63f,23.1f,280,6);
-            Confirm(!baker.gameObject.activeSelf&&!waiter.gameObject.activeSelf,"Fin du service des cafés");
+            Confirm(!dayStaff[AlmaId].gameObject.activeSelf&&!dayStaff[RotondeId].gameObject.activeSelf,"Fin du service des cafés");
             yield return Scene("taxis-nuit",19.55f,-13.9f,204,-3);
             yield return Scene("auto-nuit",-75.19f,-18.31f,200,-5);
             yield return Scene("sorties",39,1,72,-4);
             yield return Scene("nuit",-6,9,180,0);
             world.minute=844;
             clean=false;
+            Warp(V(24,.035f,19),0);pitch=2;
+            destination=2;
+            yield return Shot("ville-radar-poste");
+            Confirm(symbolIds[1]==2&&symbolIds[2]==PostId,"Radar · guidage et service le plus proche");
             Warp(Station.Approach,90);pitch=7;
             destination=2;
             yield return Shot("ville-palier");
@@ -312,6 +344,10 @@ namespace Porto
             yield return Tap(X+54,Y-275);
             Confirm(page==Page.Overview,"Carte · agrandir depuis le téléphone");
             yield return Shot("ville-carte");
+            var building=MapPoint(guideLots[PostId].Center);
+            yield return Tap(building.x,building.y);
+            Confirm(destination==PostId&&GuideStatus(destination)=="Entrée libre","Carte · sélectionner le bâtiment de la poste");
+            yield return Shot("ville-carte-poste");
             var chosen=MapPoint(58.5f,-46);
             yield return Tap(chosen.x,chosen.y);
             Confirm(destination==PinId && Distance(streets.Pin,V(58.5f,0,-46))<.45f,"Carte · cliquer sur une rue");

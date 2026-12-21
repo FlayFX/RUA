@@ -4,119 +4,21 @@ namespace Porto
 {
     internal sealed partial class StreetBuilder
     {
-        // Quatre scènes visibles depuis le trottoir, dans le repère de chaque baie.
-        void CivicWindow(float x,float w,bool police)
+        // Postes de veille et accueil du commissariat.
+        void PoliceWindow(float x,float w)
         {
-            const int navy=0x20334d,blue=0x3f6d92,yellow=0xe2ae3b,paper=0xe4ddc6,steel=0x75858a;
+            const int navy=0x20334d,blue=0x3f6d92,paper=0xe4ddc6,steel=0x75858a;
             float span=w-.66f;
-            if(police)
-            {
-                if(x<0)Reception();
-                else Watch();
-            }
-            else if(x<0)PostOffice();
-            else Sorting();
+            if(x<0)Reception();
+            else Watch();
 
             void Counter(float y,float z,float width)
             {
                 B(x,.153f,z,width-.146f,.106f,.661f,Ink);
-                B(x,(.206f+y-.064f)/2,z,width,y-.27f,.772f,police?navy:yellow,Display);
-                B(x,y-.032f,z,width+.074f,.064f,.867f,police?steel:navy,Metal);
-                B(x,y-.127f,z-.39f,width,.054f,.023f,police?blue:navy,Display);
+                B(x,(.206f+y-.064f)/2,z,width,y-.27f,.772f,navy,Display);
+                B(x,y-.032f,z,width+.074f,.064f,.867f,steel,Metal);
+                B(x,y-.127f,z-.39f,width,.054f,.023f,blue,Display);
                 B(x,.286f,z-.387f,width,.115f,.029f,Iron,Metal);
-            }
-
-            void Parcel(float u,float y,float z,float width,float height,float depth,bool light)
-            {
-                int board=light?0xca9e68:0x97693d;
-                float face=z-depth*.5f;
-                B(u,y+height*.5f,z,width,height,depth,board,Display);
-                B(u,y+height*.81f,face-.004f,.062f,height*.38f,.012f,0xb67b3b);
-                B(u,y+height+.001f,z,.062f,.003f,depth,0xb67b3b);
-                B(u-width*.24f,y+height*.58f,face-.006f,width*.322f,height*.44f,.014f,paper,Display);
-                B(u-width*.24f,y+height*.62f,face-.015f,width*.225f,height*.079f,.007f,Iron);
-            }
-
-            void PostOffice()
-            {
-                Counter(1.142f,1.104f,span);
-                // Deux guichets sous un bandeau suspendu, plateaux de pesée et oblitérateurs.
-                for(int j=-1;j<=1;j+=2)
-                {
-                    float u=x+j*span*.247f;
-                    Shaft(u,2.224f,1.093f,.336f,.021f,.021f,Iron,Metal);
-                    B(u,2.093f,1.093f,.573f,.329f,.068f,navy,Display);
-                    if(j<0)B(u,2.093f,1.051f,.04f,.202f,.019f,yellow,Display);
-                    else
-                    {
-                        for(int k=-1;k<=1;k++)
-                            B(u,2.093f+.093f*k,1.051f,.157f,.029f,.019f,yellow,Display);
-                        for(int k=-1;k<=1;k+=2)
-                            B(u+.065f*k,2.093f+.046f*k,1.051f,.028f,.079f,.019f,yellow,Display);
-                    }
-                    B(u-.142f,1.181f,1.055f,.524f,.078f,.392f,Iron,Metal);
-                    B(u-.142f,1.231f,1.055f,.539f,.022f,.42f,Chrome,Metal);
-                    B(u-.142f,1.181f,.853f,.162f,.042f,.015f,0x80dac9,Display);
-                    if(j>0)Parcel(u-.142f,1.242f,1.05f,.477f,.273f,.345f,true);
-                    Shaft(u+.38f,1.142f,1.105f,.031f,.064f,.064f,Iron,Metal);
-                    Shaft(u+.38f,1.173f,1.105f,.066f,.03f,.023f,Brass,Metal);
-                    Oval(V(u+.38f,1.251f,1.105f),V(.048f,.041f,.048f),0x904939);
-                    // Pictogramme émaillé en façade.
-                    B(u,.669f,.706f,.552f,.34f,.012f,navy);
-                    for(int s=-1;s<=1;s+=2)
-                        Tube(V(u,.624f,.694f),V(u+s*.262f,.82f,.694f),.012f,.012f,paper,Display);
-                }
-                B(x,1.36f,1.104f,.047f,.436f,.644f,navy);
-                // Boîtes postales repérées par couleur.
-                B(x,1.732f,3.405f,span,1.196f,.347f,Ink);
-                for(int row=0;row<4;row++)
-                for(int col=0;col<6;col++)
-                {
-                    float dx=span/6,u=x+(col-2.5f)*dx,v=1.31f+row*.282f;
-                    B(u,v,3.223f,dx-.019f,.261f,.022f,col/2==1?blue:steel,Display);
-                    B(u-.045f,v+.018f,3.206f,.162f,.053f,.014f,paper,Display);
-                    Tube(V(u+.168f,v,3.211f),V(u+.168f,v,3.192f),.026f,.026f,Brass,Metal);
-                }
-            }
-
-            void Sorting()
-            {
-                // Étagères métalliques, emplacements vides et hauteurs de colis variées.
-                float pitch=span/4;
-                for(int i=0;i<=4;i++)
-                    B(x,.171f+i*.548f,2.909f,span,.049f,1.028f,steel,Metal);
-                for(int i=-2;i<=2;i++)
-                    B(x+i*pitch,1.237f,2.911f,.046f,2.274f,.976f,navy,Metal);
-                for(int i=0;i<4;i++)
-                for(int j=0;j<4;j++)
-                {
-                    if((i+2*j)%5==2)continue;
-                    float u=x+(i-1.5f)*pitch;
-                    Parcel(u,.1955f+j*.548f,2.762f,pitch*(i%2==0?.81f:.68f),.263f+.078f*((j+i*2)%3),
-                           .541f+.038f*i,(i+j)%2==0);
-                }
-
-                // Chariot à plateau, roues caoutchouc et arceau de manutention.
-                float c=x-.289f;
-                foreach(int s in new[]{-1,1})
-                {
-                    float z=1.09f+s*.318f;
-                    for(int j=-1;j<=1;j+=2)
-                    {
-                        float u=c+.748f*j;
-                        Tube(V(u,.208f,z-.041f),V(u,.208f,z+.041f),.108f,.108f,Ink,Clay,20);
-                        Tube(V(u,.208f,z-.05f),V(u,.208f,z+.05f),.055f,.055f,steel,Metal,16);
-                        B(u,.296f,z,.068f,.174f,.066f,Iron,Metal);
-                    }
-                    Shaft(c+.936f,.374f,z,.819f,.029f,.029f,Iron,Metal);
-                    B(c+.936f,.762f,z,.073f,.432f,.073f,yellow,Display);
-                }
-                Tube(V(c+.936f,1.191f,.772f),V(c+.936f,1.191f,1.408f),.032f,.032f,Ink,Metal);
-                B(c,.378f,1.09f,2,.101f,.951f,navy,Metal);
-                B(c,.377f,.608f,1.96f,.042f,.019f,yellow,Display);
-                Parcel(c-.438f,.4285f,1.128f,.968f,.411f,.817f,true);
-                Parcel(c-.451f,.841f,1.065f,.716f,.273f,.582f,false);
-                Parcel(c+.453f,.4285f,1.089f,.718f,.628f,.661f,false);
             }
 
             void Radio(float u,float baseY,float z)

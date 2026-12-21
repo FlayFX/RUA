@@ -16,7 +16,8 @@ namespace Porto
         float pitch, velocityY, stride, lastWalk;
         Vector3 wish;
         bool crouched;
-        Citizen vendor, avatar, baker, waiter, broker, counsellor;
+        Citizen vendor, avatar;
+        readonly Citizen[] dayStaff=new Citizen[guideNames.Length];
         readonly Citizen[] walkers=new Citizen[Walks.Length];
         readonly Dictionary<string,Citizen> guests=new Dictionary<string,Citizen>();
         readonly Dictionary<int,GameObject> decor=new Dictionary<int,GameObject>();
@@ -84,10 +85,10 @@ namespace Porto
         {
             if(kind==2)
             {
-                bool indoor=Home(player.position)||Shop(player.position)||Access.InDecor(player.position)||
-                    (world!=null&&world.loft&&(UnderHall(player.position,MotorsId)||
-                        UnderHall(player.position,AlmaId)||UnderHall(player.position,RotondeId)||
-                        UnderHall(player.position,RealtyId)||UnderHall(player.position,EmploymentId)));
+                bool indoor=Home(player.position)||Shop(player.position)||Access.InDecor(player.position);
+                if(!indoor&&world!=null&&world.loft)
+                    foreach(int id in PublicAddresses)
+                        if(id!=TaxiId&&UnderHall(player.position,id)){indoor=true;break;}
                 sound.Play(indoor?Cue.IndoorStep:Cue.OutdoorStep,crouched?.6f:1f);
             }
             else sound.Play(kind==1?Cue.Denied:kind==3?Cue.Object:Cue.Click);
@@ -210,10 +211,7 @@ namespace Porto
                 Access.UpdateDecor(closed,world.ShopOpen||page==Page.Shop&&shopIndex==1,player.position);
             }
             if(vendor.gameObject.activeSelf)vendor.Pose(0,false);
-            DayStaff(baker);
-            DayStaff(waiter);
-            DayStaff(broker);
-            DayStaff(counsellor);
+            foreach(int id in PublicAddresses)DayStaff(dayStaff[id]);
             MoveWalkers(dt);
             if(!Rooms.IsLoft)for(int i=0;i<CentrePhases.Length;i++)
             {

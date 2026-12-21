@@ -82,6 +82,7 @@ namespace Porto
             Warp(eye,9);pitch=16;clean=true;selection=16;
             yield return null;yield return null;
             Confirm(Lamps()==3 && world.Valid(),"Studio · éclairage retrouvé après reprise");
+            yield return LampSurfaces("studio",near,north);
             Confirm(Act("take",lamp),"Studio · reprendre le lampadaire");
             yield return Shot("ville-neon");
             Confirm(Lamps()==2,"Studio · extinction du lampadaire");

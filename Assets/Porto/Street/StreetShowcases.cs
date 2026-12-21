@@ -7,19 +7,18 @@ namespace Porto
     internal sealed partial class StreetBuilder
     {
         static bool HasShowroom(Lot l)=>l.name=="Garage"||
-            l.name=="Commissariat"||l.name=="Poste"||l.name=="Outillage";
+            l.name=="Commissariat";
 
         // 3,60 m de profondeur réelle derrière le vitrage. Le rez-de-chaussée
         // conserve son volume de collision tant que le commerce n'est pas jouable.
         void Showroom(Lot l,int stone)
         {
-            bool garage=l.name=="Garage",tools=l.name=="Outillage";
-            bool police=l.name=="Commissariat",post=l.name=="Poste";
+            bool garage=l.name=="Garage";
             float w=l.w,edge=w/2,bay=edge-1.52f;
-            int frame=garage?0x5c2a20:tools?0x4f493b:police?0x19304a:0x273c58;
-            int band=garage?0xb3432e:tools?0xd99439:post?0xf4b62a:0x6481ae;
-            int lamp=garage?0xcbedea:police?0xcce5ff:0xffe8bb;
-            int wall=garage?0xa1a193:tools?0x828880:0xd2c7ad;
+            int frame=garage?0x5c2a20:0x19304a;
+            int band=garage?0xb3432e:0x6481ae;
+            int lamp=garage?0xcbedea:0xcce5ff;
+            int wall=garage?0xa1a193:0xd2c7ad;
             B(0,1.8f,(l.d+3.6f)/2,w,3.6f,l.d-3.6f,wall);
             B(0,3.08f,1.79f,w,1.04f,3.62f,frame);
             B(0,.05f,1.71f,w,.1f,3.78f,garage?0x746e66:0x8a806f);
@@ -60,10 +59,10 @@ namespace Porto
                     B(x,2.511f,z,bay-.18f,.104f,.129f,Iron,Metal);
                     B(x,2.451f,z,bay-.31f,.028f,.089f,lamp,Glow);
                 }
-                owner.Lights.Showcase(group.TransformPoint(V(x,2.343f,.089f)),group.forward,garage||police);
+                owner.Lights.Showcase(group.TransformPoint(V(x,2.343f,.089f)),group.forward,true);
                 if(garage&&s>0)ServiceLift(x);
-                else if(tools||garage)ShopTools(x,bay,garage);
-                else CivicWindow(x,bay,police);
+                else if(garage)ShopTools(x,bay,true);
+                else PoliceWindow(x,bay);
             }
         }
 

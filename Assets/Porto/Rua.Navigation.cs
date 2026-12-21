@@ -24,7 +24,9 @@ namespace Porto
         static Vector3[] LocateFronts()
         {
             var result=new Vector3[guideNames.Length];
-            for(int i=4;i<result.Length;i++)
+            guideLots[1]=new CityPlan.Lot(guideNames[1],CityPlan.Kind.Hall,Station.Offset.x-6,
+                Station.Offset.z+Station.StreetZ,Station.HallWidth,10.8f,2,180);
+            for(int i=2;i<result.Length;i++)
             {
                 var lot=System.Array.Find(CityPlan.Lots,l=>l.name==guideNames[i]);
                 if(lot.name==null)throw new System.InvalidOperationException("Adresse absente : "+guideNames[i]);

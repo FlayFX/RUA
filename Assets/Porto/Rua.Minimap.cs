@@ -174,6 +174,38 @@ namespace Porto
         }
 
         readonly int[] symbolIds=new int[5];
+        // Sur le radar, laisser trois places aux portes proches et en réserver
+        // une pour le trajet choisi. Le téléphone garde ses pages thématiques.
+        readonly int[] localDoors=new int[3];
+        readonly float[] localDistances=new float[3];
+        int NearbyDoors(Vector2 here)
+        {
+            int n=0;
+            void Offer(int id)
+            {
+                if(id==destination)return;
+                var door=MapPoint(MapGoal(id));
+                if(!mapFrame.Contains(door))return;
+                float distance=(here-door).sqrMagnitude;
+                int k=n;
+                while(k>0&&distance<localDistances[k-1])
+                {
+                    if(k<localDoors.Length)
+                    {
+                        localDoors[k]=localDoors[k-1];
+                        localDistances[k]=localDistances[k-1];
+                    }
+                    k--;
+                }
+                if(k==localDoors.Length)return;
+                localDoors[k]=id;
+                localDistances[k]=distance;
+                if(n<localDoors.Length)n++;
+            }
+            Offer(1);Offer(2);Offer(3);
+            if(world.loft)foreach(int id in PublicAddresses)Offer(id);
+            return n;
+        }
         void MapMarkers(bool phone)
         {
             var here=MapPoint(player.position);
@@ -211,10 +243,14 @@ namespace Porto
                 }
             }
             if(destination>0)Pin(destination);
-            if(phone||markers)
+            if(phone)
             {
-                int first=phone?FirstGuide:1;
-                for(int i=first;i<first+3;i++)if(i!=destination)Pin(i);
+                for(int i=FirstGuide;i<FirstGuide+3;i++)if(i!=destination)Pin(i);
+            }
+            else if(markers)
+            {
+                int nearby=NearbyDoors(here);
+                for(int j=0;j<nearby;j++)Pin(localDoors[j]);
             }
             for(int i=1;i<=count;i++)MapSymbol(symbolIds[i],mapIcons[i],destination==symbolIds[i]);
             if(!phone)

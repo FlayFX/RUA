@@ -29,29 +29,23 @@ namespace Porto
             Rooms.Build(scenery);
             if(Rooms.IsLoft)Rooms.DistrictSigns(scenery);
             Street.DressDecorShop(scenery);
-            baker=waiter=broker=counsellor=null;
-            foreach(var lot in CityPlan.Lots)
+            System.Array.Clear(dayStaff,0,dayStaff.Length);
+            void AtDesk(int id,int look,Vector3 position,Citizen.Uniform attire=Citizen.Uniform.None)
             {
-                if(lot.Agency)
-                {
-                    bool housing=lot.name=="Agence immobilière";
-                    // Polo et chino anthracite, sans sac ni couvre-chef.
-                    var advisor=housing?Citizen.Create(scenery,105416):Citizen.Create(scenery,105423,Citizen.Uniform.Advisor);
-                    advisor.name=housing?"Accueil · immobilier":"Accueil · emploi";
-                    var turn=Quaternion.Euler(0,lot.yaw,0);
-                    advisor.transform.SetPositionAndRotation(lot.Front+turn*(housing?V(0,.04f,6.39f):V(-.30f,.045f,6.6f)),
-                        turn*Quaternion.Euler(0,180,0));
-                    if(housing)broker=advisor;else counsellor=advisor;
-                    continue;
-                }
-                if(!lot.Cafe)continue;
-                bool bakery=lot.name=="Chez Alma";
-                var staff=Citizen.Create(scenery,bakery?2:3,bakery?Citizen.Uniform.Bakery:Citizen.Uniform.Brasserie);
-                staff.name=bakery?"Boulanger · Alma":"Serveur · La Rotonde";
-                var at=Quaternion.Euler(0,lot.yaw,0);
-                staff.transform.SetPositionAndRotation(lot.Front+at*(bakery?V(-.44f,.04f,6.53f):V(1,.055f,7.73f)),
-                    at*Quaternion.Euler(0,180,0));
-                if(bakery)baker=staff;else waiter=staff;
+                var lot=guideLots[id];
+                var staff=dayStaff[id]=Citizen.Create(scenery,look,attire);
+                staff.name="Accueil · "+lot.name;
+                var facing=Quaternion.Euler(0,lot.yaw,0);
+                staff.transform.SetPositionAndRotation(lot.Front+facing*position,facing*Quaternion.Euler(0,180,0));
+            }
+            if(Rooms.IsLoft)
+            {
+                AtDesk(AlmaId,2,V(-.44f,.04f,6.53f),Citizen.Uniform.Bakery);
+                AtDesk(RotondeId,3,V(1,.055f,7.73f),Citizen.Uniform.Brasserie);
+                AtDesk(RealtyId,105416,V(0,.04f,6.39f));
+                AtDesk(EmploymentId,105423,V(-.30f,.045f,6.6f),Citizen.Uniform.Advisor);
+                AtDesk(PostId,105444,V(-.36f,.04f,6.53f),Citizen.Uniform.Mail);
+                AtDesk(ToolsId,4,V(0,.04f,7.99f),Citizen.Uniform.Workshop);
             }
             vendor=Citizen.Create(scenery,1);
             vendor.transform.position=Rooms.Vendor;

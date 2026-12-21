@@ -7,7 +7,7 @@ namespace Porto
         const int Ivory = 0xF3EBDD, Ink = 0x232334, Brass = 0xE1A444, Steel = 0xB4B5BC;
         readonly int face, cut, top, pants, hat, bag;
         readonly int skin, hair, iris, coat, rib, denim, accent;
-        readonly bool vendor, cafe, advisor;
+        readonly bool vendor, apron, advisor;
         internal bool Slim => face is 1 or 4 or 6 or 7;
         internal bool Broad => vendor || face is 2 or 3;
         internal float Shoulder => Slim ? 174 : 203;
@@ -19,11 +19,11 @@ namespace Porto
 
         internal CitizenModel(int look, Citizen.Uniform uniform = Citizen.Uniform.None)
         {
-            cafe = uniform is Citizen.Uniform.Bakery or Citizen.Uniform.Brasserie;
-            advisor = uniform == Citizen.Uniform.Advisor;
-            vendor = look == 1 || cafe;
+            apron = uniform is Citizen.Uniform.Bakery or Citizen.Uniform.Brasserie or Citizen.Uniform.Workshop;
+            advisor = uniform is Citizen.Uniform.Advisor or Citizen.Uniform.Mail;
+            vendor = look == 1 || apron;
             face = uniform == Citizen.Uniform.Bakery ? 5 : uniform == Citizen.Uniform.Brasserie ? 3 :
-                vendor ? 8 : Wardrobe.Index(look, 0);
+                uniform == Citizen.Uniform.Workshop ? 2 : vendor ? 8 : Wardrobe.Index(look, 0);
             cut = uniform == Citizen.Uniform.Brasserie ? 3 : vendor ? 1 : Wardrobe.Index(look, 1);
             top = vendor ? 8 : Wardrobe.Index(look, 2);
             pants = vendor ? 4 : Wardrobe.Index(look, 3);
@@ -55,7 +55,9 @@ namespace Porto
             };
             if (uniform == Citizen.Uniform.Bakery) (coat, rib) = (0xFFF0DA, 0xA05537);
             if (uniform == Citizen.Uniform.Brasserie) (coat, rib) = (0xF5ECE3, 0x462532);
-            if (advisor) (coat, rib) = (0xC3D3D6, 0x27445D);
+            if (uniform == Citizen.Uniform.Advisor) (coat, rib) = (0xC3D3D6, 0x27445D);
+            if (uniform == Citizen.Uniform.Mail) (coat, rib) = (0x2E4E72, 0xE9B647);
+            if (uniform == Citizen.Uniform.Workshop) (coat, rib) = (0x243443, 0xB66A29);
             denim = pants switch
             {
                 1 => 0x516075, 2 => 0x826349, 3 => 0x262334, 4 => 0x333542, _ => 0x4D5148
@@ -285,7 +287,7 @@ namespace Porto
             // Bib continuous to the hem. Positive local X is the customer's left.
             Loft(rib, 0, .85f, 1, new(876, 184, 112), new(894, 193, 132), new(986, 196, 136),
                 new(1031, 193, 134), new(1114, 182, 122), new(1196, 186, 122));
-            Loft(cafe ? rib : 0x173F3D, 0, .85f, 0, new(1169, 188, 123), new(1205, 190, 124));
+            Loft(apron ? rib : 0x173F3D, 0, .85f, 0, new(1169, 188, 123), new(1205, 190, 124));
             Loft(rib, 0, .44f, 0, new(1170, 132, 40, 91), new(1210, 114, 44, 91),
                 new(1316, 104, 36, 112), new(1377, 99, 32, 112));
             foreach (int s in new[] { -1, 1 })
@@ -296,7 +298,7 @@ namespace Porto
                     Surface(s*60, 1195, -7));
                 Oval(Brass, new(s*78, 1358, 144), 8, 8, 4);
             }
-            Loft(cafe ? rib : 0x1B423C, 0, .38f, 0, new(993, 88, 19, 123), new(1100, 92, 17, 118));
+            Loft(apron ? rib : 0x1B423C, 0, .38f, 0, new(993, 88, 19, 123), new(1100, 92, 17, 118));
             Seam(Brass, 3, new(-86, 1090, 135), new(86, 1090, 135));
             Polo();
         }

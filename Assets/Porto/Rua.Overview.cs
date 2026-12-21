@@ -72,6 +72,14 @@ namespace Porto
                 if((visible.Contains(at)&&(at-cursor).sqrMagnitude<=15*15)||
                     R(panel,top+38+row*(id-1),302,row).Contains(cursor))hovered=id;
             }
+            // Le symbole de l'entrée prime sur le toit d'un voisin.
+            if(over && hovered==0)
+            {
+                var xy=(cursor-mapOrigin)/mapScale;
+                var site=V(xy.x,0,-xy.y);
+                for(int i=1;i<guideLots.Length;i++)
+                    if(guideLots[i].Contains(site)){hovered=i;break;}
+            }
             if(over && e.type==EventType.MouseDown && e.button==0)
             {
                 overviewDown=cursor;overviewPan=overviewOffset;
@@ -96,6 +104,18 @@ namespace Porto
             {
                 Block(24,top,mapFrame.width,h,C(0x1c1d23));
                 MapDistrict();
+                int focus=hovered>0?hovered:destination;
+                if(focus>0 && focus<guideLots.Length)
+                {
+                    var lot=guideLots[focus];
+                    var center=MapPoint(lot.Center);
+                    var half=new Vector2(lot.Width,lot.Depth)*(mapScale*.5f);
+                    var lo=Vector2.Max(mapFrame.min,center-half);
+                    var hi=Vector2.Min(mapFrame.max,center+half);
+                    if(hi.x>lo.x && hi.y>lo.y)
+                        Block(lo.x,lo.y,hi.x-lo.x,hi.y-lo.y,A(focus==destination?MapPurple:milk,.4f),2);
+                    Mid(GuideTitle(focus)+"  /  "+GuideStatus(focus),281,15,panel-424,42,16,milk,1);
+                }
                 if(destination>0)meters=Mathf.CeilToInt(MapGuide(destination,true));
                 for(int i=1;i<guideNames.Length;i++)
                 {

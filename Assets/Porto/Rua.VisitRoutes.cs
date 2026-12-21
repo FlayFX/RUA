@@ -7,8 +7,8 @@ namespace Porto
     {
         // Les deux parvis reçoivent des voitures. Le bord le plus proche d'un
         // bâtiment n'est donc pas forcément une sortie praticable.
-        const int MotorsId=5, RealtyId=7, EmploymentId=8, TaxiId=18, RotondeId=19, AlmaId=20;
-        static readonly int[] PublicAddresses={MotorsId,RealtyId,EmploymentId,TaxiId,RotondeId,AlmaId};
+        const int MotorsId=5, ToolsId=6, RealtyId=7, EmploymentId=8, PostId=9, TaxiId=18, RotondeId=19, AlmaId=20;
+        static readonly int[] PublicAddresses={MotorsId,ToolsId,RealtyId,EmploymentId,PostId,TaxiId,RotondeId,AlmaId};
         static bool VisitAddress(int id)=>System.Array.IndexOf(PublicAddresses,id)>=0;
         readonly VisitExit[] venueExits=new VisitExit[guideNames.Length];
         VisitExit decorExit, decorTill, marketAisles;
@@ -66,7 +66,14 @@ namespace Porto
                             }
                         }
                     }
-                    else if(guideLots[building].Agency)
+                    else if(building==ToolsId)
+                    {
+                        foreach(float x in new[]{1.7f,3.8f,5.98f})
+                        {
+                            Node(x*s,3.19f);Node(x*s,5.8f);
+                        }
+                    }
+                    else if(guideLots[building].Agency||building==PostId)
                     {
                         foreach(float x in new[]{1.56f,3.02f,4.52f})
                         {
@@ -101,6 +108,7 @@ namespace Porto
                         }
                     }
                 }
+                if(building==ToolsId)Node(0,3.19f);
                 if(building==RealtyId)
                 {
                     // La maquette laisse une venelle étroite le long du mur de droite.
@@ -133,7 +141,7 @@ namespace Porto
             {
                 var p=points[points.Count-1];
                 p.y=0;
-                if(last<0||(p-previous).sqrMagnitude>.0064f)
+                if(last<0||(p-previous).sqrMagnitude>.000625f)
                 {
                     last=-1;previous=p;
                     float best=float.PositiveInfinity;

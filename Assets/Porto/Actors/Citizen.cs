@@ -28,7 +28,7 @@ namespace Porto
         public static Citizen Create(Transform parent, int variant) => Create(parent, variant, Uniform.None);
 
         // Le tablier reste un costume de scène, hors du vestiaire et des sauvegardes.
-        internal enum Uniform { None, Bakery, Brasserie, Advisor }
+        internal enum Uniform { None, Bakery, Brasserie, Advisor, Mail, Workshop }
         internal static Citizen Create(Transform parent, int variant, Uniform uniform)
         {
             if (variant != 1 && !Wardrobe.IsValid(variant)) variant = 0;

@@ -23,7 +23,13 @@ namespace Porto
             internal float Depth => yaw%180==0?d:w;
             internal bool Cafe => name=="Chez Alma" || name=="La Rotonde";
             internal bool Agency => name=="Agence immobilière" || name=="Centre d’emploi";
-            internal bool PublicRoom => Cafe || Agency;
+            internal bool PublicRoom => Cafe || Agency || name=="Poste" || name=="Outillage";
+            internal float VisitorDepth => name switch
+            {
+                "Chez Alma"=>5.06f, "La Rotonde"=>6.36f, "Agence immobilière"=>5.49f,
+                "Centre d’emploi"=>5.62f, "Poste"=>5.34f, "Outillage"=>6.65f,
+                _=>0
+            };
             internal bool Contains(Vector3 p)
             {
                 var diff=p-Center;
@@ -131,10 +137,7 @@ namespace Porto
                     bool side=lot.yaw==-90;
                     float lateral=side?Mathf.Abs(p.z-lot.z):Mathf.Abs(p.x-lot.x);
                     float depth=side?lot.x-p.x:lot.yaw==180?lot.z-p.z:p.z-lot.z;
-                    float limit=lot.name switch{
-                        "Chez Alma"=>5.06f,"La Rotonde"=>6.36f,
-                        "Agence immobilière"=>5.49f,_=>5.62f};
-                    if(lateral>lot.w/2-.22f || depth>limit ||
+                    if(lateral>lot.w/2-.22f || depth>lot.VisitorDepth ||
                         (depth<.20f && lateral>(lot.name=="Chez Alma"?1.19f:1.1f)))return false;
                     continue;
                 }

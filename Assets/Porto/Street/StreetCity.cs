@@ -213,6 +213,8 @@ namespace Porto
             if(lot.name=="Chez Alma")Alma(lot);
             else if(lot.name=="La Rotonde")Rotonde(lot);
             else if(lot.Agency)Agency(lot);
+            else if(lot.name=="Poste")Poste(lot);
+            else if(lot.name=="Outillage")Outillage(lot);
             else if(!upper)
             {
                 if(!hall)Solid(0,1.8f,d/2,w,3.6f,d);
@@ -520,6 +522,11 @@ namespace Porto
                 }
                 // L’activité se lit dans la devanture. Seuls les commerces avec
                 // un nom propre et les services d’accueil portent un lettrage.
+                if(lot.name=="Poste")
+                {
+                    Lettering(root,"POSTE",lot.x-3.06f,3.04f,lot.z-.25f,1.8f,.41f,0xffefd5,0);
+                    continue;
+                }
                 if(lot.name=="Centre d’emploi")
                 {
                     // Inscription déportée sur la baie de l'attente. L'auvent
@@ -529,7 +536,7 @@ namespace Porto
                     continue;
                 }
                 string label=lot.name switch {
-                    "Commissariat"=>"POLICE", "Poste"=>"POSTE",
+                    "Commissariat"=>"POLICE",
                     "Chez Alma"=>"Chez Alma", "La Rotonde"=>"La Rotonde", "Casino Bellevue"=>"BELLEVUE",
                     "Velours"=>"Velours", "Le Silo"=>"SILO", "Bar du Port"=>"Le Port", _=>null };
                 if(label==null)continue;
