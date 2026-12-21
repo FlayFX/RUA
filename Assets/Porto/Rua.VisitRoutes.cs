@@ -13,7 +13,7 @@ namespace Porto
         static bool VisitAddress(int id)=>System.Array.IndexOf(PublicAddresses,id)>=0;
         // Après les adresses, les deux sens du parvis de Véla. Ces graphes
         // sont eux aussi invalidés à chaque reconstruction du décor.
-        readonly VisitExit[] venueExits=new VisitExit[guideNames.Length+2];
+        readonly VisitExit[] venueExits=new VisitExit[RocksId+3];
         VisitExit decorExit, decorTill, marketAisles, studioExit;
 
         sealed class VisitExit
@@ -21,6 +21,7 @@ namespace Porto
             readonly List<Vector3> anchors=new();
             readonly int[] next;
             readonly float[] cost;
+            readonly bool villaInterior;
             int last=-1;
             Vector3 previous;
 
@@ -199,6 +200,43 @@ namespace Porto
                 (cost,next)=Connect();
             }
 
+            // Le porche ne se rejoint que depuis le vestibule. Les deux maisons
+            // partagent la traversée à 6,80 m, mais pas la disposition des meubles.
+            internal VisitExit(int villa)
+            {
+                villaInterior=true;
+                var origin=Rooftop.Origin(villa);
+                anchors.Add(Rooftop.Vestibule(villa));
+                void Row(float z,params float[] xs)
+                {
+                    foreach(float x in xs)
+                    {
+                        var p=origin+V(x,0,z);
+                        if(!Physics.CheckCapsule(p+Vector3.up*.426f,p+Vector3.up*1.399f,.306f,~4,QueryTriggerInteraction.Ignore))
+                            anchors.Add(p);
+                    }
+                }
+                Row(6.8f,-5.1f,-3,-1.45f,0,1.45f,3,5.2f);
+                if(villa==1)
+                {
+                    // Contourner la verrière à l’ouest, le canapé et l’îlot à l’est.
+                    Row(1.5f,-4.8f,-3,-1.5f,1.6f,3,5.55f);
+                    Row(4.05f,-5.1f,-3,-1.5f,0,1.6f,2.65f,4.65f,5.55f);
+                    Row(5.95f,-5.1f,-3,1.6f,5.55f);
+                    Row(9.4f,-5.1f,-3,-1.5f,0,1.25f,3,5.6f);
+                }
+                else
+                {
+                    // Les deux traversées encadrent la banquette et la salle à manger.
+                    Row(1.96f,-6.13f,-4.6f,-2,1.45f,4,6.1f);
+                    Row(4.19f,-6.13f,-5.2f,-4.8f,-2.8f,-2.15f,0,1.45f,6.1f);
+                    Row(5.62f,-6.13f,-5.2f,-2,0,1.45f,4,6.1f);
+                    Row(8.25f,-6.13f,-5,-2,0,1.6f,3,4.78f,6);
+                    Row(9.4f,-6.13f,-5,-2,0,2.5f,5.1f);
+                }
+                (cost,next)=Connect();
+            }
+
             // À l'étage, raccorder le receveur, le seuil, la cuisine et les deux
             // côtés de la table. Les meubles que le joueur pose bloquent aussi les liens.
             internal VisitExit(Vector3 landing)
@@ -255,7 +293,8 @@ namespace Porto
             internal void Leave(List<Vector3> points,CharacterController apronMotor=null)
             {
                 var p=points[points.Count-1];
-                p.y=anchors[0].y;
+                // Sur un meuble, projeter au sol placerait la sonde dans le plateau.
+                if(!villaInterior||p.y<anchors[0].y+.25f)p.y=anchors[0].y;
                 bool moved=apronMotor ? p!=previous : (p-previous).sqrMagnitude>.000625f;
                 if(last<0||moved)
                 {
@@ -304,7 +343,7 @@ namespace Porto
                 if(alley || (depth>0 && depth<7.55f && Mathf.Abs(p.x-hall.x)<hall.w*.5f+.55f))
                 {
                     bool entering=id==MotorsId;
-                    int slot=guideNames.Length+(entering?0:1);
+                    int slot=RocksId+(entering?1:2);
                     Vector3 goal=entering?forecourts[building]:V(hall.x,0,hall.z+7.65f);
                     (venueExits[slot]??=new VisitExit(goal,building,true)).Leave(route,motor);
                     if(entering)return true;

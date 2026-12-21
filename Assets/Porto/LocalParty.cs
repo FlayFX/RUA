@@ -46,7 +46,8 @@ namespace Porto
     {
         readonly int port;
         // Un lecteur historique (port 43872) ne connaît ni la gare ni le sac à 18 cases.
-        internal const int Protocol=2;
+        // Les portes de visite comportent quatre transitions depuis les séjours T2.
+        internal const int Protocol=3;
         public LocalParty(int localPort=43875) { port=localPort; }
         public sealed class Peer
         {

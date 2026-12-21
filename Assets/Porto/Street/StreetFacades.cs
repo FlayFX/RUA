@@ -202,6 +202,8 @@ namespace Porto
             // Le mur texturé possède son sous-maillage. Ne pas teinter les vitrages ni les ferrures.
             Flush();
             var renderer=group.GetComponent<MeshRenderer>();
+            if((face&1)==1 && (lot.name=="La Passerelle"||lot.name=="Les Roches"))
+                owner.HouseSides[lot.name=="La Passerelle"?1:2,face/2]=renderer;
             var mats=renderer.sharedMaterials;
             for(int i=0;i<mats.Length;i++)
                 if(mats[i]==Surface(FinishType.Lime))mats[i]=cladding;

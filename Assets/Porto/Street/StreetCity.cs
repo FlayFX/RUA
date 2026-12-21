@@ -276,7 +276,14 @@ namespace Porto
             if(lot.PublicRoom)PublicInterior(lot);
             else if(!upper)
             {
-                if(!hall)Solid(0,1.8f,d/2,w,3.6f,d);
+                if(lot.name=="La Passerelle" || lot.name=="Les Roches")
+                {
+                    // Même enveloppe côté rue. Les pièces d’essai occupent le volume intérieur.
+                    Solid(0,1.8f,.12f,w,3.6f,.24f);
+                    Solid(0,1.8f,d-.12f,w,3.6f,.24f);
+                    for(int side=-1;side<=1;side+=2)Solid(side*(w/2-.12f),1.8f,d/2,.24f,3.6f,d);
+                }
+                else if(!hall)Solid(0,1.8f,d/2,w,3.6f,d);
                 if(hall)DecorShop(w,0xa89079);
                 else if(lot.kind==Kind.Bloc)ApartmentEntry(lot,house);
                 else if(living)ResidentialDoor(lot,house);

@@ -409,8 +409,8 @@ const previews=new Map([...halls,...suppliers,...residences,...industry,["lot23"
 const notes={
   ...Object.fromEntries([...residences.keys()].map(id=>[id,"Logement privé. Tu peux rejoindre le seuil depuis la rue. La porte reste fermée."])),
   ...Object.fromEntries([...suppliers.keys()].map(id=>[id,"Visite de 7 h à 22 h. Le personnel est présent, les achats restent indisponibles."])),
-  lot32:"Proposition de maison de palier 2 sans toit accessible. Façade uniquement.",
-  lot33:"Proposition de maison de palier 2 avec toit. Accès par la porte sud dans l’essai Toit et fût. Les six bacs sont décoratifs.",
+  lot32:"Proposition de maison de palier 2 sans terrasse. Visite du séjour par la porte sud dans l’essai Toit et fût.",
+  lot33:"Proposition de maison de palier 2 avec toit. Dans Toit et fût, entre au sud. La porte verte au fond à gauche du séjour mène à l’escalier. Six bacs décoratifs.",
   lot22:"Entrée libre. La fresque du martin-pêcheur longe la venelle qui rejoint le boulevard nord. L’accueil est tenu de 7 h à 22 h.",
   lot45:"Bureaux et deux accès de service. Les portes du dépôt restent fermées.",
   lot46:"Ancien atelier de brique avec un grand portail. Accès au canal des deux côtés.",
@@ -889,6 +889,7 @@ function updatePanel(){
     <label>Façade principale<select data-field="door">${[["","Non indiqué"],["n","Nord"],["s","Sud"],["e","Est"],["o","Ouest"]].map(([k,t])=>opt(k,t,a.door)).join("")}</select></label>
     ${notes[a.id]?`<p class="subtle">À l’origine · ${esc(notes[a.id])}</p>`:""}
     ${previews.has(a.id)?`<p><a style="color:#106453;font-weight:700" href="RUA%20-%20Visite.html#ville-${previews.get(a.id)}" target="_blank" rel="noopener">Voir le lieu en jeu ↗</a></p>`:""}
+    ${a.id==="lot32"||a.id==="lot33"?`<p><a style="color:#106453;font-weight:700" href="RUA%20-%20Visite.html#maison-${previews.get(a.id)}" target="_blank" rel="noopener">Voir le séjour en 3D ↗</a></p>`:""}
     ${a.id==="lot33"?'<p><a style="color:#106453;font-weight:700" href="RUA%20-%20Visite.html#toit-terrasse" target="_blank" rel="noopener">Voir le toit en 3D ↗</a></p>':""}
     <div class="row"><button id="locate">Cadrer</button><button id="copy">Dupliquer</button></div>
     <button id="remove" class="wide danger">Supprimer${a.id==="hangar"&&item("studio")?" avec le studio":""}</button>`;

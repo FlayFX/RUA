@@ -45,19 +45,20 @@ namespace Porto
 
         // Les distances ne sont recalculées que pour la page visible, plus
         // le guidage en cours si le joueur feuillette un autre quartier.
-        readonly int[] tripMeters=new int[RoofId+1];
-        readonly string[] tripLabels=new string[RoofId+1];
+        readonly int[] tripMeters=new int[RocksId+1];
+        readonly string[] tripLabels=new string[RocksId+1];
         readonly string[] pageLabels=new string[guidePages.Length];
         int FirstGuide=>1+guidePage*3;
         // La dernière page peut être incomplète. Ne jamais y inclure le repère libre.
         int EndGuide=>Mathf.Min(FirstGuide+3,GuideCount+1);
         bool OtherGuide=>destination>0&&(destination==PinId||GuideRow(destination)<FirstGuide||GuideRow(destination)>=EndGuide);
-        string GuideTitle(int id)=>id==PinId?"Repère libre":id==RoofId?guideLots[id].name:
+        string GuideTitle(int id)=>id==PinId?"Repère libre":id==RoofId||id==RocksId?guideLots[id].name:
             id==1&&!world.loft?"Appartement 12":guideNames[id];
 
         string GuideStatus(int id)=>CityPlan.Evening(id)?(world.VenuesOpen?"Ferme à 5 h":"Ouvre à 23 h"):
             CityPlan.Supplier(id)?(world.ShopOpen?"Visite 7 h – 22 h":"Ouvre à 7 h"):
-            id==1?"Logement":id==RoofId?"Toit-terrasse":VisitAddress(id)?"Entrée libre":id>3?"Vue de rue":
+            id==1?"Logement":id==RoofId?"Villa et terrasse":id==RocksId?"Villa classique":
+            VisitAddress(id)?"Entrée libre":id>3?"Vue de rue":
             world.ShopOpen?"Ouvert jusqu’à 22 h":"Ouvre à 7 h";
 
         void MapApp(float x,float y)

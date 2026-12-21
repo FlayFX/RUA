@@ -8,11 +8,12 @@ Base jouable locale du Projet Unity Steam de Tiago. RUA et Cais do Sol sont des 
 
 Ouvre **RUA - Toit et fût** à la racine du projet, ou lance `./Builds/Atelier/RUA.exe -ruaVrac`. Crée une partie dans cet espace séparé (`Mondes-Essai-Vrac`). Sur le [plan des deux maisons](Builds/Plan%20de%20RUA%20-%20Ville.html#maisons-t2), les emplacements restent des propositions.
 
-- Appuie sur **P** et sélectionne **La Passerelle** en bas de la liste. Depuis le parc, suis le tracé violet vers le nord jusqu’à la [porte bleue](Builds/RUA%20-%20Visite.html#toit-maison).
-- Appuie sur **E** face à la porte pour accéder au palier. Monte à pied jusqu’aux [six bacs](Builds/RUA%20-%20Visite.html#toit-terrasse). Pour revenir dans la rue, redescends et appuie sur **E** face à la porte du palier.
+- Ouvre la carte avec **P** ou la dernière page du téléphone. Sélectionne **La Passerelle**. Depuis le parc, suis le tracé violet vers le nord jusqu’à la [porte bleue](Builds/RUA%20-%20Visite.html#toit-maison).
+- Appuie sur **E** pour entrer dans le [séjour de La Passerelle](Builds/RUA%20-%20Visite.html#maison-passerelle). Au fond à gauche, appuie sur **E** devant la [porte sous la lampe verte](Builds/RUA%20-%20Visite.html#maison-palier). Monte les marches jusqu’aux [six bacs](Builds/RUA%20-%20Visite.html#toit-terrasse). Au retour, la porte du palier mène au séjour et la porte bleue donne sur la rue.
+- Sélectionne **Les Roches** pour visiter [l’autre maison](Builds/RUA%20-%20Visite.html#maison-roches), avec sa cheminée et sa bibliothèque. Entre et ressors par la même porte avec **E**.
 - Aux **Serres du Canal**, de 7 h à 22 h, approche le [fût 04](Builds/RUA%20-%20Visite.html#fut-curseur) à droite de la caisse. **E** ouvre le réglage de quantité.
 
-Le palier se rejoint directement depuis la rue. L’intérieur de la maison, l’achat et l’utilisation des bacs restent à faire. Le fût contient un échantillon de démonstration.
+La visite couvre les deux rez-de-chaussée et une terrasse. L’achat reste à définir. Les bacs sont décoratifs et le fût contient un échantillon de démonstration. En coopération locale, les deux joueurs doivent utiliser la même version (protocole 3).
 
 ## Essai du studio dans Preview
 

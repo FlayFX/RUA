@@ -101,9 +101,14 @@ chapters = [
         ("ville-studio","Éclairage après reprise"), ("ville-studio-sans-lampadaire","Sans le lampadaire"),
         ("ville-studio-sans-neon","Sans le néon"),
         ("81-choix-1","Finition 02"), ("81-choix-2","Finition 03"), ("81-choix-3","Finition 04"), ("81-choix-4","Finition 05"),
+        ("maison-mobile","Les deux adresses"), ("maison-roches","Les Roches · séjour"), ("maison-cheminee","Cheminée en pierre"),
+        ("maison-repas","Table du séjour"), ("maison-bureau","Bibliothèque et bureau"),
+        ("maison-passerelle","La Passerelle · séjour"), ("maison-canape","Salon côté canal"), ("maison-vinyles","Vinyles à la nuit tombée"),
+        ("maison-cuisine","Cuisine sur cour"), ("maison-atelier","Établi sous verrière"),
+        ("maison-palier","Porte sous la lampe verte"), ("maison-acces","Accès au palier"),
         ("toit-terrasse","La Passerelle · toit T2"), ("toit-plan","Six emplacements"), ("toit-palier","Vue du palier"),
         ("toit-carte","Trouver la maison"), ("toit-maison","Façade depuis le boulevard"), ("toit-acces","Accès depuis la rue"), ("toit-montee","Dernière volée"),
-        ("toit-joueur","Sur le toit"), ("toit-retour","Retour à la rue")
+        ("toit-joueur","Sur le toit"), ("toit-retour","Retour au séjour")
     ]),
     ("Objets", [
         ("ville-epicerie","F-Market"), ("ville-frais","Épicerie"), ("ville-maison","Entretien et maison"),

@@ -69,7 +69,7 @@ namespace Porto
             // Séparer la flèche des pictogrammes, en gardant les vraies portes
             // comme extrémités de trajet et comme cibles de clic secondaires.
             var here=MapPoint(player.position);
-            int last=world.DrumTrial?RoofId:destination==PinId?PinId:GuideCount;
+            int last=world.DrumTrial?RocksId:destination==PinId?PinId:GuideCount;
             float nearest=12*12;
             int doorHit=0;
             for(int id=1;id<=last;id++)

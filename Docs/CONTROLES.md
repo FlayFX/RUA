@@ -101,14 +101,14 @@ Dans `ruaStation`, vérifier `RUA_VASQUE_OK`, `RUA_STUDIO_SORTIES départs=1623 
 
 ## Toit de La Passerelle, fût 3D et barre rapide dans Atelier
 
-Pour un essai manuel, lancer `./Builds/Atelier/RUA.exe -ruaVrac`, créer une partie dans cette copie isolée et rejoindre les Serres du Canal de jour. À droite de la caisse, appuyer sur E près du fût. Déplacer le curseur, retirer 8 g puis rouvrir le monde. Vérifier les 8 g en poche, les 2,8 g restants et le blocage après un dernier retrait de 2 g. Pour la terrasse, **P** puis **La Passerelle**, ou la dernière page du téléphone. Suivre le tracé jusqu’au porche bleu au nord du parc. **E** face à la porte rejoint directement le palier. Monter à pied entre les deux rampes. Parcourir l’allée entre les deux rangées, redescendre et utiliser la porte sud du palier. Enregistrer sur la terrasse, quitter et reprendre. La partie reprend au jardin. En partie ordinaire, la porte reste fermée et le repère de la terrasse doit être absent.
+Pour un essai manuel, lancer `./Builds/Atelier/RUA.exe -ruaVrac`, créer une partie dans cette copie isolée et rejoindre les Serres du Canal de jour. À droite de la caisse, appuyer sur E près du fût. Déplacer le curseur, retirer 8 g puis rouvrir le monde. Vérifier les 8 g en poche, les 2,8 g restants et le blocage après un dernier retrait de 2 g. Pour la terrasse, **P** puis **La Passerelle**, ou la dernière page du téléphone. Suivre le tracé jusqu’au porche bleu au nord du parc. **E** au porche pour entrer dans le séjour. Traverser la pièce et utiliser la porte de service au fond à gauche sous la lampe verte pour atteindre le palier. Monter à pied entre les deux rampes. Parcourir l’allée entre les deux rangées, redescendre et utiliser la porte sud du palier pour retrouver le séjour. Suivre le guidage vers Les Roches, sortir par la porte bleue et essayer l’autre séjour avec **E**. Vérifier qu’il ne donne pas accès au toit. Revenir à La Passerelle. Enregistrer sur la terrasse, quitter et reprendre. La partie reprend au jardin. En partie ordinaire, la porte reste fermée et le repère de la terrasse doit être absent.
 
 ```powershell
 & ./Tools/Surface.ps1 -Player Atelier -Role ruaFut -Size '1920 1080' -Graphics Auto
 & ./Tools/Verify.ps1 -Player Atelier -Mode Drum -Players 2 -Graphics Auto
 ```
 
-Exiger `RUA_ROOF_OK` et `RUA_DRUM_OK` dans `ruaFut.log`, puis `RUA_DRUM_PAIR_OK` pour chaque profil du duo. L’essai contrôle le guidage du jardin jusqu’au porche, les deux butées de porte, le saut en descente, l’enregistrement en hauteur et le retour au parc. Vérifier les 18 images `fut-*` et `toit-*`. Conserver la même résolution que les autres images de la visite.
+Exiger `RUA_ROCHES_OK`, `RUA_PASSERELLE_OK`, `RUA_ROOF_OK` et `RUA_DRUM_OK` dans `ruaFut.log`, puis `RUA_DRUM_PAIR_OK` pour chaque profil du duo. L’essai contrôle le guidage du jardin jusqu’au porche, les deux butées de porte, le saut en descente, l’enregistrement en hauteur et le retour au parc. Dans les deux séjours, vérifier que le guidage reste actif entre la table basse et le canapé. Vérifier les 30 images `fut-*`, `maison-*` et `toit-*`. Conserver la même résolution que les autres images de la visite.
 
 ## Maquette du fût
 

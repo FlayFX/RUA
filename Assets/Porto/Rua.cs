@@ -238,7 +238,7 @@ namespace Porto
                     throw new InvalidDataException();
                 // Comme Spawn, une reconnexion en ville repart du parc.
                 var arriving=world.Person(r.text);
-                if(world.OnRoof(arriving.pos)){arriving.pos=Station.Park;arriving.yaw=180;}
+                if(world.VisitZone(arriving.pos)!=0){arriving.pos=Station.Park;arriving.yaw=180;}
                 p.id=r.text;active.Add(new Presence{id=p.id}); Notice("Un membre a rejoint le quartier"); return;
             }
             if(r.number<=p.last) return;
@@ -406,7 +406,7 @@ namespace Porto
             {
                 if(!status.asleep&&!status.seated&&SafePoint(r.point) && (!Home(r.point)||world.unlocked)
                     && world.BlockedVenue(m.pos,r.point)==0
-                    && (!world.DrumTrial || world.OnRoof(m.pos)==world.OnRoof(r.point) ||
+                    && (!world.DrumTrial || world.VisitZone(m.pos)==world.VisitZone(r.point) ||
                         (r.point-Station.Park).sqrMagnitude<.25f))
                 {
                     m.pos=r.point;m.yaw=r.angle;status.crouched=r.a==1;
@@ -419,7 +419,7 @@ namespace Porto
             switch(r.verb)
             {
                 case "roof":
-                    if(status.seated || status.asleep || (r.a!=0 && r.a!=1) || !EnterRoof(m,r.a==1))return denied;
+                    if(status.seated || status.asleep || !TakePassage(m,(Passage)r.a))return denied;
                     break;
                 case "open":
                     if(world.loft ? !Station.AtGate(m.pos) : Distance(m.pos,DoorPoint)>2.9f) return denied;
@@ -542,8 +542,9 @@ namespace Porto
             if(Running && page!=Page.Overview && ((destination==1 && Home(player.position)) || (destination==2 && Shop(player.position)) || (destination==3 && AtCounter(player.position,1))
                 || (!world.ShopOpen && (destination==2||destination==3) && Distance(player.position,MapGoal(destination))<.71f)
                 || (VisitAddress(destination) && UnderHall(player.position,destination))
-                || (destination==RoofId && (world.OnRoof(player.position)||Rooftop.AtStreet(player.position)))
-                || (destination>3 && destination!=RoofId && Distance(player.position,MapGoal(destination))<1.4f)))
+                || (destination==RoofId && (world.OnRoof(player.position)||Rooftop.AtStreet(player.position)||world.InVilla(player.position)==1))
+                || (destination==RocksId && (Rooftop.AtStreet(player.position,2)||world.InVilla(player.position)==2))
+                || (destination>3 && destination!=RoofId && destination!=RocksId && Distance(player.position,MapGoal(destination))<1.4f)))
                 destination=0;
             if(Running && page==Page.Drum && (!world.DrumTrial||!NearDrum(player.position)||!world.ShopOpen))To(Page.None);
             if(Running && page==Page.Rack && !CanBrowseRack())To(Page.None);

@@ -101,13 +101,7 @@ namespace Porto
             var pos=player.position;
             aimed=null;tip="";focus="";closedVenue=0;
             if(Self.seated){focus="desk";tip="Table des affaires";return;}
-            if(world.DrumTrial)
-            {
-                if(Rooftop.AtStreet(pos) && player.forward.z>.3f)
-                {focus="roof";tip="Accéder au toit";return;}
-                if(Rooftop.AtExit(pos) && player.forward.z<-.25f)
-                {focus="street";tip="Retour à la rue";return;}
-            }
+            if(FindPassage(pos))return;
             if(!world.unlocked && (world.loft?Station.AtGate(pos):Distance(pos,DoorPoint)<2.85f)){focus="open";tip=world.loft?"Récupérer le studio 12":"Déverrouiller le n° 12";return;}
             if(world.loft)
                 foreach(int venue in CityPlan.TimedDoors)
@@ -147,8 +141,10 @@ namespace Porto
             switch(focus)
             {
                 case "open": if(Act("open")) Notice(world.loft?"Studio 12 débloqué   ·   Monte l’escalier":"Appartement débloqué");break;
-                case "roof": Act("roof",1);break;
-                case "street": Act("roof",0);break;
+                case "villa": Act("roof",(int)Passage.FrontDoor);break;
+                case "roof": Act("roof",(int)Passage.ToRoof);break;
+                case "downstairs": Act("roof",(int)Passage.FromRoof);break;
+                case "street": Act("roof",(int)Passage.ToStreet);break;
                 case "drum": BeginDrum();To(Page.Drum);break;
                 case "rack": rackId=aimed.id;To(Page.Rack);break;
                 case "take": Act("take",aimed.id);break;

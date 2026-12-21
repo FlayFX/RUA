@@ -10,7 +10,7 @@ namespace Porto
             Warp(Rooftop.StreetDoor+V(0,.045f,-.69f),0);
             pitch=5;
             FindFocus();
-            Confirm(focus=="roof" && SafePoint(me.pos),"La Passerelle · seuil dans la rue");
+            Confirm(focus=="villa" && SafePoint(me.pos),"La Passerelle · seuil dans la rue");
         }
 
         // Le même moteur, la même gravité et les mêmes contrôles que pendant la partie.
@@ -30,6 +30,9 @@ namespace Porto
             Confirm(Rooms.RoofProp.activeInHierarchy && !legacy.OnRoof(Rooftop.Exit) &&
                 !SafePoint(Rooms.RoofOrigin+Vector3.right*4) && !SafePoint(Rooftop.Exit+Vector3.up*4),
                 "La Passerelle · visite isolée et bornée");
+            Confirm(legacy.InVilla(Rooftop.Vestibule(1))==0 && legacy.InVilla(Rooftop.Vestibule(2))==0 &&
+                Apply(me,new Request{verb="roof",a=(int)Passage.FrontDoor})!=null,"Maisons · profil et distance contrôlés");
+            yield return VillaProof();
             var park=me.pos;
             Confirm(Apply(me,new Request{verb="roof",a=1})!=null && me.pos==park,"Toit · entrée distante refusée");
             Apply(me,new Request{verb="walk",point=Rooftop.Exit});
@@ -42,7 +45,7 @@ namespace Porto
             OpenOverview();
             yield return null;yield return null;
             var point=mapIcons[RoofId];
-            Confirm(point!=Vector2.zero && GuideId(GuideCount)==RoofId,"Toit · repère au nord");
+            Confirm(point!=Vector2.zero && GuideId(GuideCount-1)==RoofId && GuideId(GuideCount)==RocksId,"Toit · repère au nord");
             yield return Tap(point.x,point.y);
             Confirm(destination==RoofId,"Toit · sélection sur la carte");
             BuildRoute(park,RoofId);
@@ -76,14 +79,15 @@ namespace Porto
             player.forward=Vector3.forward;pitch=5;
             me.pos=player.position;me.yaw=0;
             FindFocus();
-            Confirm(focus=="roof","Toit · du parc au porche sans téléportation");
+            Confirm(focus=="villa","Toit · du parc au porche sans téléportation");
             yield return Shot("toit-acces");
             WalkRoof(Vector3.forward,42);
             yield return null;yield return null;
-            Confirm(focus=="roof" && promptRoot.gameObject.activeInHierarchy &&
+            Confirm(focus=="villa" && promptRoot.gameObject.activeInHierarchy &&
                 cam.WorldToViewportPoint(promptRoot.position).z>.17f,"Toit · invite devant la caméra en butée dans la rue "+me.pos);
             Use();
-            Confirm(world.OnRoof(me.pos) && SafePoint(me.pos) && focus!="street" && destination==0,
+            yield return LoftProof();
+            Confirm(world.OnRoof(me.pos) && SafePoint(me.pos) && focus!="downstairs" && destination==0,
                 "Toit · entrée sur le palier sans rebond");
             yield return Shot("toit-montee");
             var origin=Rooms.RoofOrigin;
@@ -95,7 +99,8 @@ namespace Porto
             WalkRoof(Vector3.right,120);
             Confirm(me.pos.x>origin.x+2.4f && me.pos.x<origin.x+2.93f && world.Valid(),"Toit · butée est "+me.pos);
             BuildRoute(me.pos,2);
-            Confirm(route.Contains(Rooftop.Exit) && Distance(route[route.Count-1],MapGoal(2))<.08f,
+            Confirm(route.Contains(Rooftop.Exit) && route.Contains(Rooftop.Service) &&
+                route.Contains(Rooftop.Vestibule(1)) && route.Contains(Rooftop.StreetDoor) && Distance(route[route.Count-1],MapGoal(2))<.08f,
                 "Toit · guidage par le palier vers le magasin");
             Confirm(Save(false) && storage.Read(storage.FileAt(slot)) is World saved &&
                 saved.OnRoof(saved.Person(identity).pos),"Toit · relecture après sauvegarde sur la terrasse");
@@ -120,15 +125,17 @@ namespace Porto
             Confirm(jumped && Rooftop.AtExit(player.position),"Toit · saut en courant dans la descente "+player.position);
             WalkRoof(Vector3.back,4);
             pitch=8;
-            Confirm(focus=="street","Toit · porte de retour");
+            Confirm(focus=="downstairs","Toit · porte de retour");
             yield return Shot("toit-retour");
             WalkRoof(Vector3.back,30);
             yield return null;yield return null;
-            Confirm(focus=="street" && promptRoot.gameObject.activeInHierarchy &&
+            Confirm(focus=="downstairs" && promptRoot.gameObject.activeInHierarchy &&
                 cam.WorldToViewportPoint(promptRoot.position).z>.17f,"Toit · invite devant la caméra en butée de sortie "+me.pos);
             Use();
-            Confirm(SafePoint(me.pos) && Rooftop.AtStreet(me.pos) && focus!="roof" && world.Valid(),"Toit · retour au trottoir");
-            AtRoofDoor();Use();
+            Confirm(world.InVilla(me.pos)==1 && focus!="roof","Toit · retour au séjour par la porte de service");
+            WalkToStreet();Use();
+            Confirm(SafePoint(me.pos) && Rooftop.AtStreet(me.pos) && focus!="villa" && world.Valid(),"Toit · retour au trottoir");
+            AtRoofDoor();Use();WalkToService();Use();
             WalkRoof(Vector3.right,68,1f/30);
             int slotForRoof=slot;
             Confirm(world.OnRoof(me.pos) && me.pos.y>9.9f,"Toit · retour sur la terrasse à 30 images par seconde");

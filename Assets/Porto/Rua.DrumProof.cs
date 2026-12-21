@@ -39,11 +39,11 @@ namespace Porto
                 Confirm(Running&&party.Hosting&&world.DrumTrial,"Profil isolé du fût");
                 Debug.Log("RUA_NET_READY");
                 yield return WaitUntilProof(()=>active.Count==2 && world.OnRoof(world.Person("local-2").pos),"P2 sur le palier");
-                AtRoofDoor();Use();WalkRoof(Vector3.right,147);
+                AtRoofDoor();Use();WalkToService();Use();WalkRoof(Vector3.right,147);
                 Confirm(me.pos.y>9.7f && world.Valid(),"P1 sur la terrasse");
                 yield return WaitUntilProof(()=>Rooftop.AtStreet(world.Person("local-2").pos),"P2 revenu au trottoir");
                 WalkRoof(Vector3.left,164);
-                WalkRoof(Vector3.back,4);Use();
+                WalkRoof(Vector3.back,4);Use();WalkToStreet();Use();
                 Confirm(Rooftop.AtStreet(me.pos),"P1 revenu au trottoir");
                 yield return WaitUntilProof(()=>active.Count==2 && DrumUnits==28,"Action de l’invité");
                 Warp(pos+Vector3.left*.78f,166);
@@ -63,9 +63,13 @@ namespace Porto
                 guestIndex=2;Connect();
                 yield return WaitUntilProof(()=>Running && world.DrumTrial,"Connexion au fût");
                 AtRoofDoor();Use();
+                yield return WaitUntilProof(()=>!Waiting("roof") && world.InVilla(player.position)==1,"P2 dans le séjour");
+                WalkToService();Use();
                 yield return WaitUntilProof(()=>!Waiting("roof") && Rooftop.AtExit(player.position) &&
                     world.Person("local-1").pos.y>9.7f,"P2 voit P1 sur la terrasse");
                 WalkRoof(Vector3.back,4);Use();
+                yield return WaitUntilProof(()=>!Waiting("roof") && world.InVilla(player.position)==1,"P2 de retour dans le séjour");
+                WalkToStreet();Use();
                 yield return WaitUntilProof(()=>!Waiting("roof") && Rooftop.AtStreet(player.position) &&
                     Rooftop.AtStreet(world.Person("local-1").pos),"Deux retours confirmés");
                 Warp(pos,180);FindFocus();Use();

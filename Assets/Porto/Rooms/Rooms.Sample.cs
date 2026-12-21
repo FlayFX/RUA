@@ -74,7 +74,10 @@ namespace Porto
                 }
             }
             facade.Finish(Child(roof,"Façades du volume en retrait"));
+            Solid(roof,Rooftop.RocksDoor-RoofOrigin+V(0,1.12f,.66f),V(2.38f,2.24f,.39f));
             BuildRooftop(roof);
+            BuildVilla(root,1);
+            BuildVilla(root,2);
         }
 
         internal static GameObject LooseModel(Transform parent)

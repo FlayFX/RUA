@@ -5,6 +5,18 @@ namespace Porto
     public static class Street
     {
         static StreetContent current;
+
+        // En vue intérieure, les embrasures et les vrais vitrages prennent le relais
+        // des façades simplifiées. Chaque lecteur fait ce choix pour sa propre caméra.
+        internal static void SetVillaSides(int villa,bool exterior)
+        {
+            if(!current)return;
+            for(int side=0;side<2;side++)
+            {
+                var wall=current.HouseSides[villa,side];
+                if(wall)wall.enabled=exterior;
+            }
+        }
         public static Vector3 DecorVendor => new(-5, 0, Rooms.IsLoft ? 32.43f : 26.97f);
         internal static readonly Vector3 DecorFront = new(-5, 0, 26);
 

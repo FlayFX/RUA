@@ -9,6 +9,7 @@ namespace Porto
         readonly List<Object> assets = new();
         internal readonly StreetLights Lights = new();
         internal GameObject DecorShutter;
+        internal readonly MeshRenderer[,] HouseSides=new MeshRenderer[3,2];
         internal readonly GameObject[] Gates=new GameObject[CityPlan.DoorLots.Length];
         internal Citizen DecorClerk;
         internal Material River;
