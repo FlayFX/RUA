@@ -63,8 +63,15 @@ namespace Porto
                 float x=(i-9)*.064f;
                 s.Box(Undercoat,x,.385f,.032f,.045f,.522f,.04f,.016f);
                 s.Box(paint,x,.385f,.079f,.042f,.512f,.078f,.017f);
-                s.Box(Scuff,x,.403f,.118f,.009f,.402f,.003f);
-                if(i%3==1)s.Box(Rust,x-.007f,.146f+i*.001f,.112f,.019f,.023f,.004f,.002f);
+                float run=.305f+.081f*Cos(i*7.41f);
+                s.Box(Scuff,x,.586f-.5f*run,.118f,.006f,run,.003f);
+                if(i==2||i==3||i==11||i==17)
+                {
+                    float y=.161f+.026f*Sin(i*2.7f);
+                    s.Panel(Rust,V(x-.012f,y,.1181f),V(x+.009f,y+.004f,.1181f),
+                        V(x+.007f,y+.03f,.1181f),V(x-.005f,y+.015f,.1181f));
+                    s.Box(Undercoat,x-.004f,y+.033f,.1184f,.009f,.013f,.002f);
+                }
             }
             foreach(float h in new[]{.171f,.583f})
             {
@@ -128,12 +135,55 @@ namespace Porto
             EnamelWear(s,-7.395f,1.45f,-7.666f,.603f,.615f,916);
             for(int i=0;i<7;i++)s.Box(Charcoal,-7.593f+.065f*i,.14f,-7.666f,.041f,.013f,.004f);
             for(int k=0;k<2;k++)s.Box(Tin,-7.131f,.84f+.745f*k,-7.663f,.033f,.104f,.019f,.006f);
-            // Spirales des deux plaques, anneaux de réglage et éclairage du four.
+            // Prises rapportées au-dessus et au-dessous du joint, chrome poli aux extrémités.
+            s.Box(Charcoal,-7.592f,1.136f,-7.686f,.056f,.014f,.056f,.005f);
+            for(int side=-1;side<=1;side+=2)
+            {
+                float y=side<0?.995f:1.249f,h=side<0?.237f:.183f;
+                s.Box(Undercoat,-7.592f,y,-7.711f,.037f,h,.008f,.004f);
+                for(int end=-1;end<=1;end+=2)
+                {
+                    float cap=y+end*h*.5f;
+                    s.Box(Tin,-7.592f,cap,-7.689f,.059f,.021f,.062f,.006f);
+                    s.Box(Scuff,-7.598f,cap+.003f,-7.7203f,.027f,.002f,.001f);
+                }
+            }
+            // Égouttoir nervuré, incliné vers l'évier. La bonde et l'embase
+            // conservent le même axe que le col de cygne et le bac du studio.
+            s.Box(Tin,-5.659f,.905f,-7.361f,.41f,.016f,.415f,.007f);
+            for(int j=0;j<7;j++)
+            {
+                float z=-7.515f+j*.051f;
+                s.Box(Zinc,-5.657f,.914f,z,.341f,.01f,.019f,.005f,roll:.8f);
+            }
+            s.Disc(Tin,-6.21f,.908f,-7.108f,.046f,.019f,.036f);
+            s.Disc(Scuff,-6.21f,1.09f,-7.296f,.021f,.018f);
+            s.Disc(Charcoal,-6.21f,.923f,-7.271f,.026f,.003f);
+            for(int i=0;i<4;i++)
+                s.Rod(Tin,V(-6.21f,.924f,-7.271f),V(-6.21f+Cos(i*PI/2)*.027f,.924f,-7.271f+Sin(i*PI/2)*.027f),.0027f,sides:6);
+            for(int side=-1;side<=1;side+=2)
+            {
+                float x=-6.21f+side*.105f;
+                s.Disc(Tin,x,.924f,-7.108f,.031f,.047f,.021f);
+                s.Disc(Zinc,x,.958f,-7.108f,.028f,.031f);
+                s.Disc(side<0?Clay:Deep,x,.974f,-7.108f,.015f,.003f);
+            }
+            // Plaques spiralées, fonte brunie et boutons rayés par les usages.
             for(int k=-1;k<=1;k+=2)
             {
                 float x=-4.944f+.159f*k;
-                for(int ring=0;ring<4;ring++)
-                    s.Disc(ring%2==0?Undercoat:Charcoal,x,.941f+.001f*ring,-7.364f,.116f-.025f*ring,.004f,sides:32);
+                s.Disc(Undercoat,x,.941f,-7.365f,.114f,.004f,sides:40);
+                Vector3 Ring(int j,float offset)
+                {
+                    float a=j*(2*PI/32),r=.019f+.00092f*j+offset;
+                    return V(x+r*Cos(a),.944f+.002f*(1-Abs(offset)/.01f),-7.365f+r*Sin(a));
+                }
+                for(int j=0;j<90;j++)
+                {
+                    s.Panel(Charcoal,Ring(j,-.01f),Ring(j+1,-.01f),Ring(j+1,0),Ring(j,0));
+                    s.Panel(Steel,Ring(j,0),Ring(j+1,0),Ring(j+1,.01f),Ring(j,.01f));
+                }
+                s.Box(Charcoal,x,.943f,-7.558f,.004f,.003f,.018f);
             }
             for(int j=0;j<3;j++)
             {

@@ -88,6 +88,7 @@ namespace Porto
             DecorShutter();
             CityPark();
             CityEdges();
+            CanalPaths();
             CityFurniture();
             PocketGardens();
             JardinsFleuris();
@@ -442,15 +443,17 @@ namespace Porto
             for(int i=-5;i<=5;i++)
             {
                 float x=i*16.78f;
-                PlaneTree(x,67+Cos(i)*1.2f,7.5f+Cos(3*i),-.018f,.95f);
-                PlaneTree(x,-67,6.73f+Cos(i),x< -1.5f?-.024f:-.018f,.91f);
+                float north=i switch{-2=>-35.22f,1=>17.1f,5=>85.1f,_=>x};
+                float south=i switch{-4=>-68.42f,-2=>-32.50f,5=>82.55f,_=>x};
+                PlaneTree(north,Min(67.1f,67+Cos(i)*1.2f),7.5f+Cos(3*i),-.018f,.95f);
+                PlaneTree(south,-67,6.73f+Cos(i),x< -1.5f?-.024f:-.018f,.91f);
             }
-            foreach(float x in new[]{-88f,-64f,-37f,-10f,12f,37f,60f,84f})
+            foreach(float x in new[]{-87.1f,-64f,-37f,-10f,11.22f,37f,60f,85.1f})
             {
                 PlaneTree(x,53,7.2f,-.018f);
                 ParkShrubs(x+1.63f,53,.92f,-.018f);
             }
-            foreach(float x in new[]{-35f,-7f,10f,30f,51f,67f,86f})PlaneTree(x,-55,6.72f,x< -1.5f?-.024f:-.018f);
+            foreach(float x in new[]{-36.3f,-7f,9.2f,30f,51f,67f,87.66f})PlaneTree(x,-55,6.72f,x< -1.5f?-.024f:-.018f);
             // Les massifs restent entièrement hors de la chaussée et des bâtiments.
             foreach(var loc in new[]{
                 new Vector2(-25.3f,7f),

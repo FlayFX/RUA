@@ -76,6 +76,25 @@ namespace Porto
             Leg(-89.4f,-21);Leg(-82,-21);Leg(-33,-21);Leg(-29.95f,-21);Leg(-29.95f,-18);
             Leg(-9.32f,-18);Leg(-9.32f,-4.1f);Leg(-6,-4.1f);Leg(-6,9);
             Debug.Log("RUA_CIRCUIT_OK "+Mathf.RoundToInt(total)+" m");
+            float initial=total;
+            foreach(var path in CityPlan.QuayPaths)
+            {
+                // Vérifier les deux bords du passage en plus de marcher dans
+                // l’axe. Un arbre peut laisser le guidage libre et gêner le pas.
+                for(int k=-1;k<=1;k+=2)
+                {
+                    var p=V(path.x+k*(path.w*.5f-.33f),0,path.y);
+                    var lo=p+Vector3.up*.43f;
+                    var hi=p+Vector3.up*1.4f;
+                    Confirm(!Physics.CheckCapsule(lo,hi,.306f,~4,QueryTriggerInteraction.Ignore)&&
+                        !Physics.CapsuleCast(lo,hi,.306f,Vector3.forward,path.z-path.y,~4,QueryTriggerInteraction.Ignore),
+                        "Accès au canal · largeur à "+p);
+                }
+                float bank=path.y>0?path.z:path.y,road=path.y>0?path.y:path.z;
+                Warp(V(path.x,.04f,road),bank>0?0:180);wish=Vector3.zero;
+                Leg(path.x,bank);Leg(path.x,road);
+            }
+            Debug.Log("RUA_QUAYS_OK "+CityPlan.QuayPaths.Length+" sentiers / "+Mathf.RoundToInt(total-initial)+" m");
             Warp(V(-80.1f,.02f,-21),180);wish=Vector3.zero;
             Leg(-80.1f,-37.22f);
             Confirm(SafePoint(player.position)&&player.position.z< -36.9f,"Véla · accès entre les véhicules puis accueil");
@@ -224,6 +243,7 @@ namespace Porto
                 for(int j=0;j<i;j++)clear&=!rect.Overlaps(Footprint(CityPlan.Lots[j]));
                 foreach(var r in CityPlan.EastWest)clear&=!rect.Overlaps(new Rect(r.y,r.x-r.w/2,r.z-r.y,r.w));
                 foreach(var r in CityPlan.NorthSouth)clear&=!rect.Overlaps(new Rect(r.x-r.w/2,r.y,r.w,r.z-r.y));
+                foreach(var r in CityPlan.QuayPaths)clear&=!rect.Overlaps(new Rect(r.x-r.w/2,r.y,r.w,r.z-r.y));
                 Confirm(clear,"Ville · emprise "+lot.name);
             }
             for(int k=0;k<UiNames.Length;k++){uiStyle=k;yield return Shot("ville-menu-"+k);}
@@ -400,8 +420,31 @@ namespace Porto
             var hourHand=district.Hands[0].localRotation;
             yield return Scene("velos",-23.12f,-20.86f,211,17);
             yield return Scene("canal",9,70.74f,27,4);
+            yield return Scene("allee-tilleuls",-33,46.48f,0,5);
+            yield return Scene("platelage",15,51.12f,2,8);
+            yield return Scene("jalon",15,48.44f,0,44);
+            yield return Scene("passage-sud",-66,-47.68f,181,7);
+            yield return Scene("rive-nord",15,69,345,6);
+            yield return Scene("rive-sud",11.45f,-69,168,2);
+            yield return Scene("amarrage-nord",63,69.75f,49,13);
+            yield return Scene("amarrage-sud",-49,-69.8f,226,14);
+            yield return Scene("feuillage",-15.23f,16.97f,287,-31);
+            yield return Scene("taquet",65.1f,70.85f,24,22);
+            for(int i=Walks.Length-4;i<Walks.Length;i++)
+            {
+                Confirm(walkClear[i]&&Walks[i].At(832,out var p,out _,out _)&&
+                    Walks[i].At(840,out var q,out _,out _)&&Distance(p,q)>0.1f&&
+                    !Walks[i].At(1380,out _,out _,out _),"Promenade libre, active le jour et terminée à 23 h");
+            }
+            Debug.Log("RUA_QUAY_WALKS_OK");
             yield return Scene("viaduc",-7,-70.72f,147,0);
             yield return Scene("serres",-45.4f,-1.3f,162,-2);
+            world.minute=518;
+            yield return Scene("promenade",44.12f,68.72f,81,3);
+            var riverWalker=walkers[Walks.Length-3];
+            Confirm(riverWalker&&riverWalker.gameObject.activeSelf&&
+                Mathf.Abs(riverWalker.transform.position.z-69.7f)<.01f,
+                "Promeneur présent sur le quai des Jardins au matin");
             world.minute=1050;
             yield return Scene("quai-nord",0,39.75f,64,-4);
             world.minute=1368;
@@ -432,6 +475,11 @@ namespace Porto
             yield return Scene("nuit",-6,9,180,0);
             world.minute=844;
             clean=false;
+            Warp(V(15,.035f,52.14f),0);pitch=6;
+            Confirm(streets.SetPin(V(45,0,69)),"Repère sur la promenade");
+            destination=PinId;
+            yield return Shot("ville-radar-quais");
+            Confirm(symbolIds[1]==PinId&&MapGuide(PinId,false)<48,"Radar · trajet direct par le chemin de halage");
             Warp(V(24,.035f,19),0);pitch=2;
             destination=2;
             yield return Shot("ville-radar-poste");
@@ -465,6 +513,13 @@ namespace Porto
             yield return Tap(building.x,building.y);
             Confirm(destination==PostId&&GuideStatus(destination)=="Entrée libre","Carte · sélectionner le bâtiment de la poste");
             yield return Shot("ville-carte-poste");
+            var quayPin=MapPoint(15,64);
+            yield return Tap(quayPin.x,quayPin.y);
+            Confirm(destination==PinId&&Distance(streets.Pin,V(15,0,64))<.46f,"Plan · au bout du platelage");
+            BuildRoute(player.position,PinId);
+            Confirm(route.Exists(p=>Distance(p,V(15,0,45))<.05f)&&Distance(route[route.Count-1],streets.Pin)<.02f,
+                "Plan · rejoindre le canal par le chemin piéton");
+            yield return Shot("ville-plan-quais");
             var chosen=MapPoint(58.5f,-46);
             yield return Tap(chosen.x,chosen.y);
             Confirm(destination==PinId && Distance(streets.Pin,V(58.5f,0,-46))<.45f,"Carte · cliquer sur une rue");

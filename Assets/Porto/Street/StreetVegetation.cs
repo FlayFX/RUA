@@ -115,11 +115,11 @@ namespace Porto
             }
 
             Color Tint(int hue) => Color.Lerp(RGB(hue), ArtPass.Paint(hue), .72f);
-            Color deep = Tint(0x493d31), old = Tint(0x655744), fresh = Tint(0x97896b), pale = Tint(0xada37e);
-            int[] greens = { 0x6b8641, 0x859448, 0x5d803f, 0x557949 };
+            Color deep = Tint(0x52493c), old = Tint(0x766a53), fresh = Tint(0x928e68), pale = Tint(0xbdb391);
+            int[] greens = { 0x6b8742, 0x839748, 0x537f45, 0x417451 };
             var leaf = new Color[32];
             for (int i = 0; i < 32; ++i)
-                leaf[i] = Tint(Tone(greens[i % 4], .56f + .103f * (i / 4)));
+                leaf[i] = Tint(Tone(greens[i % 4], .63f + .092f * (i / 4)));
 
             for (int y = 0; y < size; ++y)
             for (int x = 0; x < 256; ++x)
@@ -128,17 +128,27 @@ namespace Porto
                 float flake = .51f * N(x, y, 32, 16) + .28f * N(x, y, 16, 8)
                             + .15f * N(x, y, 4, 4) + .06f * N(x, y, 2, 2);
                 float streak = N(x, y, 2, 32) * .53f + N(x, y, 8, 64) * .47f;
-                Color bark = flake < .42f ? deep : flake < .56f ? old : flake < .67f ? fresh : pale;
-                bark *= .82f + .31f * streak + grain * .15f;
-                if (Abs(flake - .56f) < .012f || streak < .16f) bark *= .76f;
+                // Des écailles satinées, séparées par un liseré plus sombre.
+                // Garder une transition douce entre les zones claires et l'écorce.
+                Color bark = Color.Lerp(deep, old, InverseLerp(.374f, .461f, flake));
+                bark = Color.Lerp(bark, fresh, InverseLerp(.509f, .568f, flake));
+                bark = Color.Lerp(bark, pale, InverseLerp(.624f, .684f, flake));
+                float seam = 1 - Clamp01(Abs(flake - .532f) / .021f);
+                bark *= .85f + .27f * streak + grain * .085f - seam * .147f;
                 bark.a = 1;
                 data[y * size + x] = bark;
 
                 float u = Abs((x % 64 - 31.5f) / 32), v = (y % 64) / 64f;
                 Color blade = leaf[x / 64 + y / 64 * 4];
-                float midrib = u < .038f * (1 - v * .66f) ? .14f : 0;
-                float vein = Repeat(5 * v - 1.56f * u, 1) < .095f ? .045f : 0;
-                blade *= .74f + v * .40f + midrib + vein + grain * .053f;
+                // La nervure médiane s'effile et les secondaires se courbent.
+                float midrib = Clamp01(1 - u / (.079f - v * .045f));
+                float fork = Abs(v - .108f - u * .52f);
+                float vein = Abs(Repeat(5 * v - 1.45f * u - .53f * u * u, 1) - .5f);
+                float ribs = .16f * midrib + .076f * Clamp01(1 - vein / .114f);
+                ribs += .088f * Clamp01(1 - fork / .032f);
+                blade *= .77f + v * .355f + ribs + grain * .041f;
+                blade.r += .028f * ribs;
+                blade.g += .074f * ribs;
                 blade.a = 1;
                 data[y * size + x + 256] = blade;
             }
@@ -157,13 +167,15 @@ namespace Porto
             readonly List<Vector3> points = new(), normal = new();
             readonly List<Vector2> uv = new();
             readonly List<int> faces = new();
-            System.Random shape, detail;
-            bool far;
+            System.Random shape, detail, leaves;
+            bool far, shrub;
             int hue, grain;
             static readonly Vector3 up = Vector3.up;
 
             float Range(float lo, float hi) => Lerp(lo, hi, (float)shape.NextDouble());
             float Fine(float lo, float hi) => Lerp(lo, hi, (float)detail.NextDouble());
+
+            float LeafRange(float lo, float hi) => Lerp(lo, hi, (float)leaves.NextDouble());
 
             public Mesh Mesh(string name)
             {
@@ -196,11 +208,27 @@ namespace Porto
                 Vector3 u = Vector3.Cross(tangent, Abs(tangent.z) > .9f ? Vector3.right : Vector3.forward).normalized;
                 float length = 0, start = Fine(.014f, .31f);
                 float width = Min(.47f, 2.35f * path[0].r);
-                for (int j = 0; j < path.Length; ++j)
+                // Lisser le tronc et les grosses branches entre les fourches.
+                // Les noeuds d'attache et les ancrages des rameaux restent en place.
+                int step = !far && path.Length > 2 && path[0].r > .032f ? 2 : 1;
+                int last = (path.Length - 1) * step;
+                (Vector3 p, float r) Sample(int index)
                 {
-                    var a = path[Max(0, j - 1)];
-                    var b = path[Min(j + 1, path.Length - 1)];
-                    var (centre, r) = path[j];
+                    int j = index / step;
+                    var a = path[j];
+                    if (index % step == 0) return a;
+                    var b = path[j + 1];
+                    var startDir = (b.p - path[Max(0, j - 1)].p).normalized;
+                    var endDir = (path[Min(j + 2, path.Length - 1)].p - a.p).normalized;
+                    var bend = (startDir - endDir) * ((b.p - a.p).magnitude * .125f);
+                    bend = Vector3.ClampMagnitude(bend, Min(.025f, .38f * Min(a.r, b.r)));
+                    return ((a.p + b.p) * .5f + bend, .5f * (a.r + b.r));
+                }
+                for (int j = 0; j <= last; ++j)
+                {
+                    var a = Sample(Max(0, j - 1));
+                    var b = Sample(Min(j + 1, last));
+                    var (centre, r) = Sample(j);
                     length += (centre - a.p).magnitude;
                     tangent = (b.p - a.p).normalized;
                     var v = Vector3.Cross(u, tangent).normalized;
@@ -226,44 +254,76 @@ namespace Porto
                 }
             }
 
-            // Every blade grows out of its own point along the twig. The two sides
-            // dip away from a raised midrib. Bend normals towards the spray as a
-            // whole to avoid speckled lighting on fine, two-sided geometry.
-            void Blade(Vector3 p, Vector3 axis, Vector3 outwards, float size, float light, bool broad)
+            // L'arête du pli reste parallèle aux nervures imprimées dans l'atlas.
+            // Les platanes ont un limbe palmé, les troènes un limbe ovale.
+            void Blade(Vector3 p, Vector3 axis, Vector3 outwards, float size, float light, bool alternate, bool visible)
             {
+                float roll = LeafRange(-.88f, .88f);
+                float width = shrub ? LeafRange(.24f, .31f) : LeafRange(.39f, .48f);
+                float curl = LeafRange(.04f, .16f);
+                float tint = LeafRange(-1.02f, 1.02f);
+                if (!visible) return;
+                int row = Clamp(RoundToInt(light + tint), 0, 7);
+                float u = .5625f + hue * .125f, v = row * .125f + .012f;
                 var side = Vector3.Cross(axis, Abs(axis.y) > .96f ? Vector3.forward : up).normalized;
                 var across = Vector3.Cross(side, axis);
-                float roll = Fine(-.96f, .96f);
                 side = side * Cos(roll) + across * Sin(roll);
                 var face = Vector3.Cross(side, axis);
-                var n = (up * .67f + outwards * .58f + face * .43f).normalized;
-                var tip = p + axis * size;
-                var w = side * (size * Fine(.27f, .41f));
-                var mid = p + axis * (size * Fine(.37f, .56f)) - face * (size * .119f);
-                int row = Clamp(RoundToInt(light + Fine(-1.28f, 1.28f)), 0, 7);
-                float u = .5625f + hue * .125f, v = row * .125f + .012f;
+                var n = (up * .72f + outwards * .52f + face * .36f).normalized;
                 int k = points.Count;
-                Vertex(p, n, u, v);
-                Vertex(mid + w, (n + side * .21f).normalized, u + .052f, v + .047f);
-                Vertex(tip, (n + axis * .21f).normalized, u, v + .101f);
-                Vertex(mid - w, (n - side * .21f).normalized, u - .052f, v + .047f);
-                if (broad)
+
+                // Plier les bords vers le bas, décaler légèrement la pointe.
+                void Point(float x, float t)
                 {
-                    Vertex(p + (mid - p) * .37f + w * .79f, n, u + .045f, v + .017f);
-                    Face(k, k + 4, k + 2);
-                    Face(k + 4, k + 1, k + 2);
+                    float arch = .28f * t * (1 - t) - curl * (x * x * .65f + t * t);
+                    float drift = (alternate ? -.078f : .078f) * t * t;
+                    var pos = p + (side * (x * width + drift) + axis * t + face * arch) * size;
+                    var smooth = (n + side * (x * .19f) + axis * ((t - .39f) * .29f)).normalized;
+                    Vertex(pos, smooth, u + .05f * x, v + .101f * t);
                 }
-                else Face(k, k + 1, k + 2);
+
+                Point(0, 0);
                 if (far)
                 {
+                    // Le contour reste arrondi avec seulement trois triangles.
+                    float s = alternate ? -1 : 1;
+                    Point(.94f * s, .29f);
+                    Point(.82f * s, .66f);
+                    Point(0, 1);
+                    Point(-s, .42f);
+                    Face(k, k + 1, k + 2);
                     Face(k, k + 2, k + 3);
+                    Face(k, k + 3, k + 4);
                     return;
                 }
-                // A wider, asymmetric shoulder at the base of the blade.
-                int shoulder = points.Count;
-                Vertex(p + (mid - p) * .41f - w * .82f, n, u - .046f, v + .019f);
-                Face(k, k + 2, shoulder);
-                Face(shoulder, k + 2, k + 3);
+
+                Point(0, 1);
+                Point(0, .4f);
+                for (int s = -1; s <= 1; s += 2)
+                {
+                    int first = points.Count;
+                    if (shrub)
+                    {
+                        Point(s * .72f, .19f);
+                        Point(s, .44f);
+                        Point(s * .75f, .74f);
+                    }
+                    else
+                    {
+                        Point(s * .61f, .11f);
+                        Point(s * .94f, .31f);
+                        Point(s, alternate == (s > 0) ? .65f : .61f);
+                        Point(s * .44f, .57f);
+                    }
+                    int prev = k;
+                    for (int j = first; j <= points.Count; ++j)
+                    {
+                        int next = j == points.Count ? k + 1 : j;
+                        if (s > 0) Face(k + 2, prev, next);
+                        else Face(k + 2, next, prev);
+                        prev = next;
+                    }
+                }
             }
 
             void Shoot(Vector3 p, Vector3 tip, float size, float light)
@@ -280,17 +340,24 @@ namespace Porto
                     Vertex(tip, up, .11f, .39f);
                     Face(k, k + 1, k + 2);
                 }
-                int count = far ? 3 : 8;
-                float angle = Fine(0, 2 * PI);
+                // Même graine, même bourgeon et même orientation aux deux distances.
+                // Tirer aussi les valeurs des feuilles retirées à distance pour ne
+                // pas décaler les suivantes. Les troènes portent des paires opposées.
+                float phase = LeafRange(0, 2 * PI);
+                float step = LeafRange(2.69f, 2.89f);
+                int count = shrub ? 8 : 7;
                 for (int i = 0; i < count; ++i)
                 {
-                    angle += Fine(2.46f, 3.12f);
-                    float t = (i + Fine(.12f, .77f)) / count;
+                    float t = shrub ? ((i / 2) + .58f) / 4 : (i + LeafRange(.24f, .77f)) / count;
+                    float angle = phase + (shrub ? (i / 2) * PI * .5f + (i % 2) * PI : i * step);
+                    float droop = LeafRange(.15f, .62f);
+                    float extent = LeafRange(.80f, 1.16f);
                     var side = u * Cos(angle) + v * Sin(angle);
-                    var dir = (side + axis * (.28f + .8f * t) - up * Fine(.06f, .59f)).normalized;
+                    var dir = (side + axis * (.34f + .7f * t) - up * droop).normalized;
                     var outward = (side * .55f + axis).normalized;
-                    Blade(p + delta * t, dir, outward, size * Fine(.79f, 1.20f) * (far ? 1.64f : 1),
-                          light + (t - .55f) * 1.35f, !far && i % 3 == 0);
+                    bool visible = !far || (shrub ? i == 0 || i == 3 || i == 4 : i % 3 == 0);
+                    Blade(p + delta * t, dir, outward, size * extent * (far ? 1.53f : 1),
+                          light + (t - .55f) * 1.35f, i % 2 == 0, visible);
                 }
             }
 
@@ -318,7 +385,7 @@ namespace Porto
                     var fork = p + d * Range(.31f, .57f) + up * Range(.02f, .43f);
                     var elbow = Vector3.Lerp(p, fork, .54f) + Radial(angle + 1.42f) * .068f;
                     if (far) Limb(3, (p, .034f), (fork, .012f));
-                    else Limb(5, (p, .035f), (elbow, .022f), (fork, .012f));
+                    else Limb(7, (p, .035f), (elbow, .022f), (fork, .012f));
                     for (int k = 0; k < 3; ++k)
                     {
                         var side = Radial(angle + (k - 1) * 1.55f);
@@ -359,7 +426,7 @@ namespace Porto
                 var lean = Radial(phase) * Range(.15f, form == 5 ? .65f : .40f);
                 var bend = Radial(phase + 1.45f);
                 Vector3 Stem(float y) => up * y + lean * (y * y * .028f) + bend * (.047f * Sin(y * 2.86f));
-                Limb(far ? 8 : 18, (Stem(-.067f), .316f), (Stem(.15f), .249f),
+                Limb(far ? 8 : 24, (Stem(-.067f), .316f), (Stem(.15f), .249f),
                     (Stem(.52f), .205f), (Stem(1.12f), .193f), (Stem(1.72f), .177f),
                     (Stem(2.24f), .185f), (Stem(2.66f), .192f), (Stem(3.17f), .15f),
                     (Stem(3.79f), .122f), (Stem(4.37f), .091f),
@@ -398,7 +465,7 @@ namespace Porto
                     var b = Vector3.Lerp(a, c, .51f) + ray * .16f + side * Range(-.19f, .19f);
                     var neck = Vector3.Lerp(basePoint, a, .58f) + up * .036f;
                     float r = lower ? .113f : .082f;
-                    Limb(far ? 5 : 9, (basePoint, r * 1.17f), (neck, r),
+                    Limb(far ? 5 : 12, (basePoint, r * 1.17f), (neck, r),
                         (a, r * .79f), (b, .051f), (c, .022f));
                     Bough(a, b, c, angle + .45f, lower ? Range(1.5f, 3.24f) : Range(3.23f, 4.71f));
                 }
@@ -431,9 +498,11 @@ namespace Porto
             {
                 points.Clear(); normal.Clear(); uv.Clear(); faces.Clear();
                 far = distant;
+                shrub = bush;
                 // Leaf simplification must never move a fork between LODs.
                 shape = new System.Random(3149 + form * 101);
                 detail = new System.Random(317 + form * 11);
+                leaves = new System.Random(5707 + form * 31);
                 grain = form;
                 hue = bush ? 2 + form % 2 : form % 4;
                 if (bush) Bush();

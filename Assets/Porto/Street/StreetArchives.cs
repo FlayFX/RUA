@@ -270,6 +270,10 @@ namespace Porto
                 Rue(CityPlan.StationLane);
                 foreach(var r in CityPlan.NorthSouth)
                     B(r.x*e,cy+(r.z+r.y)*.5f*e,7.51f,r.w*e,(r.z-r.y)*e,.006f,0xc0a377);
+                foreach(var sentier in CityPlan.QuayPaths)
+                    B(sentier.x*e,cy+(sentier.z+sentier.y)*.5f*e,7.511f,.017f,(sentier.z-sentier.y)*e,.004f,0xd5ba87);
+                foreach(int cote in sens)
+                    B(0,cy+cote*CityPlan.Towpath*e,7.489f,2*CityPlan.X*e,.023f,.004f,0x4f8186);
                 foreach(var jardin in CityPlan.Gardens)
                     B((jardin.west+jardin.east)*.5f*e,cy+(jardin.south+jardin.north)*.5f*e,
                         7.504f,(jardin.east-jardin.west)*e,(jardin.north-jardin.south)*e,.006f,0x899068);
@@ -285,8 +289,8 @@ namespace Porto
                 }
                 foreach(int s in sens)
                 {
-                    B(0,cy+s*1.085f,7.492f,3.424f,.011f,.011f,noyer);
-                    B(s*1.712f,cy,7.492f,.011f,2.181f,.011f,noyer);
+                    B(0,cy+s*1.138f,7.492f,3.424f,.011f,.011f,noyer);
+                    B(s*1.712f,cy,7.492f,.011f,2.287f,.011f,noyer);
                 }
                 const float x=-1.53f,y=cy+.847f,z=7.484f;
                 Tri(V(x-.05f,y,z),V(x,y+.187f,z),V(x+.05f,y,z),brique);

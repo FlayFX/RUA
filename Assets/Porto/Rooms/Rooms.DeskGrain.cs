@@ -63,16 +63,34 @@ namespace Porto
                     light-=.28f*Soft((Abs(x)-.713f)/.0022f);
                     if(!end)light-=.29f*Soft((joint-.075f)/.0021f);
                     float edge=Min(.8f-Abs(x),.45f-Abs(z));
-                    light-=.125f*Soft(edge/.063f);
-                    light+=.15f*Soft(edge/.012f)*Max(0,wave+f+.27f);
+                    // La laque ternit sur le chant. Au milieu, l'appui des avant-bras
+                    // a décapé le bois bien plus loin que la simple usure d'arête.
+                    float scuff=Grain(32*x,53*z)+.36f*f+.16f*n;
+                    float elbow=Halo(Abs(x)-.289f,z+.443f,.059f,.016f,.137f);
+                    float rub=Soft(edge/.054f)+elbow*.69f;
+                    float bare=Clamp01((rub-.75f+.18f*scuff+.15f*wave)*2.45f);
+                    light-=.186f*Soft(edge/.083f);
+                    light+=.16f*Soft(edge/.014f)*Max(0,wave+f+.27f);
+                    light-=.067f*Max(0,Grain(5*x-3,8*z)*1.3f+.72f);
+                    // Cœur des nœuds, visible dans les zones de plateau non couvertes.
+                    if(k>.69f&&!end)
+                    {
+                        float r=Sqrt(kx*kx*1450+kz*kz*8500);
+                        light-=.26f*Soft(r)+.12f*Soft((r-1.17f-.14f*g)/.24f);
+                    }
                     // Marques laissées par le sous-main, les appareils et une ancienne tasse.
                     light-=.23f*Halo(x,z,.377f,.275f,.022f);
                     light-=.27f*Halo(x+.565f,z-.126f,.107f,.102f,.065f);
                     light-=.22f*Halo(x-.575f,z+.111f,.106f,.071f,.056f);
                     float ring=Sqrt((x+.574f)*(x+.574f)+(z+.193f)*(z+.193f));
-                    light-=(.13f+.065f*n+.102f*wave)*Soft((ring-.047f-.0012f*f)/.0055f);
-                    light-=.074f*Soft((ring-.051f)/.0025f);
-                    img[j*W+i]=new Color32((byte)(155*light),(byte)(111*light),(byte)(73*light),255);
+                    light-=(.216f+.064f*n+.119f*wave)*Soft((ring-.047f-.0012f*f)/.0055f);
+                    light+=.086f*Soft((ring-.051f)/.0025f);
+                    float water=Sqrt((x+.536f)*(x+.536f)+(z+.249f)*(z+.249f));
+                    light-=(.103f+.071f*scuff)*Soft((water-.047f)/.0048f);
+                    float pale=bare*(.87f+.15f*g+.11f*f+.071f*n);
+                    light=Clamp(light,.23f,1.34f);
+                    img[j*W+i]=new Color32((byte)(148*light+22*pale),(byte)(102*light+32*pale),
+                        (byte)(64*light+39*pale),255);
                 }
                 // Laque entaillée. La seconde lèvre, plus claire, ne suit pas toujours
                 // la coupe jusqu'au bout. Les coordonnées sont en mètres depuis le centre.
@@ -106,13 +124,13 @@ namespace Porto
                         }
                     }
                 }
-                for(int i=0;i<94;i++)
+                for(int i=0;i<66;i++)
                 {
                     float side=i%2==0?1:-1;
                     float x=side*Next(.41f,.78f),z=Next(-.432f,.36f);
                     Cut(x,z,-side*Next(.014f,.128f),Next(-.019f,.069f),Next(.49f,1.57f));
                 }
-                for(int i=0;i<29;i++)
+                for(int i=0;i<19;i++)
                     Cut(Next(-.651f,.51f),Next(-.441f,-.312f),Next(.03f,.177f),Next(.004f,.052f),Next(.58f,1.47f));
                 Cut(-.621f,-.427f,.218f,.12f,1.53f);
                 Cut(-.436f,-.422f,.13f,.085f,1.16f);

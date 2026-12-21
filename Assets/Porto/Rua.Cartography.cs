@@ -70,10 +70,13 @@ namespace Porto
                 {
                     Area(-100,100,side*76-4,side*76+4,water);
                     Area(-92,92,side*71.65f-.29f,side*71.65f+.29f,wall);
-                    Area(-92,92,side*69-.67f,side*69+.67f,0x565e60);
+                    Area(-92,92,side*CityPlan.Towpath-.91f,side*CityPlan.Towpath+.91f,path);
                 }
                 foreach(var garden in CityPlan.Gardens)
                     Area(garden.west,garden.east,garden.south,garden.north,turf,garden.radius);
+
+                foreach(var lane in CityPlan.QuayPaths)
+                    Area(lane.x-lane.w*.5f,lane.x+lane.w*.5f,lane.y,lane.z,path,.12f);
 
                 // D'abord tous les contours, puis les chaussées afin d'ouvrir les carrefours.
                 void Road(Vector4 road,bool vertical,bool outline)

@@ -77,6 +77,16 @@ namespace Porto
                 Shaft(3.81f,.963f,s*.754f,.228f,.077f,.065f,Iron,Metal,8);
                 B(3.81f,1.204f,s*.754f,.26f,.064f,.123f,Iron,Metal);
             }
+            // Les deux bateaux du bord ont le quai à bâbord (+Z local).
+            // Le cordage et ses attaches partagent le repère de la coque.
+            float bank=Abs(z)-CityPlan.Z;
+            if(bank<6)
+            {
+                Shaft(-3.236f,.899f,1.156f,.287f,.076f,.065f,Iron,Metal,16);
+                B(-3.236f,1.194f,1.156f,.263f,.055f,.12f,Ink,Metal);
+                Mooring(V(-3.236f,1.132f,1.156f),-6.84f,bank);
+                Mooring(V(3.81f,1.14f,.754f),6.36f,bank);
+            }
             float pipe=seed%2==0?1.874f:.182f;
             Shaft(pipe,2.27f,.42f,.19f,.185f,.114f,Ink,Metal);
             Shaft(pipe,2.41f,.42f,.572f,.092f,.092f,Iron,Metal);
@@ -86,6 +96,54 @@ namespace Porto
             for(int s=-1;s<=1;s+=2)
                 Shaft(-1.742f,3.994f,s*.474f,.118f,.059f,.059f,s>0?0xb44333:0x558965,Apartment,8);
             Shaft(-1.863f,4.545f,0,.136f,.051f,.051f,Chalk,Apartment,8);
+        }
+
+        void Mooring(Vector3 cleat,float x,float bank)
+        {
+            // Couronnement du quai à 38,75 cm au-dessus de la promenade.
+            // Le repère de chaque péniche est à 78 cm sous cette dernière.
+            const float foot=.78f+.3875f,r=.021f;
+            const int hemp=0xb59562,tar=0x253034;
+            float z=bank-.57f;
+            B(x,foot+.019f,z,.458f,.041f,.408f,tar,Metal);
+            Shaft(x,foot+.039f,z,.062f,.181f,.111f,Iron,Metal,24);
+            Shaft(x,foot+.094f,z,.184f,.111f,.107f,tar,Metal,24);
+            Shaft(x,foot+.275f,z,.062f,.107f,.181f,Iron,Metal,24);
+            Shaft(x,foot+.336f,z,.052f,.181f,.184f,tar,Metal,24);
+            Shaft(x,foot+.387f,z,.023f,.184f,.158f,0x526065,Metal,24);
+            for(int a=-1;a<=1;a+=2)
+            for(int b=-1;b<=1;b+=2)
+                Shaft(x+a*.181f,foot+.037f,z+b*.157f,.026f,.022f,.022f,0x85725a,Metal,6);
+
+            // Deux tours décalés en hauteur. L'amarre quitte chaque fût
+            // tangentiellement avant de fléchir légèrement au-dessus de l'eau.
+            var bollard=V(x,foot+.217f,z);
+            var radial=Vector3.Cross(bollard-cleat,Vector3.up).normalized*Sign(x);
+            float start=Atan2(radial.z,radial.x);
+            Vector3 Wrap(Vector3 center,float radius,float turn)
+            {
+                const int steps=36;
+                Vector3 Ring(int j)=>center+radius*Radial(start+turn*j*PI/9)+Vector3.down*(.047f*j/18);
+                var a=Ring(0);
+                for(int j=1;j<=steps;j++)
+                {
+                    var b=Ring(j);
+                    var overrun=(b-a).normalized*.004f;
+                    Tube(a-overrun,b+overrun,r,r,hemp,Clay,8,j==steps);
+                    a=b;
+                }
+                return Ring(0);
+            }
+            var p=Wrap(cleat,.088f,Sign(x));
+            var q=Wrap(bollard,.129f,-Sign(x));
+            Vector3 Span(float t)=>Vector3.Lerp(p,q,t)-Vector3.up*(.456f*t*(1-t));
+            for(int i=0;i<16;i++)
+            {
+                var a=Span(i/16f);var b=Span((i+1)/16f);
+                // Manchon au passage du plat-bord.
+                if(i==1||i==2)Tube(a,b,.026f,.026f,0x765438,Clay,10);
+                else Tube(a,b,r,r,hemp,Clay,10,false);
+            }
         }
 
         void BargeHull(int paint)
@@ -145,16 +203,17 @@ namespace Porto
             }
         }
 
-        void BargeBuoy(Vector3 center)
+        void BargeBuoy(Vector3 center,int detail=1)
         {
             Vector3 Ray(float t)=>V(Cos(t),Sin(t),0);
             Vector3 N(float t,float u)=>Ray(t)*Cos(u)+Vector3.forward*Sin(u);
             Vector3 P(float t,float u)=>center+Ray(t)*.255f+N(t,u)*.064f;
-            for(int i=0;i<24;i++)
-            for(int j=0;j<6;j++)
+            float dt=PI/(12*detail),du=PI/(3*detail);
+            for(int i=0;i<24*detail;i++)
+            for(int j=0;j<6*detail;j++)
             {
-                float a=i*PI/12,b=(i+1)*PI/12,u=j*PI/3,v=(j+1)*PI/3;
-                Smooth(P(a,u),P(b,u),P(b,v),P(a,v),N(a,u),N(b,u),N(b,v),N(a,v),i%6<2?Chalk:0xde5934,Clay);
+                float a=i*dt,b=(i+1)*dt,u=j*du,v=(j+1)*du;
+                Smooth(P(a,u),P(b,u),P(b,v),P(a,v),N(a,u),N(b,u),N(b,v),N(a,v),i/detail%6<2?Chalk:0xde5934,Clay);
             }
         }
     }

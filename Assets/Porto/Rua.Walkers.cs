@@ -35,8 +35,20 @@ namespace Porto
             // Sorties de nuit. Le troisième trajet emprunte le passage piéton à l'ouest du Silo.
             new(17,5,32,(50,5.12f),(50,3.51f),(71,3.51f),(71,5.12f)),
             new(19.25f,4,24,(51,-5.12f),(51,-3.55f),(72,-3.55f),(72,-5.12f)),
-            new(21.5f,3.25f,21,(44,-4.92f),(44,-3.55f),(40.27f,-3.55f),(40.27f,3.51f),(46,3.51f),(46,4.92f))
+            new(21.5f,3.25f,21,(44,-4.92f),(44,-3.55f),(40.27f,-3.55f),(40.27f,3.51f),(46,3.51f),(46,4.92f)),
+            // Quatre promenades entre deux accès voisins sans couper la rocade.
+            QuayWalk(0,7.5f,19,11),QuayWalk(2,8,22,11),
+            QuayWalk(4,6.25f,18,14),QuayWalk(6,8.75f,21.25f,10)
         };
+
+        static Walk QuayWalk(int index,float from,float until,int trips)
+        {
+            var a=CityPlan.QuayPaths[index];
+            var b=CityPlan.QuayPaths[index+1];
+            float bank=a.y>0?CityPlan.Towpath+.7f:-CityPlan.Towpath-.7f;
+            float start=a.y>0?a.y+4.16f:a.z-4.16f;
+            return new Walk(from,until,trips,(a.x,start),(a.x,bank),(b.x,bank),(b.x,start));
+        }
 
         sealed class Walk
         {
@@ -147,7 +159,8 @@ namespace Porto
                 if(!rig.gameObject.activeSelf)rig.gameObject.SetActive(true);
                 bool garden=p.x> -23 && p.x< -1 && p.z> -3.35f && p.z<20.6f;
                 bool station=p.z< -6 && p.z>=-22 && p.x>=-26 && p.x<=1;
-                p.y=garden?.022f:station||Mathf.Abs(p.z)<3.4f?.004f:-.014f;
+                p.y=garden?.022f:Mathf.Abs(p.z)>68?-.006f:
+                    station||Mathf.Abs(p.z)<3.4f||Mathf.Abs(p.z)>49?.004f:-.014f;
                 rig.transform.SetPositionAndRotation(p,Quaternion.Euler(0,yaw,0));
                 rig.Pose(Paused?0:speed,false);
             }

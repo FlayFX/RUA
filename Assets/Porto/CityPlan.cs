@@ -132,6 +132,15 @@ namespace Porto
             new(-21,-89.4f,-29.95f,5.4f),new(-18,-30,-26,4.86f),new(-18,1,36,4.86f),
             new(23,-89.4f,-47.5f,5.4f),new(22,13,36,4.8f),new(25,36,85,5.6f),new(-24,28.2f,85,5.6f)
         };
+        // Sentiers entre boulevard et chemin de halage. Les mêmes axes servent
+        // au sol, à la carte et au calcul de trajet, largeur utile comprise.
+        internal const float Towpath=69f;
+        internal static readonly Vector4[] QuayPaths={
+            new(-89.4f,45,Towpath,2.12f),new(-33,45,Towpath,1.92f),
+            new(15,45,Towpath,2.22f),new(82.7f,45,Towpath,2.08f),
+            new(-66,-Towpath,-46,2.46f),new(-34.48f,-Towpath,-46,2.11f),
+            new(11.45f,-Towpath,-46,2.01f),new(85,-Towpath,-46,2.18f)
+        };
         internal static readonly Vector4[] NorthSouth={
             new(-29.95f,-46,45,5.6f),new(36,-24,45,6.6f),new(14,0,45,4.35f),
             new(-47.5f,0,23,4.4f),new(85,-46,45,5.3f),new(-89.4f,-46,45,4.15f),

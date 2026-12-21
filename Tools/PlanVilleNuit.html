@@ -190,7 +190,7 @@ body{background:white}
 <div class="fields">
 <label><input type="checkbox" id="labels" checked>Noms</label>
 <label><input type="checkbox" id="grid">Grille 5 m</label>
-<label><input type="checkbox" id="access" checked>Façades</label>
+<label><input type="checkbox" id="access" checked>Accès</label>
 <label><input type="checkbox" id="sketches" checked>Croquis</label>
 </div>
 <label><input type="checkbox" id="route" checked>Trajet du jardin au studio</label>
@@ -315,7 +315,7 @@ document.querySelectorAll("[data-icon]").forEach(button=>button.insertAdjacentHT
 const map=$("map"),panel=$("panel"),land="RUA.Ville184.v2";
 const ink="#182526",paper="#f6f3e8",red="#b9361a",green="#165b4e";
 const kinds={
-  gare:["Gare et studio","#184844"],shop:["Commerce accessible","#f5b348"],
+  gare:["Gare et studio","#184844"],shop:["Commerce avec achats","#f5b348"],
   facade:["Vitrine et boutique","#eac0a1"],work:["Atelier et garage","#c9c8c0"],
   public:["Équipement public","#afcddd"],night:["Sorties","#c9bad9"],
   housing:["Habitation","#e7deca"],villa:["Villa","#eed8b5"],
@@ -328,7 +328,7 @@ const fmt=n=>String(round(n)).replace(".",",");
 const clone=a=>JSON.parse(JSON.stringify(a));
 // Toutes les dimensions sont en mètres. Le modèle de jeu donne le seuil et
 // la rotation de chaque lot. L'éditeur stocke son centre et ses dimensions X, Z.
-const geometry = {"X":92,"Z":72,"Crossings":[[-62.4,0.0],[-51.1,0.0],[-25.68,0.0],[18.27,0.0],[40.27,0.0],[80.73,0.0],[-80.1,-21.0],[-63.0,-21.0],[15.0,-18.0],[-62.8,23.0],[24.0,22.0],[55.0,25.0],[55.6,-24.0],[-10.6,45.0],[18.3,45.0],[39.4,-46.0]],"EastWest":[[0,-89.4,-24,6.4],[0,1,85,6.4],[45,-89.4,85,6.4],[-46,-89.4,85,6.4],[-21,-89.4,-29.95,5.4],[-18,-30,-26,4.86],[-18,1,36,4.86],[23,-89.4,-47.5,5.4],[22,13,36,4.8],[25,36,85,5.6],[-24,28.2,85,5.6]],"NorthSouth":[[-29.95,-46,45,5.6],[36,-24,45,6.6],[14,0,45,4.35],[-47.5,0,23,4.4],[85,-46,45,5.3],[-89.4,-46,45,4.15],[28.2,-46,-18,4.5]],"lane":[-18,-26,1,4.86],"passage":[-11.65,-7,-14,-6],"parks":[[-22,-13,-1.1,2.02],[-10,-7.42,-1.1,2.02],[-4.58,-1.63,-1.1,2.02],[-4.58,-1.63,5.98,11.26],[-4.58,-1.63,13.14,19.67],[-14.34,-7.42,12.72,19.67],[-22,-15.64,5.98,10.01],[-22,-15.64,17.28,19.67],[-23.6,-15.2,35.1,39.8],[-13.4,4.8,35.1,39.8],[17.1,31.7,35,39.9],[1.1,11.3,15.2,20.8],[39.32,44,29,39.9],[1.1,11.6,-41.45,-34.1],[13.4,24.2,-41.45,-34.1],[43.2,48.3,-40.9,-30]],"trees":[[-19.17,0.14],[-3.02,0.04],[-3.1,9.05],[-3.1,17.75],[-9.01,17.75],[-13.03,14.54],[-20.61,8.39],[-20.1,18.43],[-83.9,67.3404],[-83.9,-67],[-67.12,66.2156],[-67.12,-67],[-50.34,65.812],[-50.34,-67],[-33.56,66.5006],[-33.56,-67],[-16.78,67.6484],[-16.78,-67],[0,68.2],[0,-67],[16.78,67.6484],[16.78,-67],[33.56,66.5006],[33.56,-67],[50.34,65.812],[50.34,-67],[67.12,66.2156],[67.12,-67],[83.9,67.3404],[83.9,-67],[-88,53],[-64,53],[-37,53],[-10,53],[12,53],[37,53],[60,53],[84,53],[-29,-55],[-7,-55],[10,-55],[30,-55],[51,-55],[67,-55],[86,-55]],"canopies":[[-31.9,7],[-32,16],[-32,28],[-26,23],[-25.3,-25],[-14,23],[4,17],[26,19.7],[-45,9],[38.91,9],[-58,27],[80,28],[20,-38],[-72.65,-32]],"benches":[[-16.69,1.76,180],[-18.18,6.25,0],[-15.53,8.38,-90],[-4.45,9.08,90],[-11.36,12.86,0],[-4.45,16.95,90]],"route":[[-6,-4.68],[-9.32,-4.68],[-9.32,-18]],"climb":[[-22,-18],[-22,-21.5],[-22,-28.45],[-19.7,-28.45]],"stairRun":5.64,"rise":4.2};
+const geometry = {"X":92,"Z":72,"Crossings":[[-62.4,0.0],[-51.1,0.0],[-25.68,0.0],[18.27,0.0],[40.27,0.0],[80.73,0.0],[-80.1,-21.0],[-63.0,-21.0],[15.0,-18.0],[-62.8,23.0],[24.0,22.0],[55.0,25.0],[55.6,-24.0],[-10.6,45.0],[18.3,45.0],[39.4,-46.0]],"EastWest":[[0,-89.4,-24,6.4],[0,1,85,6.4],[45,-89.4,85,6.4],[-46,-89.4,85,6.4],[-21,-89.4,-29.95,5.4],[-18,-30,-26,4.86],[-18,1,36,4.86],[23,-89.4,-47.5,5.4],[22,13,36,4.8],[25,36,85,5.6],[-24,28.2,85,5.6]],"NorthSouth":[[-29.95,-46,45,5.6],[36,-24,45,6.6],[14,0,45,4.35],[-47.5,0,23,4.4],[85,-46,45,5.3],[-89.4,-46,45,4.15],[28.2,-46,-18,4.5]],"lane":[-18,-26,1,4.86],"passage":[-11.65,-7,-14,-6],"parks":[[-22,-13,-1.1,2.02],[-10,-7.42,-1.1,2.02],[-4.58,-1.63,-1.1,2.02],[-4.58,-1.63,5.98,11.26],[-4.58,-1.63,13.14,19.67],[-14.34,-7.42,12.72,19.67],[-22,-15.64,5.98,10.01],[-22,-15.64,17.28,19.67],[-23.6,-15.2,35.1,39.8],[-13.4,4.8,35.1,39.8],[17.1,31.7,35,39.9],[1.1,11.3,15.2,20.8],[39.32,44,29,39.9],[1.1,11.6,-41.45,-34.1],[13.4,24.2,-41.45,-34.1],[43.2,48.3,-40.9,-30]],"trees":[[-19.17,0.14],[-3.02,0.04],[-3.1,9.05],[-3.1,17.75],[-9.01,17.75],[-13.03,14.54],[-20.61,8.39],[-20.1,18.43],[-83.9,67.1],[-83.9,-67],[-67.12,66.2156],[-68.42,-67],[-50.34,65.812],[-50.34,-67],[-35.22,66.5006],[-32.5,-67],[-16.78,67.1],[-16.78,-67],[0.0,67.1],[0.0,-67],[17.1,67.1],[16.78,-67],[33.56,66.5006],[33.56,-67],[50.34,65.812],[50.34,-67],[67.12,66.2156],[67.12,-67],[85.1,67.1],[82.55,-67],[-87.1,53],[-64,53],[-37,53],[-10,53],[11.22,53],[37,53],[60,53],[85.1,53],[-36.3,-55],[-7,-55],[9.2,-55],[30,-55],[51,-55],[67,-55],[87.66,-55]],"canopies":[[-31.9,7],[-32,16],[-32,28],[-26,23],[-25.3,-25],[-14,23],[4,17],[26,19.7],[-45,9],[38.91,9],[-58,27],[80,28],[20,-38],[-72.65,-32]],"benches":[[-16.69,1.76,180],[-18.18,6.25,0],[-15.53,8.38,-90],[-4.45,9.08,90],[-11.36,12.86,0],[-4.45,16.95,90]],"route":[[-6,-4.68],[-9.32,-4.68],[-9.32,-18]],"climb":[[-22,-18],[-22,-21.5],[-22,-28.45],[-19.7,-28.45]],"stairRun":5.64,"rise":4.2,"QuayPaths":[[-89.4,45,69,2.12],[-33,45,69,1.92],[15,45,69,2.22],[82.7,45,69,2.08],[-66,-69,-46,2.46],[-34.48,-69,-46,2.11],[11.45,-69,-46,2.01],[85,-69,-46,2.18]]};
 const base={version:2,project:"RUA",units:"m",axes:"X est, Z nord",geometry,items:[
  {"id":"market","name":"F-Market","kind":"shop","x":6,"z":10,"w":10,"d":8,"door":"s","floors":3},
  {"id":"decor","name":"Décorative","kind":"shop","x":-5,"z":30,"w":12,"d":8,"door":"s","floors":3},
@@ -385,9 +385,17 @@ const base={version:2,project:"RUA",units:"m",axes:"X est, Z nord",geometry,item
  {"id":"start","name":"Départ","kind":"civic","x":-6,"z":9,"w":1.1,"d":1.1,"door":""}
 ],lines:[]};
 const records=new Map(base.items.map(a=>[a.id,a]));
+// Les douze halls de la version jouable. Un ajout ou un changement
+// d'usage sur le plan de travail ne rend pas le lieu accessible en jeu.
+const halls=new Map([
+ ["lot04","lecture"],["lot05","immobilier"],["lot06","emploi-accueil"],["lot07","bistrot"],
+ ["lot09","veille"],["lot10","courrier"],["lot11","pain"],["lot13","horticulture"],
+ ["lot14","quincaillerie"],["lot17","entree-garage"],["lot18","hall"],["lot36","station-taxi"]
+]);
+const previews=new Map([...halls,["market","epicerie"],["decor","deco"],["hangar","gare"],["start","jardin"]]);
 const notes={
   market:"Entrée au sud sur le boulevard, à l’est du jardin.",
-  decor:"Comptoir côté jardin, en face de l’allée piétonne.",
+  decor:"Boutique de décoration côté jardin, face à l’allée piétonne.",
   hangar:"Gare au rez-de-chaussée. Depuis le quai, l’escalier extérieur longe le côté ouest. Le studio suit les déplacements du bâtiment.",
   studio:"L’étage est à 4,20 m du sol. Le palier se trouve côté ouest. L’emprise du studio est séparée de l’escalier.",
   start:"Départ dans le jardin. Les pointillés suivent le chemin vers le studio.",
@@ -437,6 +445,12 @@ function background(forExport){
  g+=field(-X,X,-Z,Z,"#f4efdf",'stroke="#86918a" stroke-width=".22"');
  g+=field(-X,X,49,Z,"#d8e4c9")+field(-1.5,X,-Z,-50,"#d8e4c9");
  if($("grid").checked)g+=field(-X,X,-Z,Z,"url(#squares)");
+ g+='<g id="promenades">';
+ for(const s of [-1,1])g+=field(-X,X,s*70-2,s*70+2,"#e6d4b6");
+ for(const [x,p,q,w] of geometry.QuayPaths){
+   g+=field(x-w/2,x+w/2,p,q,"#fff4dc",'stroke="#ae9775" stroke-width=".16"');
+ }
+ g+="</g>";
  g+=field(...passage,"#fffcf2",'stroke="#8e9386" stroke-width=".14"');
  const roads=[...EastWest,lane].map(([z,p,q,w])=>["M"+p+" "+(-z)+"H"+q,w])
    .concat(NorthSouth.map(([x,p,q,w])=>["M"+x+" "+(-p)+"V"+(-q),w]));
@@ -510,7 +524,11 @@ function building(a,forExport=false){
    if(door&&$("access").checked&&!room){
      const [u,v,ang]={n:[0,cy,0],s:[0,d/2,180],e:[w/2,0,90],o:[cx,0,-90]}[door];
      const facing='translate('+u+' '+v+') rotate('+ang+')';
-     g+='<g transform="'+facing+'">'+box(-.95,-.16,1.9,.32,"white")+polygon("-.59,-1.05 .59,-1.05 0,-.05",ink,'stroke="white" stroke-width=".11"')+"</g>";
+     const open=halls.has(id)&&known&&ref.kind===kind;
+     const doorIcon=open
+       ?circ(0,-.73,1.08,"#106453",'class="public-door" stroke="white" stroke-width=".18"')+polygon("-.56,-1.11 .56,-1.11 0,-.18","white")
+       :polygon("-.59,-1.05 .59,-1.05 0,-.05",ink,'stroke="white" stroke-width=".11"');
+     g+='<g transform="'+facing+'">'+box(-.95,-.16,1.9,.32,"white")+doorIcon+"</g>";
    }
  }
  if(!room&&labels&&(!small||hot||edits||["gare","shop"].includes(kind))){
@@ -703,6 +721,9 @@ function noteOverlap(a){
    if(hit((left+right)/2,z,right-left,width))return "Le bâtiment empiète sur une rue.";
  for(const [x,near,far,width] of geometry.NorthSouth)
    if(hit(x,(near+far)/2,width,far-near))return "Le bâtiment empiète sur une rue.";
+ for(const [x,near,far,width] of geometry.QuayPaths)
+   if(hit(x,(near+far)/2,width,far-near))return "Le bâtiment coupe une allée du canal.";
+ if(Math.abs(a.z)+a.d/2>68)return "Le bâtiment empiète sur la promenade du canal.";
  const [l,r,s,n]=geometry.passage;
  if(hit((l+r)/2,(n+s)/2,r-l,n-s))return "Le bâtiment empiète sur le passage de la gare.";
  if(hit(-12,8.625,22,23.95))return "Le bâtiment empiète sur le jardin.";
@@ -742,6 +763,7 @@ function updatePanel(){
     <p id="extent" class="subtle"></p><p class="danger" id="overlap" role="status"></p>
     <label>Façade principale<select data-field="door">${[["","Non indiqué"],["n","Nord"],["s","Sud"],["e","Est"],["o","Ouest"]].map(([k,t])=>opt(k,t,a.door)).join("")}</select></label>
     ${notes[a.id]?`<p class="subtle">À l’origine · ${esc(notes[a.id])}</p>`:""}
+    ${previews.has(a.id)?`<p><a style="color:#106453;font-weight:700" href="RUA%20-%20Visite.html#ville-${previews.get(a.id)}" target="_blank" rel="noopener">Voir le lieu en jeu ↗</a></p>`:""}
     <div class="row"><button id="locate">Cadrer</button><button id="copy">Dupliquer</button></div>
     <button id="remove" class="wide danger">Supprimer${a.id==="hangar"&&item("studio")?" avec le studio":""}</button>`;
     showStats(a);
@@ -938,7 +960,10 @@ function plate(){
     const y=53+i*6.64;
     svg+=box(218,y-1.91,6.8,3.82,color,'stroke="#53635c" stroke-width=".27" rx=".5"')+left(227.2,y,label,3.21,"lot");
  });
- if($("access").checked)svg+=polygon("219,124 223.5,124 221.25,128",ink)+left(227.2,126,"Façade principale",3.21,"lot");
+ if($("access").checked){
+    svg+=polygon("219,124 223.5,124 221.25,128",ink)+left(227.2,126,"Façade principale",3.21,"lot");
+    svg+=circ(221.25,139.2,2.13,"#106453")+polygon("220,138.4 222.5,138.4 221.25,140.6","white")+left(227.2,139.2,"Entrée en visite libre",3.21,"lot");
+ }
  if($("route").checked&&item("hangar")?.door==="n"&&item("start"))
     svg+=line("M218 133h6.6",red,.68,'stroke-dasharray="1.4 1"')+left(227.2,133,"Jardin et studio 12",3.21,"lot");
  svg+=left(218,149,"NOTES",3.52);
@@ -1014,7 +1039,7 @@ $("reset").onclick=()=>{
  };
 };
 $("help").onclick=()=>{
- modal("Mode d’emploi",`<p><strong>Ce plan est un document de conception.</strong> Les modifications ne changent ni la ville en jeu ni les sauvegardes. Il montre les 47 adresses de CityPlan, le jardin et la gare. Les triangles repèrent les façades principales. Seuls les deux commerces en jaune sont indiqués comme accessibles.</p>
+ modal("Mode d’emploi",`<p><strong>Ce plan est un document de conception.</strong> Les modifications ne changent ni la ville en jeu ni les sauvegardes. Il montre les 47 adresses de CityPlan, le jardin et la gare. Les triangles repèrent les façades principales. Les cercles verts signalent les entrées en visite libre. Les deux boutiques en jaune acceptent les achats. Les chemins clairs relient les boulevards aux deux promenades le long des canaux.</p>
  <p><b>Éditer</b> · Touche un bâtiment puis fais-le glisser. La poignée rouge règle sa taille. Sur téléphone, ouvre <b>Modifier</b> en bas de l’écran pour saisir ses mesures. Le centre est exprimé en mètres, X vers l’est et Z vers le nord.</p>
  <p><b>Vue</b> · Pince avec deux doigts ou utilise la molette. Fais glisser un espace libre pour déplacer le plan. Le bouton de cadrage montre toute la ville.</p>
  <p><b>Ajouter</b> · Trace un rectangle ou touche une parcelle. Choisis l’usage « Texte » pour poser un nom libre. Les hachures signalent tes propositions. Le panneau prévient des chevauchements entre les bâtiments et les rues. « Origine » permet de comparer.</p>
@@ -1025,7 +1050,7 @@ $("help").onclick=()=>{
  <details><summary>Sources et polices</summary><p>${esc(source)}</p><p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc($("license").textContent)}</p></details>`);
 };
 $("legend").innerHTML=legend.map(([name,color])=>`<div class="line"><i class="key" style="background:${color.startsWith("url")?"repeating-linear-gradient(125deg,#fff 0 4px,#b9361a 4px 5px)":color}"></i>${name}</div>`).join("")+
- '<div class="line"><b style="width:23px;text-align:center">▼</b>Façade principale</div><div class="line"><i style="width:23px;border-top:2px dashed #b9361a"></i>Du jardin au studio 12</div>';
+ '<div class="line"><b style="width:23px;text-align:center">▼</b>Façade principale</div><div class="line"><b style="width:18px;margin:0 2.5px;border-radius:50%;background:#106453;color:white;text-align:center">▼</b>Entrée en visite libre</div><div class="line"><i style="width:23px;border-top:2px dashed #b9361a"></i>Du jardin au studio 12</div>';
 $("sheet").onclick=()=>{panel.classList.add("open");panel.scrollTop=0};
 $("close").onclick=()=>panel.classList.remove("open");
 $("ref").onclick=toggleOrigin;

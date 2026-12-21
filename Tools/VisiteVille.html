@@ -111,7 +111,7 @@ function init(n) {
  if(!group)chapters[0][1].forEach(([key,name],i)=>make($("options"),name,()=>{screen=i;go(places[0])}));
  else {
   const links=[[],
-   [["ville-jardin","Jardin"],["ville-gare","Gare"],["ville-auto","Voitures"],["ville-carte","Carte"],["ville-veille","Police"],["ville-lecture","Archives"],["ville-alma","Cafés"]],
+   [["ville-jardin","Jardin"],["ville-gare","Gare"],["ville-platelage","Canal"],["ville-auto","Voitures"],["ville-carte","Carte"],["ville-veille","Police"],["ville-lecture","Archives"],["ville-alma","Cafés"]],
    [["76-escalier","Accès"],["77-studio","Studio"],["79-table","Table"],["80-travaux","Travaux"],["ville-apres-lampes","Éclairage"]],
    [["ville-epicerie","F-Market"],["ville-deco","Décorative"],["ville-entree-garage","Garage"],["ville-outils","Outils"],["ville-agence","Agences"],["ville-horticulture","Serres"],["ville-main-0","En main"]]];
   for(const [id,name] of links[n]){

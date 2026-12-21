@@ -59,7 +59,33 @@ namespace Porto
                         Drift(Vivace.Agapanthe,46.95f,-35.26f,46.77f,-31.97f,-.26f);
                         break;
                 }
-                if(vertices.Count==0)continue;
+                FinishBed();
+            }
+            // Les plantations s’interrompent avant les débouchés et laissent
+            // toutes les planches libres. Aucune haie haute devant le canal.
+            Group("Quai des Jardins · premier platelage");
+            Drift(Vivace.Agapanthe,17.36f,51.3f,17.04f,54.29f,.26f);
+            Drift(Vivace.Stipa,16.94f,54.52f,17.54f,56.45f,-.32f);
+            Drift(Vivace.Ivoire,13.12f,55.08f,12.41f,57.12f,.21f);
+            Drift(Vivace.Stipa,12.38f,57.56f,12.91f,59.89f,-.25f);
+            FinishBed();
+            Group("Quai des Jardins · passage des villas");
+            Drift(Vivace.Stipa,-35.02f,54.29f,-35.16f,57.71f,.21f);
+            Drift(Vivace.Corail,-35.18f,57.93f,-34.96f,59.35f,-.12f);
+            Drift(Vivace.Ivoire,-35.08f,60.12f,-35.4f,62.42f,.17f);
+            FinishBed();
+            Group("Quai des Jardins · bout de promenade");
+            Drift(Vivace.Stipa,80.66f,50.88f,80.36f,53.37f,.21f);
+            Drift(Vivace.Soleil,80.26f,53.58f,80.49f,55.59f,.15f);
+            FinishBed();
+            Group("Quai de la Traverse · graminées");
+            Drift(Vivace.Stipa,9.4f,-57.17f,9.14f,-60.44f,-.1f);
+            Drift(Vivace.Corail,9.05f,-60.72f,9.44f,-62.03f,.14f);
+            FinishBed();
+
+            void FinishBed()
+            {
+                if(vertices.Count==0)return;
                 Flush();
                 var canopy=group.GetComponent<MeshRenderer>();
                 canopy.sharedMaterial=leaves;

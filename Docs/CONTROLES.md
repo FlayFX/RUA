@@ -26,7 +26,7 @@ Pour reproduire le choix du pilote au lancement normal, ajoute `-Graphics Auto`.
 | `./Tools/Build.ps1 -Mode Windows` | RUA_CHECKS_OK et RUA_BUILD_OK dans le journal de compilation |
 | `./Tools/Verify.ps1 -Mode Visual -Size "1920 1080"` | RUA_ROUTE_OK, RUA_DISK_OK, RUA_ARCHIVE_OK, RUA_RACK_OK et RUA_CAPTURE_OK dans Logs/ruaCheck.log |
 | `./Tools/Verify.ps1 -Mode Coop -Players 4` | RUA_NET_OK par processus et RUA_TRANSFER_OK pour les deux premiers profils |
-| `./Tools/Verify.ps1 -Mode Bench -Size "1920 1080"` | Cinq mesures dans Logs/ruaBench.log, valeur médiane et percentiles en millisecondes |
+| `./Tools/Verify.ps1 -Mode Bench -Size "1920 1080"` | Treize scènes sur Atelier (dont les quais et le feuillage) dans Logs/ruaBench.log, valeur médiane et percentiles en millisecondes |
 | `./Tools/Verify.ps1 -Mode Cycle -Players 4 -Days 1` | Une journée de jeu en 24 minutes et RUA_CYCLE_OK pour chaque profil |
 | `./Tools/Endurance.ps1 -Players 1,2,3,4 -Days 6 -Accelerate -Graphics Auto` | Quatre sessions successives, six jours accélérés chacune. Journaux par profil et bilan JSON dans un dossier Endurance. |
 | `py -3 Tools/InstallTeam.py --check` | Vérification des entrées de Codex et Claude sans changement |

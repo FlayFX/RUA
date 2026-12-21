@@ -76,8 +76,8 @@ namespace Porto
                     walls.Add(new Rect(p.x-lot.Width/2+.08f,p.z-lot.Depth/2+.08f,lot.Width-.16f,lot.Depth-.16f));
                 }
                 walls.Add(new Rect(-22.9f,-29.5f,1.8f,7.5f));
-                walls.Add(new Rect(-15-Station.HallWidth/2,-32.8f,Station.HallWidth,10.8f));
-                walls.Add(new Rect(-8.8f,-30,9.8f,8));
+                walls.Add(CityPlan.Hangar);
+                walls.Add(CityPlan.Annex);
                 walls.Add(new Rect(-13.7f,6.1f,4.7f,4.7f)); // fontaine
                 walls.Add(new Rect(-21,11.3f,4.7f,4.7f));   // kiosque
 
@@ -91,15 +91,14 @@ namespace Porto
                 // Prolongements piétons aux extrémités des rues, allées du jardin et passage.
                 var t=Station.Trail;
                 var ew=new List<Vector4>(CityPlan.EastWest){
-                    new(-18,-26,1,0),new(-21,-30,-29.95f,0),
+                    CityPlan.StationLane,new(-21,-30,-29.95f,0),
                     new(t[0].z,-29.95f,-6,0),new(4,-29.95f,14,0),
-                    new(21.6f,-29.95f,14,0),new(-69,-90,90,0),new(69,-90,90,0)};
+                    new(21.6f,-29.95f,14,0),new(-CityPlan.Towpath,-90,90,0),new(CityPlan.Towpath,-90,90,0)};
                 var ns=new List<Vector4>(CityPlan.NorthSouth){
                     new(t[1].x,-18,t[1].z,0),new(t[0].x,t[0].z,21.6f,0),
                     new(Station.Foot.x,Station.Foot.z,-18,0),new(decorStop.x,21.6f,decorStop.z,0),
-                    new(6,0,4,0),new(-24.62f,0,4,0),new(85,-69,-46,0),
-                    new(-34.48f,-69,-46,0),new(11.45f,-69,-46,0),new(-66,-69,-46,0),
-                    new(-89.4f,45,69,0),new(-33,45,69,0),new(15,45,69,0),new(82.7f,45,69,0)};
+                    new(6,0,4,0),new(-24.62f,0,4,0)};
+                ns.AddRange(CityPlan.QuayPaths);
                 // Relier chaque trottoir à l'axe existant le plus proche qui ne
                 // traverse pas de bâtiment. Ne pas utiliser une autre entrée comme axe.
                 int horizontal=ew.Count,vertical=ns.Count;

@@ -86,13 +86,17 @@ namespace Porto
         void WaterFront(int side)
         {
             Group(side>0?"Quai des Jardins":"Quai de la Traverse",0,side*72,side>0?0:180);
-            CityTile(-92,92,-2.8f,.25f,-.006f,FinishType.GravelPath);
+            CityTile(-92,92,-4,.25f,-.006f,FinishType.GravelPath);
             B(0,-.561f,.49f,184,1.72f,.98f,0x726f61);
             const int bays=80;
             for(int i=0;i<bays;i++)
             {
                 float x=-92+i*2.3f;
-                B(x+1.15f,.326f,.413f,2.287f,.123f,1.13f,i%3==0?0xaea591:0xbfb7a0);
+                int stone=Tone(side>0?0xbfb7a0:0xa49c8b,1+.073f*Sin(i*7.123f+side));
+                B(x+1.15f,.326f,.413f,2.287f,.123f,1.13f,stone);
+                // Deux joints en retrait entre le stabilisé et la pierre de rive.
+                B(x+1.15f,.008f,-.227f,2.287f,.036f,.152f,stone);
+                B(x+1.15f,.107f,-.014f,2.278f,.214f,.058f,Tone(stone,.77f));
                 if(i%5==0)
                 {
                     Shaft(x,.385f,.07f,.126f,.119f,.083f,Ink,Metal,16);
@@ -110,7 +114,40 @@ namespace Porto
                 Shaft(x,.24f,1.21f,.092f,.196f,.196f,Ink,Metal,18);
                 Shaft(x,.41f,1.21f,.035f,.174f,.174f,0x998266,Clay,18);
             }
+            Shaft(92,.385f,.07f,.487f,.061f,.061f,Iron,Metal,14);
             Tube(V(-92,.872f,.07f),V(92,.872f,.07f),.054f,.054f,Iron,Metal,14);
+
+            // Des stations de secours ponctuent la promenade. Leurs colliers
+            // prennent appui sur les lisses sans empiéter sur le passage.
+            if(side>0){RescueRing(-50.6f);RescueRing(13.8f);RescueRing(62.1f);}
+            else {RescueRing(-71.3f);RescueRing(-18.4f);RescueRing(48.3f);}
+        }
+
+        void RescueRing(float x)
+        {
+            const int red=0xa63c2a,oak=0x835839;
+            const float y=.826f,z=-.135f;
+            // Cadre de maintien, deux crochets et main courante en bois.
+            B(x,.827f,-.018f,.077f,.579f,.092f,red,Metal);
+            B(x,1.093f,-.074f,.163f,.042f,.128f,Iron,Metal);
+            B(x,.56f,-.071f,.443f,.036f,.122f,red,Metal);
+            for(int d=-1;d<=1;d+=2)
+            {
+                B(x+d*.167f,.567f,-.128f,.048f,.037f,.211f,Iron,Metal);
+                B(x+d*.167f,.582f,-.217f,.048f,.073f,.033f,Iron,Metal);
+                Tube(V(x+d*.38f,.873f,.07f),V(x+d*2.23f,.873f,.07f),.073f,.073f,oak,Clay,16);
+                Tube(V(x+d*.375f,.873f,.07f),V(x+d*.433f,.873f,.07f),.079f,.079f,Brass,Metal,16);
+                Tube(V(x+d*2.19f,.873f,.07f),V(x+d*2.237f,.873f,.07f),.079f,.079f,Ink,Metal,16);
+            }
+            BargeBuoy(V(x,y,z),2);
+            // La ligne de vie est rattachée aux quatre bandes claires.
+            Vector3 Cord(int k)
+            {
+                float angle=(k+1)*PI/12;
+                float radius=.304f+.061f*Abs(Sin(k*PI/6));
+                return V(x+radius*Cos(angle),y+radius*Sin(angle),z);
+            }
+            for(int i=0;i<24;i++)Tube(Cord(i),Cord(i+1),.009f,.009f,Chalk,Clay,6,false);
         }
 
         void ViaductCap(float x)
