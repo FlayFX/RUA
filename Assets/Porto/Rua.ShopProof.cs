@@ -37,7 +37,7 @@ namespace Porto
             foreach(float side in new[]{2.61f,9.39f})
             {
                 yield return WalkTo(side,8.15f);
-                yield return WalkTo(side,10.55f);
+                yield return WalkTo(side,11.72f);
                 yield return WalkTo(side,8.15f);
                 yield return WalkTo(6,8.15f);
             }

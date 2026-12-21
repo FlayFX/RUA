@@ -114,6 +114,8 @@ chapters = [
     ]),
     ("Objets", [
         ("ville-epicerie","F-Market"), ("ville-frais","Épicerie"), ("ville-maison","Entretien et maison"),
+        ("ville-provisions","Étagères d’épicerie"), ("ville-boissons","Jus et bouteilles"),
+        ("ville-vaisselle","Linge et vaisselle"), ("ville-entretien","Produits d’entretien"),
         ("ville-boutique","Décorative"), ("ville-deco","Boutique de décoration"), ("ville-salon","Lampes et objets"),
         ("ville-etal","Son et jeux"), ("ville-rideau","Vitrine de nuit"),
         ("ville-coupe","Coupé de sport"), ("ville-fourgon","Fourgon de transport"),
@@ -177,6 +179,8 @@ if len(sizes)!=1:
 compare={}
 for view,previous in (("85-cuisine","cuisine-avant.png"),("bains-vasque","bains-avant.png"),
                       ("ville-epicerie","market-avant.png"),("ville-deco","deco-avant.png"),
+                      ("ville-provisions","market-provisions-avant.png"), ("ville-boissons","market-boissons-avant.png"),
+                      ("ville-vaisselle","market-vaisselle-avant.png"), ("ville-entretien","market-entretien-avant.png"),
                       ("ville-horticulture","serres-avant.png")):
     old=source/previous
     if old.is_file() and old.stat().st_size>30000:

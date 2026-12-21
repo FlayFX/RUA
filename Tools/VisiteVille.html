@@ -125,7 +125,7 @@ function init(n) {
   const links=[[],
    [["ville-jardin","Jardin"],["ville-gare","Gare"],["ville-platelage","Canal"],["ville-auto","Voitures"],["ville-carte","Carte"],["ville-carte-seuil","Seuil"],["ville-arcades","Maisons"],["ville-graminees","Jardins"],["ville-docks","Entrepôts"],["ville-sheds","Ateliers"],["ville-regie","Dépôt"],["ville-maison-forges","Forges"],["ville-veille","Police"],["ville-lecture","Archives"],["ville-alma","Cafés"],["ville-marine","Port"],["ville-piste","Silo"],["ville-atrium","Bellevue"],["ville-foyer","Velours"]],
    [["76-escalier","Accès"],["77-studio","Studio"],["maison-roches","Les Roches"],["maison-passerelle","La Passerelle"],["maison-palier","Vers le toit"],["toit-terrasse","Toit T2"],["toit-plan","Plan du toit"],["toit-carte","Adresse"],["toit-maison","Maison"],["toit-acces","Entrée"],["toit-joueur","Sur le toit"],["79-table","Table"],["studio-caisse","Espèces et fixe"],["studio-tablette-mur","Près de la porte"],["studio-tablette","Tablette"],["85-cuisine","Cuisine"],["bains-vasque","Salle d’eau"],["bains-radar","Sortie"],["cuisine-renovee","Après travaux"],["80-travaux","Travaux"],["studio-pose-ouest","Près du lit"],["studio-pose-nord","Radiateur"],["ville-apres-lampes","Éclairage"]],
-   [["ville-epicerie","F-Market"],["ville-deco","Décorative"],["fut-market","Catalogue 3D"],["fut-curseur","Fût 04"],["fut-main","Vrac"],["ville-tout-terrain","4×4"],["ville-cabine-break","Habitacles"],["ville-entree-garage","Garage"],["ville-outils","Outils"],["ville-agence","Agences"],["ville-horticulture","Serres"],["ville-blason","Armurerie"],["ville-bagagerie","Le Casse"],["ville-main-0","En main"]]];
+   [["ville-epicerie","F-Market"],["ville-provisions","Épicerie"],["ville-boissons","Boissons"],["ville-vaisselle","Maison"],["ville-entretien","Entretien"],["ville-deco","Décorative"],["fut-market","Catalogue 3D"],["fut-curseur","Fût 04"],["fut-main","Vrac"],["ville-tout-terrain","4×4"],["ville-cabine-break","Habitacles"],["ville-entree-garage","Garage"],["ville-outils","Outils"],["ville-agence","Agences"],["ville-horticulture","Serres"],["ville-blason","Armurerie"],["ville-bagagerie","Le Casse"],["ville-main-0","En main"]]];
   for(const [id,name] of links[n]){
    const to=entries.findIndex(e=>e[0]===id);
    if(to>=0)make($("options"),name,()=>go(to)).dataset.view=id;
@@ -165,6 +165,7 @@ function go(i) {
  const note=!group?themes[i][2]+" En jeu, F9 change d’interface.":
   available && key==="ville-horticulture"?"Les Serres se visitent de 7 h à 22 h. Compare les murs et les machines avec le curseur. Achats à venir.":
   available && (key==="ville-epicerie"||key==="ville-deco")?"Ouvert de 7 h à 22 h. Fais glisser le curseur pour comparer les murs et les éclairages.":
+  /^ville-(provisions|boissons|vaisselle|entretien)$/.test(key)?(available?"Fais glisser le curseur pour comparer les rayons. ":"")+"Ces produits font partie du décor. Retrouve les articles à vendre au comptoir.":
   available?"Déplace le curseur pour comparer les deux versions sous le même angle. À gauche, l’ancienne vue. À droite, la nouvelle.":
   key==="studio-caisse"?"Après la création de l’organisation, la table accueille la caisse commune et le téléphone fixe. Les appels ne sont pas disponibles.":
   key==="studio-tablette-mur"?"À droite de la porte quand tu regardes vers la rue. Vise l’écran et appuie sur E ou F.":

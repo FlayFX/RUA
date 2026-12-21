@@ -78,10 +78,12 @@ namespace Porto
                         }
                         else
                         {
-                            foreach(float x in new[]{1.12f,2.29f,3.35f})
-                            {
-                                Node(x*s,-1.63f);Node(x*s,-4.68f);
-                            }
+                            // La vitrine finit à 7,625 m et les îlots commencent à 8,71 m.
+                            // Passer au milieu du couloir, comme le joueur à pied.
+                            foreach(float x in new[]{1.12f,2.22f,3.39f})Node(x*s,-2.15f);
+                            Node(3.39f*s,-3.29f);
+                            Node(3.39f*s,-4.60f);
+                            Node(2.22f*s,-4.60f);
                         }
                     }
                     else if(building==BlasonId||building==BagagerieId)
@@ -299,9 +301,9 @@ namespace Porto
                 if(last<0||moved)
                 {
                     last=-1;previous=p;
-                    // Au contact d’une portière, la sonde de confort peut déjà
-                    // chevaucher la voiture. Un balayage partant de là ignore
-                    // alors la carrosserie. Repartir du point libre vers le joueur,
+                    // Au contact d’un étal ou d’une portière, la sonde peut déjà
+                    // chevaucher l’obstacle. Un balayage partant de là ignore
+                    // alors sa surface. Repartir du point libre vers le joueur,
                     // avec le rayon du contrôleur, uniquement pour ce raccord.
                     bool Touching(float r)=>Physics.CheckCapsule(p+Vector3.up*.426f,p+Vector3.up*1.399f,
                         r,~4,QueryTriggerInteraction.Ignore);

@@ -211,8 +211,9 @@ namespace Porto
                     var d=route[i-1]-p;
                     if(d.sqrMagnitude<.00001f)continue;
                     float radius=i==1?motor.radius-motor.skinWidth:motor.radius;
-                    ok=!Physics.CapsuleCast(p+Vector3.up*.426f,p+Vector3.up*1.399f,radius,d.normalized,d.magnitude,
-                        ~4,QueryTriggerInteraction.Ignore);
+                    ok=!Physics.CapsuleCast(p+Vector3.up*.426f,p+Vector3.up*1.399f,radius,d.normalized,out var hit,
+                        d.magnitude,~4,QueryTriggerInteraction.Ignore);
+                    if(!ok&&gaps<10)Debug.Log("RUA_TIGHT_HIT "+i+" "+hit.transform.name+" depuis "+p);
                 }
                 tightStarts++;
                 if(!ok && ++gaps<=10)Debug.Log("RUA_TIGHT_GAP "+from+" cible "+id+" via "+string.Join(" / ",route));
@@ -251,6 +252,35 @@ namespace Porto
             }
             Debug.Log("RUA_TIGHT_AUDIT tests "+tightStarts+" / bloqués "+gaps);
             Confirm(gaps==0&&tightStarts>=96,"Véla · trajectoires au contact et dans la ruelle");
+
+            // Contre les quatre flancs de chaque îlot et le long des gondoles.
+            // Le joueur part vers Décorative, donc doit sortir par la porte centrale.
+            tightStarts=gaps=0;
+            int occupied=0;
+            void MarketDeparture(float x,float z)
+            {
+                var p=V(x,0,z);
+                if(Physics.CheckCapsule(p+Vector3.up*.426f,p+Vector3.up*1.399f,
+                    motor.radius,~4,QueryTriggerInteraction.Ignore)){occupied++;return;}
+                CheckDeparture(p,3);
+            }
+            foreach(float side in new[]{-1f,1f})
+            {
+                float mid=6+side*2.22f;
+                for(int i=-6;i<=6;i++)
+                {
+                    // Le bord du comptoir impose 28,5 cm à la dernière sonde.
+                    float d=i*.08f;
+                    MarketDeparture(mid-.89f,9.29f+d);
+                    MarketDeparture(mid+.89f,9.29f+d);
+                    MarketDeparture(mid+d,8.43f);
+                    MarketDeparture(mid+d,10.15f);
+                }
+                for(int i=-9;i<=9;i++)MarketDeparture(6+side*3.66f,10.354f+.19f*i);
+            }
+            Debug.Log("RUA_MARKET_EXIT tests "+tightStarts+" / bloqués "+gaps);
+            Confirm(occupied==0,"F-Market · départs libres pour la capsule");
+            Confirm(gaps==0&&tightStarts==142,"F-Market · départs le long des îlots et rayons");
             int glazed=0;
             foreach(var renderer in FindObjectsByType<MeshRenderer>())
             {
@@ -750,6 +780,51 @@ namespace Porto
             yield return Scene("zinc",-38.52f,25.67f,238,6);
             yield return Scene("banquettes",-36.83f,24.31f,352,8);
             yield return Scene("epicerie",6,6.55f,0,7);
+            // Même hauteur de vue et même focale que le joueur, dans les deux passages.
+            IEnumerator SampleAisle(string name)
+            {
+                // Laisser passer la lecture GPU et l’encodage PNG de la capture.
+                for(int i=0;i<12;i++)yield return null;
+                var times=new float[120];
+                for(int i=0;i<times.Length;i++)
+                {
+                    yield return null;
+                    times[i]=Time.unscaledDeltaTime*1000;
+                }
+                System.Array.Sort(times);
+                Debug.Log("RUA_AISLE_FRAME "+name+" n="+times.Length+" p50_ms="+Metric(times[59])+" p95_ms="+Metric(times[113]));
+            }
+            yield return Scene("provisions",3.70f,11.28f,244,13);
+            yield return Scene("boissons",2.75f,9.52f,267,18);
+            yield return SampleAisle("boissons");
+            yield return Scene("vaisselle",8.30f,11.28f,116,13);
+            yield return Scene("entretien",9.22f,11.19f,91,17);
+            yield return SampleAisle("entretien");
+            int aisles=0;
+            foreach(var unit in scenery.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if(unit.name!="Épicerie et boissons"&&unit.name!="Entretien et maison")continue;
+                var mesh=unit.sharedMesh;
+                var box=unit.GetComponent<BoxCollider>();
+                Confirm(mesh&&box&&box.enabled&&unit.GetComponentsInChildren<Collider>(true).Length==1&&
+                    (box.size-V(3.73f,2.338f,.782f)).sqrMagnitude<.00001f&&
+                    (box.center-V(0,1.169f,-.391f)).sqrMagnitude<.00001f,"F-Market · passage conservé "+unit.name);
+                Debug.Log("RUA_RAYON "+unit.name+" sommets="+mesh.vertexCount+" triangles="+mesh.GetIndexCount(0)/3+
+                    " limites="+mesh.bounds.min.ToString("F3")+" à "+mesh.bounds.max.ToString("F3"));
+                var levels=unit.GetComponent<LODGroup>().GetLODs();
+                Confirm(levels.Length==2&&levels[0].renderers.Length==1&&levels[1].renderers.Length==1,
+                    "F-Market · un seul rendu de marchandises par mur");
+                var far=levels[1].renderers[0].GetComponent<MeshFilter>().sharedMesh;
+                Debug.Log("RUA_RAYON_RUE "+unit.name+" sommets="+far.vertexCount+" triangles="+far.GetIndexCount(0)/3);
+                foreach(var model in new[]{mesh,far})
+                    Confirm(model.bounds.min.x>=-1.8651f&&model.bounds.max.x<=1.8651f&&
+                        model.bounds.min.z>=-.7821f&&model.bounds.max.z<=.0001f,
+                        "F-Market · rayons dans leur emprise au sol");
+                Confirm(far.GetIndexCount(0)<6000&&mesh.vertexCount<=65535,"F-Market · budget des rayons");
+                aisles++;
+            }
+            Confirm(aisles==2,"F-Market · deux rayons muraux");
+            Debug.Log("RUA_RAYONS_OK");
             yield return Scene("frais",5.2f,8.25f,285,12);
             yield return Scene("maison",6.8f,8.25f,75,12);
             yield return Scene("boutique",-5,20.42f,0,-5);

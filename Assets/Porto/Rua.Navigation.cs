@@ -368,7 +368,7 @@ namespace Porto
             }
             if(Shop(p))
             {
-                if(world.loft && (p.z>7.28f||Mathf.Abs(p.x-6)>1))(marketAisles??=new VisitExit(V(6,0,7.28f),2)).Leave(route);
+                if(world.loft && (p.z>7.28f||Mathf.Abs(p.x-6)>1))(marketAisles??=new VisitExit(V(6,0,7.28f),2)).Leave(route,motor);
                 route.Add(marketDoor);
                 route.Add(marketExit);
                 p=marketExit;
