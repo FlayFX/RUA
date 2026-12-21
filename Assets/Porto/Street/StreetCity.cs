@@ -243,7 +243,8 @@ namespace Porto
             {
                 if(!hall)Solid(0,1.8f,d/2,w,3.6f,d);
                 if(hall)DecorShop(w,0xa89079);
-                else if(living)HouseDoor(lot,house);
+                else if(lot.kind==Kind.Bloc)ApartmentEntry(lot,house);
+                else if(living)ResidentialDoor(lot,house);
                 else Arcade(lot,trim,stone,night,industrial);
             }
             B(0,(eave+3.6f)*.5f,d/2,w,eave-3.6f,d,stone);
@@ -446,6 +447,45 @@ namespace Porto
             }
             Horizon();
         }
+        // Positions communes aux platanes et aux vivaces du mail.
+        static readonly Vector2[] GardenTrees={
+            new Vector2(-25.3f,7f),
+            new Vector2(-25.5f,16f),
+            new Vector2(-34.9f,32f),
+            new Vector2(-25f,23f),
+            new Vector2(-25.3f,-28f),
+            new Vector2(-14f,23f),
+            new Vector2(4f,17f),
+            new Vector2(27f,36f),
+            new Vector2(-55f,6f),
+            new Vector2(40.62f,12f),
+            new Vector2(-58f,27f),
+            new Vector2(78f,29.5f),
+            new Vector2(20f,-38f),
+            new Vector2(-69f,-41f),
+            new Vector2(20f,38f),
+            new Vector2(-19f,38f),
+            new Vector2(-7f,38.1f),
+            new Vector2(1.4f,38.2f),
+            new Vector2(-40f,31.5f),
+            new Vector2(-84f,27.9f),
+            new Vector2(-56.5f,33.1f),
+            new Vector2(-70.5f,14f),
+            new Vector2(-39f,-41f),
+            new Vector2(-63f,-41.3f),
+            new Vector2(2.5f,-40.1f),
+            new Vector2(8.3f,-36.5f),
+            new Vector2(45.22f,-36.5f),
+            new Vector2(63.36f,-37f),
+            new Vector2(52f,-28.55f),
+            new Vector2(69.2f,-28.21f),
+            new Vector2(41f,30.36f),
+            new Vector2(-72.06f,-40.5f),
+            new Vector2(40.55f,38f),
+            new Vector2(48f,20.68f),
+            new Vector2(15.5f,-36.92f)
+        };
+
         void CityFurniture()
         {
             Group("Alignement du canal");
@@ -464,42 +504,7 @@ namespace Porto
             }
             foreach(float x in new[]{-36.3f,-7f,9.2f,30f,51f,67f,87.66f})PlaneTree(x,-55,6.72f,x< -1.5f?-.024f:-.018f);
             // Les massifs restent entièrement hors de la chaussée et des bâtiments.
-            foreach(var loc in new[]{
-                new Vector2(-25.3f,7f),
-                new Vector2(-25.5f,16f),
-                new Vector2(-34.9f,32f),
-                new Vector2(-25f,23f),
-                new Vector2(-25.3f,-28f),
-                new Vector2(-14f,23f),
-                new Vector2(4f,17f),
-                new Vector2(27f,36f),
-                new Vector2(-55f,6f),
-                new Vector2(40.62f,12f),
-                new Vector2(-58f,27f),
-                new Vector2(78f,29.5f),
-                new Vector2(20f,-38f),
-                new Vector2(-69f,-41f),
-                new Vector2(20f,38f),
-                new Vector2(-19f,38f),
-                new Vector2(-7f,38.1f),
-                new Vector2(1.4f,38.2f),
-                new Vector2(-40f,31.5f),
-                new Vector2(-84f,27.9f),
-                new Vector2(-56.5f,33.1f),
-                new Vector2(-70.5f,14f),
-                new Vector2(-39f,-41f),
-                new Vector2(-63f,-41.3f),
-                new Vector2(2.5f,-40.1f),
-                new Vector2(8.3f,-36.5f),
-                new Vector2(45.22f,-36.5f),
-                new Vector2(63.36f,-37f),
-                new Vector2(52f,-28.55f),
-                new Vector2(69.2f,-28.21f),
-                new Vector2(41f,30.36f),
-                new Vector2(-72.06f,-40.5f),
-                new Vector2(40.55f,38f),
-                new Vector2(48f,20.68f),
-                new Vector2(15.5f,-36.92f)})
+            foreach(var loc in GardenTrees)
             {
                 float rise=Sin(loc.x*2+loc.y*.81f);
                 PlaneTree(loc.x,loc.y,7.3f+rise*1.27f,.006f,.87f+rise*.095f);

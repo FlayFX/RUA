@@ -96,6 +96,44 @@ namespace Porto
                 Leg(path.x,bank);Leg(path.x,road);
             }
             Debug.Log("RUA_QUAYS_OK "+CityPlan.QuayPaths.Length+" sentiers / "+Mathf.RoundToInt(total-initial)+" m");
+            int porches=0,facades=0;
+            var fronts=FindObjectsByType<MeshFilter>();
+            foreach(var house in CityPlan.Lots)
+            {
+                if(house.kind is not (CityPlan.Kind.Maison or CityPlan.Kind.Villa))continue;
+                int walls=0;
+                string expected=house.name+" · façade";
+                foreach(var front in fronts)
+                    if(front.name==expected && front.sharedMesh && front.sharedMesh.vertexCount>160)walls++;
+                Confirm(walls==4,"Maisons · quatre façades de "+house.name);
+                facades+=walls;
+                var turn=Quaternion.Euler(0,house.yaw,0);
+                // Entre les piliers et jusqu’au seuil, sans ouvrir le logement privé.
+                var path=turn*Vector3.forward;
+                // Commencer sur le trottoir, en retrait des voitures garées.
+                float reach=5.4f;
+                foreach(var street in CityPlan.EastWest)
+                {
+                    float distance=(house.z-street.x)*path.z;
+                    if(distance>0 && house.x>=street.y && house.x<=street.z)
+                        reach=Mathf.Min(reach,distance-street.w*.5f-.58f);
+                }
+                var approach=house.Front-path*reach;
+                foreach(float dx in new[]{-.48f,0,.48f})
+                {
+                    var p=approach+turn*Vector3.right*dx;
+                    var foot=p+Vector3.up*.43f;
+                    var head=p+Vector3.up*1.4f;
+                    Confirm(!Physics.CheckCapsule(foot,head,.284f,~4,QueryTriggerInteraction.Ignore)&&
+                        !Physics.CapsuleCast(foot,head,.284f,path,reach-.84f,~4,QueryTriggerInteraction.Ignore),
+                        "Maisons · seuil de "+house.name+" à "+dx);
+                }
+                Warp(approach+Vector3.up*.04f,house.yaw);wish=Vector3.zero;
+                var end=house.Front-path*.91f;
+                Leg(end.x,end.z);Leg(approach.x,approach.z);
+                porches++;
+            }
+            Debug.Log("RUA_RIVES_OK entrées="+porches+" murs="+facades);
             // Contourner le 4×4 côté garage et revenir à la porte derrière la
             // rangée. Les deux accès coexistent avec la traversée axiale.
             Warp(V(-80.1f,.02f,-21),180);wish=Vector3.zero;
@@ -520,6 +558,22 @@ namespace Porto
             yield return Scene("passage",-6,-2.4f,213,-5);
             yield return Scene("gare",-18.4f,-14.87f,196,-12);
             yield return Scene("villas",-38,44,62,-4);
+            yield return Scene("verriere",-43f,45f,329,-11);
+            yield return Scene("roches",4.3f,43.55f,337,-13);
+            yield return Scene("belvedere",-28.54f,42.73f,30,-15);
+            yield return Scene("passerelle",20f,44f,33,-11);
+            yield return Scene("moulin",45.2f,43.2f,23,-17);
+            yield return Scene("arcades",54f,-42f,152,-15);
+            yield return Scene("lucarnes",-4f,-43.4f,152,-16);
+            yield return Scene("entree-marees",36.09f,-27.6f,157,2);
+            yield return Scene("porte-pins",-75.08f,49.3f,15,1);
+            yield return Scene("soleils",15f,51.12f,300,16);
+            yield return Scene("sauges",-33f,50.7f,300,13);
+            yield return Scene("graminees",-18f,41.2f,198,19);
+            world.minute=1275;
+            yield return Scene("arcades-nuit",55.3f,-42.4f,158,-13);
+            yield return Scene("rives-nuit",-43f,44f,326,-10);
+            world.minute=858;
             yield return Scene("blocs",-53,1,287,-6);
             yield return Scene("alizes",52.6f,-21.54f,164,-10);
             yield return Scene("azulejos",22,2.51f,158,-12);

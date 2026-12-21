@@ -14,9 +14,19 @@ namespace Porto
         {
             var leaves=owner.Own(new Material(Surface(Clay)){name="Jardins · vivaces"});
             leaves.SetFloat("_Cull",(float)CullMode.Off);
+            // Réutiliser les plantations de CityFurniture, sans dupliquer les
+            // positions du mail, ni semer dans une allée après déplacement.
             for(int i=0;i<CityPlan.Gardens.Length;i++)
             {
                 Group("Massifs du quartier · "+(i+1));
+                var lawn=CityPlan.Gardens[i];
+                foreach(var tree in GardenTrees)
+                {
+                    if(tree.x<=lawn.west || tree.x>=lawn.east || tree.y<=lawn.south || tree.y>=lawn.north)continue;
+                    // Le troène occupe déjà le quart nord-est du pied.
+                    var p=new Vector3(tree.x,.009f,tree.y);
+                    MeadowArc(p,.36f*PI,1.49f*PI,i==2||i==3||i==5);
+                }
                 switch(i)
                 {
                     case 0:
@@ -64,23 +74,37 @@ namespace Porto
             // Les plantations s’interrompent avant les débouchés et laissent
             // toutes les planches libres. Aucune haie haute devant le canal.
             Group("Quai des Jardins · premier platelage");
+            MeadowArc(V(11.22f,-.018f,53),.86f*PI,1.03f*PI,false);
             Drift(Vivace.Agapanthe,17.36f,51.3f,17.04f,54.29f,.26f);
             Drift(Vivace.Stipa,16.94f,54.52f,17.54f,56.45f,-.32f);
             Drift(Vivace.Ivoire,13.12f,55.08f,12.41f,57.12f,.21f);
             Drift(Vivace.Stipa,12.38f,57.56f,12.91f,59.89f,-.25f);
             FinishBed();
             Group("Quai des Jardins · passage des villas");
+            MeadowArc(V(-37,-.018f,53),.71f*PI,1.13f*PI,true);
             Drift(Vivace.Stipa,-35.02f,54.29f,-35.16f,57.71f,.21f);
             Drift(Vivace.Corail,-35.18f,57.93f,-34.96f,59.35f,-.12f);
             Drift(Vivace.Ivoire,-35.08f,60.12f,-35.4f,62.42f,.17f);
             FinishBed();
             Group("Quai des Jardins · bout de promenade");
+            MeadowArc(V(85.1f,-.018f,53),.69f*PI,1.19f*PI,false);
             Drift(Vivace.Stipa,80.66f,50.88f,80.36f,53.37f,.21f);
             Drift(Vivace.Soleil,80.26f,53.58f,80.49f,55.59f,.15f);
             FinishBed();
             Group("Quai de la Traverse · graminées");
+            MeadowArc(V(9.2f,-.018f,-55),.14f*PI,1.04f*PI,true);
             Drift(Vivace.Stipa,9.4f,-57.17f,9.14f,-60.44f,-.1f);
             Drift(Vivace.Corail,9.05f,-60.72f,9.44f,-62.03f,.14f);
+            FinishBed();
+
+            Group("Quai des Jardins · entrée ouest");
+            MeadowArc(V(-87.1f,-.018f,53),.73f*PI,1.12f*PI,false);
+            FinishBed();
+            Group("Quai des Jardins · cour des Pins");
+            MeadowArc(V(-64,-.018f,53),.79f*PI,1.06f*PI,true);
+            FinishBed();
+            Group("Quai de la Traverse · entrée est");
+            MeadowArc(V(87.66f,-.018f,-55),.08f*PI,.98f*PI,false);
             FinishBed();
 
             void FinishBed()
@@ -140,6 +164,56 @@ namespace Porto
                             var head=p+(Vector3.up*(.314f+.062f*Cos(j*2+phase))+Radial(phase+2.1f*j)*.142f)*scale;
                             Tube(p,head,.006f,.0035f,0x557336,Clay,5,false);
                             Daisy(head,phase+j,scale,species==Vivace.Corail);
+                        }
+                    }
+                }
+            }
+        }
+
+        // Au pied des platanes, des sauges en groupes irréguliers et des
+        // touffes argentées plus basses. Les épis ne dépassent pas le genou.
+        void MeadowArc(Vector3 root,float start,float sweep,bool warm)
+        {
+            int count=CeilToInt(sweep*2.65f);
+            float seedAngle=root.x*1.71f+root.z*.86f;
+            for(int i=0;i<count;i++)
+            {
+                float phase=seedAngle+i*2.4f;
+                var radial=Radial(start+sweep*(i+.5f+.19f*Sin(phase))/count);
+                var p=root+radial*(.57f+.116f*Cos(phase));
+                float s=.88f+.19f*Sin(phase*1.43f);
+                bool sage=i%4==1||i%4==2;
+                Contact(p.x,p.z,s*.47f,s*.47f);
+                for(int j=0;j<10;j++)
+                {
+                    float tilt=.54f+.42f*Cos(phase-j*1.46f);
+                    var dir=Radial(phase+j*2.4f);
+                    int tint=sage?(j%2==0?0x689b55:0x91ae60):(j%2==0?0xc0cf99:0x78a795);
+                    CurvedLeaf(p,dir,(sage?.248f:.33f)*s,(.11f+.126f*tilt)*s,
+                        (sage?.043f:.019f)*s,tilt,tint);
+                }
+                if(!sage)continue;
+                for(int j=0;j<4;j++)
+                {
+                    var dir=Radial(phase+j*2.4f);
+                    var stem=Vector3.up+dir*(.27f+.112f*Cos(phase-j));
+                    var tip=p+stem*((.384f+.064f*Sin(j*3.5f+phase))*s);
+                    var basePoint=tip-stem*(.142f*s);
+                    Tube(p,basePoint,.005f,.003f,0x526b36,Clay,4,false);
+                    // Deux rangs de bractées par étage, en quinconce autour de la tige.
+                    for(int k=0;k<5;k++)
+                    {
+                        var a=Vector3.Lerp(basePoint,tip,k*.2f);
+                        var b=Vector3.Lerp(basePoint,tip,(k+1)*.2f);
+                        float width=(.032f-.0038f*k)*s;
+                        var side=Radial(phase+k*1.2f)*width;
+                        int dark=warm?0x94243b:0x473e91;
+                        int light=k==4?0xf7c8c9:warm?0xff7261:0xb196ff;
+                        for(int face=0;face<2;face++)
+                        {
+                            Smooth(a-side*.45f,b-side,b+side,a+side*.45f,Vector3.up,Vector3.up,
+                                Vector3.up,Vector3.up,dark,Clay,light);
+                            side=Vector3.Cross(side,Vector3.up);
                         }
                     }
                 }

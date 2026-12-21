@@ -55,43 +55,16 @@ namespace Porto
                 Apron(0,-depth*.5f,2.25f,depth);
                 if(villa || depth>=1.85f)
                 {
+                    FrontGarden(lot,trim,stone,depth);
+                    float span=edge-1.45f;
                     for(int k=-1;k<=1;k+=2)
-                    {
-                        float span=edge-1.45f,cx=k*(1.45f+span*.5f);
-                        B(cx,.23f,-depth,span,.46f,.27f,stone);
-                        B(cx,.472f,-depth,span+.03f,.078f,.32f,0xe0d4ba);
-                        Solid(cx,.653f,-depth,span,1.306f,.35f);
-                        int pickets=CeilToInt(span/.178f);
-                        for(int j=0;j<pickets;j++)
-                            B(k*(1.45f+(j+.5f)*span/pickets),.866f,-depth,.025f,.78f,.038f,trim,Metal);
-                        B(cx,1.191f,-depth,span,.052f,.053f,trim,Metal);
-                        B(cx,.649f,-depth,span,.044f,.049f,trim,Metal);
-                        foreach(float px in new[]{k*1.47f,k*(edge-.02f)})
-                        {
-                            B(px,.706f,-depth,.388f,1.412f,.388f,stone);
-                            B(px,1.413f,-depth,.463f,.096f,.463f,0xd5c8ac);
-                            Shaft(px,1.493f,-depth,.14f,.151f,.108f,trim,Metal);
-                            Oval(V(px,1.716f,-depth),V(.111f,.143f,.111f),0xffe4b4,Glow,18);
-                        }
-                        if(depth>2.1f)for(int j=0;j<3;j++)ParkShrubs(k*(2.12f+(span-.98f)*j/2),-.6f*depth,.875f,0);
-                    }
-                    B(1.42f,1.02f,-depth-.226f,.34f,.24f,.13f,trim,Metal);
-                    B(1.42f,1.06f,-depth-.307f,.23f,.038f,.027f,Ink,Metal);
+                        Solid(k*(1.45f+span*.5f),.653f,-depth,span,1.306f,.35f);
                 }
                 if(villa)
                 {
-                    B(0,3.02f,-.787f,3.61f,.185f,1.75f,stone);
-                    B(0,3.14f,-.787f,3.75f,.088f,1.82f,Ink);
-                    foreach(int k in new[]{-1,1})
-                    {
-                        float x=k*1.44f;
-                        Shaft(x,.01f,-1.398f,2.98f,.129f,.098f,stone,Clay,18);
-                        Shaft(x,.01f,-1.398f,.27f,.172f,.172f,0x80786c);
-                        Shaft(x,2.72f,-1.398f,.174f,.14f,.18f,stone);
-                        Solid(x,1.43f,-1.4f,.29f,2.86f,.29f);
-                    }
-                    B(0,2.94f,-1,.486f,.061f,.417f,0xffd498,Glow);
-                    for(int j=0;j<4;j++)B((j-1.5f)*w*.245f,height-.387f,-.155f,.41f,.197f,.27f,stone);
+                    VillaPorch(lot,trim,stone);
+                    for(int k=-1;k<=1;k+=2)
+                        Solid(k*1.44f,1.43f,-1.4f,.29f,2.86f,.29f);
                 }
                 else if(id%2==0)Pot(-1.76f,-.6f,.84f);
                 return;

@@ -110,7 +110,7 @@ namespace Porto
             return mat;
         }
 
-        void HouseDoor(Lot lot,HomePalette h)
+        void ApartmentEntry(Lot lot,HomePalette h)
         {
             bool modern=h.bay==Bay.Deck||h.bay==Bay.Ribbon;
             B(0,1.8f,lot.d/2,lot.w,3.6f,lot.d,h.stone);
@@ -129,21 +129,6 @@ namespace Porto
                 }
                 Shaft(.13f*s,.96f,-.325f,modern?.64f:.21f,.021f,.021f,Brass,Metal);
                 B(.13f*s,1.025f,-.282f,.044f,.044f,.1f,Brass,Metal);
-            }
-            if(lot.kind==Kind.Maison)
-            {
-                B(0,2.798f,-.376f,2.03f,.084f,.81f,h.paint,Metal);
-                B(0,2.729f,-.534f,.392f,.06f,.172f,0xffd3a1,Glow);
-                if(h.bay==Bay.Ironwork)
-                {
-                    // Imposte cintrée, au-dessus de la porte.
-                    for(int i=0;i<16;i++)
-                    {
-                        Vector3 Point(int j)=>V(Cos(j*PI/16)*.85f,3.017f+Sin(j*PI/16)*.459f,-.133f);
-                        Tri(V(0,3.017f,-.133f),Point(i+1),Point(i),h.paint);
-                        Tube(Point(i),Point(i+1),.057f,.057f,h.stone,Clay,6,false);
-                    }
-                }
             }
         }
 
@@ -187,9 +172,12 @@ namespace Porto
                     float w=Min(pitch-.63f,ribbon?pitch*.82f:deck?2.15f:french?1.57f:1.29f);
                     float height=ribbon?1.52f:deck||french?2.204f:1.765f;
                     float y=(floor==0?2.74f:6.017f+(floor-1)*3.09f)-height;
+                    bool arch=face%2==0 && (lot.name=="Les Arcades" || lot.name=="Le Moulin"&&floor==0);
+                    if(arch)height-=.26f;
                     Casement(u,y,w,height,Style.Mansard,h.paint,variant);
                     WindowLife(u,y,w,height,11*(cityWindowIndex++)+variant,false);
-                    B(u,y+height+.108f,-.092f,w+.34f,.128f,.212f,ribbon?h.paint:h.stone);
+                    if(!block)RivageBay(lot,h,face,floor,i,u,y,w,height,pitch,arch);
+                    if(!arch)B(u,y+height+.108f,-.092f,w+.34f,.128f,.212f,ribbon?h.paint:h.stone);
                     if(ribbon)
                     {
                         B(u,y+height*.72f,-.173f,w,.045f,.048f,h.paint,Metal);
@@ -204,16 +192,6 @@ namespace Porto
                     {
                         if(h.bay==Bay.Ironwork&&floor==1)Balcony(u,y,w+.42f,h.paint);
                         else Rail(u,y,-.287f,w+.174f,h.paint);
-                    }
-                    else if(h.bay==Bay.Shutter&&pitch>w+1.28f)
-                    {
-                        for(int side=-1;side<=1;side+=2)
-                        {
-                            float x=u+side*(w/2+.343f);
-                            B(x,y+height/2,-.097f,.449f,height,.125f,h.paint);
-                            B(x,y+height/2,-.165f,.326f,height-.18f,.029f,Tone(h.paint,1.21f));
-                            for(int j=0;j<2;j++)B(x,y+.27f+1.22f*j,-.193f,.41f,.055f,.033f,Iron,Metal);
-                        }
                     }
                     if(main&&floor==0&&!block&&i==0&&h.bay!=Bay.Ribbon)
                         Basket(u,y-.098f,-.226f,Min(1.13f,w));
@@ -269,7 +247,7 @@ namespace Porto
                 Tri(a,l,b,h.wall);Tri(c,r,q,h.wall);
                 Tube(a,l,.107f,.107f,h.paint);Tube(l,b,.107f,.107f,h.paint);
                 B(0,y+.224f,-.238f,w+.37f,.151f,.138f,h.paint);
-                B(0,(top+y)*.5f,-.24f,.162f,top-y,.141f,h.paint);
+                RiverGable(lot,h,y,top);
                 for(int s=-1;s<=1;s+=2)
                 {
                     var start=V(s*.043f,y+.233f,-.268f);
@@ -279,6 +257,7 @@ namespace Porto
             }
             else
             {
+                RiverDormers(lot,h,y,top);
                 float inset=h.roof==Crown.Hip?Min(2.6f,w*.22f):0;
                 l=V(-edge+inset,top,d/2);r=V(edge-inset,top,d/2);
                 Quad(a,l,r,b,roof);Quad(c,r,l,q,roof);

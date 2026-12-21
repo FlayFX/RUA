@@ -69,7 +69,12 @@ chapters = [
         ("ville-alma","Chez Alma"), ("ville-terrasse","Guéridons"), ("ville-pain","Boulangerie"),
         ("ville-gateaux","Pâtisseries"), ("ville-salon-the","Salon de thé"), ("ville-rotonde","La Rotonde"),
         ("ville-bistrot","Brasserie"), ("ville-zinc","Comptoir"), ("ville-banquettes","Banquettes"),
-        ("ville-alma-nuit","Alma de nuit"), ("ville-bistrot-nuit","La Rotonde de nuit")
+        ("ville-alma-nuit","Alma de nuit"), ("ville-bistrot-nuit","La Rotonde de nuit"),
+        ("ville-porte-pins","Porche des Pins"), ("ville-verriere","La Verrière"), ("ville-rives-nuit","La Verrière de nuit"),
+        ("ville-belvedere","Balcons du Belvédère"), ("ville-roches","Les Roches"), ("ville-passerelle","La Passerelle"),
+        ("ville-moulin","Briques du Moulin"), ("ville-entree-marees","La porte des Marées"),
+        ("ville-arcades","Les Arcades"), ("ville-arcades-nuit","Les Arcades de nuit"), ("ville-lucarnes","Les Toits rouges"),
+        ("ville-soleils","Sous les platanes"), ("ville-sauges","Massif du canal"), ("ville-graminees","Graminées du mail")
     ]),
     ("Studio 12", [
         ("76-escalier","Escalier extérieur"), ("75-porte","Palier"), ("77-studio","Sous les combles"),

@@ -395,8 +395,14 @@ const halls=new Map([
 const suppliers=new Map([
  ["lot13","horticulture"],["lot14","quincaillerie"],["lot15","blason"],["lot16","bagagerie"]
 ]);
-const previews=new Map([...halls,...suppliers,["lot23","piste"],["lot24","atrium"],["lot25","foyer"],["market","epicerie"],["decor","deco"],["hangar","gare"],["start","jardin"]]);
+const residences=new Map([
+ ["lot12","azulejos"],["lot38","alizes"],
+ ["lot29","porte-pins"],["lot30","verriere"],["lot31","belvedere"],["lot32","roches"],["lot33","passerelle"],
+ ["lot34","moulin"],["lot37","entree-marees"],["lot41","arcades"],["lot44","lucarnes"]
+]);
+const previews=new Map([...halls,...suppliers,...residences,["lot23","piste"],["lot24","atrium"],["lot25","foyer"],["market","epicerie"],["decor","deco"],["hangar","gare"],["start","jardin"]]);
 const notes={
+  ...Object.fromEntries([...residences.keys()].map(id=>[id,"Logement privé. Tu peux rejoindre le seuil depuis la rue. La porte reste fermée."])),
   ...Object.fromEntries([...suppliers.keys()].map(id=>[id,"Visite de 7 h à 22 h. Le personnel est présent, les achats restent indisponibles."])),
   lot18:"Quatre voitures sur le parvis, deux dans le hall. Le conseiller est là de 7 h à 22 h. Exposition seulement.",
   lot24:"Le hall du Bellevue ouvre de 23 h à 5 h. Les jeux restent fermés.",

@@ -73,6 +73,14 @@ Sur Atelier, le parcours `ruaVille` contourne le 4×4 puis rejoint l’accueil d
 
 Sur la grande carte, attendre `RUA_MAP_DOOR_OK`. À la porte du garage, la flèche reste à au moins 23 unités du centre du pictogramme. Le contrôle clique sur le symbole, place un point sur la rue voisine puis clique sur l’entrée. Un zoom et un glissement conservent la destination, puis les trois clics sont rejoués. Examiner `ville-carte-seuil.png` et vérifier sur `ville-guide-auto.png` que le bouton Carte laisse le nom entier.
 
+## Maisons et jardins du canal
+
+Dans le parcours `ruaVille` sur Atelier, vérifier `RUA_QUAYS_OK 8 sentiers` et `RUA_RIVES_OK entrées=18 murs=72`. Le contrôle des maisons compte les quatre maillages de façade par adresse. Il teste trois couloirs vers la porte, à l’axe et à 48 cm de part et d’autre, puis fait marcher le personnage depuis le trottoir jusqu’au seuil et retour. Les logements privés restent fermés.
+
+Examiner `ville-lucarnes.png`, `ville-arcades.png`, `ville-arcades-nuit.png`, `ville-belvedere.png`, `ville-entree-marees.png` et `ville-verriere.png`. Vérifier la jonction entre les pignons et les toitures, le dégagement des portes et le passage de la lumière derrière les baies. Sur `ville-graminees.png`, `ville-soleils.png` et `ville-parvis.png`, contrôler les pieds d’arbre, le débouché des sentiers et la vue vers la concession.
+
+Après la passe 1080p puis `Tools/VisiteVille.py`, sélectionner Les Arcades dans le plan modifiable. Le lien vers la visite ouvre la façade de jour. Flèche droite montre la même maison de nuit, flèche gauche revient au jour. Même enchaînement pour La Verrière.
+
 ## Jardin, vitrines et rénovation
 
 Le parcours en PlayMode traverse le jardin entre le 12 et le comptoir de Décorative. Le contrôle de pose inclut les dix objets. En EditMode, RenovationTests parcourt les 3 125 combinaisons de finitions et contrôle aussi les droits et les modifications concurrentes. La passe Windows doit retrouver RUA_DECOR_OK dans chaque journal visuel.
