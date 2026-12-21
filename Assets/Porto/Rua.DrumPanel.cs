@@ -99,7 +99,7 @@ namespace Porto
             float x=width-474,y=Y-218;
             const float w=408;
             Block(x-26,y,460,398,C(0x101214),3);
-            Text("FÛT 04 · VARIÉTÉ T2",x,y+17,306,22,14,muted,2);
+            Text("BASSINE · VARIÉTÉ T2",x,y+17,306,22,14,muted,2);
             Text("Réserve en vrac",x,y+39,340,34,27,drumPaper,2);
             if(CloseButton(x+376,y+21)){Back();return;}
             Block(x,y+84,w,1,A(milk,.18f));

@@ -7,10 +7,10 @@ namespace Porto
     {
         // Forme de jeu en coordonnées locales. Le cadrage, la taille et l’orientation
         // viennent du présentoir ou de la branche. On ne touche pas à la pose de Shape.
-        static void DrawFlower(Shape s,int id,Vector3 foot,Vector3 tip,float radius,bool macro)
+        static void DrawFlower(Shape s,int id,Vector3 foot,Vector3 tip,float radius,bool macro,bool compact=false)
         {
             if(radius<=0 || (tip-foot).sqrMagnitude<.000001f)return;
-            new FlowerMesh(s,Mathf.Clamp(id,0,9),macro).Build(foot,tip,radius);
+            new FlowerMesh(s,Mathf.Clamp(id,0,9),macro,compact).Build(foot,tip,radius);
         }
 
         sealed class FlowerMesh
@@ -45,13 +45,14 @@ namespace Porto
             readonly Shape mesh;
             readonly Tones ink;
             readonly int style;
-            readonly bool macro;
+            readonly bool macro,compact;
             readonly float phase;
-            public FlowerMesh(Shape s,int id,bool detail)
+            public FlowerMesh(Shape s,int id,bool detail,bool compact)
             {
                 mesh=s;
                 style=id;
                 macro=detail;
+                this.compact=compact;
                 ink=Greens[id];
                 phase=id*1.73f;
             }
@@ -177,7 +178,9 @@ namespace Porto
                 var random=new System.Random(749+style*139+index*319);
                 float Noise()=>(float)(2*random.NextDouble()-1);
                 float gain=Pow(weight,-.31f);
-                int many=RoundToInt((macro?518:150)*weight);
+                // La petite version sur plante conserve le même contour. Les plis un peu
+                // plus larges compensent leur nombre réduit à distance de jeu.
+                int many=RoundToInt((macro?518:compact?42:150)*weight);
                 for(int i=0;i<many;i++)
                 {
                     float h=Clamp(.015f+.957f*(i+.5f)/many+Noise()*.009f,.013f,.98f);
@@ -186,7 +189,7 @@ namespace Porto
                     var across=Vector3.Cross(up,radial);
                     float fill=Profile(h,a);
                     float variation=Noise();
-                    float size=r*gain*(macro?.122f:.206f)*(.97f+.24f*variation);
+                    float size=r*gain*(macro?.122f:compact?.266f:.206f)*(.97f+.24f*variation);
                     float breadth=size*(1.18f+.18f*Noise());
                     float lean=.97f+.36f*Noise();
                     float reach=size*(1.55f+.63f*Noise());
@@ -229,7 +232,7 @@ namespace Porto
                     }
                 }
 
-                int leaves=RoundToInt((macro?61:25)*weight);
+                int leaves=RoundToInt((macro?61:compact?9:25)*weight);
                 for(int i=0;i<leaves;i++)
                 {
                     float h=Clamp(.04f+.9f*i/leaves+.009f*Noise(),.025f,.958f);
@@ -254,7 +257,7 @@ namespace Porto
                 var forward=(apex-root).normalized;
                 var normal=Vector3.Cross(across,forward).normalized;
                 var side=Vector3.Cross(forward,normal);
-                int rows=fine?5:3;
+                int rows=fine?5:compact?2:3;
                 Vector3 Ridge(float t)=>Vector3.Lerp(root,apex,t)+width*Sin(PI*t)*
                     (normal*(.42f+.18f*skew)+side*(skew*.38f));
                 for(int sign=-1;sign<=1;sign+=2)

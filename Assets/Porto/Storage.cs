@@ -143,7 +143,7 @@ namespace Porto
                             if(root.ValueKind!=JsonValueKind.Object ||
                                !root.TryGetProperty("version",out var schema) || schema.ValueKind!=JsonValueKind.Number ||
                                !schema.TryGetInt32(out int version)) return Reject("version absente ou illisible");
-                            if(version>2) { unavailable=true; return Reject("version future"); }
+                            if(version>3) { unavailable=true; return Reject("version future"); }
                             if(version<1) return Reject("version non reconnue");
                             if(version==1 && root.TryGetProperty("loft",out var previousLoft) && previousLoft.ValueKind==JsonValueKind.True)
                             {
@@ -156,6 +156,12 @@ namespace Porto
                         phase="JsonUtility";
                         var data=JsonUtility.FromJson<World>(json);
                         if(data==null) return Reject("JsonUtility sans résultat");
+                        if(data.version==3)
+                        {
+                            if(!data.HasNurseryItems){unavailable=true;return Reject("version 3 inconnue");}
+                            data.version=2;
+                        }
+                        else if(data.HasNurseryItems)return Reject("articles incompatibles avec cette version");
                         phase="World.Valid";
                         return data.Valid() ? data : Reject("World.Valid a refusé la relecture");
                     }
@@ -229,7 +235,7 @@ namespace Porto
         void Write(World world,string path)
         {
             if(world==null || !world.Valid()) throw new InvalidDataException("État à vérifier");
-            WriteBytes(Utf8.GetBytes(JsonUtility.ToJson(world,true)),path);
+            WriteBytes(Utf8.GetBytes(JsonUtility.ToJson(world.ForDisk(),true)),path);
         }
         void WriteBytes(byte[] bytes,string path,bool createOnly=false)
         {

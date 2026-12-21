@@ -44,7 +44,7 @@ namespace Porto
 
         void CheckProductAtlas()
         {
-            int count=World.Names.Length+(world.DrumTrial?1:0);
+            int count=ProductCount+(world.DrumTrial?1:0);
             var source=scenery.GetComponentInChildren<RoomAssets>();
             for(int i=0;i<count;i++)
             {
@@ -117,26 +117,47 @@ namespace Porto
             Confirm(world.Checkout(me,0,"1,1,1,1,1,0,0,0,0,0",false)==null &&
                 world.Checkout(me,1,"0,0,0,0,0,1,1,1,1,1",false)==null && world.Valid(),
                 "Vitrine · dix articles et le vrac en poche");
+            Confirm(!Act("shop",World.GreenShop),"Les Serres · ouverture à distance refusée");
+            Warp(NurseryTill+V(0,.045f,1.3f),180);pitch=15;
+            yield return null;
+            FindFocus();
+            Confirm(focus=="nursery" && SafePoint(me.pos),"Les Serres · approche du comptoir");
+            Use();
+            yield return null;
+            Confirm(page==Page.Shop && shopIndex==World.GreenShop && !Act("buy",1),"Les Serres · catalogue séparé");
+            notice=0;
+            int funds=me.cash;
+            for(int k=World.GreenStart;k<World.Names.Length;k++)
+            {
+                if(k==World.GreenStart || k==World.GreenStart+3)yield return InspectProduct(k);
+                else ChangeBasketItem(k,1);
+                funds-=World.Cost[k];
+            }
+            yield return Shot("serres-panier");
+            PayBasket();
+            Confirm(me.cash==funds && world.items.Count==World.Names.Length && world.Valid(),"Les Serres · cinq achats au prix affiché");
+            Back();notice=0;pitch=0;
+            Warp(Station.Park,193);
             int checkedCount=0;
-            for(int i=0;i<12;i++)
+            for(int i=0;i<world.Capacity-1;i++)
             {
                 var item=HandItem(me,i);
                 if(item!=looseHand && item.slot!=i)continue;
                 int kind=item==looseHand?World.Names.Length:item.kind;
                 var displaced=world.At(identity,8);
-                if(i>=9)Confirm(world.Move(me,displaced,12)==null && world.Move(me,item,8)==null,"Vitrine · échange de case");
+                if(i>=9)Confirm(world.Move(me,displaced,world.Capacity-1)==null && world.Move(me,item,8)==null,"Vitrine · échange de case");
                 selection=i<9?i:8;
                 foreach(float angle in new[]{MinFov,MaxFov})
                 {
                     fov=angle;
                     yield return null;yield return null;
                     CheckHeldFrame(kind);
-                    if(kind==2||kind==3||kind==World.Names.Length)yield return Shot("objet-main-"+kind+"-"+(int)angle);
+                    if(kind==2||kind==3||kind>=World.GreenStart)yield return Shot("objet-main-"+kind+"-"+(int)angle);
                 }
                 if(i>=9)Confirm(world.Move(me,item,i)==null && world.Move(me,displaced,8)==null,"Vitrine · rendre la case");
                 checkedCount++;
             }
-            Confirm(checkedCount==World.Names.Length+1 && world.Valid(),"Vitrine · onze références");
+            Confirm(checkedCount==World.Names.Length+1 && world.Valid(),"Vitrine · quinze articles et le vrac");
             fov=MinFov;selection=5;
             Confirm(world.At(identity,selection).kind==2,"Vitrine · chaise en main");
             screenView=1;
@@ -169,6 +190,30 @@ namespace Porto
             Confirm(productModels[2]!=before && heldSource==scenery,"Vitrine · nouveau décor");
             CheckProductAtlas();
             CheckHeldFrame(2);
+            var arch=world.items.Find(i=>i.kind==World.Arch);
+            var pot=world.items.Find(i=>i.kind==World.GreenStart);
+            int potId=pot.id;
+            Confirm(Act("move",arch.id,pot.slot) && pot.kind==World.GreenStart+2 &&
+                !world.items.Contains(arch) && world.Valid(),"Voûte · assemblage dans le sac");
+            world.unlocked=true;
+            Warp(Station.Stand,90);
+            var point=Station.At(-3,Station.Height,-11);
+            Confirm(world.Place(me,pot,point,0,0)==null && world.Valid(),"Voûte · ensemble posé");
+            RefreshMap();
+            int saved=slot;
+            QuitWorld();
+            Confirm(JsonUtility.FromJson<World>(System.IO.File.ReadAllText(storage.FileAt(saved))).version==3,
+                "Sauvegarde avec articles des Serres protégée des anciennes versions");
+            Begin(saved);
+            yield return null;
+            var restored=world.items.Find(i=>i.id==potId);
+            Confirm(restored!=null && restored.kind==World.GreenStart+2 && restored.slot==Furnishing.Placed &&
+                decor[potId].GetComponent<MeshFilter>().sharedMesh==productModels[restored.kind].sharedMesh &&
+                me.cash==funds && world.Valid(),"Voûte · ensemble rechargé dans le studio");
+            Warp(point+V(0,.03f,2.4f),180);pitch=15;notice=0;
+            yield return null;
+            yield return Shot("serres-studio");
+            Debug.Log("RUA_SERRES_ACHAT_OK");
             Debug.Log("RUA_PRODUCTS_OK");
         }
     }

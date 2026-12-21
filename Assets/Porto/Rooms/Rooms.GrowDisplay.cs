@@ -6,7 +6,7 @@ namespace Porto
 {
     public static partial class Rooms
     {
-        // Collection en fond de jardinerie. Les articles n'ont ni état de jeu ni prix.
+        // Modèles du rayon et échantillons de vitrine des Serres du Canal.
         internal static void GrowDisplay(Transform root)
         {
             var address=System.Array.Find(CityPlan.Lots,lot=>lot.name=="Serres du Canal");
@@ -28,12 +28,13 @@ namespace Porto
             const float Deck=.815f,Shelf=.151f;
             const int Petrol=0x143E42,Teal=0x217975,Cream=0xE8E2D6,Chrome=0xB6B8B5,
                 Violet=0xAD91EC,Amber=0xEDA54A,Mint=0x51C7B0,Coral=0xCB3E2B,
-                Leaf=0x519660,Tip=0xA0C360,Plum=0x754C8E,LightStrip=Glow|0xFFFADE;
+                LightStrip=Glow|0xFFFADE;
             // Les couleurs des emballages restent indépendantes de la tôle des trois machines.
             static readonly int[] Series={Amber,Violet,Mint};
             const int BlackSteel=Rock|0x303030, Gunmetal=Limewash|0x555555, Oxblood=0x642F30;
             static readonly int[] Housings={BlackSteel,Gunmetal,IronCast};
-            static readonly float[] PlantX={-1.1f,-.18f,.865f,2.029f};
+            const float Showcase=-1.82f, Miniature=.60f;
+            static readonly float[] PlantX={-.17f,.61f,1.39f,2.17f};
 
             // Un seul modèle de desserte, partagé par les deux baies.
             internal static Mesh Bench()
@@ -117,20 +118,19 @@ namespace Porto
                 }
                 if(!machines)
                 {
-                    s.Disc(Teal,-2.112f,Deck+.205f,0,.22f,.41f);
+                    s.Box(IronCast,Showcase,Deck+.469f,0,1.44f,.06f,.5f);
+                    s.Box(Shale,Showcase,Deck+.219f,0,.54f,.438f,.49f);
+                    s.Box(BlackSteel,Showcase,Deck+.82f,.26f,1.44f,.72f,.041f);
                     for(int i=0;i<4;i++)
                     {
-                        float x=PlantX[i];
-                        float y=.55f+i*.046f;
-                        s.Box(i%2==0?Oxide:Teal,x,Deck+y/2,0,.358f,y,.351f);
-                        s.Oval(Leaf,x,Deck+y+.078f*i,0,.141f+.048f*i,.114f+.056f*i,.187f,steps:10);
-                        if(i==3)s.Oval(Plum,x,Deck+1.062f,0,.232f,.079f,.211f,steps:10);
+                        s.At(PlantX[i],Deck,0);
+                        FarSelection(s,i,Miniature);
                     }
                 }
                 var distant=Child(row,"Silhouettes depuis le boulevard");
                 s.Finish(distant);
                 var lod=row.gameObject.AddComponent<LODGroup>();
-                lod.SetLODs(new[]{new LOD(.134f,detail),new LOD(0,new Renderer[]{distant.GetComponent<MeshRenderer>()})});
+                lod.SetLODs(new[]{new LOD(machines?.134f:.26f,detail),new LOD(0,new Renderer[]{distant.GetComponent<MeshRenderer>()})});
                 lod.RecalculateBounds();
             }
 
@@ -288,94 +288,46 @@ namespace Porto
 
             internal static void Specimens(Transform stand)
             {
-                // La petite pousse est rehaussée pour être lisible depuis la rue.
-                float[] lift={.279f,.165f,.082f,0};
-                string[] stages={"Pousse","Jeune plant","Feuillage","Floraison"};
-                var plinths=new Shape();
+                // Réplique du catalogue, à la même échelle pour les quatre compositions.
+                string[] labels={"Silex","Schiste","Silex + Voûte","Schiste + Voûte"};
                 for(int i=0;i<4;i++)
                 {
-                    if(lift[i]>0)
-                    {
-                        float h=lift[i];
-                        plinths.Box(Fir,PlantX[i],h-.022f,0,.634f,.044f,.566f,.005f);
-                        for(int side=-1;side<=1;side+=2)
-                            plinths.Box(Timber,PlantX[i]+side*.254f,(h-.044f)/2,0,.054f,h-.044f,.488f);
-                    }
-                    var plant=new Shape();
-                    Specimen(plant,i);
-                    plant.Finish(Child(stand,stages[i],V(PlantX[i],Deck+lift[i],0)));
+                    ShowSelection(stand,i,V(PlantX[i],Deck,0),Miniature);
+                    Lettering(stand,labels[i],PlantX[i],Deck-.064f,-.426f,.702f,.062f,Cream);
                 }
-                plinths.Finish(Child(stand,"Rehausses en sapin",V(0,Deck,0)));
                 var can=new Shape();
                 WateringCan(can);
-                can.Finish(Child(stand,"Arrosoir émaillé",V(-2.112f,Deck,0),-8));
-                Lettering(stand,"Outillage",-1.897f,Deck-.064f,-.424f,1.22f,.067f,Cream);
-                Lettering(stand,"Collection",0,Deck-.064f,-.424f,1.22f,.067f,Cream);
-                Lettering(stand,"Floraisons",1.897f,Deck-.064f,-.424f,1.22f,.067f,Cream);
-            }
+                var tools=Child(stand,"Arrosoir émaillé",V(-.761f,Deck,0),-68);
+                tools.localScale=Vector3.one*.55f;
+                can.Finish(tools);
 
-            static float Planter(Shape s,float r,int enamel)
-            {
-                float h=r*1.26f;
-                s.Disc(Oxide,0,.021f,0,r*.968f,.042f,r*1.084f,36);
-                s.Disc(Heartwood,0,.044f,0,r*.964f,.008f,sides:36);
-                s.Disc(enamel,0,.5f*(h+.044f),0,r*.69f,h-.044f,r*.93f,36);
-                s.Disc(Brass,0,h-.051f,0,r*.953f,.012f,sides:40);
-                s.Disc(enamel,0,h-.019f,0,r,.052f,sides:40);
-                s.Disc(Soot,0,h+.007f,0,r*.87f,.006f,sides:40);
-                for(int i=0;i<14;i++)
+                // Trois échantillons provisoires sur la voûte vendue séparément.
+                // Les étiquettes portent les références des détails de la planche.
+                var rack=Child(stand,"Présentoir de têtes",V(Showcase,Deck,0));
+                ShowSelection(rack,4,Vector3.zero);
+                var tray=new Shape();
+                tray.Box(IronCast,0,.482f,0,1.44f,.06f,.5f,.007f);
+                tray.Box(BlackSteel,0,.824f,.258f,1.44f,.744f,.045f,.009f);
+                tray.Box(Shale,0,1.195f,.052f,1.44f,.051f,.46f,.008f);
+                tray.Rod(LightStrip,V(-.65f,1.157f,-.119f),V(.65f,1.157f,-.119f),.013f);
+                for(int side=-1;side<=1;side+=2)
+                    tray.Box(IronCast,.698f*side,.835f,0,.044f,.67f,.5f,.005f);
+                int[] heads={4,0,6};
+                for(int i=0;i<heads.Length;i++)
                 {
-                    float a=i*2.4f,d=r*(.31f+i*.036f);
-                    s.Oval(i%3==0?WoodWear:Patina,d*Cos(a),h+.009f,d*Sin(a),.012f,.008f,.018f,
-                        yaw:i*23,steps:8);
+                    int id=heads[i];
+                    float x=(i-1)*.446f;
+                    string code="T"+(id+1).ToString("00");
+                    tray.Disc(Shale,x,.552f,0,.156f,.08f,sides:36);
+                    tray.Disc(Tin,x,.596f,0,.149f,.01f,sides:36);
+                    tray.Box(Soot,x,.533f,-.244f,.343f,.137f,.025f,.006f);
+                    var bloom=new Shape();
+                    DrawFlower(bloom,id,Vector3.zero,V(.026f,.408f,0),.111f,false);
+                    bloom.Finish(Child(rack,"Échantillon "+code,V(x,.593f,0)));
+                    Lettering(rack,code,x,.533f,-.259f,.25f,.075f,Cream);
                 }
-                return h+.011f;
-            }
-
-            static void Specimen(Shape s,int stage)
-            {
-                float root=Planter(s,.158f+.034f*stage,stage%2==0?Rock|0xB96847:Teal);
-                float h=.177f+.18f*stage;
-                Vector3 Stem(float f)=>V(.045f*Sin(f*4.6f),root+f*h,.023f*Sin(f*6));
-                for(int j=0;j<6;j++)
-                    s.Rod(Pine,Stem(j/6f),Stem((j+1)/6f),.012f+stage*.003f-j*.0014f,sides:10);
-                int n=stage==0?3:stage==1?8:stage==2?19:24;
-                for(int j=0;j<n;j++)
-                {
-                    float f=(float)j/(n-1);
-                    float elevation=-9+f*59+13*Sin(7*j);
-                    float yaw=137.51f*j+19*stage;
-                    float length=(.16f+.069f*stage)*(1-.45f*f);
-                    if(stage==0){length=.157f;elevation=16+19*j;}
-                    var start=Stem(stage==0?.75f+f*.24f:.202f+f*.72f);
-                    var turn=R(-elevation,yaw,0);
-                    var mid=start+turn*V(0,0,length*.52f);
-                    int green=f>.8f?Tip:j%3==0?Jade:j%3==1?Leaf:Pine;
-                    // Les limbes, leurs nervures et le pétiole partagent le même axe.
-                    s.Oval(green,mid.x,mid.y,mid.z,length*.23f,length*.078f,length*.51f,
-                        -elevation,yaw,steps:16);
-                    s.Rod(Leaf,start,mid,.009f,.004f,7);
-                    s.Rod(f>.77f?Leaf:Tip,start+turn*V(0,length*.055f,length*.166f),
-                        mid+turn*V(0,length*.081f,0),.0036f,.0023f,6);
-                    s.Rod(f>.77f?Leaf:Tip,mid+turn*V(0,length*.081f,0),
-                        start+turn*V(0,length*.042f,length*.95f),.0023f,.001f,6);
-                }
-                if(stage<3)return;
-                // Couronne de fleurs d'une variété fictive, violette à cœur doré.
-                for(int i=0;i<7;i++)
-                {
-                    float a=i*137.51f;
-                    var basePoint=Stem(i==0?1:.64f);
-                    var bloom=Stem(1)+R(0,a,0)*V(0,i==0?.045f:-.128f+.016f*i,i==0?0:.196f);
-                    s.Rod(Leaf,basePoint,bloom,.008f,.004f,8);
-                    for(int j=0;j<7;j++)
-                    {
-                        float y=a+j*360f/7;
-                        var p=bloom+R(0,y,0)*V(0,.008f,.044f);
-                        s.Oval(j%2==0?Violet:Plum,p.x,p.y,p.z,.027f,.024f,.051f,-24,y,steps:12);
-                    }
-                    s.Oval(Gold,bloom.x,bloom.y+.032f,bloom.z,.028f,.026f,.028f,steps:12);
-                }
+                tray.Finish(Child(rack,"Échantillons sur Voûte"));
+                Lettering(stand,"Voûte",Showcase,Deck-.064f,-.426f,1.1f,.067f,Cream);
             }
 
             static void WateringCan(Shape s)

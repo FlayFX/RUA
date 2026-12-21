@@ -6,7 +6,11 @@ namespace Porto
     public static partial class Rooms
     {
         // Études de silhouette. Ces paramètres décrivent uniquement l’aspect des maillages.
-        static void DrawVariety(Shape s,int id) => Foliage.Draw(s,Foliage.Studies[id],id);
+        static void DrawVariety(Shape s,int id,bool inGame=false)
+        {
+            var profile=Foliage.Studies[id];
+            Foliage.Draw(s,inGame?new Foliage.Profile(profile):profile,id);
+        }
 
         static class Foliage
         {
@@ -17,10 +21,14 @@ namespace Porto
                 internal readonly int branches, fingers, tone;
                 internal readonly float height, spread, blade, width, droop, twist;
                 internal readonly Habit form;
+                internal readonly bool compact;
+                // Garder le même profil en jeu et en planche de détail. Les petites
+                // feuilles, nervures et ramifications sont allégées sur la version répétée.
+                internal Profile(Profile study) { this=study; compact=true; }
                 internal Profile(Habit form,float height,float spread,int branches,float blade,int fingers,
                     float width,float droop,float twist,int tone)
                 {
-                    this.form=form;this.height=height;this.spread=spread;this.branches=branches;
+                    compact=false;this.form=form;this.height=height;this.spread=spread;this.branches=branches;
                     this.blade=blade;this.fingers=fingers;this.width=width;
                     this.droop=droop;this.twist=twist;this.tone=tone;
                 }
@@ -80,14 +88,14 @@ namespace Porto
                         s.Rod(Stem,a,b,r,r-.00045f,12);
                         // Petit renflement et fines stries longitudinales de l’écorce.
                         if(n>=2)s.Rod(Olive,a,a+(b-a)*.098f,r*1.14f,r,12);
-                        for(int k=0;k<3;k++)
+                        for(int k=0;k<(p.compact?0:3);k++)
                         {
                             var offset=Axis(120*k+12*n);
                             s.Rod(k==1?Deep:Rib,a+offset*(r*.96f),b+Axis(120*k+12*n+12)*(r-.00055f),r*.088f,r*.07f,5);
                         }
                         if(n<4)continue;
                         float yaw=137.51f*n+id*31+side*19+13*Sin(n*5);
-                        for(int d=0;d<2;d++)
+                        for(int d=0;d<(p.compact?1:2);d++)
                             Fan(s,p,a,yaw+166*d,p.blade*(1.17f-t*.40f)*(.97f+.14f*Sin(3.4f*n+d)),
                                 t,n*21+side+d);
                     }
@@ -96,7 +104,7 @@ namespace Porto
                     var foot=Spine(1-3.22f*radius/p.height,side);
                     // Enfouir la fin de la tige dans la fleur, même sur le profil arrondi.
                     s.Rod(Stem,Spine(.90f,side),Vector3.Lerp(foot,end,.53f),.0036f,.002f,9);
-                    DrawFlower(s,id,foot,end,radius,false);
+                    DrawFlower(s,id,foot,end,radius,false,p.compact);
                     for(int n=0;n<3;n++)
                     {
                         float t=.754f+.056f*n;
@@ -192,10 +200,11 @@ namespace Porto
                             .0057f-.0035f*t,.00535f-.0035f*t,9);
                     }
                     s.Rod(Stem,head,Vector3.Lerp(head,end,.44f),.0033f,.0018f,8);
-                    DrawFlower(s,id,head,end,rad,false);
+                    DrawFlower(s,id,head,end,rad,false,p.compact);
                     // L’ombre du couvert varie sur chaque palme, sans matériau supplémentaire.
                     for(int k=0;k<8;k++)
                     {
+                        if(p.compact && (k%4==1||k%4==2))continue;
                         float t=.18f+.11f*k;
                         float bearing=yaw+(k%2==0?-1:1)*(53+59*Cos(i*2.3f+k*1.17f));
                         if(k==2)bearing=yaw+7*variation;
@@ -203,7 +212,7 @@ namespace Porto
                         var root=Sweep(t*joint);
                         Fan(s,p,root,bearing,span,root.y/p.height,i*79+k+id*53);
                     }
-                    for(int k=0;k<2;k++)
+                    for(int k=p.compact?i%2:0;k<2;k+=p.compact?2:1)
                     {
                         var root=Sweep((.37f+.38f*k+.042f*variation)*joint);
                         float bearing=yaw+(k==0?-1:1)*side*(76+42*Sin(i+5*k));
@@ -226,6 +235,7 @@ namespace Porto
                     var tip=root+reach*(forward*t*(1.21f-.36f*t)
                         +Vector3.up*(up*t+.46f*t*t)+right*(Sin(PI*t)*.165f*Cos(seed)));
                     s.Rod(Stem,previous,tip,.0032f-.0019f*t,.0028f-.0019f*t,7);
+                    if(p.compact && i%2==1){previous=tip;continue;}
                     float turn=i==4?3*Sin(seed):(i%2==0?1:-1)*(78+26*Cos(seed+i));
                     float len=p.blade*(.69f-.23f*t)*(.95f+.082f*Sin(3.1f*i+seed));
                     Fan(s,p,tip,yaw+turn,len,height,seed*37+i);
@@ -235,7 +245,7 @@ namespace Porto
 
             static void Collar(Shape s,Profile p,Vector3 foot,Vector3 end,int seed,float radius)
             {
-                for(int k=0;k<7;k++)
+                for(int k=0;k<7;k+=p.compact?2:1)
                 {
                     float t=.094f*k;
                     float yaw=k*137.51f+seed*24f;
@@ -264,7 +274,7 @@ namespace Porto
                     float spread=lift+.14f*Sin(phase+k*1.05f)-.13f*step+bank*k/pairs;
                     float fall=p.droop+.15f*Sin(phase+k*2.6f)+.30f*(1-height);
                     if(collar)fall*=.52f;
-                    int teeth=Clamp(RoundToInt(61*len+1),4,15);
+                    int teeth=p.compact?Clamp(RoundToInt(25*len),2,6):Clamp(RoundToInt(61*len+1),4,15);
                     Leaflet(s,p,knuckle,angle,len,spread,fall,ink,phase+k*1.7f,teeth);
                 }
             }
@@ -339,7 +349,7 @@ namespace Porto
                     Span(last,point);
                     Span(point,next);
                     // Nervures en relief posées à la surface, amincies aux extrémités.
-                    if(len>.068f)
+                    if(len>(p.compact?.165f:.068f))
                     {
                         float w=width*(.052f-.032f*i/teeth);
                         var a=last.center+last.normal*(.51f*w);

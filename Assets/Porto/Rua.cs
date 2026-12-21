@@ -390,7 +390,13 @@ namespace Porto
         static float Distance(Vector3 a,Vector3 b) {a.y=b.y=0;return Vector3.Distance(a,b);}
         static bool Home(Vector3 p) => Rooms.IsLoft ? Station.Upstairs(p) : Access.InHome(p);
         static bool Shop(Vector3 p) => Access.InShop(p);
-        static bool AtCounter(Vector3 pos,int shop) => shop==0 ? Shop(pos)&&Distance(pos,Rooms.Vendor)<=3.1f :
+        static Vector3 NurseryTill=>CityPlan.DoorLots[CityPlan.Nursery].Front+V(0,0,-5.82f);
+        static bool AtNursery(Vector3 pos)
+        {
+            var d=pos-NurseryTill;
+            return Rooms.IsLoft && Mathf.Abs(d.x)<=1.03f && Mathf.Abs(d.y)<1.6f && d.z>=.04f && d.z<=2.12f;
+        }
+        static bool AtCounter(Vector3 pos,int shop) => shop==World.GreenShop?AtNursery(pos):shop==0 ? Shop(pos)&&Distance(pos,Rooms.Vendor)<=3.1f :
             shop==1 && (Rooms.IsLoft ?
                 pos.z>=29.82f && pos.z<=31.16f && Mathf.Abs(pos.x+5)<=1.63f && pos.y<1.6f :
                 pos.z<=26.1f && pos.z>=23.95f && Distance(pos,Street.DecorVendor)<=2.9f);
@@ -469,7 +475,7 @@ namespace Porto
                     break;
                 case "buy":
                     if(!shopping.TryGetValue(m.id,out int counter)||!AtCounter(m.pos,counter)
-                       || r.a<0 || r.a>=World.Names.Length || (r.a>=World.DecorStart?1:0)!=counter
+                       || r.a<0 || r.a>=World.Names.Length || r.a/World.DecorStart!=counter
                        || (r.b!=0 && r.b!=1))return denied;
                     error=world.Buy(m,r.a,r.b==1);
                     if(error==null&&!world.ShopOpen) shopping.Remove(m.id);

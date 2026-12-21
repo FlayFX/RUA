@@ -11,7 +11,7 @@ namespace Porto
         string DrumHint
         {
             get {
-                if(lastDrum!=DrumUnits){lastDrum=DrumUnits;drumHint="Fût 04 · "+DrumWeight(DrumUnits);}
+                if(lastDrum!=DrumUnits){lastDrum=DrumUnits;drumHint="Bassine · "+DrumWeight(DrumUnits);}
                 return drumHint;
             }
         }

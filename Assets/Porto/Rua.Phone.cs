@@ -212,18 +212,22 @@ namespace Porto
 
         void Offers(float x,float y)
         {
-            if(Button("F-Market",x,y,143,38,!decorOffers,14))decorOffers=false;
-            if(Button("Décorative",x+149,y,143,38,decorOffers,14))decorOffers=true;
+            if(!world.loft && offerShop==World.GreenShop)offerShop=0;
+            float tab=world.loft?94:143;
+            int small=world.loft?13:14;
+            if(Button("F-Market",x,y,tab,38,offerShop==0,small))offerShop=0;
+            if(Button("Décorative",x+tab+5,y,tab,38,offerShop==1,small))offerShop=1;
+            if(world.loft && Button("Serres",x+198,y,tab,38,offerShop==World.GreenShop,small))offerShop=World.GreenShop;
             float top=y+54;
             for(int row=0;row<World.DecorStart;row++,top+=74)
             {
-                int i=row+(decorOffers?World.DecorStart:0);
+                int i=row+offerShop*World.DecorStart;
                 Block(x,top+70,292,1,A(milk,.15f));
                 ItemIcon(i,x+12,top+14,40);
                 Text(World.Names[i],x+64,top,148,68,14,milk,1);
                 Right(World.Cost[i]+" $",x+212,top,68,68,15,mint,2);
             }
-            if(Button(world.ShopOpen?"Guider vers la boutique":"Guider · Ouverture à 7 h",x,top+6,292,40,true,14)){destination=decorOffers?3:2;guidePage=0;app=0;}
+            if(Button(world.ShopOpen?"Guider vers la boutique":"Guider · Ouverture à 7 h",x,top+6,292,40,true,14)){destination=offerShop==World.GreenShop?CityPlan.Nursery:offerShop+2;guidePage=0;app=0;}
         }
     }
 }

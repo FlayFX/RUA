@@ -14,7 +14,12 @@ namespace Porto
             "Un trait de lumière pour les murs sombres.",
             "Une enceinte pour la pièce libre.",
             "Une pièce décorative à poser au sol.",
-            "Un coin arcade dans l’appartement."
+            "Un coin arcade dans l’appartement.",
+            "P01 · Grès noir et plant Flèche V01, sans socle.",
+            "P03 · Béton sombre et plant Émeraude V07, sans socle.",
+            "Flèche en pot Silex sur son support en béton.",
+            "Émeraude en pot Schiste sur son support en béton.",
+            "Dans le sac, pose la Voûte sur un pot pour les assembler."
         };
         Furnishing Picked => moving<0?null:world.items.Find(i=>i.id==moving&&i.slot>=0&&i.holder==identity);
         static readonly Color smoked=C(0x171719,.68f);
@@ -102,7 +107,7 @@ namespace Porto
                 }
                 Slot(i,cell.x,cell.y,68,true);
             }
-            if(bulk||hover!=null)Right(bulk?"Vrac T2 · "+LooseLabel:World.Names[hover.kind],x+213,head,EquipmentRail?414:463,29,15,milk);
+            if(bulk||hover!=null)Right(bulk?"Vrac T2 · "+LooseLabel:hover.kind==World.Arch && moving>0?"Poser sur un pot pour les assembler":World.Names[hover.kind],x+213,head,EquipmentRail?414:463,29,15,milk);
         }
         void PocketInput()
         {

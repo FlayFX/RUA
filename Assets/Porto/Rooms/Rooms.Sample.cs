@@ -12,11 +12,11 @@ namespace Porto
 
         static void TrialProps(Transform root,Transform shop)
         {
-            var prop=Child(shop,"Fût 04",V(1.39f,.04f,6.44f));
+            var prop=Child(shop,"Bassine · F02",V(1.39f,.04f,6.44f));
             DrumProp=prop.gameObject;
             DrumBase=prop.position;
-            TrialDrum=OpenStudy(prop,0);
-            Solid(prop,V(0,.43f,0),V(.6f,.86f,.6f));
+            TrialDrum=OpenStudy(prop,1);
+            Solid(prop,V(0,.263f,0),V(.8f,.526f,.8f));
             DrumProp.SetActive(false);
 
             assets.loose=LooseSample();
@@ -68,75 +68,13 @@ namespace Porto
             BuildVilla(root,2);
         }
 
-        // Même maillage pour la paume, le sac et la vignette. Les volumes se
-        // recouvrent au centre et les pointes s'écartent selon cinq axes.
+        // Échantillons provisoires T05, T01 et T07 sur la paume, dans le sac et le catalogue.
         static Mesh LooseSample()
         {
             var s=new Shape();
-            const int deep=0x315D3D, leaf=0x54844D, sage=0x89AD58, light=0xB2CE77;
-            void Cluster(Vector3 origin,float yaw,float pitch,float size,int phase)
-            {
-                s.At(origin.x,origin.y,origin.z,yaw,pitch);
-                s.Oval(deep,0,.018f*size,0,.012f*size,.021f*size,.013f*size,steps:12);
-                for(int i=0;i<25;i++)
-                {
-                    float f=i/24f, wave=Mathf.Sin(i*8.3f+phase);
-                    var turn=R(0,137.51f*i+31*phase+wave*11,0);
-                    var radial=turn*Vector3.forward;
-                    var across=turn*Vector3.right;
-                    float taper=1-.59f*f*f;
-                    float r=(.0178f+.0024f*wave)*size*taper;
-                    float w=(.0074f+.0011f*Mathf.Cos(3*i+phase))*size*taper;
-                    float h=(.020f-.005f*f+.0025f*wave)*size;
-                    var root=Vector3.up*((.029f*f+.001f)*size)+radial*(r*.34f);
-                    var baseFold=root+radial*(.48f*r)+Vector3.up*(.3f*h);
-                    var ridge=root+radial*(.72f*r)+Vector3.up*(.7f*h);
-                    var tip=root+radial*((.81f+.11f*wave)*r)+Vector3.up*h+across*(w*.42f*wave);
-                    int color=(i+phase)%4==0?0x519660:f>.78f || (i+phase)%3==0?sage:leaf;
-
-                    // Écaille nervurée, bombée au centre, plus sombre au revers.
-                    for(int sign=-1;sign<=1;sign+=2)
-                    {
-                        var side=across*sign;
-                        var edge=(radial+side*.86f).normalized;
-                        void Strip(Vector3 a,Vector3 b,float wa,float wb)
-                        {
-                            var l=a+(side-radial*.38f)*wa;
-                            var u=b+(side-radial*.38f)*wb;
-                            if(sign<0)
-                            {
-                                s.SmoothPanel(color,l,a,b,u,edge,radial,radial,edge);
-                                s.SmoothPanel(deep,u,b,a,l,-edge,-radial,-radial,-edge);
-                            }
-                            else
-                            {
-                                s.SmoothPanel(color,a,l,u,b,radial,edge,edge,radial);
-                                s.SmoothPanel(deep,b,u,l,a,-radial,-edge,-edge,-radial);
-                            }
-                        }
-                        Strip(root,baseFold,.36f*w,w);
-                        Strip(baseFold,ridge,w,.78f*w);
-                        Strip(ridge,tip,.78f*w,.045f*w);
-                    }
-                    if(i%2==0)
-                    {
-                        s.Rod(sage,baseFold,ridge,.00049f*size,.00037f*size,5);
-                        s.Rod(light,ridge,tip,.00037f*size,.00009f*size,5);
-                    }
-                    if((i+phase)%3==0)
-                    {
-                        var curl=ridge+size*(radial*.0036f+Vector3.up*.0038f);
-                        var end=curl+size*(across*(.0035f*wave)+Vector3.up*.0032f-radial*.001f);
-                        s.Rod(0xEDA54A,ridge,curl,.00071f*size,.00050f*size,5);
-                        s.Rod(0xEDA54A,curl,end,.00050f*size,.00013f*size,5);
-                    }
-                }
-            }
-            Cluster(V(-.009f,.014f,.002f),-101,66,.93f,1);
-            Cluster(V(.012f,.012f,.004f),76,55,.85f,2);
-            Cluster(V(.009f,.011f,.012f),-27,62,.78f,3);
-            Cluster(V(-.007f,.014f,-.009f),161,70,.82f,4);
-            Cluster(V(-.004f,.016f,.001f),38,17,1.06f,5);
+            DrawFlower(s,4,V(-.018f,.013f,-.01f),V(-.041f,.047f,.022f),.015f,false);
+            DrawFlower(s,0,V(.005f,.015f,-.02f),V(.024f,.046f,.013f),.016f,false);
+            DrawFlower(s,6,V(-.009f,.021f,.004f),V(.018f,.039f,.04f),.014f,false);
             s.FitFootprint(V(.102f,.064f,.087f));
             return s.Bake("Vrac · T2");
         }

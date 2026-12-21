@@ -125,7 +125,7 @@ function init(n) {
   const links=[[],
    [["ville-jardin","Jardin"],["ville-gare","Gare"],["ville-platelage","Canal"],["ville-auto","Voitures"],["ville-carte","Carte"],["ville-carte-seuil","Seuil"],["ville-arcades","Maisons"],["ville-graminees","Jardins"],["ville-docks","Entrepôts"],["ville-sheds","Ateliers"],["ville-regie","Dépôt"],["ville-maison-forges","Forges"],["ville-veille","Police"],["ville-lecture","Archives"],["ville-alma","Cafés"],["ville-marine","Port"],["ville-piste","Silo"],["ville-atrium","Bellevue"],["ville-foyer","Velours"]],
    [["76-escalier","Accès"],["77-studio","Studio"],["maison-roches","Les Roches"],["maison-passerelle","La Passerelle"],["maison-palier","Vers le toit"],["toit-terrasse","Toit T2"],["toit-plan","Plan du toit"],["toit-carte","Adresse"],["toit-maison","Maison"],["toit-acces","Entrée"],["toit-joueur","Sur le toit"],["79-table","Table"],["studio-caisse","Espèces et fixe"],["studio-tablette-mur","Près de la porte"],["studio-tablette","Tablette"],["85-cuisine","Cuisine"],["bains-vasque","Salle d’eau"],["bains-radar","Sortie"],["cuisine-renovee","Après travaux"],["80-travaux","Travaux"],["studio-pose-ouest","Près du lit"],["studio-pose-nord","Radiateur"],["ville-apres-lampes","Éclairage"]],
-   [["ville-epicerie","F-Market"],["ville-provisions","Épicerie"],["ville-boissons","Boissons"],["ville-vaisselle","Maison"],["ville-entretien","Entretien"],["ville-deco","Décorative"],["fut-market","Catalogue 3D"],["fut-curseur","Fût 04"],["fut-main","Vrac"],["ville-tout-terrain","4×4"],["ville-cabine-break","Habitacles"],["ville-entree-garage","Garage"],["ville-outils","Outils"],["ville-agence","Agences"],["ville-horticulture","Serres"],["ville-blason","Armurerie"],["ville-bagagerie","Le Casse"],["ville-main-0","En main"]]];
+   [["ville-epicerie","F-Market"],["ville-provisions","Épicerie"],["ville-boissons","Boissons"],["ville-vaisselle","Maison"],["ville-entretien","Entretien"],["ville-deco","Décorative"],["fut-market","Catalogue 3D"],["serres-panier","Pots et supports"],["fut-curseur","Bassine F02"],["fut-main","Vrac"],["ville-tout-terrain","4×4"],["ville-cabine-break","Habitacles"],["ville-entree-garage","Garage"],["ville-outils","Outils"],["ville-agence","Agences"],["ville-horticulture","Serres"],["ville-blason","Armurerie"],["ville-bagagerie","Le Casse"],["ville-main-0","En main"]]];
   for(const [id,name] of links[n]){
    const to=entries.findIndex(e=>e[0]===id);
    if(to>=0)make($("options"),name,()=>go(to)).dataset.view=id;
@@ -183,8 +183,11 @@ function go(i) {
   key==="toit-maison"?"Boulevard nord · traverse depuis la Poste. La porte bleue se trouve entre les deux boîtes aux lettres, sous les trois balcons.":
   key==="toit-acces"?"Appuie sur E pour entrer. Traverse le séjour et utilise la porte verte au fond à gauche. Monte les marches à pied.":
   key==="toit-retour"?"Redescends et utilise la porte du palier pour rejoindre le séjour. La porte bleue donne sur la rue.":
+  key==="toit-echantillons"?"Les trois essais de têtes restent provisoires. De gauche à droite, T05, T01 et T07.":
   /^toit-/.test(key)?"La Passerelle · visite d’essai du toit de 6 × 5 m. Six bacs décoratifs autour d’une allée de 1,20 m. L’adresse reste provisoire.":
   key.startsWith("objet-tour-")?"Dans le catalogue, fais glisser le grand aperçu à la souris pour examiner le modèle sur tous ses côtés.":
+  key==="serres-panier"?"Aux Serres, achète les deux pots seuls ou sur Voûte. Tu peux aussi ajouter le support plus tard dans ton sac.":
+  key==="serres-studio"?"Silex sur Voûte après assemblage, pose et rechargement du studio.":
   /^fut-(market|decorative)$/.test(key)?"Chaque vignette vient du modèle 3D utilisé dans la pièce et dans la main du personnage.":
   /^fut-/.test(key)?"Essai isolé aux Serres du Canal. Le fût conserve les dixièmes de gramme. La quantité portée reste visible dans la barre rapide.":
   /^bains-/.test(key)?"Sous la fenêtre, la paroi laisse 65 cm de passage vers la douche. Le miroir et les sanitaires sont décoratifs.":

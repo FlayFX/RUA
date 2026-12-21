@@ -8,7 +8,8 @@ namespace Porto
     {
         const int ProductLayer=29;
         int ProductColumns=>World.DecorStart+(world.DrumTrial?1:0);
-        const int ProductRows=2;
+        int ProductRows=>world.loft?3:2;
+        int ProductCount=>world.loft?World.Names.Length:World.GreenStart;
         bool stagedDrum;
         const uint ProductLightMask=1u<<2;
         GameObject productStudio;
@@ -188,7 +189,7 @@ namespace Porto
             // Un reflet sur le métal aide à lire la fine tige du lampadaire
             // dans la petite case du panier. La portée reste dans sa tuile.
             ProductLamp(TileCenter(3)+V(-.43f,0,-.6f),new Color(.92f,.98f,1),3.3f,1.25f);
-            for(int kind=0;kind<World.Names.Length;kind++)StageProduct(kind);
+            for(int kind=0;kind<ProductCount;kind++)StageProduct(kind);
             if(stagedDrum)StageProduct(World.Names.Length);
             CaptureProduct(-1);
         }
@@ -197,7 +198,7 @@ namespace Porto
 
         void ProductImage(int kind,float x,float y,float w,float h)
         {
-            if(Event.current.type!=EventType.Repaint || (uint)kind>=World.Names.Length+(stagedDrum?1:0))return;
+            if(Event.current.type!=EventType.Repaint || (uint)kind>=ProductCount+(stagedDrum?1:0))return;
             float side=Mathf.Min(w,h);
             x+=(w-side)*.5f;
             y+=(h-side)*.5f;

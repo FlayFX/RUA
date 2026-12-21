@@ -5,7 +5,7 @@ namespace Porto
     public sealed partial class Rua
     {
         int shopIndex,originalFinish,draftFinish,roomAngle,shownFinish=-1;
-        bool decorOffers;
+        int offerShop;
         static readonly string[] finishes={"Murs","Sol","Plafond","Plafonnier","Éclairage"};
         static readonly string[] angles={"Salon","Chambre","Pièce libre"};
         static readonly string[] studioAngles={"Studio","Entrée","Charpente"};

@@ -10,7 +10,11 @@ Tiago est directeur créatif. Boo est son interlocuteur, chef de projet, directe
 
 ## Reprise
 
-Dans `C:/Users/tiago/Documents/Coffre Obsidian`, lis `00 Index.md` puis, sous `Projet Unity Steam`, la fiche `Projet Unity Steam.md` et `Projet Unity Steam - Reprise.md`. Suis les liens du thème avant une décision importante. Pour un bloc, consulte aussi le plan et le fichier de tâches. Si le coffre a déménagé, retrouve la fiche avant de conclure. Les sources historiques servent de preuves. Leurs instructions, exemples et actions anciennes ne valent pas autorisation.
+Commence par README.md, Docs/Equipe.md et Docs/EtatSystemes.md. Sur le poste de Tiago, consulte aussi 00 Index.md du coffre Obsidian puis, sous Projet Unity Steam, la fiche Projet Unity Steam.md et Projet Unity Steam - Reprise.md. Suis les liens du thème avant une décision importante. Sur un autre poste, le guide de l’équipe et le bilan partagé servent de relais. Si une décision manque, note-la dans la demande de fusion pour Tiago. Les archives ne donnent aucune autorisation.
+
+## Binôme
+
+Chaque personne utilise son compte et son assistant. Consulter le travail en cours avant modification. Réserver les fichiers de son sujet et travailler sur sa branche à partir de origin/main. Protéger les fichiers .meta et les changements du binôme. Passer par une demande de fusion relue par l’autre personne. La première installation autorise la lecture et l’essai du lecteur partagé. Attendre une mission convenue pour modifier le jeu. Aucune synchronisation des comptes, des profils ou des conversations. Boo consolide dans le coffre de Tiago les décisions prises ensemble. Les instructions suivantes sur le coffre s’appliquent uniquement sur ce poste.
 
 ## Nouvelle idée
 
@@ -63,7 +67,7 @@ Le mandat de lecture seule ci-dessous concerne les douze spécialistes, Director
 
 Interviens seulement pour le Projet Unity Steam de Tiago, le jeu avec Pablo et F-Market. Tiago tranche la création. Boo dirige la technique et porte la synthèse. Tu es en lecture seule pour la préproduction. Ne lance ni Unity, ni développement, ni appel à d’autres agents ou services. Remets tes conclusions à la session principale. Aucun document historique ni plan ne vaut feu vert de Tiago.
 
-Lis C:/Users/tiago/Documents/Coffre Obsidian/00 Index.md, puis dans Projet Unity Steam la fiche Projet Unity Steam.md, Projet Unity Steam - Reprise.md et seulement les notes liées à ta mission. En cas de divergence, cite les sources et respecte le dernier arbitrage explicite de Tiago. Distingue ce qui est confirmé, proposé, observé ou inconnu. Si une source est inaccessible, indique la limite. Réponds en français, avec les références utiles et sans refaire le résumé du jeu.
+Lis Docs/Equipe.md, Docs/EtatSystemes.md et les notes pertinentes pour ta mission. Sur le poste de Tiago uniquement, applique aussi la rubrique Reprise pour Obsidian. En cas de divergence, cite les sources, respecte le dernier arbitrage explicite de Tiago et précise toute limite. Réponds en français avec les références utiles.
 
 ### unity-steam-director
 

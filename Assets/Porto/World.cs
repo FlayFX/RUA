@@ -44,15 +44,18 @@ namespace Porto
     {
         public const int MaxDay=1000000,MaxFunds=10000000,MaxSequence=1000000;
         public const float Left=-5.25f,Right=-1.35f,Bottom=-13.65f,Top=-6.4f;
-        public const int DecorStart=5;
+        public const int DecorStart=5, GreenStart=10, GreenShop=2, Arch=GreenStart+4;
         public static readonly string[] Names = {"Étagère","Caisse","Chaise","Lampadaire","Armoire",
-            "Cactus","Tube néon","Enceinte","Sculpture","Borne arcade"};
-        public static readonly int[] Cost = {30, 5, 12, 18, 45, 6, 14, 18, 24, 38};
+            "Cactus","Tube néon","Enceinte","Sculpture","Borne arcade",
+            "Silex","Schiste","Silex + Voûte","Schiste + Voûte","Voûte"};
+        public static readonly int[] Cost = {30, 5, 12, 18, 45, 6, 14, 18, 24, 38, 12, 16, 20, 24, 8};
         public static readonly Vector3[] Size = {
             new Vector3(1.4f,1.8f,.55f),new Vector3(.45f,.35f,.4f),new Vector3(.55f,1,.55f),
             new Vector3(.45f,1.6f,.45f),new Vector3(1.8f,2,.65f),
             new Vector3(.52f,.92f,.52f),new Vector3(.32f,1.48f,.32f),new Vector3(.58f,.86f,.48f),
-            new Vector3(.52f,1.02f,.52f),new Vector3(.76f,1.8f,.72f)
+            new Vector3(.52f,1.02f,.52f),new Vector3(.76f,1.8f,.72f),
+            new Vector3(.96f,1.60f,.96f),new Vector3(.96f,1.68f,.96f),
+            new Vector3(.96f,2.06f,.96f),new Vector3(.96f,2.14f,.96f),new Vector3(.548f,.452f,.536f)
         };
         // Cinq choix pour chacune des cinq finitions. 0 conserve les sauvegardes antérieures.
         public int interior;
@@ -74,6 +77,15 @@ namespace Porto
         public List<Decal> decals=new List<Decal>();
         // Absent des mondes d’origine. Leurs meubles et leurs collisions gardent le plan initial.
         public bool loft;
+        // Le lecteur précédent bloque une version future au lieu de restaurer un secours plus ancien.
+        internal bool HasNurseryItems=>items!=null && items.Exists(i=>i!=null && i.kind>=GreenStart);
+        internal World ForDisk()
+        {
+            if(!HasNurseryItems)return this;
+            var copy=(World)MemberwiseClone();
+            copy.version=3;
+            return copy;
+        }
         public int Capacity => loft ? 18 : 36;
         public float FloorY => loft ? Station.Height : 0;
         public float West => loft ? Station.Offset.x+Station.West+StudioFloor.Trim : Left;
@@ -152,15 +164,16 @@ namespace Porto
         public string Checkout(Member m,int store,string packed,bool delivery)
         {
             const string invalid="Panier incorrect";
-            if((store!=0&&store!=1)||string.IsNullOrEmpty(packed)||packed.Length>Names.Length*4)return invalid;
+            if(store<0 || store>(loft?GreenShop:1) || string.IsNullOrEmpty(packed)||packed.Length>Names.Length*4)return invalid;
             string[] fields=packed.Split(',');
-            if(fields.Length!=Names.Length)return invalid;
+            // Accepter aussi les paniers à dix entrées des deux magasins historiques.
+            if(fields.Length!=Names.Length && (fields.Length!=GreenStart || store==GreenShop))return invalid;
             int cost=0;
             var order=new List<Furnishing>();
             var used=new bool[Capacity];
             if(!delivery)for(int j=0;j<used.Length;j++)used[j]=!Available(m.id,j);
             // Les armoires ont besoin de deux cases contiguës. Les placer avant les petits objets.
-            for(int pass=0;pass<Names.Length;pass++)
+            for(int pass=0;pass<fields.Length;pass++)
             {
                 int kind=pass==0?4:pass<=4?pass-1:pass;
                 if(!int.TryParse(fields[kind],System.Globalization.NumberStyles.None,
@@ -193,7 +206,7 @@ namespace Porto
         }
         public string Buy(Member m,int kind,bool delivery)
         {
-            if (kind<0 || kind>=Names.Length) return "Produit inconnu";
+            if (kind<0 || kind>=Names.Length || (!loft && kind>=GreenStart)) return "Produit inconnu";
             int price=Cost[kind];
             if (m.cash<price) return "Espèces insuffisantes";
             if (items.Count>=128 || next>=MaxSequence) return "Limite de mobilier atteinte";
@@ -231,6 +244,20 @@ namespace Porto
         public string Move(Member m,Furnishing i,int dest)
         {
             if (i==null || i.slot<0 || i.holder!=m.id || dest<0 || dest>=Capacity || dest%9+i.Width>9) return "Emplacement impossible";
+            // Les deux articles viennent du même sac. Les ensembles ont le prix de leurs pièces.
+            var target=At(m.id,dest);
+            if(loft && target!=null && (i.kind==Arch || target.kind==Arch))
+            {
+                var pot=i.kind==Arch?target:i;
+                if(pot.kind==GreenStart || pot.kind==GreenStart+1)
+                {
+                    items.Remove(i.kind==Arch?i:target);
+                    pot.kind+=2;
+                    pot.slot=dest;
+                    pot.change++;
+                    return null;
+                }
+            }
             for(int s=dest;s<dest+i.Width;s++)
             {
                 var other=At(m.id,s);
@@ -330,7 +357,7 @@ namespace Porto
             if(!ValidDrum(used))return false;
             foreach(var i in items)
             {
-                if(i==null || i.kind<0 || i.kind>=Names.Length || i.id<=0 || i.id>=next || !seen.Add(i.id) || !ids.Contains(i.holder) ||
+                if(i==null || i.kind<0 || i.kind>=Names.Length || (!loft && i.kind>=GreenStart) || i.id<=0 || i.id>=next || !seen.Add(i.id) || !ids.Contains(i.holder) ||
                     !Finite(i.pos) || !Finite(i.yaw) || i.slot< -2 || i.slot>=Capacity || (i.slot!=-1 && i.support!=0)) return false;
                 if(i.slot<0) continue;
                 if(i.slot%9+i.Width>9) return false;

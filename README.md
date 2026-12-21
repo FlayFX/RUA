@@ -1,6 +1,10 @@
 # RUA · Du jardin au studio 12
 
-[Essai Windows](Builds/Preview/RUA.exe) · [Visite avant et après](Builds/Apercu-20261220-225951.html) · [Plan modifiable](Builds/Plan%20de%20RUA.html) · [Plans à annoter](Builds/RUA%20-%20Plans.zip) · [Comparer les cinq rendus](Builds/RUA-Styles.html) · [Contrôles](Docs/BILAN.md)
+**[Jouer sous Windows](https://github.com/FlayFX/RUA/releases/tag/atelier-2026.12.21-serres) · [Installer le projet et les agents](Docs/Equipe.md) · [Bilan des 40 systèmes](Docs/EtatSystemes.md)**
+
+Pour jouer, télécharge **RUA-Atelier-Windows-x64.zip** depuis la version privée, extrais le dossier puis ouvre **RUA.exe**. Pour récupérer le code avec ton IA, [copie ce message](Docs/Equipe.md#message-à-donner-à-ton-ia). Les fichiers de travail locaux dans `Builds` et `Logs` cités ci-dessous restent sur le PC de test.
+
+[Visite locale](Builds/RUA%20-%20Visite.html) · [Plan modifiable local](Builds/Plan%20de%20RUA%20-%20Ville.html) · [Journal](Docs/VILLE.md)
 
 Base jouable locale du Projet Unity Steam de Tiago. RUA et Cais do Sol sont des noms de travail. Les prix, la dotation de 100 $ et le choix du rendu restent à éprouver en jeu.
 
@@ -10,11 +14,11 @@ Dans le studio 12, vise le sol jusque dans les angles. **G** change la grille et
 
 Glisse le curseur des vues [F-Market](Builds/RUA%20-%20Visite.html#ville-epicerie), [Décorative](Builds/RUA%20-%20Visite.html#ville-deco) et [Serres](Builds/RUA%20-%20Visite.html#ville-horticulture) pour voir les murs avant et après.
 
-## Les Serres · choix des modèles
+## Les Serres du Canal
 
-[Ouvrir les 70 vues](Builds/RUA%20-%20Les%20Serres.html) ou [voir toute la planche](Builds/Serres/Ensemble.png). Clique sur une image pour l’agrandir. Compare les têtes à leurs plantes par le même code V, les supports avec ou sans le pot P01 et les fûts à trois niveaux. Coche une plante, un pot, cinq supports et un fût. **Copier mes choix** permet de partager ces codes. Les choix restent dans le navigateur.
+Au centre de la caisse, entre 7 h et 22 h, appuie sur **E** pour choisir Silex ou Schiste avec ou sans Voûte. Pour ajouter le support après achat, clique sur la Voûte dans ton sac puis sur un pot sans socle. L’assemblage est fixe. Les plantes sont décoratives dans cette version. Les trois échantillons de la vitrine sont provisoires. Le téléphone montre les cinq offres et guide jusqu’à la boutique.
 
-Les variantes sont des propositions en 3D. Pour essayer le fût F01 dans Atelier, rejoins le comptoir des Serres du Canal dans l’essai ci-dessous. Chez F-Market et Décorative, fais glisser le grand aperçu du catalogue pour tourner l’objet.
+[Galerie d’étude locale](Builds/RUA%20-%20Les%20Serres.html) · [Les cinq articles](Builds/RUA%20-%20Visite.html#serres-panier) · [Ensemble au studio](Builds/RUA%20-%20Visite.html#serres-studio)
 
 ## Toit et fût · essai local dans Atelier
 
@@ -23,11 +27,11 @@ Ouvre **RUA - Toit et fût** à la racine du projet, ou lance `./Builds/Atelier/
 - Ouvre la carte avec **P** ou la dernière page du téléphone. Sélectionne **La Passerelle**. Depuis le parc, suis le tracé violet vers le nord jusqu’à la [porte bleue](Builds/RUA%20-%20Visite.html#toit-maison).
 - Appuie sur **E** pour entrer dans le [séjour de La Passerelle](Builds/RUA%20-%20Visite.html#maison-passerelle). Au fond à gauche, appuie sur **E** devant la [porte sous la lampe verte](Builds/RUA%20-%20Visite.html#maison-palier). Monte les marches jusqu’aux [six bacs](Builds/RUA%20-%20Visite.html#toit-terrasse). Au retour, la porte du palier mène au séjour et la porte bleue donne sur la rue.
 - Sélectionne **Les Roches** pour visiter [l’autre maison](Builds/RUA%20-%20Visite.html#maison-roches), avec sa cheminée et sa bibliothèque. Entre et ressors par la même porte avec **E**.
-- Aux **Serres du Canal**, de 7 h à 22 h, approche le [fût 04](Builds/RUA%20-%20Visite.html#fut-curseur) à droite de la caisse. **E** ouvre le réglage de quantité.
+- Aux **Serres du Canal**, de 7 h à 22 h, approche la [bassine F02](Builds/RUA%20-%20Visite.html#fut-curseur) à droite de la caisse. **E** ouvre le réglage de quantité.
 
-La visite couvre les deux rez-de-chaussée et une terrasse. L’achat reste à définir. Les bacs sont décoratifs et le fût contient un échantillon de démonstration. En coopération locale, les deux joueurs doivent utiliser la même version (protocole 3).
+La visite couvre les deux rez-de-chaussée et une terrasse. L’achat reste à définir. Les bacs sont décoratifs et le fût contient un échantillon de démonstration. En coopération locale, les deux joueurs doivent utiliser la même version (protocole 4).
 
-## Essai du studio dans Preview
+## Archives locales · ancien studio dans Preview
 
 Sur ce PC ouvre **Jouer aux essais RUA** ou `Builds/Preview/RUA.exe`. Crée un **nouveau monde** depuis le menu pour découvrir le trajet de la gare. Les mondes existants conservent l’appartement de plain-pied et la position des meubles. Le raccourci initial **Jouer à RUA** et le dossier **Windows** gardent la version précédente.
 

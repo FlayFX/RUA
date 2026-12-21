@@ -50,13 +50,17 @@ namespace Porto
                 Confirm(!Act("withdraw",1,108) && LooseGrams==0,"Requête concurrente sur ancien stock refusée");
                 yield return WaitUntilProof(()=>guestHands.TryGetValue("local-2",out var h) && h.body && h.body.enabled &&
                     h.mesh.sharedMesh==heldAssets.loose,"Pile visible dans la main de P2");
+                world.Person("local-2").cash=World.Cost[World.GreenStart+3];
                 Confirm(Act("withdraw",2,28)&&LooseGrams==2&&DrumUnits==8,"Solde de l’hôte");
                 yield return WaitUntilProof(()=>world.Person("local-2").loosePocket==10,"P2 a rangé sa pile");
+                yield return WaitUntilProof(()=>world.At("local-2",0)?.kind==World.GreenStart+3 &&
+                    world.Person("local-2").cash==0,"Les Serres · achat de P2 reçu par P1");
                 int n=slot;
                 yield return WaitUntilProof(()=>active.Count==1,"Déconnexion de l’invité");
                 QuitWorld(); Begin(n);
                 Confirm(Running && LooseGrams==2 && DrumUnits==8 && world.Person("local-2").looseGrams==8 &&
-                    world.Person("local-2").loosePocket==10 && world.Valid(),"Deux piles et reliquat après reprise");
+                    world.Person("local-2").loosePocket==10 && world.At("local-2",0)?.kind==World.GreenStart+3 &&
+                    world.Valid(),"Deux piles et reliquat après reprise");
             }
             else
             {
@@ -80,6 +84,14 @@ namespace Porto
                 yield return WaitUntilProof(()=>DrumUnits==8 && world.Person("local-1").looseGrams==2,"Reliquat commun visible");
                 Confirm(Act("move",0,9),"Rangement demandé");
                 yield return WaitUntilProof(()=>!Waiting("move")&&me.loosePocket==10,"Pile rangée");
+                Warp(NurseryTill+V(0,.04f,1.27f),180);
+                yield return null;
+                FindFocus();Use();
+                yield return WaitUntilProof(()=>page==Page.Shop && shopIndex==World.GreenShop,"Les Serres · catalogue de P2");
+                ChangeBasketItem(World.GreenStart+3,1);
+                PayBasket();
+                yield return WaitUntilProof(()=>!CheckoutBusy && me.cash==0 && world.At(identity,0)?.kind==World.GreenStart+3,
+                    "Les Serres · achat confirmé par l’hôte");
                 QuitWorld();
             }
             Debug.Log("RUA_DRUM_PAIR_OK");
@@ -123,6 +135,8 @@ namespace Porto
             yield return RoofView("terrasse",V(-6.13f,6.95f,-6.7f),V(-.8f,.35f,0),43);
             yield return RoofView("plan",V(-2.94f,12,-.08f),V(-2.94f,0,0),45);
             yield return RoofView("palier",V(-3.45f,1.59f,0),V(1.5f,.72f,0),76);
+            var display=CityPlan.DoorLots[CityPlan.Nursery].Front+V(-2.52f,1.64f,-9.28f)-Rooms.RoofOrigin;
+            yield return RoofView("echantillons",display+V(0,.09f,1.56f),display,34);
             yield return RoofProof(legacy);
             world.minute=12*60;
             Confirm(Apply(me,new Request{verb="withdraw",a=5,b=108})!=null && DrumUnits==108,"Retrait distant refusé");

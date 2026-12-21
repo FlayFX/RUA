@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Rendering;
 using static UnityEngine.Mathf;
 
 namespace Porto
@@ -15,25 +16,35 @@ namespace Porto
             deck.Finish(structure);
             var planters=Child(parent,"Six bacs · socles numérotés côté allée");
             var pots=new Shape();
-            var garden=new Shape();
+            var garden=Child(parent,"Collection du toit");
+            var distant=new Shape();
+            int[] choices={0,3,1,2,0,3};
             for(int i=0;i<6;i++)
             {
                 int side=i<3?1:-1;
                 float x=(i%3-1)*1.8f,z=side*1.5f;
                 pots.At(x,0,z,side>0?0:180);
                 RoofStudy.Planter(pots,i);
-                Solid(planters,V(x,.235f,z),V(.86f,.47f,.81f));
-                garden.At(x,0,z,i*67);
-                RoofStudy.Plant(garden,i);
+                int id=choices[i];
+                float h=id<2?.47f:.92f;
+                Solid(planters,V(x,h*.5f,z),V(.86f,h,.81f));
+                float yaw=(side>0?0:180)+(i%3-1)*9;
+                ShowSelection(garden,id,V(x,.051f,z),1,yaw);
+                distant.At(x,.051f,z,yaw);
+                FarSelection(distant,id,1);
             }
             pots.Finish(planters);
-            garden.Finish(Child(parent,"Collection du toit"));
+            var detail=garden.GetComponentsInChildren<Renderer>();
+            var outline=Child(garden,"Silhouette depuis la rue");
+            distant.Finish(outline);
+            var lod=garden.gameObject.AddComponent<LODGroup>();
+            lod.SetLODs(new[]{new LOD(.28f,detail),new LOD(0,new Renderer[]{outline.GetComponent<MeshRenderer>()})});
+            lod.RecalculateBounds();
         }
 
         static class RoofStudy
         {
-            const int Black=0x171B21,Slate=0x455969,Petrol=0x143E42,Teal=0x217975,
-                Mint=0x51C7B0,LimeTip=0xA0C360,Green=0x519660,Violet=0xAD91EC;
+            const int Black=0x171B21,Slate=0x455969,Mint=0x51C7B0,Violet=0xAD91EC;
 
             const float RailHeight=1.08f,RailWidth=.063f,StairEdge=.629f;
 
@@ -152,27 +163,7 @@ namespace Porto
                     s.Box(accent,.458f*a,.054f,.36f*b,.025f,.01f,.216f);
                     s.Box(accent,.351f*a,.054f,.458f*b,.189f,.01f,.025f);
                 }
-                s.Disc(Zinc,0,.077f,0,.381f,.058f,.393f,36);
-                s.Disc(Petrol,0,.275f,0,.321f,.35f,.382f,36);
-                s.Disc(Teal,0,.323f,0,.363f,.196f,.389f,36);
-                s.Disc(Tin,0,.217f,0,.366f,.018f,sides:36);
-                s.Disc(Black,0,.436f,0,.401f,.05f,sides:36);
-                s.Disc(WornSteel,0,.462f,0,.403f,.014f,sides:36);
-                s.Disc(Heartwood,0,.467f,0,.365f,.013f,sides:36);
-                for(int i=0;i<12;i++)
-                {
-                    float a=i*PI/6,x=Sin(a),z=Cos(a);
-                    s.Rod(Petrol,V(x*.36f,.224f,z*.36f),V(x*.389f,.423f,z*.389f),.008f,sides:6);
-                    s.Oval(i%2==0?WoodWear:Oxide,.28f*x,.474f,.28f*z,.035f,.012f,.019f,yaw:i*79,steps:6);
-                }
-                for(int k=-1;k<=1;k+=2)
-                {
-                    s.Box(Black,.402f*k,.386f,0,.033f,.053f,.176f);
-                    s.Box(SatinHandle,.425f*k,.365f,0,.027f,.029f,.198f);
-                }
-                // Matricule émaillé côté passage et sur la plaque de sol.
-                s.Box(accent,0,.325f,-.384f,.247f,.153f,.044f);
-                s.Box(Black,0,.325f,-.406f,.213f,.129f,.007f);
+                // La numérotation reste côté passage et ne masque plus les parois du pot.
                 s.Box(Black,0,.002f,-.640f,.313f,.007f,.211f);
                 int[] digit={63,6,91,79,102,109,125};
                 for(int j=0;j<2;j++)
@@ -183,64 +174,10 @@ namespace Porto
                     float x=(j-.5f)*.083f+(bar?0:k<3?.026f:-.026f);
                     float y=k==6?0:k==0?.047f:k==3?-.047f:k==1||k==5?.023f:-.023f;
                     float w=bar?.059f:.013f,h=bar?.013f:.046f;
-                    s.Box(Milk,x,.325f+y,-.411f,w,h,.003f);
                     s.Box(accent,x*1.5f,.007f,-.64f+y*1.5f,w*1.5f,.003f,h*1.5f);
                 }
             }
 
-            const int SatinHandle=0x939E9D;
-            internal static void Plant(Shape s,int id)
-            {
-                // Rosettes, feuilles en cascade et hampes de fleurs fictives.
-                float height=id switch { 0=>.68f,1=>.97f,2=>.59f,3=>.46f,4=>.72f,_=>.84f };
-                int count=16+id%3*3;
-                Vector3 Stem(float t)=>V(.062f*Sin(t*3),.468f+t*height,.057f*t*t);
-                for(int k=0;k<6;k++)s.Rod(Green,Stem(k/6f),Stem((k+1)/6f),.019f-k*.002f,sides:8);
-                for(int i=0;i<count;i++)
-                {
-                    float t=(i+.5f)/count,angle=i*2.4f;
-                    var axis=V(Sin(angle),0,Cos(angle));
-                    var across=V(Cos(angle),0,-Sin(angle));
-                    var root=Stem(t*.92f);
-                    float span=(.44f+.08f*Cos(i*4))*(1-.52f*t);
-                    float lift=.149f+.075f*Sin(3*i)+.085f*t;
-                    float width=id%3==0?.108f:id%3==1?.076f:.132f;
-                    int color=t>.8f?LimeTip:i%3==0?Jade:i%4==1?Pine:Green;
-                    Vector3 Mid(float u)=>root+axis*(span*u)+Vector3.up*(lift*u+.101f*Sin(PI*u)-.115f*u*u);
-                    Vector3 Edge(float u,int side)
-                    {
-                        float r=Sin(PI*u);
-                        return Mid(u)+across*(side*(.003f+r*width)*(1-.45f*t))-Vector3.up*(r*.042f);
-                    }
-                    for(int k=0;k<4;k++)
-                    {
-                        float a=k*.25f,b=a+.25f;
-                        for(int side=-1;side<=1;side+=2)
-                        {
-                            var p=Mid(a);var q=Mid(b);var r=Edge(b,side);var v=Edge(a,side);
-                            if(side<0)(p,q,r,v)=(q,p,v,r);
-                            s.Panel(color,p,q,r,v);
-                            s.Panel(Pine,v,r,q,p);
-                        }
-                    }
-                    if(i%2==0)s.Rod(LimeTip,Mid(0),Mid(.25f),.004f,.002f,6);
-                }
-                if(id%3==0)return;
-                for(int i=0;i<5;i++)
-                {
-                    float a=i*2.4f,r=i==0?0:.149f;
-                    var p=Stem(1)+V(r*Cos(a),.106f+.074f*Cos(i*2),r*Sin(a));
-                    s.Rod(Green,Stem(.69f),p,.005f,sides:6);
-                    for(int k=0;k<5;k++)
-                    {
-                        float yaw=k*72+i*41;
-                        var petal=p+R(0,yaw,0)*V(0,.014f,.037f);
-                        s.Oval(id%3==1?Brass:Violet,petal.x,petal.y,petal.z,.026f,.017f,.052f,
-                            -24,yaw,steps:8);
-                    }
-                    s.Oval(LimeTip,p.x,p.y+.025f,p.z,.023f,.021f,.023f,steps:8);
-                }
-            }
         }
     }
 }

@@ -119,6 +119,12 @@ namespace Porto
             {tip="Décorative fermé   •   7 h – 22 h";return;}
             if(AtCounter(pos,1)){if(world.ShopOpen)focus="deco";tip=world.ShopOpen?"Décorative · Voir les objets":"Décorative fermé   •   7 h – 22 h";return;}
             if(Shop(pos)&&Distance(pos,Rooms.Vendor)<2.9f && world.ShopOpen){focus="shop";tip="Parler au vendeur";return;}
+            if(AtNursery(pos))
+            {
+                if(world.ShopOpen)focus="nursery";
+                tip=world.ShopOpen?"Les Serres · Pots et supports":"Les Serres fermées   •   7 h – 22 h";
+                return;
+            }
             if(world.DrumTrial && world.ShopOpen && NearDrum(pos))
             {focus="drum";tip=DrumHint;return;}
             if(!Home(pos))return;
@@ -161,9 +167,10 @@ namespace Porto
                     break;
                 case "tablet": if(ReachTablet(me))To(Page.Tablet);break;
                 case "desk": if(world.org=="")Draft();else To(Page.Desk);break;
+                case "nursery":
                 case "deco":
                 case "shop":
-                    delivering=false;shopIndex=focus=="deco"?1:0;
+                    delivering=false;shopIndex=focus=="nursery"?World.GreenShop:focus=="deco"?1:0;
                     if(Act("shop",shopIndex)&&!party.Visiting) To(Page.Shop);
                     break;
             }

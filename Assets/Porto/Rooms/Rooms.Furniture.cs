@@ -25,6 +25,11 @@ namespace Porto
             System.Array.Clear(portableLights, 0, portableLights.Length);
             for (int type = 0; type < World.Names.Length; type++)
             {
+                if(type>=World.GreenStart)
+                {
+                    if(IsLoft)assets.items[type]=SelectedPot(type-World.GreenStart);
+                    continue;
+                }
                 if(type==3)
                 {
                     var imported=AtelierMesh(type,"Lampadaire.ruamesh",0xFFE6A1);

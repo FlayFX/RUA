@@ -31,7 +31,7 @@ Vérifier les processus RUA sur le bureau avant de compiler et d’essayer. Lais
 & ./Tools/Surface.ps1 -Player Atelier -Role ruaVille -Size '1920 1080' -Graphics Auto
 & ./Tools/Surface.ps1 -Player Atelier -Role ruaStation -Size '1920 1080' -Graphics Auto
 & ./Tools/Surface.ps1 -Player Atelier -Role ruaFut -Size '1920 1080' -Graphics Auto
-& 'C:/Users/tiago/AppData/Local/Programs/Python/Python312/python.exe' Tools/VisiteVille.py
+py -3.12 Tools/VisiteVille.py
 node Logs/VisiteNuit.cjs
 ```
 
@@ -370,6 +370,12 @@ Repérage visuel de l’équipe pour [le carrelage](https://www.mosa.com/en/insp
 
 **Références visuelles.** [Montants et garde-corps](https://www.hiconpopdisplays.com/cost-effective-black-metal-gondola-end-supermarket-store-shelving-2-product/), [emballages d’épicerie](https://www.timothymcsweeney.com/work/food52-pantry), [bidon](https://www.globalsources.com/Plastic-bottle/HDPE-laundry-detergent-bottle-1200981651p.htm), [gâchette](https://www.sas-adms.fr/achat-pulverisateur-couleur-avec-tete-de-couleur-650ml-a500.html), [ourlets](https://www.suefisherking.com/matouk-towel-collection-whipstitch-pool-white) et [ustensiles](https://labourandwait.co.uk/products/enamel-utensil-jar). Modèles originaux.
 
+## 21 décembre 2026 · 11 h 37 en Suisse · D118 et essai en binôme
+
+**Atelier** · [Bilan des 40 systèmes](EtatSystemes.md) · [Installation du binôme](Equipe.md). Le choix D118 remplace les propositions en attente. Au centre de la caisse des Serres, le panier vend Silex P01 avec Flèche V01, Schiste P03 avec Émeraude V07, les deux ensembles sur Voûte et la Voûte seule S09. Le téléphone permet aussi de consulter les prix et de se guider. Les associations et tarifs sont provisoires. Les éléments assemblés dans le sac restent ensemble. Les six plantes du toit et les articles sont décoratifs. L’essai séparé utilise la bassine ouverte F02 et trois têtes provisoires T05, T01 et T07. Les maquettes originales restent archivées.
+
+**Essais sur le PC de Tiago** · [Serres](../Logs/Choix-20261221-1119/Preuves/ruaFut.log), [hôte](../Logs/Choix-20261221-1119/Preuves/drum-2-p1.log), [invité](../Logs/Choix-20261221-1119/Preuves/drum-2-p2.log), [ancien monde](../Logs/Choix-20261221-1119/Preuves/ruaCheck.log), [gare](../Logs/Choix-20261221-1119/Preuves/ruaStation.log), [ville](../Logs/Choix-20261221-1119/Preuves/ruaVille.log) et [groupe de quatre](../Logs/Choix-20261221-1119/Preuves/coop-4-p1.log). Achat en duo, transfert et reprise réussis. Protocole 4 et format de disque 3 seulement en présence de nouveaux articles. 385 captures de visite en 1080p, 9 comparaisons, contrôles ordinateur et mobile du plan et de la visite. Version Windows de travail fournie séparément du code, sans sauvegardes, cache Unity, dossiers de débogage ou profils IA. L’éditeur n’a pas été réactivé. Aucune mesure de performance sur le PC du binôme ni invitation Steam.
+
 ## Suite du chantier
 
-Continuer D113 par Décorative. Examiner en gros plan ses accessoires, le mobilier d’exposition et les passages près des îlots. Chercher des références réelles, soigner les modèles et les matières des éléments les plus visibles. Vérifier aussi les départs en appui du radar et de la grande carte à l’aller vers la caisse et au retour vers la rue, pendant l’ouverture et la fermeture. Garder murs neutres, vrais éclairages et achats fonctionnels. Pas de modification des offres sans décision. Conserver les quatre références `market-*-avant.png` et les cinq comparaisons antérieures. Finir les captures en 1080p. Les 30 propositions 3D ont été livrées, attendre les choix de Tiago sans renvoi.
+Attendre le retour de Tiago après essai. Les reprises automatiques restent arrêtées. À son signal, reprendre D113 chez Décorative, mesurer plusieurs plantes à l’écran et convenir du partage des fichiers. Garder les trois références pour de futurs essais de têtes. Le prochain objectif jouable proposé est une première commande de bout en bout, avec progression et reprise après sauvegarde.

@@ -10,9 +10,10 @@ namespace Porto
             shopWhite=C(0xf2f2f2), shopGrey=C(0x8a8a8a), shopLine=C(0xffffff,.08f);
         static readonly string[][] shopSections={
             new[]{"Tout","Rangement","Assises","Éclairage"},
-            new[]{"Tout","Décoration","Éclairage","Loisirs"}
+            new[]{"Tout","Décoration","Éclairage","Loisirs"},
+            new[]{"Tout","Pots","Ensembles","Supports"}
         };
-        static readonly int[] shopGroups={1,1,2,3,1, 1,2,3,1,3};
+        static readonly int[] shopGroups={1,1,2,3,1, 1,2,3,1,3, 1,1,2,2,3};
         readonly int[] shopResults=new int[World.DecorStart];
         string shopQuery="";
         int shopSection,shopFeature;
@@ -41,10 +42,10 @@ namespace Porto
 
         void ShopHeader(float x,float y)
         {
-            string title=shopIndex==0?"F-Market":"Décorative";
+            string title=shopIndex==0?"F-Market":shopIndex==1?"Décorative":"Les Serres";
             if(shopIndex==0)MarketLogo(x+39,y+37,29);
             Text(title,x+(shopIndex==0?76:40),y+22,150,61,22,shopWhite,2);
-            Text(shopIndex==0?"Meubles et essentiels":"Objets de décoration",x+194,y+23,182,60,13,shopGrey);
+            Text(shopIndex==0?"Meubles et essentiels":shopIndex==1?"Objets de décoration":"Pots et supports",x+194,y+23,182,60,13,shopGrey);
             float left=x+393,top=y+33;
             Block(left,top,290,38,shopCard,7);
             GUI.SetNextControlName("Recherche boutique");
