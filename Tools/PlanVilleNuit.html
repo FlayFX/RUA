@@ -389,11 +389,15 @@ const records=new Map(base.items.map(a=>[a.id,a]));
 // d'usage sur le plan de travail ne rend pas le lieu accessible en jeu.
 const halls=new Map([
  ["lot04","lecture"],["lot05","immobilier"],["lot06","emploi-accueil"],["lot07","bistrot"],
- ["lot09","veille"],["lot10","courrier"],["lot11","pain"],["lot13","horticulture"],
- ["lot14","quincaillerie"],["lot17","entree-garage"],["lot18","hall"],["lot26","marine"],["lot36","station-taxi"]
+ ["lot09","veille"],["lot10","courrier"],["lot11","pain"],
+ ["lot17","entree-garage"],["lot18","hall"],["lot26","marine"],["lot36","station-taxi"]
 ]);
-const previews=new Map([...halls,["lot23","piste"],["lot24","atrium"],["lot25","foyer"],["market","epicerie"],["decor","deco"],["hangar","gare"],["start","jardin"]]);
+const suppliers=new Map([
+ ["lot13","horticulture"],["lot14","quincaillerie"],["lot15","blason"],["lot16","bagagerie"]
+]);
+const previews=new Map([...halls,...suppliers,["lot23","piste"],["lot24","atrium"],["lot25","foyer"],["market","epicerie"],["decor","deco"],["hangar","gare"],["start","jardin"]]);
 const notes={
+  ...Object.fromEntries([...suppliers.keys()].map(id=>[id,"Visite de 7 h à 22 h. Le personnel est présent, les achats restent indisponibles."])),
   lot24:"Le hall du Bellevue ouvre de 23 h à 5 h. Les jeux restent fermés.",
   lot25:"Le foyer du Velours ouvre de 23 h à 5 h. Le guichet et le vestiaire se visitent. La salle reste fermée.",
   lot23:"Le Silo se visite entre 23 h et 5 h. La sortie reste libre après la fermeture.",
@@ -528,10 +532,12 @@ function building(a,forExport=false){
    if(door&&$("access").checked&&!room){
      const [u,v,ang]={n:[0,cy,0],s:[0,d/2,180],e:[w/2,0,90],o:[cx,0,-90]}[door];
      const facing='translate('+u+' '+v+') rotate('+ang+')';
-     const open=halls.has(id)&&known&&ref.kind===kind;
-     const doorIcon=["lot23","lot24","lot25"].includes(id)&&known&&ref.kind===kind
+     const sameUse=known&&ref.kind===kind;
+     const doorIcon=sameUse&&suppliers.has(id)
+       ?box(-1.05,-1.78,2.1,2.1,"#16548d",'class="supplier-door" stroke="white" stroke-width=".18" rx=".15"')+polygon("-.56,-1.11 .56,-1.11 0,-.18","white")
+       :sameUse&&["lot23","lot24","lot25"].includes(id)
        ?circ(0,-.73,1.08,"#573a84",'class="night-door" stroke="white" stroke-width=".18"')+polygon("-.56,-1.11 .56,-1.11 0,-.18","white")
-       :open
+       :sameUse&&halls.has(id)
        ?circ(0,-.73,1.08,"#106453",'class="public-door" stroke="white" stroke-width=".18"')+polygon("-.56,-1.11 .56,-1.11 0,-.18","white")
        :polygon("-.59,-1.05 .59,-1.05 0,-.05",ink,'stroke="white" stroke-width=".11"');
      g+='<g transform="'+facing+'">'+box(-.95,-.16,1.9,.32,"white")+doorIcon+"</g>";
@@ -961,7 +967,7 @@ function plate(){
  svg+=box(5,17,208,165,"none",'stroke="#50615b" stroke-width=".29"');
  svg+=left(218,22,"RUA / "+fmt(2*geometry.X)+" × "+fmt(2*geometry.Z)+" m",4.12);
  svg+=left(218,29,"PLAN DE CONCEPTION",3.41)+left(218,35,"Indépendant du jeu",3.1);
- svg+=line("M218 40H275M218 148H275",ink,.31)+left(218,46,"LÉGENDE",3.9);
+ svg+=line("M218 40H275M218 153.2H275",ink,.31)+left(218,46,"LÉGENDE",3.9);
  legend.forEach(([label,color],i)=>{
     const y=53+i*6.64;
     svg+=box(218,y-1.91,6.8,3.82,color,'stroke="#53635c" stroke-width=".27" rx=".5"')+left(227.2,y,label,3.21,"lot");
@@ -970,11 +976,12 @@ function plate(){
     svg+=polygon("219,124 223.5,124 221.25,128",ink)+left(227.2,126,"Façade principale",3.21,"lot");
     svg+=circ(221.25,139.2,2.13,"#106453")+polygon("220,138.4 222.5,138.4 221.25,140.6","white")+left(227.2,139.2,"Entrée en visite libre",3.21,"lot");
     svg+=circ(221.25,144.8,2.13,"#573a84")+polygon("220,144 222.5,144 221.25,146.2","white")+left(227.2,144.8,"Sorties · 23 h à 5 h",3.21,"lot");
+    svg+=box(219.15,148.3,4.2,4.2,"#16548d",'rx=".3"')+polygon("220,149.6 222.5,149.6 221.25,151.8","white")+left(227.2,150.4,"Fournisseurs · 7 h à 22 h",3.21,"lot");
  }
  if($("route").checked&&item("hangar")?.door==="n"&&item("start"))
     svg+=line("M218 133h6.6",red,.68,'stroke-dasharray="1.4 1"')+left(227.2,133,"Jardin et studio 12",3.21,"lot");
- svg+=left(218,151,"NOTES",3.52);
- for(const y of [155.7,162,168])svg+=line("M218 "+y+"h57","#bdc2b8",.25);
+ svg+=left(218,156,"NOTES",3.52);
+ for(const y of [162,168])svg+=line("M218 "+y+"h57","#bdc2b8",.25);
  const metres=[1,2,5,10,20,50,100,200].filter(n=>s*n<=33).pop()||1,bar=s*metres;
  svg+=box(218,178.1,bar,2,"none",'stroke="#182526" stroke-width=".36"')+box(218,178.1,bar/2,2,ink)+left(218,174.6,fmt(metres)+" m",3.29);
  svg+=txt(269,171.6,"N",3.95)+polygon("269,174 265,181 269,179.7 273,181",ink);
@@ -1046,7 +1053,7 @@ $("reset").onclick=()=>{
  };
 };
 $("help").onclick=()=>{
- modal("Mode d’emploi",`<p><strong>Ce plan est un document de conception.</strong> Les modifications ne changent ni la ville en jeu ni les sauvegardes. Il montre les 47 adresses de CityPlan, le jardin et la gare. Les triangles repèrent les façades principales. Les cercles verts signalent les entrées en visite libre. Les trois cercles violets repèrent le Silo et les halls du Bellevue et du Velours, ouverts de 23 h à 5 h. Les deux boutiques en jaune acceptent les achats. Les chemins clairs relient les boulevards aux deux promenades le long des canaux.</p>
+ modal("Mode d’emploi",`<p><strong>Ce plan est un document de conception.</strong> Les modifications ne changent ni la ville en jeu ni les sauvegardes. Il montre les 47 adresses de CityPlan, le jardin et la gare. Les triangles repèrent les façades principales. Les cercles verts signalent les entrées en visite libre. Les trois cercles violets repèrent le Silo et les halls du Bellevue et du Velours, ouverts de 23 h à 5 h. Les carrés bleus indiquent quatre fournisseurs à visiter de 7 h à 22 h sans achat. Les achats sont possibles dans les deux boutiques en jaune. Les chemins clairs relient les boulevards aux deux promenades le long des canaux.</p>
  <p><b>Éditer</b> · Touche un bâtiment puis fais-le glisser. La poignée rouge règle sa taille. Sur téléphone, ouvre <b>Modifier</b> en bas de l’écran pour saisir ses mesures. Le centre est exprimé en mètres, X vers l’est et Z vers le nord.</p>
  <p><b>Vue</b> · Pince avec deux doigts ou utilise la molette. Fais glisser un espace libre pour déplacer le plan. Le bouton de cadrage montre toute la ville.</p>
  <p><b>Ajouter</b> · Trace un rectangle ou touche une parcelle. Choisis l’usage « Texte » pour poser un nom libre. Les hachures signalent tes propositions. Le panneau prévient des chevauchements entre les bâtiments et les rues. « Origine » permet de comparer.</p>
@@ -1057,7 +1064,7 @@ $("help").onclick=()=>{
  <details><summary>Sources et polices</summary><p>${esc(source)}</p><p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc($("license").textContent)}</p></details>`);
 };
 $("legend").innerHTML=legend.map(([name,color])=>`<div class="line"><i class="key" style="background:${color.startsWith("url")?"repeating-linear-gradient(125deg,#fff 0 4px,#b9361a 4px 5px)":color}"></i>${name}</div>`).join("")+
- '<div class="line"><b style="width:23px;text-align:center">▼</b>Façade principale</div><div class="line"><b style="width:18px;margin:0 2.5px;border-radius:50%;background:#106453;color:white;text-align:center">▼</b>Entrée en visite libre</div><div class="line"><b style="width:18px;margin:0 2.5px;border-radius:50%;background:#573a84;color:white;text-align:center">▼</b>Sorties · 23 h à 5 h</div><div class="line"><i style="width:23px;border-top:2px dashed #b9361a"></i>Du jardin au studio 12</div>';
+ '<div class="line"><b style="width:23px;text-align:center">▼</b>Façade principale</div><div class="line"><b style="width:18px;margin:0 2.5px;border-radius:50%;background:#106453;color:white;text-align:center">▼</b>Entrée en visite libre</div><div class="line"><b style="width:18px;margin:0 2.5px;border-radius:50%;background:#573a84;color:white;text-align:center">▼</b>Sorties · 23 h à 5 h</div><div class="line"><b style="width:18px;margin:0 2.5px;border-radius:2px;background:#16548d;color:white;text-align:center">▼</b>Fournisseurs · 7 h à 22 h</div><div class="line"><i style="width:23px;border-top:2px dashed #b9361a"></i>Du jardin au studio 12</div>';
 $("sheet").onclick=()=>{panel.classList.add("open");panel.scrollTop=0};
 $("close").onclick=()=>panel.classList.remove("open");
 $("ref").onclick=toggleOrigin;

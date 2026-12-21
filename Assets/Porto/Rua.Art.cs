@@ -49,6 +49,8 @@ namespace Porto
                 AtDesk(ToolsId,4,V(0,.04f,7.99f),Citizen.Uniform.Workshop);
                 AtDesk(GarageId,5,V(-5.1f,.04f,6.18f),Citizen.Uniform.Mechanic);
                 AtDesk(NurseryId,6,V(0,.04f,7.33f),Citizen.Uniform.Gardener);
+                AtDesk(BlasonId,105431,V(0,.04f,8.53f),Citizen.Uniform.Workshop);
+                AtDesk(BagagerieId,105423,V(1.3f,.04f,7.95f),Citizen.Uniform.Advisor);
                 AtDesk(PoliceId,7,V(-.42f,.04f,8.65f),Citizen.Uniform.Reception);
                 AtDesk(BellevueId,105431,V(0,.04f,11.1f),Citizen.Uniform.Reception);
                 AtDesk(VeloursId,105416,V(-4.66f,.04f,9.63f),Citizen.Uniform.Archivist);
@@ -103,8 +105,8 @@ namespace Porto
             // Un changement de rendu au seuil ne doit pas créer une grille dans la capsule.
             int leaving=0;
             if(Running&&world.loft)
-                for(int venue=BellevueId;venue<=VeloursId;venue++)
-                    if(!Street.NightClosed(venue)&&CityPlan.OnThreshold(guideLots[venue],player.position))
+                foreach(int venue in CityPlan.TimedDoors)
+                    if(!Street.GateClosed(venue)&&CityPlan.OnThreshold(guideLots[venue],player.position))
                         leaving=venue;
             scenery.gameObject.SetActive(false);
             Destroy(scenery.gameObject);
@@ -114,7 +116,7 @@ namespace Porto
             ReleaseGuide();
             boundsGuide=gridGuide=null;
             BuildScenery();
-            if(Running&&world.loft)Street.UpdateNightGates(world.VenuesOpen,player.position,leaving);
+            if(Running&&world.loft)Street.UpdateGates(world,player.position,leaving);
         }
 
         void Grade()

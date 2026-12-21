@@ -115,7 +115,7 @@ function init(n) {
   const links=[[],
    [["ville-jardin","Jardin"],["ville-gare","Gare"],["ville-platelage","Canal"],["ville-auto","Voitures"],["ville-carte","Carte"],["ville-veille","Police"],["ville-lecture","Archives"],["ville-alma","Cafés"],["ville-marine","Port"],["ville-piste","Silo"],["ville-atrium","Bellevue"],["ville-foyer","Velours"]],
    [["76-escalier","Accès"],["77-studio","Studio"],["79-table","Table"],["80-travaux","Travaux"],["ville-apres-lampes","Éclairage"]],
-   [["ville-epicerie","F-Market"],["ville-deco","Décorative"],["ville-entree-garage","Garage"],["ville-outils","Outils"],["ville-agence","Agences"],["ville-horticulture","Serres"],["ville-main-0","En main"]]];
+   [["ville-epicerie","F-Market"],["ville-deco","Décorative"],["ville-entree-garage","Garage"],["ville-outils","Outils"],["ville-agence","Agences"],["ville-horticulture","Serres"],["ville-blason","Armurerie"],["ville-bagagerie","Le Casse"],["ville-main-0","En main"]]];
   for(const [id,name] of links[n]){
    const to=entries.findIndex(e=>e[0]===id);
    if(to>=0)make($("options"),name,()=>go(to)).dataset.view=id;
@@ -141,6 +141,7 @@ function go(i) {
  else if(top+active.offsetHeight>list.clientHeight)list.scrollTop+=top+active.offsetHeight-list.clientHeight;
  const note=!group?themes[i][2]+" En jeu, F9 change d’interface.":
   group===2?"La clé reçue au parc ouvre le studio de 96 m². Les finitions se règlent depuis la table des affaires.":
+  /^ville-(radar-(bagagerie|fermeture|horaires)|carte-bagagerie)$/.test(key)?"À 22 h, la minicarte retire les boutiques fermées des suggestions. Leur entrée reste sélectionnable sur le plan.":
   /^ville-(carte|repere|radar|zoom|plan|guide)/.test(key)?"En jeu, P ouvre la carte. Clique sur un bâtiment pour rejoindre son entrée ou sur une rue pour poser un repère.":
   /^ville-(fronton|bellevue|atrium|concierge|salon-or)$/.test(key)?"Le hall du Bellevue ouvre de 23 h à 5 h. Les salons se visitent, les jeux sont fermés.":
   /^ville-(theatre|velours|foyer|guichet|tentures)$/.test(key)?"Le foyer du Velours ouvre de 23 h à 5 h. La billetterie et le vestiaire sont décoratifs.":
@@ -149,7 +150,11 @@ function go(i) {
   /^ville-(marine|port$|hublots|cotre)/.test(key)?"Le Bar du Port se visite librement. Le comptoir et les tables sont décoratifs.":
   /^ville-(police|veille|brigade|coques|borne$|beffroi|archives|lecture|fonds|registres|classeurs)/.test(key)?"Les deux halls publics se visitent librement. Le personnel est présent de 7 h à 22 h. Les guichets restent décoratifs.":
   /^ville-(main-|vue-)/.test(key)?"Les objets tiennent en miniature dans la paume et retrouvent leur taille en mode placement.":
-  /^ville-(serres|horticulture|fleurs|baie-fleurie|tablier|vitrine|semoirs|atelier$)/.test(key)?"Les Serres du Canal exposent les machines et les plantes. La culture reste à développer.":
+  /^ville-fermeture-/.test(key)?"Les quatre fournisseurs ouvrent de 7 h à 22 h. Tu peux encore sortir après la fermeture.":
+  /^ville-(devanture-blason|blason|sellerie|ecusson)$/.test(key)?"L’Armurerie se visite de 7 h à 22 h. Les équipements sont exposés, les achats restent indisponibles.":
+  /^ville-(devanture-casse|bagagerie|sangles|maroquinerie)$/.test(key)?"Le Casse ouvre de 7 h à 22 h. Tu peux voir les sacs et les valises. La caisse est décorative.":
+  /^ville-(outils|peinture|facade-outils|quincaillerie|touret|compresseur|rayons|comptoir-outils|bricolage-nuit)$/.test(key)?"La quincaillerie se visite de 7 h à 22 h. Les outils et les machines sont en exposition uniquement.":
+  /^ville-(serres|serres-nuit|horticulture|fleurs|baie-fleurie|tablier|vitrine|semoirs|atelier)$/.test(key)?"Les Serres du Canal exposent les machines et les plantes de 7 h à 22 h. Les achats et la culture restent à développer.":
   group===1?"Départ au Grand Jardin. Le passage mène à la rue de la Gare et à l’escalier extérieur du studio.":
   "F-Market et Décorative acceptent les achats. Les autres adresses se visitent ou se découvrent depuis la rue.";
  $("info").textContent=note;

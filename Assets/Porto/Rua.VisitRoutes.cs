@@ -7,8 +7,9 @@ namespace Porto
     {
         // Les deux parvis reçoivent des voitures. Le bord le plus proche d'un
         // bâtiment n'est donc pas forcément une sortie praticable.
-        const int GarageId=4, MotorsId=5, ToolsId=6, RealtyId=7, EmploymentId=8, PostId=9, NurseryId=10, BellevueId=CityPlan.Bellevue, SiloId=CityPlan.SiloId, VeloursId=CityPlan.Velours, PoliceId=16, ArchivesId=17, TaxiId=18, RotondeId=19, AlmaId=20, PortId=21;
-        static readonly int[] PublicAddresses={GarageId,MotorsId,ToolsId,RealtyId,EmploymentId,PostId,NurseryId,PoliceId,ArchivesId,TaxiId,RotondeId,AlmaId,SiloId,PortId,BellevueId,VeloursId};
+        const int GarageId=4, MotorsId=5, ToolsId=CityPlan.Tools, RealtyId=7, EmploymentId=8, PostId=9, NurseryId=CityPlan.Nursery,
+            BlasonId=CityPlan.Blason,BagagerieId=CityPlan.Bagagerie, BellevueId=CityPlan.Bellevue, SiloId=CityPlan.SiloId, VeloursId=CityPlan.Velours, PoliceId=16, ArchivesId=17, TaxiId=18, RotondeId=19, AlmaId=20, PortId=21;
+        static readonly int[] PublicAddresses={GarageId,MotorsId,ToolsId,RealtyId,EmploymentId,PostId,NurseryId,PoliceId,ArchivesId,TaxiId,RotondeId,AlmaId,SiloId,PortId,BellevueId,VeloursId,BlasonId,BagagerieId};
         static bool VisitAddress(int id)=>System.Array.IndexOf(PublicAddresses,id)>=0;
         readonly VisitExit[] venueExits=new VisitExit[guideNames.Length];
         VisitExit decorExit, decorTill, marketAisles;
@@ -65,6 +66,11 @@ namespace Porto
                                 Node(x*s,-1.63f);Node(x*s,-4.68f);
                             }
                         }
+                    }
+                    else if(building==BlasonId||building==BagagerieId)
+                    {
+                        float edge=building==BlasonId?3.59f:4.60f;
+                        Node(s*edge,2.14f);Node(s*edge,5.89f);
                     }
                     else if(building==BellevueId||building==VeloursId)
                     {

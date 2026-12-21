@@ -52,6 +52,7 @@ namespace Porto
         string GuideTitle(int id)=>id==PinId?"Repère libre":id==1&&!world.loft?"Appartement 12":guideNames[id];
 
         string GuideStatus(int id)=>CityPlan.Evening(id)?(world.VenuesOpen?"Ferme à 5 h":"Ouvre à 23 h"):
+            CityPlan.Supplier(id)?(world.ShopOpen?"Visite 7 h – 22 h":"Ouvre à 7 h"):
             id==1?"Logement":VisitAddress(id)?"Entrée libre":id>3?"Vue de rue":
             world.ShopOpen?"Ouvert jusqu’à 22 h":"Ouvre à 7 h";
 

@@ -185,6 +185,8 @@ namespace Porto
                 if(lot.name=="Les Archives")ArchiveClock(lot,height,stone);
                 return;
             }
+            // Les deux nouveaux fournisseurs ont déjà leurs propres vitrines et stores.
+            if(lot.name=="Armurerie"||lot.name=="Le Casse")return;
             if(lot.kind==Kind.Boutique && lot.name!="Serres du Canal" && lot.name!="Agence immobilière")
             {
                 bool cafe=lot.name=="Chez Alma"||lot.name=="La Rotonde";

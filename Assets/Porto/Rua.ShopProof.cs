@@ -10,6 +10,28 @@ namespace Porto
         {
             To(Page.None);clean=true;notice=0;world.minute=845;selection=16;
             int budget=me.cash;
+            foreach(int id in new[]{2,3})
+            {
+                var lot=guideLots[id];
+                var front=lot.Front;
+                var inside=front+V(0,.04f,1.4f);
+                Warp(inside,180);wish=Vector3.zero;
+                yield return null;
+                world.minute=1320;
+                yield return null;
+                yield return WalkTo(front.x,front.z-.16f);
+                var threshold=player.position;
+                Confirm(world.BlockedVenue(inside,threshold)==0&&world.BlockedVenue(threshold,inside)==id,
+                    "Seuil de sortie à 22 h · "+lot.name);
+                for(int j=0;j<14;j++)MovePlayer(.02f,Vector3.forward*4,false);
+                Confirm(player.position.z<=front.z&&player.position.z>front.z-.31f,
+                    "Demi-tour refusé avant descente du rideau · "+lot.name);
+                yield return WalkTo(front.x,front.z-1.38f);
+                yield return null;
+                world.minute=845;
+                yield return null;
+            }
+            Debug.Log("RUA_STORE_THRESHOLDS_OK");
             Warp(V(6,.04f,4),0);pitch=3;
             yield return WalkTo(6,8.15f);
             foreach(float side in new[]{2.61f,9.39f})

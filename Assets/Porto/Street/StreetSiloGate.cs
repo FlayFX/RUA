@@ -7,9 +7,9 @@ namespace Porto
         // Chaque grille a son propre seuil et sa propre ferronnerie.
         void NightGrille(int index)
         {
-            var lot=CityPlan.NightRooms[index];
+            var lot=CityPlan.DoorLots[index];
             Group(lot.name+" · grille de nuit",lot.x,lot.z,lot.yaw);
-            owner.NightGates[index]=group.gameObject;
+            owner.Gates[index]=group.gameObject;
             const float half=1.4f, pitch=.28f, step=.41f, depth=.025f;
             const int steel=0x575e64;
             Solid(0,1.29f,depth,2*half,2.58f,.087f);

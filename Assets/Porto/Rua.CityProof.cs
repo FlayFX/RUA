@@ -51,6 +51,7 @@ namespace Porto
         // y compris les limites de sécurité. Un obstacle ou un retour de secours fait échouer le test.
         void DistrictCircuit()
         {
+            GateAt(world.minute);
             float total=0;
             void Leg(float x,float z)
             {
@@ -224,7 +225,7 @@ namespace Porto
             void GateAt(float minute)
             {
                 world.minute=minute;
-                Street.UpdateNightGates(world.VenuesOpen,player.position);
+                Street.UpdateGates(world,player.position);
                 Physics.SyncTransforms();
             }
             Warp(V(72,.04f,-3.9f),180);wish=Vector3.zero;
@@ -233,40 +234,40 @@ namespace Porto
             AuditOffice(PortId);
             Warp(V(50,.03f,4.18f),0);wish=Vector3.zero;
             GateAt(1379.99f);
-            Confirm(Street.NightClosed(SiloId)&&GuideStatus(SiloId)=="Ouvre à 23 h","Le Silo · grille et plan avant 23 h");
+            Confirm(Street.GateClosed(SiloId)&&GuideStatus(SiloId)=="Ouvre à 23 h","Le Silo · grille et plan avant 23 h");
             void PushGate(int room,float sign)
             {
                 // Vérifier le collider seul, sans le retour en arrière du contrôleur.
                 for(int j=0;j<45;j++)motor.Move(V(0,-.035f,.055f*sign));
                 me.pos=player.position;
-                float z=player.position.z*sign;
-                Confirm(z>5.45f&&z<5.94f,"Grille physique · "+guideNames[room]);
+                float outside=(guideLots[room].z-player.position.z)*sign;
+                Confirm(outside>.06f&&outside<.55f,"Grille physique · "+guideNames[room]);
             }
             PushGate(SiloId,1);
             GateAt(1380);
-            Confirm(!Street.NightClosed(SiloId)&&GuideStatus(SiloId)=="Ferme à 5 h","Le Silo · ouverture à 23 h");
+            Confirm(!Street.GateClosed(SiloId)&&GuideStatus(SiloId)=="Ferme à 5 h","Le Silo · ouverture à 23 h");
             Leg(50,14.4f);Leg(45.6f,14.4f);
             CheckRoom(SiloId,PortId,V(45.6f,0,14.4f));
             AuditOffice(SiloId);
             GateAt(0);
-            Confirm(!Street.NightClosed(SiloId),"Le Silo · reste ouvert à minuit");
+            Confirm(!Street.GateClosed(SiloId),"Le Silo · reste ouvert à minuit");
             Leg(50,9.4f);
             GateAt(299.99f);
             Confirm(world.VenuesOpen,"Le Silo · ouvert jusqu’à 5 h");
             GateAt(300);
-            Confirm(!world.VenuesOpen&&!Street.NightClosed(SiloId),"Le Silo · sortie après fermeture");
+            Confirm(!world.VenuesOpen&&!Street.GateClosed(SiloId),"Le Silo · sortie après fermeture");
             Leg(50,5.84f);
             GateAt(300);
-            Confirm(!Street.NightClosed(SiloId),"Le Silo · seuil dégagé pour la capsule");
+            Confirm(!Street.GateClosed(SiloId),"Le Silo · seuil dégagé pour la capsule");
             RebuildDistrict();
             GateAt(300);
             FindFocus();
-            Confirm(!Street.NightClosed(SiloId)&&closedVenue==SiloId,"Le Silo · horaires et sortie après reconstruction au seuil");
+            Confirm(!Street.GateClosed(SiloId)&&closedVenue==SiloId,"Le Silo · horaires et sortie après reconstruction au seuil");
             for(int i=0;i<10;i++)MovePlayer(.02f,Vector3.forward*4,false);
             Confirm(!CityPlan.Silo.Contains(player.position),"Le Silo · demi-tour interdit après 5 h");
             Leg(50,4);
             GateAt(300);
-            Confirm(Street.NightClosed(SiloId),"Le Silo · grille refermée après le départ");
+            Confirm(Street.GateClosed(SiloId),"Le Silo · grille refermée après le départ");
             GateAt(previousTime);
             Debug.Log("RUA_SILO_OK");
             foreach(int room in new[]{BellevueId,VeloursId})
@@ -274,22 +275,59 @@ namespace Porto
                 float x=guideLots[room].x,sign=room==BellevueId?1:-1;
                 Warp(V(x,.04f,4.18f*sign),guideLots[room].yaw);wish=Vector3.zero;
                 GateAt(1379.99f);
-                Confirm(Street.NightClosed(room)&&GuideStatus(room)=="Ouvre à 23 h","Accès avant 23 h · "+guideNames[room]);
+                Confirm(Street.GateClosed(room)&&GuideStatus(room)=="Ouvre à 23 h","Accès avant 23 h · "+guideNames[room]);
                 PushGate(room,sign);
                 GateAt(1380);
-                Confirm(!Street.NightClosed(room)&&GuideStatus(room)=="Ferme à 5 h","Ouverture · "+guideNames[room]);
+                Confirm(!Street.GateClosed(room)&&GuideStatus(room)=="Ferme à 5 h","Ouverture · "+guideNames[room]);
                 Leg(x,12*sign);Leg(x-3,12*sign);
                 CheckRoom(room,SiloId,V(x-3,0,12*sign));
                 AuditOffice(room);
                 Leg(x,10*sign);
                 GateAt(300);
-                Confirm(!Street.NightClosed(room)&&Street.NightClosed(SiloId),"Sortie à 5 h · "+guideNames[room]);
+                Confirm(!Street.GateClosed(room)&&Street.GateClosed(SiloId),"Sortie à 5 h · "+guideNames[room]);
                 Leg(x,4*sign);
                 GateAt(300);
-                Confirm(Street.NightClosed(room),"Fermeture · "+guideNames[room]);
+                Confirm(Street.GateClosed(room),"Fermeture · "+guideNames[room]);
             }
             GateAt(previousTime);
             Debug.Log("RUA_NIGHT_HALLS_OK");
+            foreach(int room in new[]{ToolsId,NurseryId,BlasonId,BagagerieId})
+            {
+                var lot=guideLots[room];
+                float x=lot.x,z=lot.z;
+                Warp(V(x,.04f,z+1.72f),180);wish=Vector3.zero;
+                GateAt(419.99f);
+                Confirm(Street.GateClosed(room)&&GuideStatus(room)=="Ouvre à 7 h","Avant 7 h · "+lot.name);
+                PushGate(room,-1);
+                GateAt(420);
+                Confirm(!Street.GateClosed(room)&&GuideStatus(room)=="Visite 7 h – 22 h","Service à 7 h · "+lot.name);
+                Leg(x,z-2.7f);
+                if(room==BlasonId||room==BagagerieId)
+                {
+                    Leg(x,z-5.7f);Leg(x-3.41f,z-5.7f);
+                    CheckRoom(room,GarageId,V(x-3.41f,0,z-5.7f));
+                    AuditOffice(room);
+                    Leg(x,z-2.7f);
+                }
+                GateAt(1319.99f);
+                Confirm(world.ShopOpen&&!Street.GateClosed(room),"Dernière minute · "+lot.name);
+                GateAt(1320);
+                Confirm(!Street.GateClosed(room)&&Street.GateClosed(room==BlasonId?BagagerieId:BlasonId)
+                    &&world.BlockedVenue(forecourts[room],player.position)==room
+                    &&world.BlockedVenue(player.position,forecourts[room])==0,"Sortie seule à 22 h · "+lot.name);
+                Leg(x,z+.16f);
+                GateAt(1320);
+                FindFocus();
+                Confirm(!Street.GateClosed(room)&&closedVenue==room,"Horaires sur le seuil · "+lot.name);
+                for(int j=0;j<12;j++)MovePlayer(.02f,Vector3.back*4,false);
+                Confirm(!lot.Contains(player.position),"Retour refusé · "+lot.name);
+                Leg(x,z+1.72f);
+                GateAt(1320);
+                Confirm(Street.GateClosed(room)&&!SafePoint(dayStaff[room].transform.position),"Fermeture et réserve · "+lot.name);
+            }
+            GateAt(previousTime);
+            FindFocus();
+            Debug.Log("RUA_SUPPLIER_HALLS_OK");
             Debug.Log("RUA_HALLS_OK");
             Warp(Station.Park,180);
             for(int i=4;i<guideNames.Length;i++)
@@ -374,6 +412,16 @@ namespace Porto
             yield return Scene("rue",10,-45.2f,123,-3);
             yield return Scene("fronton",76,-4.79f,335,-17);
             yield return Scene("theatre",54.7f,4.64f,199,-12);
+            yield return Scene("devanture-blason",-77.2f,1.51f,194,-13);
+            yield return Scene("blason",-79,-7.2f,180,0);
+            yield return Scene("sellerie",-79.7f,-10.7f,89,4);
+            yield return Scene("ecusson",-77.3f,-10.7f,205,2);
+            yield return Scene("devanture-casse",-46.3f,-17.6f,159,-8);
+            yield return Scene("bagagerie",-43,-27.35f,180,0);
+            yield return Scene("sangles",-46.03f,-29.75f,89,3);
+            yield return Scene("maroquinerie",-42.1f,-30.1f,211,3);
+            Confirm(dayStaff[BlasonId].gameObject.activeSelf&&dayStaff[BagagerieId].gameObject.activeSelf,
+                "Fournisseurs · accueil de jour");
             yield return Scene("commerce",-49,.5f,141,-4);
             yield return Scene("port",76,3.28f,205,-5);
             yield return Scene("marine",72,-7.9f,184,2);
@@ -520,6 +568,8 @@ namespace Porto
             yield return Scene("rive-se",76,-69,109,-8);
             yield return Scene("rive-so",-80,-69,247,-1);
             yield return Scene("serres",-45.4f,-1.3f,162,-2);
+            world.minute=409;
+            yield return Scene("fermeture-outils",-60.8f,-2.1f,196,-3);
             world.minute=518;
             yield return Scene("promenade",44.12f,68.72f,81,3);
             var riverWalker=walkers[Walks.Length-3];
@@ -529,6 +579,11 @@ namespace Porto
             world.minute=1050;
             yield return Scene("quai-nord",0,39.75f,64,-4);
             world.minute=1368;
+            yield return Scene("fermeture-serres",-44.1f,-2.3f,163,-3);
+            yield return Scene("fermeture-blason",-80.41f,-2.3f,160,-3);
+            yield return Scene("fermeture-casse",-44.7f,-22.9f,151,-4);
+            foreach(int id in new[]{ToolsId,NurseryId,BlasonId,BagagerieId})
+                Confirm(Street.GateClosed(id)&&!dayStaff[id].gameObject.activeSelf,"Vitrine fermée · "+guideNames[id]);
             yield return Scene("garage-nuit",-63.05f,-25.65f,211,4);
             yield return Scene("serres-nuit",-43,-7.56f,159,3);
             Confirm(!dayStaff[GarageId].gameObject.activeSelf&&!dayStaff[NurseryId].gameObject.activeSelf,
@@ -554,8 +609,8 @@ namespace Porto
             yield return Scene("auto-nuit",-75.19f,-18.31f,200,-5);
             yield return Scene("sorties",39,1,72,-4);
             yield return Scene("grille",49.11f,2.2f,13,-4);
-            Confirm(Street.NightClosed(SiloId)&&!dayStaff[SiloId].gameObject.activeSelf,"Le Silo · veille");
-            Confirm(Street.NightClosed(BellevueId)&&Street.NightClosed(VeloursId)&&
+            Confirm(Street.GateClosed(SiloId)&&!dayStaff[SiloId].gameObject.activeSelf,"Le Silo · veille");
+            Confirm(Street.GateClosed(BellevueId)&&Street.GateClosed(VeloursId)&&
                 !dayStaff[BellevueId].gameObject.activeSelf&&!dayStaff[VeloursId].gameObject.activeSelf,"Halls fermés");
             world.minute=1395;
             yield return Scene("bellevue",75,-2,334,-6);
@@ -568,7 +623,7 @@ namespace Porto
             yield return Scene("guichet",54,-11.7f,156,1);
             yield return Scene("tentures",49.1f,-12,210,-1);
             yield return Scene("silo",46,-2,26,-4);
-            Confirm(!Street.NightClosed(SiloId)&&dayStaff[SiloId].gameObject.activeSelf&&System.Array.TrueForAll(danceFloor,d=>d.gameObject.activeSelf),"Le Silo · régie et piste occupées");
+            Confirm(!Street.GateClosed(SiloId)&&dayStaff[SiloId].gameObject.activeSelf&&System.Array.TrueForAll(danceFloor,d=>d.gameObject.activeSelf),"Le Silo · régie et piste occupées");
             yield return Scene("piste",48.6f,8.6f,10,1);
             yield return Scene("danse",52.12f,8.47f,334,2);
             yield return Scene("vestiaire",51,10.3f,242,4);
@@ -586,6 +641,23 @@ namespace Porto
             destination=2;
             yield return Shot("ville-radar-poste");
             Confirm(symbolIds[1]==2&&symbolIds[2]==PostId,"Radar · guidage et service le plus proche");
+            Warp(V(-43,.04f,-20.33f),180);pitch=-3;
+            destination=GarageId;
+            FindFocus();
+            Confirm(closedVenue==0,"Radar · aucune indication de fermeture pendant la visite");
+            yield return Shot("ville-radar-bagagerie");
+            Confirm(symbolIds[2]==BagagerieId,"Radar · Le Casse ouvert parmi les suggestions");
+            world.minute=1330;
+            FindFocus();
+            yield return Shot("ville-radar-fermeture");
+            Confirm(drawnSymbols>=2&&symbolIds[1]==GarageId,"Radar · destination et au moins un service de nuit");
+            for(int j=2;j<=drawnSymbols;j++)Confirm(world.DoorOpen(symbolIds[j])&&symbolIds[j]!=2&&symbolIds[j]!=3,
+                "Radar · les boutiques fermées quittent les suggestions");
+            destination=BagagerieId;
+            yield return Shot("ville-radar-horaires");
+            Confirm(symbolIds[1]==BagagerieId,"Radar · guidage manuel conservé le soir");
+            world.minute=844;
+            FindFocus();
             Warp(Station.Approach,90);pitch=7;
             destination=2;
             yield return Shot("ville-palier");
@@ -604,6 +676,13 @@ namespace Porto
             yield return Tap(X+54,Y-275);
             Confirm(page==Page.Overview,"Carte · agrandir depuis le téléphone");
             yield return Shot("ville-carte");
+            foreach(int id in new[]{ToolsId,NurseryId,BlasonId,BagagerieId})
+            {
+                var hall=MapPoint(guideLots[id].Center);
+                yield return Tap(hall.x,hall.y);
+                Confirm(destination==id&&GuideStatus(id)=="Visite 7 h – 22 h","Carte · horaires de jour "+guideNames[id]);
+            }
+            yield return Shot("ville-carte-bagagerie");
             foreach(int id in new[]{SiloId,PortId,BellevueId,VeloursId})
             {
                 var hall=MapPoint(guideLots[id].Center);

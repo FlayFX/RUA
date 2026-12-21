@@ -210,7 +210,7 @@ namespace Porto
             {
                 vendor.gameObject.SetActive(world.ShopOpen||page==Page.Shop&&shopIndex==0);
                 Access.UpdateDecor(closed,world.ShopOpen||page==Page.Shop&&shopIndex==1,player.position);
-                if(world.loft)Street.UpdateNightGates(world.VenuesOpen,player.position);
+                if(world.loft)Street.UpdateGates(world,player.position);
             }
             if(vendor.gameObject.activeSelf)vendor.Pose(0,false);
             foreach(int id in PublicAddresses)VenueStaff(dayStaff[id],id);

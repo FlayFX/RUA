@@ -173,6 +173,7 @@ namespace Porto
             return mapFrame.center+delta/Mathf.Max(.0001f,extent);
         }
 
+        int drawnSymbols;
         readonly int[] symbolIds=new int[5];
         // Sur le radar, laisser trois places aux portes proches et en réserver
         // une pour le trajet choisi. Le téléphone garde ses pages thématiques.
@@ -202,9 +203,10 @@ namespace Porto
                 localDistances[k]=distance;
                 if(n<localDoors.Length)n++;
             }
-            Offer(1);Offer(2);Offer(3);
+            Offer(1);
+            if(world.ShopOpen){Offer(2);Offer(3);}
             if(world.loft)foreach(int id in PublicAddresses)
-                if(!CityPlan.Evening(id)||world.VenuesOpen)Offer(id);
+                if(world.DoorOpen(id))Offer(id);
             return n;
         }
         void MapMarkers(bool phone)
@@ -253,6 +255,7 @@ namespace Porto
                 int nearby=NearbyDoors(here);
                 for(int j=0;j<nearby;j++)Pin(localDoors[j]);
             }
+            drawnSymbols=count;
             for(int i=1;i<=count;i++)MapSymbol(symbolIds[i],mapIcons[i],destination==symbolIds[i]);
             if(!phone)
             {

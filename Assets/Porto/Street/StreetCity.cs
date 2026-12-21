@@ -102,7 +102,8 @@ namespace Porto
             BikeStand(10f,38f,0,7);
             BikeStand(-43.6f,-17.13f,0,8);
             CanalVistas();
-            for(int i=0;i<CityPlan.NightRooms.Length;i++)NightGrille(i);
+            foreach(int id in CityPlan.TimedDoors)
+                if(CityPlan.Supplier(id))SupplierShutter(id);else NightGrille(id);
         }
 
         void Boulevard(Vector4 lane,bool upright)
@@ -231,7 +232,8 @@ namespace Porto
             var cladding=living?HouseFinish(house):null;
             int trim=lot.name=="Bar du Port"?0x334a45:night?0x27232c:industrial?0x425051:id%3==0?0x474338:id%3==1?0x425553:0x503a39;
             int stone=lot.kind==Kind.Public?0xdbd1bc:0xbba990;
-            FinishType skin=lot.name=="Casino Bellevue"?FinishType.Lime:lot.name=="Velours"?FinishType.Brick:
+            FinishType skin=lot.name=="Armurerie"?FinishType.Brick:lot.name=="Le Casse"?FinishType.Ochre:
+                lot.name=="Casino Bellevue"?FinishType.Lime:lot.name=="Velours"?FinishType.Brick:
                 lot.name=="Bar du Port"?FinishType.Ochre:night?FinishType.Graphite:industrial?FinishType.Brick:lot.kind==Kind.Villa?FinishType.Lime:
                 (id%5) switch{0=>FinishType.Moss,1=>FinishType.Brick,2=>FinishType.Lime,3=>FinishType.Ochre,_=>FinishType.Lime};
             if(living){trim=house.paint;stone=house.stone;}
@@ -271,6 +273,8 @@ namespace Porto
                 var pos=lot.Front+turn*(face switch{0=>Vector3.zero,1=>V(-w*.5f,0,d*.5f),2=>V(0,0,d),_=>V(w*.5f,0,d*.5f)});
                 Group(lot.name+" · façade",pos.x,pos.z,lot.yaw+90*face);
                 if(living){HouseWall(lot,house,cladding,face,span,eave,id);continue;}
+                if(face==0&&lot.name=="Armurerie"){EtageBriqueterie(eave);continue;}
+                if(face==0&&lot.name=="Le Casse"){EtageColombages(eave);continue;}
                 if(face==0&&lot.name=="Casino Bellevue"){BellevueEtages(eave);continue;}
                 if(face==0&&lot.name=="Velours"){VeloursEtage(eave);continue;}
                 if(upper && face!=0)MarcheJardin(face,span);

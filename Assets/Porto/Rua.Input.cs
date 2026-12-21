@@ -102,11 +102,11 @@ namespace Porto
             aimed=null;tip="";focus="";closedVenue=0;
             if(Self.seated){focus="desk";tip="Table des affaires";return;}
             if(!world.unlocked && (world.loft?Station.AtGate(pos):Distance(pos,DoorPoint)<2.85f)){focus="open";tip=world.loft?"Récupérer le studio 12":"Déverrouiller le n° 12";return;}
-            if(world.loft && !world.VenuesOpen)
-                for(int venue=BellevueId;venue<=VeloursId;venue++)
-                    if((Street.NightClosed(venue)||CityPlan.OnThreshold(guideLots[venue],pos))&&Distance(pos,guideLots[venue].Front)<2.5f)
+            if(world.loft)
+                foreach(int venue in CityPlan.TimedDoors)
+                    if(!world.DoorOpen(venue)&&(Street.GateClosed(venue)||CityPlan.OnThreshold(guideLots[venue],pos))&&Distance(pos,guideLots[venue].Front)<2.5f)
                     {
-                        tip=guideNames[venue]+"   •   23 h – 5 h";
+                        tip=guideNames[venue]+(CityPlan.Evening(venue)?"   •   23 h – 5 h":"   •   7 h – 22 h");
                         closedVenue=venue;
                         return;
                     }

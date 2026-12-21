@@ -26,7 +26,7 @@ Pour reproduire le choix du pilote au lancement normal, ajoute `-Graphics Auto`.
 | `./Tools/Build.ps1 -Mode Windows` | RUA_CHECKS_OK et RUA_BUILD_OK dans le journal de compilation |
 | `./Tools/Verify.ps1 -Mode Visual -Size "1920 1080"` | RUA_ROUTE_OK, RUA_DISK_OK, RUA_ARCHIVE_OK, RUA_RACK_OK et RUA_CAPTURE_OK dans Logs/ruaCheck.log |
 | `./Tools/Verify.ps1 -Mode Coop -Players 4` | RUA_NET_OK par processus et RUA_TRANSFER_OK pour les deux premiers profils |
-| `./Tools/Verify.ps1 -Player Atelier -Mode Bench -Size "1920 1080" -Graphics Auto` | Dix-sept scènes sur Atelier (dont les quais, le feuillage, la piste du Silo, le Bar du Port, le Bellevue et le Velours) dans Logs/ruaBench.log, valeur médiane et percentiles en millisecondes |
+| `./Tools/Verify.ps1 -Player Atelier -Mode Bench -Size "1920 1080" -Graphics Auto` | Dix-neuf scènes sur Atelier, dont les quais, le feuillage, la piste du Silo, le Bar du Port, le Bellevue, le Velours et les deux nouvelles boutiques dans Logs/ruaBench.log, valeur médiane et percentiles en millisecondes |
 | `./Tools/Verify.ps1 -Mode Cycle -Players 4 -Days 1` | Une journée de jeu en 24 minutes et RUA_CYCLE_OK pour chaque profil |
 | `./Tools/Endurance.ps1 -Players 1,2,3,4 -Days 6 -Accelerate -Graphics Auto` | Quatre sessions successives, six jours accélérés chacune. Journaux par profil et bilan JSON dans un dossier Endurance. |
 | `py -3 Tools/InstallTeam.py --check` | Vérification des entrées de Codex et Claude sans changement |
@@ -50,6 +50,14 @@ Pour reproduire le choix du pilote au lancement normal, ajoute `-Graphics Auto`.
 Pour rejouer les cycles à vitesse réelle, retire `-Accelerate`. Compte environ 24 minutes par jour et par groupe. Évite de lancer une deuxième endurance pendant celle-ci. Le script copie les journaux avant de passer au groupe suivant. Le résumé indique les lectures après transfert, les exports, les déplacements de caisse et les reconnexions de P2.
 
 **Validation humaine.** Le confort des commandes, l’écoute du mixage, le style définitif et le rythme de découverte restent à apprécier sur le parcours du [guide](../README.md). Les tests ne modifient pas les mondes de jeu. Les journaux et les captures restent locaux.
+
+## Atelier · fournisseurs et accès des magasins
+
+Vérifier que personne ne joue. Lancer en série les contrôles ville puis duo du paragraphe suivant. Le parcours ville doit retrouver `RUA_SUPPLIER_HALLS_OK`, `RUA_STORE_THRESHOLDS_OK`, `RUA_STORES_OK` et `RUA_VILLE_OK`. Les lignes `RUA_OFFICE_AUDIT` 6, 10, 11 et 12 concernent la quincaillerie, les Serres, l’Armurerie et Le Casse.
+
+À 6 h 59, chacun des quatre rideaux doit bloquer la capsule. À 7 h, traverser la porte puis rejoindre les rayons. À 22 h, sortir et tenter de faire demi-tour alors que la capsule est encore sous le rideau. Ce retour doit être refusé. Le même cas doit passer chez Décorative et F-Market sans casser le dernier achat à la caisse.
+
+Comparer `ville-radar-bagagerie.png`, `ville-radar-fermeture.png` et `ville-radar-horaires.png`. Après 22 h la boutique quitte les suggestions et le trajet vers le garage reste en place. Le guidage explicite vers la boutique fermée reste possible. La carte P doit afficher les heures de visite. Dans chacun des deux journaux du duo, vérifier `RUA_SUPPLIER_COOP_OK` après `RUA_NIGHT_COOP_OK`.
 
 ## Atelier · quartier du port
 

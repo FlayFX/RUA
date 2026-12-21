@@ -323,7 +323,8 @@ namespace Porto
             }
             if(!Arg("-three")&&!Arg("-four"))
             {
-                yield return SiloCoopProof(originalHost,dir);
+                yield return DoorCoopProof(originalHost,dir,SiloId);
+                yield return DoorCoopProof(originalHost,dir,BagagerieId);
                 yield return LampCoopProof(originalHost,dir);
             }
             Debug.Log("RUA_TRANSFER_OK");
@@ -331,64 +332,69 @@ namespace Porto
 
         // Sur la copie transférée, P2 tient l'horloge. Les témoins ne servent
         // qu'à attendre les deux constats avant de passer à l'étape suivante.
-        IEnumerator SiloCoopProof(bool guest,string dir)
+        IEnumerator DoorCoopProof(bool guest,string dir,int id)
         {
             const string first="local-1",second="local-2";
-            const float outside=4.25f,inside=9.4f;
-            float x=guest?49.5f:50.5f;
+            var lot=guideLots[id];
+            bool night=CityPlan.Evening(id);
+            int opening=night?23:7,closing=night?5:22;
+            float sign=lot.yaw==180?-1:1;
+            float outside=lot.z-sign*1.75f,inside=lot.z+sign*3.4f;
+            float x=lot.x+(guest?-.5f:.5f);
             var start=player.position;
             float yaw=player.eulerAngles.y,minute=world.minute;
             bool frozen=artReview;
             int stage=0;
             bool Pair(float z1,float z2)=>Running&&active.Count==2&&
-                Distance(world.Person(first).pos,V(49.5f,0,z1))<.14f&&
-                Distance(world.Person(second).pos,V(50.5f,0,z2))<.14f;
+                Distance(world.Person(first).pos,V(lot.x-.5f,0,z1))<.14f&&
+                Distance(world.Person(second).pos,V(lot.x+.5f,0,z2))<.14f;
             bool Studio()=>Running&&world.ShopOpen&&active.Count==2&&Station.Upstairs(world.Person(first).pos)&&
                 Station.Upstairs(world.Person(second).pos)&&world.Valid();
-            bool Stopped(Vector3 point)=>point.z>5.25f&&point.z<5.94f&&!CityPlan.Silo.Contains(point);
+            bool Stopped(Vector3 point)=>(lot.z-point.z)*sign>.06f&&(lot.z-point.z)*sign<.75f&&!lot.Contains(point);
             IEnumerator Both(Func<bool> check,string label)
             {
-                string mark=Path.Combine(dir,"silo-"+(++stage)+"-");
-                yield return WaitUntilProof(check,"Duo · Silo · "+label);
+                string mark=Path.Combine(dir,"porte-"+id+"-"+(++stage)+"-");
+                yield return WaitUntilProof(check,"Duo · "+lot.name+" · "+label);
                 File.WriteAllText(mark+profile,"1");
-                yield return WaitUntilProof(()=>File.Exists(mark+(guest?2:1)),"Duo · Silo · deuxième constat "+stage);
+                yield return WaitUntilProof(()=>File.Exists(mark+(guest?2:1)),"Duo · "+lot.name+" · deuxième constat "+stage);
             }
 
             Confirm((guest?party.Visiting&&identity==first:party.Hosting&&identity==second)&&world.ShopOpen,
                 "Duo · ouverture du test dans la copie de P2");
             artReview=true;
             yield return Both(Studio,"copie enregistrée avant le départ");
-            Warp(V(x,.04f,outside),0);
-            yield return Both(()=>Pair(outside,outside)&&Street.NightClosed(SiloId),"grille avant ouverture");
-            if(!guest)world.minute=23*60;
-            yield return WaitUntilProof(()=>world.minute==23*60&&world.VenuesOpen&&!Street.NightClosed(SiloId),
-                "Duo · Silo ouvert à 23 h");
+            if(!guest)world.minute=opening*60-1;
+            Warp(V(x,.04f,outside),lot.yaw);
+            yield return Both(()=>Pair(outside,outside)&&Street.GateClosed(id),"grille avant ouverture");
+            if(!guest)world.minute=opening*60;
+            yield return WaitUntilProof(()=>world.minute==opening*60&&world.DoorOpen(id)&&!Street.GateClosed(id),
+                "Duo · "+lot.name+" ouvert à "+opening+" h");
             yield return WalkTo(x,inside);
-            yield return Both(()=>Pair(inside,inside)&&world.VenuesOpen,"deux entrées à 23 h");
+            yield return Both(()=>Pair(inside,inside)&&world.DoorOpen(id),"deux entrées à "+opening+" h");
 
-            if(!guest)world.minute=5*60;
-            yield return Both(()=>Pair(inside,inside)&&world.minute==5*60&&!world.VenuesOpen&&!Street.NightClosed(SiloId),
-                "sortie libre à 5 h");
+            if(!guest)world.minute=closing*60;
+            yield return Both(()=>Pair(inside,inside)&&world.minute==closing*60&&!world.DoorOpen(id)&&!Street.GateClosed(id),
+                "sortie libre à "+closing+" h");
             if(guest)yield return WalkTo(x,outside);
-            yield return Both(()=>Pair(outside,inside)&&!world.VenuesOpen&&Street.NightClosed(SiloId)==guest,
+            yield return Both(()=>Pair(outside,inside)&&!world.DoorOpen(id)&&Street.GateClosed(id)==guest,
                 "P1 dehors devant sa grille fermée, passage libre pour P2");
             if(!guest)yield return WalkTo(x,outside);
-            yield return Both(()=>Pair(outside,outside)&&!world.VenuesOpen&&Street.NightClosed(SiloId),
+            yield return Both(()=>Pair(outside,outside)&&!world.DoorOpen(id)&&Street.GateClosed(id),
                 "les deux grilles sont fermées après la sortie de P2");
 
             // Pousser les deux capsules contre la grille sans le garde-fou
             // logique du déplacement. Une grille seulement visuelle doit échouer.
-            for(int i=0;i<45;i++)motor.Move(V(0,-.035f,.055f));
+            for(int i=0;i<45;i++)motor.Move(V(0,-.035f,.055f*sign));
             me.pos=player.position;
             Confirm(Stopped(player.position),"Duo · collision sur la grille fermée");
-            yield return Both(()=>Running&&active.Count==2&&Street.NightClosed(SiloId)&&
+            yield return Both(()=>Running&&active.Count==2&&Street.GateClosed(id)&&
                 Stopped(world.Person(first).pos)&&Stopped(world.Person(second).pos),"deux capsules bloquées dehors");
 
             Warp(start,yaw);
             if(!guest)world.minute=minute;
             yield return Both(Studio,"retour des deux profils au studio");
             artReview=frozen;
-            Debug.Log("RUA_NIGHT_COOP_OK profil="+profile);
+            Debug.Log((night?"RUA_NIGHT_COOP_OK":"RUA_SUPPLIER_COOP_OK")+" profil="+profile);
         }
 
         void ConfirmStudioArrival(int number)

@@ -11,6 +11,8 @@ namespace Porto
             else if(lot.name=="Velours")Velours(lot);
             else if(lot.name=="Casino Bellevue")Bellevue(lot);
             else if(lot.Agency)Agency(lot);
+            else if(lot.name=="Armurerie")Blason(lot);
+            else if(lot.name=="Le Casse")Bagagerie(lot);
             else if(lot.name=="Poste")Poste(lot);
             else if(lot.name=="Outillage")Outillage(lot);
             else if(lot.name=="Garage")GarageOuvert(lot);

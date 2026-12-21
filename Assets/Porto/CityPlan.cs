@@ -45,13 +45,14 @@ namespace Porto
             internal bool Agency => name=="Agence immobilière" || name=="Centre d’emploi";
             internal bool PublicRoom => Cafe || Agency || name=="Poste" || name=="Outillage" ||
                 name=="Garage" || name=="Serres du Canal" || name=="Commissariat" || name=="Les Archives" ||
-                kind==Kind.Nuit;
+                kind==Kind.Nuit || name=="Armurerie" || name=="Le Casse";
             internal float VisitorDepth => name switch
             {
                 "Chez Alma"=>5.06f, "La Rotonde"=>6.36f, "Agence immobilière"=>5.49f,
                 "Centre d’emploi"=>5.62f, "Poste"=>5.34f, "Outillage"=>6.65f,
                 "Garage"=>11.7f, "Serres du Canal"=>8.76f,
                 "Commissariat"=>7.4f, "Les Archives"=>5.95f,
+                "Armurerie"=>7.3f, "Le Casse"=>6.7f,
                 "Bar du Port"=>7.70f, "Le Silo"=>10f, "Casino Bellevue"=>9.8f, "Velours"=>8.8f,
                 _=>0
             };
@@ -163,18 +164,29 @@ namespace Porto
         // Les visiteurs déconnectés aussi gardent leur dernière position dans le monde.
         internal static bool InBounds(Vector3 p) => Mathf.Abs(p.x)<=X && Mathf.Abs(p.z)<=Z && p.y>-.45f && p.y<6;
 
-        // Identifiants des lieux dans le plan et les trois entrées du soir.
-        // Le Bar du Port est un café distinct des salles à horaire nocturne.
-        internal const int Bellevue=13, SiloId=14, Velours=15;
-        internal static readonly Lot[] NightRooms={
-            System.Array.Find(Lots,lot=>lot.name=="Casino Bellevue"),
-            System.Array.Find(Lots,lot=>lot.name=="Le Silo"),
-            System.Array.Find(Lots,lot=>lot.name=="Velours")
-        };
-        internal static Lot Silo=>NightRooms[SiloId-Bellevue];
-        internal static bool Evening(int id)=>id>=Bellevue && id<=Velours;
+        // Numérotation commune du téléphone, du radar et des grilles physiques.
+        internal const int Tools=6,Nursery=10,Blason=11,Bagagerie=12,Bellevue=13,SiloId=14,Velours=15;
+        internal static readonly int[] TimedDoors={Tools,Nursery,Blason,Bagagerie,Bellevue,SiloId,Velours};
+        internal static readonly Lot[] DoorLots=LocateDoors();
+        internal static Lot Silo=>DoorLots[SiloId];
+        internal static bool Evening(int id)=>id>=Bellevue&&id<=Velours;
+        internal static bool Supplier(int id)=>id==Tools||id>=Nursery&&id<=Bagagerie;
+        static Lot[] LocateDoors()
+        {
+            var doors=new Lot[Velours+1];
+            foreach(int id in TimedDoors)
+            {
+                string label=id switch{
+                    Tools=>"Outillage",Nursery=>"Serres du Canal",Blason=>"Armurerie",
+                    Bagagerie=>"Le Casse",Bellevue=>"Casino Bellevue",SiloId=>"Le Silo",Velours=>"Velours",
+                    _=>throw new System.InvalidOperationException("Porte sans adresse")
+                };
+                doors[id]=System.Array.Find(Lots,lot=>lot.name==label);
+                if(doors[id].name==null)throw new System.InvalidOperationException(label);
+            }
+            return doors;
+        }
 
-        // Portes de largeur identique, faces opposées sur le boulevard.
         internal static bool OnThreshold(Lot lot,Vector3 p)
         {
             float depth=lot.yaw==180?lot.z-p.z:p.z-lot.z;
@@ -204,9 +216,11 @@ namespace Porto
                     if(lot.name=="Serres du Canal" && depth>5.79f && lateral<.9f)return false;
                     if(lot.name=="Le Silo" && ((p.x<lot.x-2.408f && depth<1.833f) ||
                         (lateral>6.353f && depth>2.21f)))return false;
-                    if((lot.name=="Casino Bellevue"&&lateral>7.80f) ||
+                    if((lot.name=="Armurerie"||lot.name=="Le Casse")&&depth<1.42f&&lateral>1.7f)return false;
+                    if((lot.name=="Armurerie"&&lateral>4.25f) || (lot.name=="Le Casse"&&lateral>5.20f) ||
+                       (lot.name=="Casino Bellevue"&&lateral>7.80f) ||
                        (lot.name=="Velours"&&lateral>7.35f))return false;
-                    float doorway=lot.name switch{"Garage"=>1.24f,"Chez Alma" or "Bar du Port"=>1.19f,"Le Silo" or "Casino Bellevue" or "Velours"=>1.39f,_=>1.1f};
+                    float doorway=lot.name switch{"Garage"=>1.24f,"Chez Alma" or "Bar du Port"=>1.19f,"Le Silo" or "Casino Bellevue" or "Velours" or "Armurerie" or "Le Casse"=>1.39f,_=>1.1f};
                     if(lateral>lot.w/2-.22f || depth>lot.VisitorDepth ||
                         (depth<.20f && lateral>doorway))return false;
                     continue;

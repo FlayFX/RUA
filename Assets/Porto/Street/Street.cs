@@ -41,25 +41,25 @@ namespace Porto
             if (open) clerk.Pose(0, false);
         }
 
-        internal static bool NightClosed(int id)
+        internal static bool GateClosed(int id)
         {
-            if(!current||!CityPlan.Evening(id))return false;
-            var gate=current.NightGates[id-CityPlan.Bellevue];
+            if(!current||id<0||id>=current.Gates.Length)return false;
+            var gate=current.Gates[id];
             return gate&&gate.activeSelf;
         }
 
-        internal static void UpdateNightGates(bool open,Vector3 player,int leaving=0)
+        internal static void UpdateGates(World world,Vector3 player,int leaving=0)
         {
             if(!current)return;
-            for(int i=0;i<current.NightGates.Length;i++)
+            foreach(int id in CityPlan.TimedDoors)
             {
-                var gate=current.NightGates[i];
+                var gate=current.Gates[id];
                 if(!gate)continue;
-                var lot=CityPlan.NightRooms[i];
+                var lot=CityPlan.DoorLots[id];
                 // Un client sur le départ ne rouvre pas les autres lieux
                 // ni la même porte pour le joueur qui attend dehors.
-                bool crossing=(!gate.activeSelf||leaving==CityPlan.Bellevue+i) && CityPlan.OnThreshold(lot,player);
-                bool shut=!open && !lot.Contains(player) && !crossing;
+                bool crossing=(!gate.activeSelf||leaving==id) && CityPlan.OnThreshold(lot,player);
+                bool shut=!world.DoorOpen(id) && !lot.Contains(player) && !crossing;
                 if(gate.activeSelf!=shut)gate.SetActive(shut);
             }
         }

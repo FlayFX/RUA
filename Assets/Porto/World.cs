@@ -83,15 +83,24 @@ namespace Porto
         public List<Furnishing> items = new List<Furnishing>();
         // D51. Le service traverse minuit, indépendamment de la nuit du joueur.
         public bool VenuesOpen => minute >= 23*60 || minute < 5*60;
+        internal bool DoorOpen(int id)=>CityPlan.Evening(id)?VenuesOpen:!CityPlan.Supplier(id)||ShopOpen;
         // Le battant reste en retrait jusqu'au passage de la capsule. Même dans
         // cet intervalle, l'hôte et le contrôleur local refusent le demi-tour.
         internal int BlockedVenue(Vector3 from,Vector3 to)
         {
-            if(!loft||VenuesOpen)return 0;
-            for(int i=0;i<CityPlan.NightRooms.Length;i++)
+            if(!loft)return 0;
+            // Le dernier achat reste autorisé à la caisse. Dès la sortie, le
+            // visiteur ne peut plus rentrer pendant la course du rideau.
+            if(!ShopOpen)
             {
-                var lot=CityPlan.NightRooms[i];
-                if(lot.Contains(to)&&!lot.Contains(from))return CityPlan.Bellevue+i;
+                if(Access.InShop(to)&&!Access.InShop(from))return 2;
+                if(Access.InDecor(to)&&!Access.InDecor(from))return 3;
+            }
+            foreach(int id in CityPlan.TimedDoors)
+            {
+                if(DoorOpen(id))continue;
+                var lot=CityPlan.DoorLots[id];
+                if(lot.Contains(to)&&!lot.Contains(from))return id;
             }
             return 0;
         }
