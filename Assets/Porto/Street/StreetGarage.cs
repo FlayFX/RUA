@@ -244,7 +244,7 @@ namespace Porto
                 group.localPosition=p;
             }
             LocalGroup("Coupé sur le pont",axle,rise,bay,90);
-            Coachwork(1,0x4a93a6,false);
+            Coachwork(1,0x4a93a6,false,exhibit:true);
             LocalGroup("Garage · roues et servante",axle,-.06f,9.423f,0);
             ShopTools(0,7.98f,true);
             Solid(0,1.26f,1.241f,7.47f,2.32f,2.111f);

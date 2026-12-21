@@ -24,12 +24,12 @@ namespace Porto
             int last=-1;
             Vector3 previous;
 
-            static bool Visible(Vector3 a,Vector3 b)
+            static bool Visible(Vector3 a,Vector3 b,float radius=.306f)
             {
                 Vector3 d=b-a;
                 if(d.sqrMagnitude<.00001f)return true;
                 return !Physics.CapsuleCast(a+Vector3.up*.426f,a+Vector3.up*1.399f,
-                    .306f,d.normalized,d.magnitude,~4,QueryTriggerInteraction.Ignore);
+                    radius,d.normalized,d.magnitude,~4,QueryTriggerInteraction.Ignore);
             }
 
             // Les colliders des stands et des voitures sont statiques. Construire
@@ -181,6 +181,9 @@ namespace Porto
                         }
                     }
                 }
+                // Le centre de la venelle est trop étroit pour le gabarit
+                // de confort. Le premier point dégagé est juste après le coin.
+                if(apron)Node(7.28f,-.76f);
                 if(building==ToolsId)Node(0,3.19f);
                 if(building==GarageId){Node(0,8.72f);Node(0,10.16f);}
                 if(building==NurseryId)Node(0,2.76f);
@@ -212,18 +215,31 @@ namespace Porto
                 }
             }
 
-            internal void Leave(List<Vector3> points)
+            internal void Leave(List<Vector3> points,CharacterController apronMotor=null)
             {
                 var p=points[points.Count-1];
                 p.y=0;
-                if(last<0||(p-previous).sqrMagnitude>.000625f)
+                bool moved=apronMotor ? p!=previous : (p-previous).sqrMagnitude>.000625f;
+                if(last<0||moved)
                 {
                     last=-1;previous=p;
+                    // Au contact d’une portière, la sonde de confort peut déjà
+                    // chevaucher la voiture. Un balayage partant de là ignore
+                    // alors la carrosserie. Repartir du point libre vers le joueur,
+                    // avec le rayon du contrôleur, uniquement pour ce raccord.
+                    bool Touching(float r)=>Physics.CheckCapsule(p+Vector3.up*.426f,p+Vector3.up*1.399f,
+                        r,~4,QueryTriggerInteraction.Ignore);
+                    bool tight=apronMotor && Touching(.306f);
+                    float radius=tight ? apronMotor.radius : .306f;
+                    // En appui prolongé, le contrôleur tolère sa marge de peau.
+                    if(tight && Touching(radius))radius-=apronMotor.skinWidth;
                     float best=float.PositiveInfinity;
                     for(int j=0;j<anchors.Count;j++)
                     {
                         float score=cost[j]+Vector3.Distance(p,anchors[j]);
-                        if(score>=best||!Visible(p,anchors[j]))continue;
+                        if(score>=best)continue;
+                        bool clear=tight ? Visible(anchors[j],p,radius) : Visible(p,anchors[j]);
+                        if(!clear)continue;
                         best=score;last=j;
                         if(j==0)break;
                     }
@@ -245,12 +261,15 @@ namespace Porto
                 float depth=p.z-hall.z;
                 // Les places ne font pas partie de la salle. Le guidage reste
                 // actif jusqu'au seuil si Véla est la destination.
-                if(depth>0 && depth<7.55f && Mathf.Abs(p.x-hall.x)<hall.w*.5f+.55f)
+                var garage=guideLots[GarageId];
+                bool alley=id==MotorsId && depth<=0 && p.z>garage.z-garage.d &&
+                    p.x>hall.x+hall.w*.5f && p.x<garage.x-garage.w*.5f;
+                if(alley || (depth>0 && depth<7.55f && Mathf.Abs(p.x-hall.x)<hall.w*.5f+.55f))
                 {
                     bool entering=id==MotorsId;
                     int slot=guideNames.Length+(entering?0:1);
                     Vector3 goal=entering?forecourts[building]:V(hall.x,0,hall.z+7.65f);
-                    (venueExits[slot]??=new VisitExit(goal,building,true)).Leave(route);
+                    (venueExits[slot]??=new VisitExit(goal,building,true)).Leave(route,motor);
                     if(entering)return true;
                     route.Add(V(hall.x,0,-21));
                     return false;

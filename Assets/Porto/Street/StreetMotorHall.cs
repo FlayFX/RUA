@@ -114,11 +114,11 @@ namespace Porto
                     Ridge(paint);
                     Solid(0,.64f,0,length,1.14f,width);
                     Solid(-.621f,1.555f,0,3.374f,.747f,1.821f);
-                    Solid(.93f,1.334f,0,.244f,.243f,2.212f);
+                    Solid(.743f,1.322f,0,.205f,.19f,2.23f);
                 }
                 else
                 {
-                    if(type==2)UtilityVan(paint);else Coachwork(x,paint,type==1);
+                    if(type==2)UtilityVan(paint);else Coachwork(x,paint,type==1,exhibit:true);
                     Solid(0,.549f,0,length,1.042f,width);
                     if(type==2)Solid(-.31f,1.54f,0,3.999f,1.16f,1.851f);
                     else Solid(-.186f,1.175f,0,2.297f,type==1?.711f:.498f,1.462f);

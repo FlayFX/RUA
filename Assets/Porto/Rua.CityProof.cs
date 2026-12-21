@@ -111,6 +111,75 @@ namespace Porto
                 Confirm(Physics.Raycast(start,-suv.transform.TransformDirection(normal),out var hit,.55f,~4,
                     QueryTriggerInteraction.Ignore)&&hit.transform==suv.transform,"Véla · contact sur le 4×4 "+normal);
             }
+            // Vérifier aussi les départs que le balayage du parvis écarte.
+            // Le premier tronçon est testé en repartant du point libre, car
+            // le contrôleur peut déjà frôler la tôle ou le mur au départ.
+            int tightStarts=0, gaps=0;
+            void CheckDeparture(Vector3 from, int id)
+            {
+                from.y=0;
+                BuildRoute(from,id);
+                bool ok=route.Count>=2&&Distance(route[route.Count-1],MapGoal(id))<.035f;
+                for(int i=1;i<route.Count&&ok;i++)
+                {
+                    var p=route[i];
+                    var d=route[i-1]-p;
+                    if(d.sqrMagnitude<.00001f)continue;
+                    float radius=i==1?motor.radius-motor.skinWidth:motor.radius;
+                    ok=!Physics.CapsuleCast(p+Vector3.up*.426f,p+Vector3.up*1.399f,radius,d.normalized,d.magnitude,
+                        ~4,QueryTriggerInteraction.Ignore);
+                }
+                tightStarts++;
+                if(!ok && ++gaps<=10)Debug.Log("RUA_TIGHT_GAP "+from+" cible "+id+" via "+string.Join(" / ",route));
+            }
+            foreach(var normal in new[]{Vector3.right,Vector3.forward,Vector3.left,Vector3.back})
+            {
+                float body=normal.x==0?1.01f:2.466f;
+                var stop=suv.transform.TransformPoint(normal*(body+.285f));
+                foreach(var id in new[]{MotorsId,GarageId})CheckDeparture(stop,id);
+                Warp(suv.transform.TransformPoint(normal*(body+.35f)+Vector3.up*.04f),0);
+                for(int j=0;j<12;j++)motor.Move(-suv.transform.TransformDirection(normal)*.045f+Vector3.down*.03f);
+                float gap=Vector3.Dot(suv.transform.InverseTransformPoint(player.position),normal)-body;
+                Confirm(gap>.233f&&gap<=.31f,"Véla · appui réel sur la carrosserie "+normal);
+                foreach(var id in new[]{MotorsId,GarageId})CheckDeparture(player.position,id);
+            }
+            foreach(float side in new[]{-1f,1f})
+            {
+                // Appui sur le bout des rétros puis sur les coins arrondis par la capsule.
+                void Press(Vector3 anchor,Vector3 normal)
+                {
+                    Warp(suv.transform.TransformPoint(anchor+normal*.36f+Vector3.up*.04f),0);
+                    for(int j=0;j<10;j++)motor.Move(-suv.transform.TransformDirection(normal)*.035f+Vector3.down*.03f);
+                    float gap=Vector3.Dot(suv.transform.InverseTransformPoint(player.position)-anchor,normal);
+                    Confirm(gap>.233f&&gap<=.31f,"Véla · contact coin ou rétroviseur "+anchor+" écart "+gap);
+                    foreach(var id in new[]{MotorsId,GarageId})CheckDeparture(player.position,id);
+                }
+                Press(V(.735f,0,side*1.115f),Vector3.forward*side);
+                foreach(float end in new[]{-1f,1f})Press(V(2.466f*end,0,1.01f*side),V(end,0,side).normalized);
+            }
+            Warp(V(-72.8f,.03f,-31.33f),180);wish=Vector3.zero;
+            Leg(-72.8f,-35);Leg(-72.8f,-38.8f);Leg(-72.8f,-31.33f);
+            foreach(var id in new[]{MotorsId,GarageId})
+            {
+                for(float z=-32.21f;z>=-37.99f;z-=.2f)CheckDeparture(V(-72.8f,0,z),id);
+                foreach(float x in new[]{-88.15f,-86.32f,-75.55f,-73.50f,-72.81f})CheckDeparture(V(x,0,-24.17f),id);
+            }
+            Debug.Log("RUA_TIGHT_AUDIT tests "+tightStarts+" / bloqués "+gaps);
+            Confirm(gaps==0&&tightStarts>=96,"Véla · trajectoires au contact et dans la ruelle");
+            int glazed=0;
+            foreach(var renderer in FindObjectsByType<MeshRenderer>())
+            {
+                if(renderer.name is not ("Véla · tout-terrain" or "Véla · familiale" or "Véla · sport"
+                    or "Véla · utilitaire" or "Coupé sur le pont"))continue;
+                foreach(var mat in renderer.sharedMaterials)
+                    if(mat && mat.name=="Vitrage fumé" && mat.GetColor("_BaseColor").a is >0 and <1)
+                    {
+                        glazed++;
+                        break;
+                    }
+            }
+            Debug.Log("RUA_CABINS vitres "+glazed);
+            Confirm(glazed==7,"Vitrages des six véhicules chez Véla et du coupé au garage");
             var probe=GameObject.Find("Reflets de Véla");
             if(SystemInfo.SupportsTextureFormat(TextureFormat.RGBAHalf))
             {
@@ -504,9 +573,15 @@ namespace Porto
             yield return Scene("tout-terrain",-77.84f,-23.35f,145,9);
             yield return Scene("jante-terrain",-72.9f,-26.90f,292,43);
             yield return Scene("cabine-terrain",-72.94f,-28.31f,294,7);
+            yield return Scene("console-terrain",-76.094f,-28.43f,58,22);
+            yield return Scene("sieges-terrain",-72.95f,-27.47f,252,19);
+            yield return Scene("cabine-break",-79.42f,-28.28f,71,16);
+            yield return Scene("cabine-sport",-80.96f,-28.3f,283,20);
             yield return Scene("hayon-terrain",-72.9f,-31.51f,333,11);
             yield return Scene("galerie-vela",-76.44f,-31.45f,179,1);
             yield return Scene("coupe",-81,-33.02f,134,7);
+            yield return Scene("cockpit",-75.12f,-34.39f,210,20);
+            yield return Scene("cabine-fourgon",-84.72f,-34.07f,154,9);
             yield return Scene("hall",-80.1f,-35.03f,180,4);
             Confirm(dayStaff[MotorsId].gameObject.activeSelf&&!SafePoint(dayStaff[MotorsId].transform.position),
                 "Véla · accueil du jour derrière le comptoir");
@@ -664,6 +739,7 @@ namespace Porto
             Confirm(!dayStaff[MotorsId].gameObject.activeSelf,"Véla · absence du conseiller la nuit");
             yield return Scene("auto-nuit",-75.19f,-18.31f,200,-5);
             yield return Scene("tout-terrain-nuit",-77.79f,-23.15f,144,8);
+            yield return Scene("coupe-nuit",-78.83f,-34.59f,115,7);
             yield return Scene("sorties",39,1,72,-4);
             yield return Scene("grille",49.11f,2.2f,13,-4);
             Confirm(Street.GateClosed(SiloId)&&!dayStaff[SiloId].gameObject.activeSelf,"Le Silo · veille");
@@ -698,6 +774,42 @@ namespace Porto
             destination=GarageId;
             yield return Shot("ville-radar-vela");
             Confirm(drawnSymbols>=2&&symbolIds[1]==GarageId,"Radar · départ du 4×4 vers le garage");
+            // Au seuil, le pictogramme s’écarte vers le toit. Le symbole et
+            // la porte restent cliquables, la rue reçoit toujours un point libre.
+            Warp(MapGoal(GarageId)+Vector3.up*.04f,180);
+            OpenOverview();yield return null;yield return null;
+            for(int zoom=0;zoom<2;zoom++)
+            {
+                var at=MapPoint(MapGoal(GarageId));
+                var icon=mapIcons[GarageId];
+                Confirm((icon-MapPoint(player.position)).magnitude>=23&&icon.y>at.y,
+                    "Carte · flèche dégagée devant le garage");
+                destination=0;
+                yield return Tap(icon.x,icon.y);
+                Confirm(destination==GarageId,"Carte · cliquer sur le symbole décalé");
+                if(zoom==0)yield return Shot("ville-carte-seuil");
+                var crossing=MapPoint(-71,-21);
+                yield return Tap(crossing.x,crossing.y);
+                Confirm(destination==PinId&&Distance(streets.Pin,V(-71,0,-21))<.48f,"Carte · placer un point à côté du garage");
+                yield return Tap(at.x,at.y);
+                Confirm(destination==GarageId,"Carte · cliquer sur la porte réelle");
+                if(zoom!=0)continue;
+                yield return Tap(91,height-35);
+                var oldOffset=overviewOffset;
+                foreach(var action in new[]{EventType.MouseDown,EventType.MouseDrag,EventType.MouseUp})
+                {
+                    pointerPos=(mapFrame.center+(action==EventType.MouseDown?Vector2.zero:Vector2.down*31))*unit;
+                    pointer=new Event{type=action,button=0,clickCount=1};
+                    for(int wait=0;pointer!=null&&wait<10;wait++)yield return null;
+                    Confirm(pointer==null,"Carte · geste "+action);
+                }
+                yield return null;
+                Confirm(destination==GarageId && (oldOffset-overviewOffset).magnitude>25 && !overviewDrag,
+                    "Carte · glisser sans changer la destination");
+            }
+            Back();yield return null;
+            Confirm(destination==0,"Carte · arrivée prise en compte à la fermeture du plan");
+            Debug.Log("RUA_MAP_DOOR_OK");
             Warp(V(24,.035f,19),0);pitch=2;
             destination=2;
             yield return Shot("ville-radar-poste");

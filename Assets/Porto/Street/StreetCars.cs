@@ -24,7 +24,7 @@ namespace Porto
 
         // La carrosserie est commune aux voitures sur rue et aux modèles exposés.
         // En vitrine le volume de la boutique assure déjà la collision.
-        void Coachwork(float x,int paint,bool tall,Carrosserie model=Carrosserie.Serie,int roofPaint=0,int plateNo=0)
+        void Coachwork(float x,int paint,bool tall,Carrosserie model=Carrosserie.Serie,int roofPaint=0,int plateNo=0,bool exhibit=false)
         {
             const float half=2.208f, axle=1.364f;
             if(model==Carrosserie.Serie)roofPaint=paint;
@@ -43,7 +43,11 @@ namespace Porto
             };
             int dark=Tone(paint,.56f), bright=Tone(paint,1.19f);
             B(0,.231f,0,4.123f,.177f,1.452f,Tyre);
-            B(0,.674f,0,3.21f,.189f,1.376f,dark,Metal);
+            // La découpe du pavillon reste réservée aux cinq modèles visibles
+            // de près. En l’absence de matériau transparent, garder la coque fermée.
+            bool cabin=exhibit && model==Carrosserie.Serie && shopGlass;
+            if(cabin && tall){rear=-1.921f;tail=-1.693f;}
+            if(!cabin)B(0,.674f,0,3.21f,.189f,1.376f,dark,Metal);
 
             // Rounded shoulder cut away by each wheel arch. Normals are shared
             // between neighbouring sections while the belt line stays sharp.
@@ -85,7 +89,11 @@ namespace Porto
                 for(int i=0;i<100;i++)
                 {
                     float a=side*half*(i*.02f-1),b=side*half*((i+1)*.02f-1);
-                    for(int j=0;j<8;j++)
+                    // La baie va de x = –1,3248 à +0,8832. La rangée 4 de
+                    // chaque épaule borde le panneau intérieur de la portière.
+                    float mid=(a+b)*.5f;
+                    int rows=cabin&&mid> -1.325f&&mid<.884f?4:8;
+                    for(int j=0;j<rows;j++)
                         Smooth(P(a,j),P(b,j),P(b,j+1),P(a,j+1),N(a,j),N(b,j),N(b,j+1),N(a,j+1),
                                j==0?Tone(paint,.83f):paint,Gloss);
                     var ai=P(a,0); var bi=P(b,0);
@@ -125,11 +133,16 @@ namespace Porto
                 B(0,.242f,.862f*side,1.884f,.108f,.075f,dark,Metal);
                 B(0,.186f,.873f*side,1.927f,.028f,.065f,Tyre,Metal);
                 B(-.034f,.651f,.897f*side,1.851f,.025f,.023f,bright,Gloss);
-                Oval(V(-.413f,.773f,.893f*side),V(.107f,.032f,.014f),dark,Gloss,10);
-                B(-.413f,.788f,.906f*side,.181f,.032f,.023f,Chrome,Metal);
-                B(-.579f,.55f,.894f*side,.008f,.526f,.01f,dark);
+                float latch=cabin&&tall?-.093f:-.413f;
+                Oval(V(latch,.773f,.893f*side),V(.107f,.032f,.014f),dark,Gloss,10);
+                B(latch,.788f,.906f*side,.181f,.032f,.023f,Chrome,Metal);
+                B(latch-.166f,.55f,.894f*side,.008f,.526f,.01f,dark);
                 B(.813f,.556f,.893f*side,.008f,.541f,.01f,dark);
-                if(tall&&!van)B(-.847f,.786f,.913f*side,.146f,.032f,.021f,Chrome,Metal);
+                if(tall&&!van)
+                {
+                    if(cabin)Oval(V(-.847f,.778f,.896f*side),V(.104f,.03f,.024f),dark,Gloss,10);
+                    B(-.847f,.786f,.913f*side,.146f,.032f,.021f,Chrome,Metal);
+                }
                 if(racing)
                 {
                     B(0,.391f,.884f*side,1.903f,.098f,.021f,roofPaint,Gloss);
@@ -141,13 +154,25 @@ namespace Porto
                 var a3=V(1.025f,.867f,.812f*side);
                 if(!open)
                 {
-                    if(side<0)Quad(a0,a1,a2,a3,0x122635,Gloss,0x4a7181);
-                    else Quad(a3,a2,a1,a0,0x122635,Gloss,0x4a7181);
+                    var pane=cabin?FinishType.RidgeGlass:Gloss;
+                    if(side<0)Quad(a0,a1,a2,a3,0x122635,pane,0x4a7181);
+                    else Quad(a3,a2,a1,a0,0x122635,pane,0x4a7181);
                     Tube(a0,a1,.064f,.07f,paint,Gloss);
                     Tube(a1,a2,.063f,.063f,roofPaint,Gloss);
                     Tube(a0,a3,.036f,.035f,Chrome,Metal);
                     Tube(a0+V(.011f,.028f,0),a3+V(-.034f,.028f,0),.017f,.016f,Tyre);
-                    if(van)VanPanel(a0,a1,a2,a3,side,roofPaint);
+                    if(cabin)
+                    {
+                        // Un coupé à longue porte et deux petites vitres de custode,
+                        // ou un break à quatre portes et vitres de coffre.
+                        float t=tall?.564f:.362f;
+                        Tube(Vector3.Lerp(a0,a3,t),Vector3.Lerp(a1,a2,tall?.652f:.244f),.046f,.041f,Tyre,Metal,12);
+                        if(tall)
+                            Tube(Vector3.Lerp(a0,a3,.274f),Vector3.Lerp(a1,a2,.307f),.039f,.036f,paint,Gloss,12);
+                        else
+                            Tube(a0+V(.073f,0,0),a1+V(.053f,0,0),.056f,.043f,paint,Gloss,12);
+                    }
+                    else if(van)VanPanel(a0,a1,a2,a3,side,roofPaint);
                     else
                     {
                         Tube(Vector3.Lerp(a0,a3,.434f),Vector3.Lerp(a1,a2,.357f),.057f,.053f,Tyre,Metal);
@@ -168,7 +193,7 @@ namespace Porto
                 Tube(cowl,blade,.012f,.011f,Tyre,Clay,7);
 
                 // A pair of lamps with individual lenses in a smoked bezel.
-                if(van||model==Carrosserie.Citadine||model==Carrosserie.Berline)
+                if(van||model==Carrosserie.Citadine||model==Carrosserie.Berline||(cabin&&tall))
                 {
                     // Optiques rectangulaires et feux de recul distincts.
                     float z=.542f*side;
@@ -202,7 +227,7 @@ namespace Porto
                 Tube(V(-2.255f,.179f,.511f*side),V(-2.269f,.179f,.511f*side),.05f,.05f,Tyre);
             }
             Quad(V(1.025f,.867f,-.812f),V(roof,height-.043f,-.618f),V(roof,height-.043f,.618f),
-                 V(1.025f,.867f,.812f),0x4e7482,Gloss,0x182d39);
+                 V(1.025f,.867f,.812f),0x4e7482,cabin?FinishType.RidgeGlass:Gloss,0x182d39);
             Tube(V(roof,height-.048f,-.613f),V(roof,height-.048f,.613f),.032f,.032f,open?Chrome:roofPaint,Gloss);
             if(open)
             {
@@ -213,10 +238,11 @@ namespace Porto
             else
             {
                 Quad(V(rear,.903f,.797f),V(tail,height-.036f,.62f),V(tail,height-.036f,-.62f),
-                     V(rear,.903f,-.797f),van?roofPaint:0x425969,Gloss,van?roofPaint:0x172531);
+                     V(rear,.903f,-.797f),van?roofPaint:0x425969,cabin?FinishType.RidgeGlass:Gloss,van?roofPaint:0x172531);
                 Tube(V(tail,height-.041f,-.613f),V(tail,height-.041f,.613f),.039f,.039f,roofPaint,Gloss);
                 Oval(V((roof+tail)/2,height-.012f,0),V((roof-tail)/2+.089f,.081f,.679f),roofPaint,Gloss,24);
                 B((roof+tail)/2,height-.035f,0,roof-tail+.023f,.066f,1.244f,roofPaint,Gloss);
+                if(cabin)ShowCarInterior(tall,height,roof,tail,paint);
                 if(model is Carrosserie.Familiale or Carrosserie.Voyage)Galerie(height,model==Carrosserie.Voyage);
                 if(rear< -1.82f)
                 {

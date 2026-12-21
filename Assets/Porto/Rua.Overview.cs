@@ -66,12 +66,33 @@ namespace Porto
             int hovered=0;
             var visible=R(mapFrame.x+12,top+12,mapFrame.width-24,h-24);
             float row=Mathf.Min(34,(h-38)/(guideNames.Length-1));
-            for(int id=1;id<guideNames.Length;id++)
+            // Séparer la flèche des pictogrammes, en gardant les vraies portes
+            // comme extrémités de trajet et comme cibles de clic secondaires.
+            var here=MapPoint(player.position);
+            int last=destination==PinId?PinId:guideNames.Length-1;
+            float nearest=12*12;
+            int doorHit=0;
+            for(int id=1;id<=last;id++)
             {
-                var at=MapPoint(MapGoal(id));
-                if((visible.Contains(at)&&(at-cursor).sqrMagnitude<=15*15)||
-                    R(panel,top+38+row*(id-1),302,row).Contains(cursor))hovered=id;
+                if(id!=PinId && R(panel,top+38+row*(id-1),302,row).Contains(cursor))hovered=id;
+                var door=MapPoint(MapGoal(id));
+                mapIcons[id]=Vector2.zero;
+                if(!visible.Contains(door))continue;
+                var icon=door;
+                if(id!=PinId && (door-here).sqrMagnitude<23*23)
+                {
+                    // Sur le pas de la porte, dégager la chaussée côté public.
+                    var toRoof=(MapPoint(guideLots[id].Center)-door).normalized;
+                    var onRoof=door+toRoof*25;
+                    if(visible.Contains(onRoof)&&PinSpace(here,onRoof,id-1))icon=onRoof;
+                }
+                mapIcons[id]=icon=PinPosition(here,icon,id);
+                if(!over||id==PinId)continue;
+                float distance=(icon-cursor).sqrMagnitude;
+                if(distance<=nearest){hovered=id;nearest=distance;}
+                if((door-cursor).sqrMagnitude<=11*11)doorHit=id;
             }
+            if(hovered==0)hovered=doorHit;
             // Le symbole de l'entrée prime sur le toit d'un voisin.
             if(over && hovered==0)
             {
@@ -117,17 +138,14 @@ namespace Porto
                     Mid(GuideTitle(focus)+"  /  "+GuideStatus(focus),281,15,panel-424,42,16,milk,1);
                 }
                 if(destination>0)meters=Mathf.CeilToInt(MapGuide(destination,true));
-                for(int i=1;i<guideNames.Length;i++)
+                for(int i=1;i<=last;i++)
+                    if(mapIcons[i]!=Vector2.zero)MapLeader(i,MapPoint(MapGoal(i)),mapIcons[i]);
+                for(int i=1;i<=last;i++)
                 {
-                    var p=MapPoint(MapGoal(i));
-                    if(!visible.Contains(p))continue;
+                    var p=mapIcons[i];
+                    if(p==Vector2.zero)continue;
                     if(i==hovered)Dot(p.x,p.y,15,A(MapPurple,.52f));
                     MapSymbol(i,p,i==destination);
-                }
-                if(destination==PinId)
-                {
-                    var point=MapPoint(streets.Pin);
-                    if(visible.Contains(point))MapSymbol(PinId,point,true);
                 }
                 foreach(var member in active)
                 {
@@ -137,7 +155,6 @@ namespace Porto
                     var p=MapPoint(friend.pos);
                     if(visible.Contains(p)){Dot(p.x,p.y,6,Color.black);Dot(p.x,p.y,4,coral);}
                 }
-                var here=MapPoint(player.position);
                 if(visible.Contains(here))MapHeading(here,player.eulerAngles.y);
                 Block(34,top+10,36,36,A(Color.black,.74f),2);
                 Mid("N",34,top+10,36,36,17,milk,2);

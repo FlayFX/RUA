@@ -113,9 +113,9 @@ function init(n) {
  if(!group)chapters[0][1].forEach(([key,name],i)=>make($("options"),name,()=>{screen=i;go(places[0])}));
  else {
   const links=[[],
-   [["ville-jardin","Jardin"],["ville-gare","Gare"],["ville-platelage","Canal"],["ville-auto","Voitures"],["ville-carte","Carte"],["ville-veille","Police"],["ville-lecture","Archives"],["ville-alma","Cafés"],["ville-marine","Port"],["ville-piste","Silo"],["ville-atrium","Bellevue"],["ville-foyer","Velours"]],
+   [["ville-jardin","Jardin"],["ville-gare","Gare"],["ville-platelage","Canal"],["ville-auto","Voitures"],["ville-carte","Carte"],["ville-carte-seuil","Seuil"],["ville-veille","Police"],["ville-lecture","Archives"],["ville-alma","Cafés"],["ville-marine","Port"],["ville-piste","Silo"],["ville-atrium","Bellevue"],["ville-foyer","Velours"]],
    [["76-escalier","Accès"],["77-studio","Studio"],["79-table","Table"],["80-travaux","Travaux"],["ville-apres-lampes","Éclairage"]],
-   [["ville-epicerie","F-Market"],["ville-deco","Décorative"],["ville-tout-terrain","4×4"],["ville-entree-garage","Garage"],["ville-outils","Outils"],["ville-agence","Agences"],["ville-horticulture","Serres"],["ville-blason","Armurerie"],["ville-bagagerie","Le Casse"],["ville-main-0","En main"]]];
+   [["ville-epicerie","F-Market"],["ville-deco","Décorative"],["ville-tout-terrain","4×4"],["ville-cabine-break","Habitacles"],["ville-entree-garage","Garage"],["ville-outils","Outils"],["ville-agence","Agences"],["ville-horticulture","Serres"],["ville-blason","Armurerie"],["ville-bagagerie","Le Casse"],["ville-main-0","En main"]]];
   for(const [id,name] of links[n]){
    const to=entries.findIndex(e=>e[0]===id);
    if(to>=0)make($("options"),name,()=>go(to)).dataset.view=id;
@@ -142,6 +142,11 @@ function go(i) {
  const note=!group?themes[i][2]+" En jeu, F9 change d’interface.":
   group===2?"La clé reçue au parc ouvre le studio de 96 m². Les finitions se règlent depuis la table des affaires.":
   /^ville-(radar-(bagagerie|fermeture|horaires)|carte-bagagerie)$/.test(key)?"À 22 h, la minicarte retire les boutiques fermées des suggestions. Leur entrée reste sélectionnable sur le plan.":
+  /^ville-(console-terrain|sieges-terrain)$/.test(key)?"Les deux rangées du 4×4 sont visibles derrière le verre fumé. Sellerie cognac et console haute.":
+  key==="ville-cabine-break"?"Le break de la concession reçoit une banquette arrière, une sellerie claire et des garnitures assorties.":
+  /^ville-(cabine-sport|cockpit|coupe-nuit)$/.test(key)?"Sièges baquets et coutures couleur carrosserie. Les coupés du hall et du parvis sont des modèles d’exposition.":
+  key==="ville-cabine-fourgon"?"Trois places à l’avant de la camionnette. La cloison sépare la cabine du volume de chargement.":
+  key==="ville-carte-seuil"?"À la porte du garage, le pictogramme se décale sur le toit. Clique sur le symbole ou sur l’entrée pour sélectionner le lieu.":
   key==="ville-radar-vela"?"En partant du 4×4, le tracé violet guide entre les voitures jusqu’au passage piéton puis vers le garage.":
   /^ville-(auto|auto-nuit|hall|parvis|galerie-vela|conseiller|coupe|fourgon|tout-terrain|tout-terrain-nuit|cabine-terrain|jante-terrain|hayon-terrain)$/.test(key)?"Véla expose quatre véhicules sur le parvis et deux dans le hall. Le conseiller est présent de 7 h à 22 h. Achat et conduite à venir.":
   /^ville-(carte|repere|radar|zoom|plan|guide)/.test(key)?"En jeu, P ouvre la carte. Clique sur un bâtiment pour rejoindre son entrée ou sur une rue pour poser un repère.":

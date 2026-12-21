@@ -141,7 +141,17 @@ namespace Porto
             else ChartGlyph(id,icon,13,guiding?MapBlack:Color.white);
         }
 
-        readonly Vector2[] mapIcons=new Vector2[5];
+        // Un emplacement par adresse et un dernier pour le repère libre sur la carte P.
+        // Le radar et le téléphone n’utilisent que les quatre premières places.
+        readonly Vector2[] mapIcons=new Vector2[guideNames.Length+1];
+        void MapLeader(int id,Vector2 door,Vector2 icon)
+        {
+            if((icon-door).sqrMagnitude<=100)return;
+            var color=destination==id?MapPurple:Color.white;
+            MapLine(door,icon,2.5f,MapBlack);
+            MapLine(door,icon,1.2f,color);
+            Dot(door.x,door.y,2,color);
+        }
         bool PinSpace(Vector2 here,Vector2 point,int count)
         {
             if((point-here).sqrMagnitude<23*23)return false;
@@ -237,13 +247,7 @@ namespace Porto
                 ++count;
                 symbolIds[count]=id;
                 var icon=mapIcons[count]=PinPosition(here,door,count);
-                if((icon-door).sqrMagnitude>100)
-                {
-                    var color=destination==id?MapPurple:Color.white;
-                    MapLine(door,icon,2.5f,MapBlack);
-                    MapLine(door,icon,1.2f,color);
-                    Dot(door.x,door.y,2,color);
-                }
+                MapLeader(id,door,icon);
             }
             if(destination>0)Pin(destination);
             if(phone)

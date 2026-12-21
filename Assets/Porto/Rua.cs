@@ -522,7 +522,9 @@ namespace Porto
                 if(open!=world.ShopOpen){ if(world.ShopOpen) Wake(); RefreshMap(); }
                 if(Time.unscaledTime>=saveAt){Save(false);saveAt=Time.unscaledTime+55;}
             }
-            if(Running && ((destination==1 && Home(player.position)) || (destination==2 && Shop(player.position)) || (destination==3 && AtCounter(player.position,1))
+            // Laisser le joueur consulter l’entrée qu’il vient de sélectionner.
+            // Le guidage se termine à l’arrivée dès la fermeture du plan.
+            if(Running && page!=Page.Overview && ((destination==1 && Home(player.position)) || (destination==2 && Shop(player.position)) || (destination==3 && AtCounter(player.position,1))
                 || (!world.ShopOpen && (destination==2||destination==3) && Distance(player.position,MapGoal(destination))<.71f)
                 || (VisitAddress(destination) && UnderHall(player.position,destination))
                 || (destination>3 && Distance(player.position,MapGoal(destination))<1.4f)))

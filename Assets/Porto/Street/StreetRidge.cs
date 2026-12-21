@@ -67,6 +67,15 @@ namespace Porto
                 normal=layer==levels.Length-1?Vector3.up:V(nx,slope,s*nz).normalized;
                 return V(x,y,z*s);
             }
+            // Remonter de l’encadrement intérieur jusqu’à la tôle de la caisse.
+            // L’ouverture s’arrête sous les montants et laisse le capot entier.
+            Vector3 Ledge(int index,Vector3 v)
+            {
+                var top=levels[levels.Length-1];
+                float u=InverseLerp(top.z+radius,top.y-radius,v.x);
+                return V(Lerp(-2.134f,.889f,u),1.2f,
+                    index>=start && index<=end ? Sign(v.z)*.811f : v.z*.811f/top.w);
+            }
             for(int s=-1;s<=1;s+=2)
             {
                 for(int i=0;i<last;i++)
@@ -81,7 +90,13 @@ namespace Porto
                         Smooth(a,b,c,d,na,nb,nc,nd,h<=4?basalt:h==5?liner:paint,h<=5?Clay:Gloss);
                         a=b;d=c;na=nb;nd=nc;
                     }
-                    Tri(a,V(0,1.2f,0),d,paint,Gloss);
+                    var u=Ledge(j,a);var v=Ledge(k,d);
+                    if((u-v).sqrMagnitude<.0000001f)Tri(a,u,d,paint,Gloss);
+                    else
+                    {
+                        Quad(a,u,v,d,paint,Gloss);
+                        Quad(u,u-Vector3.up*.655f,v-Vector3.up*.655f,v,0x272527);
+                    }
                 }
                 for(int w=-1;w<=1;w+=2)
                 {

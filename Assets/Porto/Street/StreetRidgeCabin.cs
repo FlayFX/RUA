@@ -78,8 +78,10 @@ namespace Porto
                     var a=Point(l,0,out var na);
                     var d=Point(r,0,out var nd);
                     int part=ring[i].next;
-                    var sill=Vector3.up*.009f;
-                    Tri(a+sill,V(-.61f,1.204f,0),d+sill,seal);
+                    // Fin de la doublure sur l’appui noir de la portière.
+                    Vector3 Edge(Vector3 p)=>V(Clamp(p.x,-2.124f,.88f),1.205f,Clamp(p.z,-.804f,.804f));
+                    var al=Edge(a);var dl=Edge(d);
+                    if(al==dl)Tri(a,al,d,seal);else Quad(a,al,dl,d,seal);
                     for(int j=1;j<sections.Length;j++)
                     {
                         var b=Point(l,j,out var nb);
@@ -135,7 +137,37 @@ namespace Porto
 
         void RidgeInterior()
         {
-            const int trim=0x25262a, leather=0x694638, piping=0x432f29;
+            const int trim=0x25262a, leather=0x955937, piping=0x5b3828;
+            // Moquette, coffre derrière la banquette et passages de roues
+            // garnis. Les deux rangées se prolongent sous les vitres.
+            B(-.619f,.527f,0,3.079f,.078f,1.654f,0x242126);
+            B(-1.617f,.702f,0,1.055f,.286f,1.62f,trim);
+            B(-1.71f,.848f,0,.873f,.024f,1.555f,0x363134);
+            for(int side=-1;side<=1;side+=2)
+            {
+                B(-1.592f,.779f,side*.724f,1.094f,.316f,.182f,trim);
+                B(-1.594f,.945f,side*.72f,1.09f,.018f,.184f,0x373639);
+                // Poignées, accoudoirs et garniture de porte.
+                for(int i=0;i<2;i++)
+                {
+                    float x=i==0?.368f:-.664f;
+                    Oval(V(x,1.041f,side*.804f),V(.45f,.114f,.032f),piping,Clay,18);
+                    Oval(V(x-.07f,.993f,side*.775f),V(.338f,.054f,.083f),trim,Clay,16);
+                    Tube(V(x+.121f,1.115f,side*.77f),V(x+.26f,1.119f,side*.77f),.018f,.011f,Chrome,Metal);
+                }
+            }
+            // Pont central, sélecteur et accoudoir en cuir.
+            B(.223f,.74f,0,.996f,.354f,.291f,trim);
+            B(.343f,.921f,0,.453f,.016f,.25f,0x615852,Metal);
+            Shaft(.342f,.925f,0,.121f,.022f,.03f,Chrome,Metal,12);
+            Oval(V(.342f,1.041f,0),V(.051f,.035f,.044f),trim,Clay,16);
+            Oval(V(-.045f,.927f,0),V(.229f,.067f,.15f),piping,Clay,20);
+            B(.72f,1.034f,0,.306f,.276f,1.572f,trim);
+            B(.557f,1.07f,0,.105f,.288f,.293f,0x191a1d);
+            for(int dial=-1;dial<=1;dial+=2)
+                Tube(V(.515f,1.106f,dial*.082f),V(.474f,1.106f,dial*.082f),.032f,.03f,0x8e9194,Metal,16);
+            const int DashInset=0x1c2426;
+            B(.535f,1.175f,0,.091f,.029f,.26f,DashInset);
             Oval(V(.731f,1.22f,0),V(.318f,.103f,.87f),trim,Clay,24);
             B(.655f,1.244f,0,.316f,.09f,1.536f,0x303238);
             B(.488f,1.264f,0,.028f,.016f,1.458f,0x787674,Metal);
@@ -146,11 +178,43 @@ namespace Porto
 
             void Seat(float x,float z,float h)
             {
-                Oval(V(x,1.249f,z),V(.108f,.216f,.259f),leather,Clay,16);
+                B(x+.23f,.675f,z,.458f,.221f,.449f,trim);
+                Oval(V(x+.237f,.801f,z),V(.311f,.104f,.253f),leather,Clay,20);
+                // Dossier incliné. Des sections cousues épousent les bourrelets.
+                var lean=V(-.132f,.66f,0);
+                var start=V(x+.092f,.786f,z);
+                var forward=V(lean.y,-lean.x,0).normalized;
+                Vector3 Pad(float t,float a)
+                {
+                    float w=.227f-.045f*t*t;
+                    float depth=.097f-.026f*t;
+                    return start+t*lean+forward*(depth*Cos(a))+Vector3.forward*(w*Sin(a));
+                }
+                Vector3 Face(float a)=>(forward*Cos(a)+Vector3.forward*(.4f*Sin(a))).normalized;
+                for(int i=0;i<20;i++)
+                {
+                    float l=i*PI/10,r=(i+1)*PI/10;
+                    for(int k=0;k<3;k++)
+                    {
+                        float b=k/3f,t=(k+1)/3f;
+                        Smooth(Pad(b,l),Pad(t,l),Pad(t,r),Pad(b,r),Face(l),Face(l),Face(r),Face(r),
+                            Cos(l)>.1f?leather:piping,Clay);
+                    }
+                    Tri(Pad(1,r),Pad(1,l),start+lean,piping);
+                    Tri(Pad(0,l),Pad(0,r),start,piping);
+                }
+                for(int row=1;row<=3;row++)
+                {
+                    float t=.17f+row*.174f;
+                    for(int j=-2;j<2;j++)
+                        Tube(Pad(t,.378f*j),Pad(t,.378f*(j+1)),.004f,.004f,piping,Clay,6,false);
+                }
                 for(int edge=-1;edge<=1;edge+=2)
                 {
-                    Tube(V(x+.031f,1.204f,z+.215f*edge),V(x-.014f,1.411f,z+.152f*edge),
-                         .066f,.039f,piping,Clay,10);
+                    var rail=start+V(.029f,.069f,.2f*edge);
+                    Tube(rail,V(x-.014f,1.399f,z+.153f*edge),.066f,.043f,leather,Clay,12);
+                    Oval(rail,V(.084f,.094f,.065f),leather);
+                    Oval(V(x-.014f,1.399f,z+.153f*edge),V(.047f,.046f,.041f),leather);
                     Shaft(x-.028f,1.409f,z+edge*.071f,h-1.409f,.011f,.011f,Chrome,Metal,8);
                 }
                 Oval(V(x-.032f,h,z),V(.087f,.119f,.153f),piping,Clay,16);
@@ -161,7 +225,9 @@ namespace Porto
                 Seat(-.154f,.422f*side,1.585f);
                 Seat(-1.192f,.483f*side,1.538f);
             }
-            B(-1.168f,1.285f,0,.128f,.167f,.712f,piping);
+            B(-1.168f,1.093f,0,.159f,.548f,.6f,piping);
+            Oval(V(-.958f,.804f,0),V(.295f,.098f,.343f),leather,Clay,18);
+            Oval(V(-1.054f,1.097f,0),V(.078f,.258f,.231f),leather,Clay,16);
             Oval(V(-1.214f,1.455f,0),V(.073f,.105f,.132f),leather);
 
             // Volant à gauche dans le sens de marche (+X).

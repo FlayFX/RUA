@@ -14,6 +14,12 @@ namespace Porto
             int recess=Tone(paint,.81f), line=Tone(paint,.48f);
             float Side(float y)=>.919f-.068f*(y-.85f);
             float Nose(float y)=>1.749f-.86f*(y-1.2f);
+            // Les vitrages prennent la place des faces de tôle. La chute du
+            // montant avant suit le pare-brise, le montant central reste droit.
+            const float low=1.2f,high=1.89f,pillar=.195f;
+            const int middle=34;
+            float Quarter(float y)=>Nose(y)-.219f;
+            var pane=shopGlass?FinishType.RidgeGlass:Gloss;
             Vector4[] rings={
                 // hauteur, avant, arrière, demi-largeur
                 new(.211f,2.192f,-2.219f,.875f),new(.249f,2.26f,-2.28f,.905f),
@@ -41,7 +47,14 @@ namespace Porto
                 {
                     int step=j-face-arc;
                     // Sous la ceinture, garder les mêmes abscisses autour des roues.
-                    if(y>.849f)x=Lerp(f-radius,b+radius,step/(float)flank);
+                    if(h>=11 && h<=14)
+                    {
+                        float corner=f-radius-.056f;
+                        x=step==0?f-radius:step<=middle
+                            ?Lerp(corner,pillar,(step-1f)/(middle-1))
+                            :Lerp(pillar,b+radius,(step-middle)/(float)(flank-middle));
+                    }
+                    else if(y>.849f)x=Lerp(f-radius,b+radius,step/(float)flank);
                     else if(step<3)x=Lerp(f-radius,1.964f,step/3f);
                     else if(step>flank-3)x=Lerp(b+radius,-1.964f,(flank-step)/3f);
                     else x=Lerp(1.964f,-1.964f,(step-3f)/(flank-6));
@@ -83,10 +96,21 @@ namespace Porto
                     {
                         var b=Point(h,i,s,out var nb);
                         var c=Point(h,k,s,out var nc);
-                        Smooth(a,b,c,d,na,nb,nc,nd,h<5?trim:h==5?line:paint,h<5?Clay:Gloss);
+                        int step=j-face-arc;
+                        bool window=h==13 && step>=1 && step<middle;
+                        if(window)
+                            Smooth(a,b,c,d,na,nb,nc,nd,glass,pane,0x517785);
+                        else if(h!=13||j>=face)
+                        {
+                            Smooth(a,b,c,d,na,nb,nc,nd,h<5?trim:h==5?line:paint,h<5?Clay:Gloss);
+                            if(shopGlass && h>=8 && step<=middle+4)
+                                Quad(d,c,b,a,rubber);
+                        }
                         a=b;d=c;na=nb;nd=nc;
                     }
                     Tri(V(-.664f,2.113f,0),d,a,paint,Gloss);
+                    if(shopGlass && j<face+arc+middle+5)
+                        Tri(V(-.664f,2.113f,0),a,d,trim);
                 }
                 for(int m=-1;m<=1;m+=2)
                 {
@@ -139,18 +163,17 @@ namespace Porto
                 }
 
                 // Baie latérale trapézoïdale et petit déflecteur avant.
-                var bl=Door(.195f,1.141f);
-                var br=Door(1.523f,1.183f);
-                var tl=Door(.195f,1.828f);
-                var tr=Door(.923f,1.828f);
-                if(s<0)Quad(bl,tl,tr,br,glass,Gloss,0x517785);
-                else Quad(br,tr,tl,bl,glass,Gloss,0x517785);
+                var bl=Door(pillar,low,0);
+                var br=Door(Quarter(low),low,0);
+                var tl=Door(pillar,high,0);
+                var tr=Door(Quarter(high),high,0);
                 Edge(bl,br,.027f,rubber);Edge(tl,tr,.026f,rubber);
                 Edge(bl,tl,.043f,rubber);Edge(br,tr,.024f,rubber);
-                Edge(Door(1.042f,1.177f),Door(.832f,1.833f),.017f,rubber);
+                Edge(Door(1.042f,low,0),Door(.832f,high,0),.017f,rubber);
                 Tube(Door(1.228f,1.11f),V(1.111f,1.205f,.962f*s),.053f,.036f,rubber);
-                Oval(V(1.081f,1.271f,.941f*s),V(.102f,.14f,.067f),rubber,Gloss,20);
-                Oval(V(1.024f,1.277f,.946f*s),V(.061f,.111f,.059f),Chrome,Gloss,18);
+                Oval(V(1.081f,1.284f,.941f*s),V(.102f,.157f,.067f),rubber,Gloss,20);
+                Oval(V(1.024f,1.289f,.946f*s),V(.064f,.124f,.059f),Chrome,Gloss,18);
+                Oval(V(1.176f,1.277f,.941f*s),V(.009f,.012f,.041f),0xffb668,Display,12);
                 Oval(Door(1.758f,.897f),V(.073f,.029f,.013f),0xe2a439,Display,12);
 
                 // Optiques à deux lentilles, ligne de jour et répétiteur orange.
@@ -168,6 +191,8 @@ namespace Porto
                     Oval(p+V(.019f,0,0),V(.017f,.042f,.042f),lens,Display,16);
                 }
                 Edge(v,u,.014f,lens);Edge(v,l,.012f,Chrome);
+                Edge(l,r,.009f,trim);Edge(r,u,.013f,rubber);
+                Tube(u+V(.004f,0,0),u+V(.004f,-.097f,-.039f*s),.01f,.012f,lens,Display);
                 Oval(V(2.279f,.749f,s*.729f),V(.019f,.039f,.022f),0xe79a34,Display);
                 Oval(V(2.308f,.35f,.656f*s),V(.023f,.058f,.111f),rubber);
                 Oval(V(2.326f,.35f,.656f*s),V(.018f,.031f,.069f),lens,Gloss);
@@ -207,14 +232,28 @@ namespace Porto
             Plate(2.345f,.496f,1,4175);
 
             // Pare-brise cintré avec joint noir au pourtour et deux balais.
-            Vector3 Wind(float t,float y)=>V(Nose(y)+.012f+.055f*(1-t*t),y,t*(Side(y)-.133f));
-            Vector3 WindNormal(float t)=>V(1,.86f,.158f*t).normalized;
-            const float low=1.203f,high=1.879f;
+            Vector3 Ledge(float t,float y)=>V(Nose(y),y,t*(Side(y)-.163f));
+            Vector3 Wind(float t,float y)=>Ledge(t,y)+Vector3.right*(.048f*(1-t*t));
+            Vector3 WindNormal(float t)=>V(1,.86f,.135f*t).normalized;
             for(int j=0;j<24;j++)
             {
                 float a=j/12f-1,b=(j+1)/12f-1;
                 Smooth(Wind(a,low),Wind(a,high),Wind(b,high),Wind(b,low),
-                    WindNormal(a),WindNormal(a),WindNormal(b),WindNormal(b),glass,Gloss,0x50717e);
+                    WindNormal(a),WindNormal(a),WindNormal(b),WindNormal(b),glass,pane,0x50717e);
+                void Bridge(float y,int color,FinishType finish)
+                {
+                    var l=Ledge(a,y);var r=Ledge(b,y);
+                    var u=Wind(a,y);var v=Wind(b,y);
+                    if(j==0)Tri(l,r,v,color,finish);
+                    else if(j==23)Tri(l,r,u,color,finish);
+                    else Quad(l,r,v,u,color,finish);
+                    if(!shopGlass)return;
+                    if(j==0)Tri(v,r,l,rubber);
+                    else if(j==23)Tri(u,r,l,rubber);
+                    else Quad(u,v,r,l,rubber);
+                }
+                Bridge(low,rubber,Clay);
+                Bridge(high,paint,Gloss);
                 Tube(Wind(a,low),Wind(b,low),.026f,.026f,rubber,Clay,8,false);
                 Tube(Wind(a,high),Wind(b,high),.018f,.018f,rubber,Clay,8,false);
             }
@@ -227,6 +266,117 @@ namespace Porto
                 Tube(Wind(.437f*sign-.345f,low+.065f)+V(.024f,0,0),
                      Wind(.437f*sign+.345f,low+.097f)+V(.024f,0,0),.012f,.012f,rubber);
             }
+            if(shopGlass) UtilityCabin();
+        }
+
+        // Cabine trois places. Le conducteur se tient côté +Z. Le plancher
+        // descend sous les assises et se referme sur le tablier avant.
+        void UtilityCabin()
+        {
+            const int charcoal=0x24292d, slate=0x475258, cloth=0x596972,
+                      canvas=0x737f82, vinyl=0x323b40, silver=0x9faaaa;
+            B(.839f,.457f,0,1.548f,.09f,1.262f,charcoal);
+            B(1.601f,.805f,0,.114f,.697f,1.26f,vinyl);
+            B(.487f,1.955f,0,.906f,.052f,1.538f,canvas);
+            B(.07f,1.222f,0,.072f,1.511f,1.629f,slate);
+            B(.11f,1.765f,0,.03f,.085f,1.628f,vinyl);
+            // Nervures du panneau de séparation et rail de ceinture.
+            for(int j=-4;j<=4;j++)
+            {
+                float z=j*.171f;
+                Tube(V(.092f,.863f,z),V(.092f,1.707f,z),.038f,.033f,0x57636b,Metal,10);
+            }
+
+            for(int side=-1;side<=1;side+=2)
+            {
+                // Contre-porte, accoudoir et poignée de tirage.
+                B(.56f,.457f,side*.721f,.996f,.09f,.205f,charcoal);
+                B(.566f,.788f,side*.828f,1.013f,.683f,.084f,vinyl);
+                B(1.35f,.976f,side*.828f,.61f,.405f,.084f,vinyl);
+                B(1.348f,.766f,side*.717f,.604f,.028f,.206f,charcoal);
+                B(1.351f,.619f,side*.623f,.604f,.283f,.026f,vinyl);
+                B(.843f,1.151f,side*.841f,1.386f,.073f,.091f,charcoal);
+                Oval(V(.724f,.966f,side*.783f),V(.325f,.051f,.072f),slate,Clay,16);
+                B(.885f,1.079f,side*.783f,.187f,.068f,.025f,charcoal);
+                B(.895f,1.081f,side*.765f,.111f,.021f,.018f,silver,Metal);
+                // Le rembourrage supérieur rejoint les deux montants du toit.
+                B(.464f,1.922f,side*.785f,.762f,.051f,.084f,vinyl);
+                B(.168f,1.54f,side*.821f,.069f,.727f,.073f,charcoal);
+                Tube(V(.203f,1.645f,side*.763f),V(.298f,.842f,side*.716f),
+                    .018f,.018f,charcoal,Clay,8);
+                B(.207f,1.639f,side*.776f,.081f,.079f,.072f,slate);
+                B(.929f,1.917f,side*.364f,.214f,.048f,.569f,slate);
+            }
+
+            // Un siège conducteur indépendant et une banquette passager
+            // commune. Le coussin et le dossier ont un profil arrondi continu.
+            void Seat(float z,float width,bool driver)
+            {
+                float x=driver?.285f:.262f;
+                B(.481f,.643f,z,.392f,.295f,2*width-.083f,charcoal);
+                Oval(V(.528f,.799f,z),V(.287f,.094f,width),slate,Clay,20);
+                Oval(V(.527f,.838f,z),V(.254f,.066f,width*.84f),cloth,Clay,16);
+                // Deux bourrelets suivent la faible inclinaison du dossier.
+                Oval(V(x+.034f,1.151f,z),V(.112f,.382f,width),vinyl,Clay,20);
+                Oval(V(x+.094f,1.155f,z),V(.079f,.328f,width*.757f),cloth,Clay,20);
+                for(int edge=-1;edge<=1;edge+=2)
+                {
+                    var p=V(x+.132f,.877f,z+edge*width*.712f);
+                    var q=V(x+.034f,1.404f,z+edge*width*.609f);
+                    Tube(p,q,.061f,.058f,slate,Clay,14);
+                    Oval(q,V(.058f,.063f,.059f),slate,Clay,12);
+                    Shaft(x,1.425f,z+edge*.068f,.176f,.01f,.01f,silver,Metal,8);
+                }
+                Oval(V(x,1.633f,z),V(.097f,.128f,width*.658f),vinyl,Clay,18);
+                Oval(V(x+.039f,1.641f,z),V(.075f,.109f,width*.585f),cloth,Clay,16);
+            }
+            B(.478f,.718f,-.25f,.446f,.169f,.926f,vinyl);
+            Seat(.491f,.243f,true);
+            Seat(-.012f,.231f,false);
+            Seat(-.485f,.231f,false);
+            foreach(float z in new[]{-.249f,.223f})
+            {
+                B(.549f,.863f,z,.071f,.099f,.043f,charcoal);
+                B(.556f,.916f,z,.05f,.015f,.033f,0x95463e);
+            }
+
+            // Planche haute, aérateurs, tablette et levier sur console.
+            B(1.401f,.994f,0,.39f,.333f,1.586f,vinyl);
+            Oval(V(1.443f,1.138f,0),V(.317f,.103f,.858f),charcoal,Clay,28);
+            B(1.334f,1.137f,0,.262f,.111f,1.58f,charcoal);
+            B(1.202f,1.079f,0,.021f,.019f,1.543f,silver,Metal);
+            Oval(V(1.312f,1.202f,.487f),V(.165f,.092f,.225f),vinyl,Clay,20);
+            B(1.253f,1.253f,0,.054f,.176f,.337f,charcoal);
+            B(1.222f,1.266f,0,.01f,.126f,.282f,0x142933,Gloss);
+            B(1.197f,.997f,.018f,.083f,.172f,.307f,slate);
+            for(int j=-1;j<=1;j++)
+                Tube(V(1.161f,1.013f,.018f+j*.095f),V(1.134f,1.013f,.018f+j*.095f),
+                    .03f,.026f,charcoal,Clay,12);
+            foreach(float z in new[]{-.686f,-.218f,.222f,.689f})
+            {
+                B(1.192f,1.139f,z,.043f,.084f,.111f,slate);
+                for(int j=-1;j<=1;j++)
+                    B(1.167f,1.139f+j*.02f,z,.014f,.011f,.101f,charcoal);
+            }
+            Oval(V(1.142f,.864f,.122f),V(.131f,.078f,.105f),charcoal);
+            Tube(V(1.125f,.868f,.128f),V(1.004f,.977f,.128f),.042f,.014f,slate);
+            Oval(V(1.001f,.979f,.129f),V(.038f,.049f,.038f),charcoal,Clay,14);
+
+            var wheel=V(.963f,1.204f,.487f);
+            Tube(wheel,V(1.238f,1.056f,.487f),.055f,.069f,charcoal);
+            Vector3 Rim(int i)
+            {
+                float angle=i*2*PI/32;
+                return wheel+V(.083f*Sin(angle),.165f*Sin(angle),.185f*Cos(angle));
+            }
+            for(int i=0;i<32;i++)
+            {
+                Tube(Rim(i),Rim(i+1),.016f,.016f,charcoal,Clay,9,false);
+                if(i==0||i==16||i==24)
+                    Tube(wheel,Rim(i),.031f,.016f,slate,Clay,9);
+            }
+            Oval(wheel,V(.043f,.067f,.081f),charcoal,Clay,16);
+            Oval(wheel-Vector3.right*.041f,V(.007f,.018f,.018f),silver,Metal);
         }
     }
 }

@@ -13,8 +13,9 @@ namespace Porto
             float x=X-165,y=Y-320;
             Block(x,y,330,640,A(dark,.95f),18);
             Text(world.Clock,x+19,y+20,175,16,12,amber,1);
-            Text(app==0?"Cais do Sol":apps[app],x+19,y+38,250,32,24,milk,2);
-            if(world.loft&&app==0&&Button("Carte  P",x+171,y+30,94,30,false,13)){OpenOverview();return;}
+            bool cityMap=world.loft&&app==0;
+            Text(app==0?"Cais do Sol":apps[app],x+19,y+38,cityMap?156:250,32,24,milk,2);
+            if(cityMap&&Button("Carte  P",x+185,y+21,82,32,false,13)){OpenOverview();return;}
             if(CloseButton(x+279,y+21)){Back();return;}
 
             // Les onglets gardent leur ordre de focus quel que soit le nombre de boutons de l'écran.
