@@ -354,7 +354,7 @@ namespace Porto
             Confirm(Act("sit")&&!Self.seated,"Libérer la table");
             clean=false;FindFocus();Use();
             Confirm(page==Page.Desk,"Retour à la table");
-            BeginRenovation();
+            yield return TabletProof();
             yield return Shot("80-travaux");
             for(int i=1;i<=4;i++)
             {
@@ -364,7 +364,7 @@ namespace Porto
             }
             draftFinish=781;
             yield return Tap(width-207,536);
-            Confirm(world.interior==781,"Rénover les cinq surfaces du studio");
+            Confirm(page==Page.Tablet&&world.interior==781,"Rénover les cinq surfaces et retrouver la tablette");
             To(Page.None);
             ProveKitchen();
             Warp(Station.At(-5.12f,4.22f,-7.83f),331);pitch=14;

@@ -120,8 +120,61 @@ namespace Porto
             return Button(label,x,y,154,38,focus,15,enabled);
         }
 
+        void StudioDesk()
+        {
+            float x=X-424,y=Y-215,r=x+544;
+            Color line=A(milk,.19f);
+            bool created=!string.IsNullOrEmpty(world.org);
+            bool ready=created&&!Waiting("cash"),withdraw=me.Allows(Member.Funds);
+            Block(x-32,y,912,430,C(0x060709,.977f));
+            Kicker("Table des affaires",x,y+20,480,muted);
+            FittedName(created?world.org.ToUpperInvariant():"ORGANISATION À CRÉER",x,y+36,764,42,32);
+            if(CloseButton(x+816,y+28)){Back();return;}
+            Block(x,y+91,848,1,line);
+            Block(x+512,y+118,1,205,line);
+
+            Kicker("Sur la table",x,y+118,252,muted);
+            Text(world.table+" $",x,y+138,258,52,39,mint,2);
+            Kicker("En poche",x+276,y+118,204,muted);
+            Text(me.cash+" $",x+276,y+138,204,52,28,milk,2);
+            for(int i=0;i<3;i++)
+            {
+                float l=x+163*i;
+                int give=i==0?5:i==1?25:me.cash;
+                int take=i==0?5:i==1?25:world.table;
+                if(CashButton(i==2?"TOUT DÉPOSER":"DÉPOSER "+give+" $",l,y+206,
+                    ready&&give>0&&me.cash>=give&&world.table+give<=World.MaxFunds))
+                    Act("cash",give);
+                if(CashButton(i==2?"TOUT RETIRER":"RETIRER "+take+" $",l,y+253,
+                    ready&&withdraw&&take>0&&world.table>=take&&me.cash+take<=World.MaxFunds))
+                    Act("cash",-take);
+            }
+            string status=!created?"Transferts disponibles après la création.":
+                !ready?"Transfert en cours…":!withdraw?"Retraits désactivés par le patron.":
+                world.table==World.MaxFunds?"La table a atteint son plafond.":
+                me.cash==World.MaxFunds?"Tes poches sont pleines.":"Les espèces sur la table sont communes.";
+            Text(status,x,y+301,480,26,15,muted);
+
+            // Rubriques du fixe, sans numéros ni appels tant que les contacts ne sont pas disponibles.
+            Kicker("Téléphone fixe",r,y+118,304,muted);
+            Text("RÉPERTOIRE",r,y+137,304,42,25,milk,2);
+            for(int i=0;i<3;i++)
+            {
+                float top=y+183+36*i;
+                Block(r,top,304,1,line);
+                Text("0"+(i+1),r,top,32,36,14,muted,1);
+                Text(i==0?"Grands fournisseurs":i==1?"Personnages principaux":"Dealers de l’organisation",
+                    r+38,top,266,36,16,milk,1);
+            }
+            Text("Appels indisponibles",r,y+301,304,26,15,muted);
+            Block(x,y+345,848,1,line);
+            Text("Tablette murale près de la porte d’entrée",x,y+365,572,40,15,muted);
+            if(EscButton("RETOUR AU SALON",x+594,y+365,254))To(Page.None);
+        }
+
         void Desk()
         {
+            if(world.loft){StudioDesk();return;}
             float x=width-942,r=width-550;
             Block(x-30,36,932,640,C(0x030406,.975f));
             Kicker("Organisation",x,56,320,muted);
@@ -157,7 +210,7 @@ namespace Porto
         {
             float x=X-418,y=Y-260;
             Block(x-32,y,900,520,C(0x030406,.975f));
-            Kicker("Table des affaires",x,y+23,520,muted);
+            Kicker(world.loft?"Tablette murale":"Table des affaires",x,y+23,520,muted);
             Text("MEMBRES ET ACCÈS",x,y+41,640,44,32,milk,2);
             if(CloseButton(x+804,y+28)){Back();return;}
             Kicker("Membre",x,y+105,286,muted);
@@ -197,7 +250,7 @@ namespace Porto
                 }
             }
             Text(identity==world.owner?"Sélectionne un droit pour le modifier.":"Seul le patron peut modifier les accès.",x,y+457,555,40,15,muted);
-            if(EscButton("RETOUR À LA TABLE",x+582,y+457,254,true))Back();
+            if(EscButton(world.loft?"RETOUR À LA TABLETTE":"RETOUR À LA TABLE",x+582,y+457,254,true))Back();
         }
 
         void DiskPanel()

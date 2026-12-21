@@ -58,7 +58,7 @@ namespace Porto
         {
             float x=width-464,y=24;
             Block(x-20,y,460,584,C(0x030406,.96f));
-            Kicker("Table des affaires · N° 12",x,y+19,344,amber);
+            Kicker(world.loft?"Tablette murale · N° 12":"Table des affaires · N° 12",x,y+19,344,amber);
             Text(world.loft?"RÉNOVER LE STUDIO":"RÉNOVER L’APPARTEMENT",x,y+34,370,36,26,milk,2);
             if(CloseButton(x+388,y+20)){Back();return;}
             for(int index=0;index<3;index++)
@@ -90,10 +90,10 @@ namespace Porto
             if(Button("APPLIQUER AU LOGEMENT",x+138,y+494,282,40,true,14,
                 ready&&draftFinish!=originalFinish&&!Waiting("renovate")) &&
                 Act("renovate",draftFinish,originalFinish)&&!party.Visiting)
-            {To(Page.Desk);Notice("Logement rénové");}
+            {To(ManagementPage);Notice("Logement rénové");}
             if(Hit(R(x,y+540,420,32)))Back();
             Keycap("Échap",x+87,y+544,52);
-            Text("Annuler et revenir à la table",x+148,y+540,260,32,13,milk,1);
+            Text(world.loft?"Retour à la tablette":"Annuler et revenir à la table",x+148,y+540,260,32,13,milk,1);
         }
     }
 }

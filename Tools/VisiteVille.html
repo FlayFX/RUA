@@ -124,7 +124,7 @@ function init(n) {
  else {
   const links=[[],
    [["ville-jardin","Jardin"],["ville-gare","Gare"],["ville-platelage","Canal"],["ville-auto","Voitures"],["ville-carte","Carte"],["ville-carte-seuil","Seuil"],["ville-arcades","Maisons"],["ville-graminees","Jardins"],["ville-docks","Entrepôts"],["ville-sheds","Ateliers"],["ville-regie","Dépôt"],["ville-maison-forges","Forges"],["ville-veille","Police"],["ville-lecture","Archives"],["ville-alma","Cafés"],["ville-marine","Port"],["ville-piste","Silo"],["ville-atrium","Bellevue"],["ville-foyer","Velours"]],
-   [["76-escalier","Accès"],["77-studio","Studio"],["maison-roches","Les Roches"],["maison-passerelle","La Passerelle"],["maison-palier","Vers le toit"],["toit-terrasse","Toit T2"],["toit-plan","Plan du toit"],["toit-carte","Adresse"],["toit-maison","Maison"],["toit-acces","Entrée"],["toit-joueur","Sur le toit"],["79-table","Table"],["85-cuisine","Cuisine"],["bains-vasque","Salle d’eau"],["bains-radar","Sortie"],["cuisine-renovee","Après travaux"],["80-travaux","Travaux"],["studio-pose-ouest","Près du lit"],["studio-pose-nord","Radiateur"],["ville-apres-lampes","Éclairage"]],
+   [["76-escalier","Accès"],["77-studio","Studio"],["maison-roches","Les Roches"],["maison-passerelle","La Passerelle"],["maison-palier","Vers le toit"],["toit-terrasse","Toit T2"],["toit-plan","Plan du toit"],["toit-carte","Adresse"],["toit-maison","Maison"],["toit-acces","Entrée"],["toit-joueur","Sur le toit"],["79-table","Table"],["studio-caisse","Espèces et fixe"],["studio-tablette-mur","Près de la porte"],["studio-tablette","Tablette"],["85-cuisine","Cuisine"],["bains-vasque","Salle d’eau"],["bains-radar","Sortie"],["cuisine-renovee","Après travaux"],["80-travaux","Travaux"],["studio-pose-ouest","Près du lit"],["studio-pose-nord","Radiateur"],["ville-apres-lampes","Éclairage"]],
    [["ville-epicerie","F-Market"],["ville-deco","Décorative"],["fut-market","Catalogue 3D"],["fut-curseur","Fût 04"],["fut-main","Vrac"],["ville-tout-terrain","4×4"],["ville-cabine-break","Habitacles"],["ville-entree-garage","Garage"],["ville-outils","Outils"],["ville-agence","Agences"],["ville-horticulture","Serres"],["ville-blason","Armurerie"],["ville-bagagerie","Le Casse"],["ville-main-0","En main"]]];
   for(const [id,name] of links[n]){
    const to=entries.findIndex(e=>e[0]===id);
@@ -166,6 +166,9 @@ function go(i) {
   available && key==="ville-horticulture"?"Les Serres se visitent de 7 h à 22 h. Compare les murs et les machines avec le curseur. Achats à venir.":
   available && (key==="ville-epicerie"||key==="ville-deco")?"Ouvert de 7 h à 22 h. Fais glisser le curseur pour comparer les murs et les éclairages.":
   available?"Déplace le curseur pour comparer les deux versions sous le même angle. À gauche, l’ancienne vue. À droite, la nouvelle.":
+  key==="studio-caisse"?"Après la création de l’organisation, la table accueille la caisse commune et le téléphone fixe. Les appels ne sont pas disponibles.":
+  key==="studio-tablette-mur"?"À droite de la porte quand tu regardes vers la rue. Vise l’écran et appuie sur E ou F.":
+  key==="studio-tablette"?"Identité, droits et travaux se règlent ici. Le compteur suit les luminaires posés. Les machines et les plants attendent leurs cycles de jeu.":
   key==="studio-pose-ouest"?"Vise le sol au pied du mur. La caisse se cale dans l’angle entre le lit et la porte. G active ou désactive la grille.":
   key==="studio-pose-nord"?"L’espace libre entre le radiateur et l’angle accepte cette caisse. Le radiateur reste un obstacle.":
   /^bains-(radar|carte)$/.test(key)?"En suivant F-Market depuis la douche, la ligne violette contourne la vasque, passe la porte et rejoint le palier.":
@@ -184,9 +187,9 @@ function go(i) {
   /^fut-(market|decorative)$/.test(key)?"Chaque vignette vient du modèle 3D utilisé dans la pièce et dans la main du personnage.":
   /^fut-/.test(key)?"Essai isolé aux Serres du Canal. Le fût conserve les dixièmes de gramme. La quantité portée reste visible dans la barre rapide.":
   /^bains-/.test(key)?"Sous la fenêtre, la paroi laisse 65 cm de passage vers la douche. Le miroir et les sanitaires sont décoratifs.":
-  key==="cuisine-renovee"?"Même cuisine après les travaux à la table des affaires. Le mur de brique et le néon ambré changent la lumière sur l’inox.":
+  key==="cuisine-renovee"?"Même cuisine après les travaux depuis la tablette murale. Le mur de brique et le néon ambré changent la lumière sur l’inox.":
   /^cuisine-(moka|tasses|evier|four|nuit)$/.test(key)?"Le plan en bois accueille une cuve emboutie et deux plaques électriques. La vaisselle et les appareils restent décoratifs.":
-  group===2?"La clé reçue au parc ouvre le studio de 96 m². Les finitions se règlent depuis la table des affaires.":
+  group===2?"La clé reçue au parc ouvre le studio de 96 m². Crée ton organisation à la table puis règle les finitions sur la tablette près de la porte.":
   /^ville-(radar-(bagagerie|fermeture|horaires)|carte-bagagerie)$/.test(key)?"À 22 h, la minicarte retire les boutiques fermées des suggestions. Leur entrée reste sélectionnable sur le plan.":
   /^ville-(console-terrain|sieges-terrain)$/.test(key)?"Les deux rangées du 4×4 sont visibles derrière le verre fumé. Sellerie cognac et console haute.":
   key==="ville-cabine-break"?"Le break de la concession reçoit une banquette arrière, une sellerie claire et des garnitures assorties.":

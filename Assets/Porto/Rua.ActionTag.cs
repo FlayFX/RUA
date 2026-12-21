@@ -65,6 +65,7 @@ namespace Porto
             Vector3 eye=cam.transform.position;
             Vector3 anchor=focus switch {
                 "open"=>DoorPoint+(world.loft?V(-.22f,1.4f,0):V(0,1.4f,.22f)),
+                "tablet"=>Station.Tablet+V(.045f,.29f,0),
                 "desk"=>Rooms.Table+V(0,.52f,0),
                 "shop"=>Rooms.Vendor+V(0,1.32f,-.42f),
                 "villa"=>Rooftop.Door(Rooftop.AtStreet(player.position)?1:2)+V(0,crouched?1.14f:1.55f,.65f),

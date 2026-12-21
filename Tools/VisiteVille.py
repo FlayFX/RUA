@@ -19,7 +19,7 @@ themes = [
     ("Minuit", "#fff7e5", "Blanc cassé et contours arrondis. Le sac et l’équipement sont séparés."),
     ("Transit", "#ff7874", "Rouge, boutons en biais et équipement à droite. Le menu reprend le rythme des enseignes.")
 ]
-screens = [("hud","En jeu"), ("sac","Inventaire"), ("menu","Accueil"), ("options","Paramètres"), ("pause","Pause"), ("table","Table"), ("magasin","Magasin")]
+screens = [("hud","En jeu"), ("sac","Inventaire"), ("menu","Accueil"), ("options","Paramètres"), ("pause","Pause"), ("table","Table"), ("magasin","Magasin"), ("tablette","Tablette")]
 chapters = [
     ("Interfaces", screens),
     ("Quartiers", [
@@ -89,7 +89,8 @@ chapters = [
     ]),
     ("Studio 12", [
         ("76-escalier","Escalier extérieur"), ("75-porte","Palier"), ("77-studio","Sous les combles"),
-        ("78-charpente","Charpente"), ("79-table","Table des affaires"), ("84-literie","Literie"),
+        ("78-charpente","Charpente"), ("79-table","Table des affaires"), ("studio-caisse","Espèces et fixe"),
+        ("studio-tablette-mur","Près de la porte"), ("studio-tablette","Tablette murale"), ("84-literie","Literie"),
         ("85-cuisine","Cuisine"), ("cuisine-evier","Évier en inox"), ("cuisine-moka","Cafetière italienne"),
         ("cuisine-tasses","Tasses émaillées"), ("cuisine-four","Cuisinière"), ("cuisine-nuit","Cuisine de nuit"),
         ("cuisine-renovee","Après travaux"), ("bains-entree","Salle d’eau"), ("bains-vasque","Vasque"),

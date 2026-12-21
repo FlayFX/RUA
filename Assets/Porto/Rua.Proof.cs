@@ -285,8 +285,8 @@ namespace Porto
                 ConfirmStudioArrival(1);
                 Confirm(me.id=="local-1"&&me.cash==75&&world.owner==identity&&world.table==20&&
                     world.At(identity,0)==null&&world.At("local-2",0)?.kind==1,"Personnages séparés après inversion");
-                Warp(Station.At(-6.32f,Station.Height,-9.13f),180);
-                Confirm(ReachDesk(me)&&Act("rights",Member.Funds,text:"local-2"),"Demande du patron à la table du studio");
+                Warp(TabletSpot,270);
+                Confirm(ReachTablet(me)&&Act("rights",Member.Funds,text:"local-2"),"Demande du patron à la tablette du studio");
                 yield return WaitUntilProof(()=>world.table==15&&world.Person("local-2").cash==5,"Droit transmis au nouvel hôte");
                 Confirm(!Waiting("rights"),"Réponse reçue pour le droit de retrait");
                 Confirm(!world.Person("local-2").Allows(Member.Furniture),"Autres droits conservés");
@@ -462,7 +462,9 @@ namespace Porto
                     "Déverrouillage sur le palier extérieur");
                 yield return WalkUpstairs(desk);
                 Confirm(Act("org",2,1,0,"Equipe Azur"),"Création");
-                Confirm(Act("renovate",782,0),"Finitions de l’hôte");
+                Warp(TabletSpot,270);
+                Confirm(Act("renovate",782,0),"Finitions de l’hôte à la tablette");
+                Warp(desk,180);
                 Confirm(Act("cash",25),"Dépôt");
                 Confirm(Act("sit")&&Self.seated&&Vector3.Distance(me.pos,Station.Seat)<.03f,
                     "Siège occupé avant l’arrivée des invités");
@@ -475,6 +477,10 @@ namespace Porto
                 yield return WaitUntilProof(()=>world.table==20,"Retrait invité");
                 Confirm(Station.Upstairs(world.Person("local-2").pos)&&ReachDesk(world.Person("local-2"))&&
                     Self.seated&&!Here("local-2").seated,"Retrait à l’étage et siège toujours réservé");
+                Confirm(!Act("rights",Member.Funds,text:"local-2"),"La table ne gère plus les droits");
+                Confirm(Act("sit")&&!Self.seated&&Vector3.Distance(player.position,Station.Stand)<.03f,
+                    "L’hôte libère la chaise du studio");
+                Warp(TabletSpot,270);
                 Confirm(Act("rights",Member.Funds,text:"local-2") && !world.Person("local-2").Allows(Member.Funds)
                     && world.Person("local-2").Allows(Member.Branding),"Droits indépendants");
                 Confirm(Act("rights",Member.Funds,text:"local-2") && Act("rights",text:"local-2"),"Restriction activée");
@@ -495,8 +501,6 @@ namespace Porto
                     "Retour de l’invité au parc confirmé par l’hôte");
                 Confirm(active.Count==count&&world.people.Count==count&&world.At("local-2",0)?.kind==1&&
                     world.Valid(),"Aucun doublon de membre ni d’objet après reconnexion");
-                Confirm(Act("sit")&&!Self.seated&&Vector3.Distance(player.position,Station.Stand)<.03f,
-                    "L’hôte libère la chaise du studio");
                 world.minute=1325;
                 Warp(bedside,180);
                 Confirm(Act("bed",1)&&Self.asleep,"Quorum à deux");
@@ -563,6 +567,7 @@ namespace Porto
                 yield return WaitUntilProof(()=>!Waiting("cash"),"Réponse au retrait sans autorisation");
                 Confirm(me.cash==5&&world.table==20,"Retrait non autorisé refusé");
                 Confirm(toastError&&toast=="Retrait désactivé par le patron","Motif du refus de retrait");
+                Warp(TabletSpot,270);
                 Confirm(Act("renovate",2,782),"Essai sans permission de mobilier");
                 yield return WaitUntilProof(()=>!Waiting("renovate"),"Réponse décoration");
                 Confirm(world.interior==782&&toastError,"Rénovation interdite à l’invité");

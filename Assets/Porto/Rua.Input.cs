@@ -126,6 +126,8 @@ namespace Porto
             aimed=world.items.Find(x=>x.id==id && Distance(pos,InteractionPoint(x))<3.1f);
             if(aimed!=null && aimed.kind==0){focus="rack";tip="Ouvrir l’étagère";return;}
             if(aimed!=null){focus="take";tip="Reprendre • "+World.Names[aimed.kind];return;}
+            if(ReachTablet(me) && Vector3.Dot(cam.transform.forward,(Station.Tablet-cam.transform.position).normalized)>.74f)
+            {focus="tablet";tip="Tablette murale";return;}
             if(Delivered!=null && Distance(pos,ParcelPoint)<1.65f){focus="delivery";tip="Retirer une livraison";return;}
             if(ByWardrobe(me)){focus="style";tip="Changer de tenue";return;}
             if(Distance(pos,Rooms.Bed)<(world.loft?1.65f:2.2f) && pos.z<(world.loft?-26.6f:-10.4f)){focus="bed";tip=world.Night?"Dormir jusqu’à 7 h":"Lit double   •   Dès 22 h";return;}
@@ -157,6 +159,7 @@ namespace Porto
                     if(!world.Night){To(Page.Sleep);break;}
                     if(Act("bed",1)&&(Self.asleep||party.Visiting)) To(Page.Sleep);
                     break;
+                case "tablet": if(ReachTablet(me))To(Page.Tablet);break;
                 case "desk": if(world.org=="")Draft();else To(Page.Desk);break;
                 case "deco":
                 case "shop":
@@ -170,7 +173,8 @@ namespace Porto
             if(page==Page.Overview){To(overviewReturn);return;}
             if(page==Page.Archives || page==Page.ArchiveConfirm){To(Page.Worlds);return;}
             if(page==Page.Disk){quitting=false;To(Page.Pause);return;}
-            if(page==Page.Members||page==Page.Renovation){To(Page.Desk);return;}
+            if(page==Page.Members||page==Page.Renovation||(page==Page.Org&&!creating&&world.loft))
+            {To(ManagementPage);return;}
             if(page==Page.Options){CancelSettings();To(back);return;}
             if(page==Page.Guide){To(back);return;}
             if(!Running) {if(!joining)To(Page.Home);return;}

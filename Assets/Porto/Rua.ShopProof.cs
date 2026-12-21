@@ -105,6 +105,18 @@ namespace Porto
             yield return null;yield return null;
             Confirm(Lamps()==3 && world.Valid(),"Studio · éclairage retrouvé après reprise");
             yield return LampSurfaces("studio",near,north);
+            Warp(TabletSpot,270);pitch=6;clean=false;notice=0;
+            yield return null;yield return null;
+            FindFocus();
+            Confirm(focus=="tablet","Studio · tablette accessible après rechargement");
+            Use();
+            TabletLighting(out int lamps,out int tubes);
+            Confirm(page==Page.Tablet&&lamps==1&&tubes==1,"Studio · deux luminaires installés pour trois sources");
+            for(int k=0;k<UiNames.Length;k++){uiStyle=k;yield return Shot("ville-tablette-"+k);}
+            uiStyle=0;Back();clean=true;
+            Warp(eye,9);pitch=16;
+            yield return null;yield return null;
+            Debug.Log("RUA_TABLET_LIGHTS_OK");
             Confirm(Act("take",lamp),"Studio · reprendre le lampadaire");
             yield return Shot("ville-neon");
             Confirm(Lamps()==2,"Studio · extinction du lampadaire");

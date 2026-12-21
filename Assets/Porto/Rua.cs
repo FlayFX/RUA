@@ -7,7 +7,7 @@ namespace Porto
 {
     public sealed partial class Rua : MonoBehaviour
     {
-        enum Page { Home, Worlds, Pause, Options, Inventory, Shop, Desk, Org, Phone, Invite, Sleep, None, Guide, Style, Members, Disk, ArchiveConfirm, Archives, Rack, Renovation, Credits, Overview, Drum }
+        enum Page { Home, Worlds, Pause, Options, Inventory, Shop, Desk, Org, Phone, Invite, Sleep, None, Guide, Style, Members, Disk, ArchiveConfirm, Archives, Rack, Renovation, Credits, Overview, Drum, Tablet }
         Page page=Page.Home, back=Page.Home;
         World world;
         Member me;
@@ -309,8 +309,8 @@ namespace Porto
                         if(InWorld && AtCounter(player.position,accepted.a)){shopIndex=accepted.a;To(Page.Shop);}
                         else Act("leave");
                         break;
-                    case "renovate": if(page==Page.Renovation)To(Page.Desk);Notice("Logement rénové");break;
-                    case "org": if(page==Page.Org)To(Page.Desk);break;
+                    case "renovate": if(page==Page.Renovation)To(ManagementPage);Notice("Logement rénové");break;
+                    case "org": if(page==Page.Org)To(creating?Page.Desk:ManagementPage);break;
                     case "relocate":
                     case "place": if(placing==accepted.a)CancelPlace();break;
                     case "look":
@@ -396,6 +396,13 @@ namespace Porto
                 pos.z<=26.1f && pos.z>=23.95f && Distance(pos,Street.DecorVendor)<=2.9f);
         static bool ReachDesk(Member m) => Home(m.pos)&&Distance(m.pos,Rooms.Table)<2.55f;
 
+        // Dans les anciens appartements, le terminal est toujours sur la table.
+        Page ManagementPage=>world.loft?Page.Tablet:Page.Desk;
+        bool ReachManagement(Member m)=>world.loft?ReachTablet(m):ReachDesk(m);
+        bool ReachTablet(Member m)=>world.loft && world.unlocked && world.org!="" &&
+            Station.Upstairs(m.pos) && Distance(m.pos,Station.Tablet)<1.85f &&
+            !Physics.Linecast(m.pos+Vector3.up*1.45f,Station.Tablet+Vector3.right*.02f,~4,QueryTriggerInteraction.Ignore);
+
         string Apply(Member m,Request r)
         {
             var status=Here(m.id);
@@ -431,7 +438,7 @@ namespace Porto
                     m.yaw=0;
                     if(m==me) Warp(m.pos,0);break;
                 case "org":
-                    if(!ReachDesk(m)||!m.Allows(Member.Branding)||string.IsNullOrWhiteSpace(r.text)||r.text.Length>24||
+                    if(!(r.c==0?ReachDesk(m):ReachManagement(m))||!m.Allows(Member.Branding)||string.IsNullOrWhiteSpace(r.text)||r.text.Length>24||
                         !Decal.ValidSet(r.decals)||r.a<0 || r.a>3 || r.b<0 || r.b>4 || (r.c==0 && world.org!="") || (r.c!=0 && world.org=="")) return denied;
                     if(world.org=="")world.owner=m.id;
                     world.org=r.text.Trim();world.emblem=r.a;world.ink=r.b;
@@ -440,12 +447,12 @@ namespace Porto
                     if(!ByWardrobe(m)|| !Wardrobe.IsValid(r.a))return denied;
                     m.look=r.a;break;
                 case "rights":
-                    if(!ReachDesk(m)||m.id!=world.owner||r.text==world.owner) return denied;
+                    if(!ReachManagement(m)||m.id!=world.owner||r.text==world.owner) return denied;
                     var guest=world.Person(r.text);
                     if(guest==null||world.org==""||!(r.a==0||r.a==Member.Branding||r.a==Member.Funds||r.a==Member.Furniture))return denied;
                     guest.Toggle(r.a);break;
                 case "renovate":
-                    if(!ReachDesk(m))return denied;
+                    if(!ReachManagement(m))return denied;
                     error=world.Renovate(m,r.b,r.a);break;
                 case "cash":
                     if(!ReachDesk(m)||world.org=="") return denied;

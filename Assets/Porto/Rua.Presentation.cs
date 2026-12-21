@@ -107,7 +107,8 @@ namespace Porto
                     case Page.Drum: Hotbar();DrumPanel();break;
                     case Page.Shop: Market();break;
                     case Page.Desk: Desk();break;
-                case Page.Renovation: RenovationPanel();break;
+                    case Page.Tablet: TabletPanel();break;
+                    case Page.Renovation: RenovationPanel();break;
                     case Page.Members: Members();break;
                     case Page.Disk: DiskPanel();break;
                     case Page.Org: EditorPanel();break;

@@ -146,3 +146,11 @@ Lancer `ruaStation` sur Atelier. Comparer les mêmes cotes de la pièce en 16/9 
 Exiger `RUA_ANGLES_OK` puis `RUA_STATION_OK`. Vérifier que les trois caisses posées successivement depuis la caméra se relisent au même endroit, grille active et inactive. La porte de la salle d’eau reste praticable et un invité placé dans un angle conserve sa sortie, sans confondre le quai avec le studio. Les essais d’enfermement utilisent un invité simulé. Refaire séparément le duo local de transfert et de pose des lampes.
 
 Pour les comparaisons de la visite, les prises facultatives de même résolution `market-avant.png`, `deco-avant.png` et `serres-avant.png` dans `Logs/Captures` correspondent respectivement à `ville-epicerie`, `ville-deco` et `ville-horticulture`. Contrôler les deux positions extrêmes et la superposition à mi-course. Le fond des magasins est neutre, les articles et les façades conservent leurs couleurs.
+
+## Studio 12 · table et tablette murale
+
+Dans Atelier, lancer les essais un par un, jeu et éditeur fermés sur le bureau.
+
+- `./Tools/Verify.ps1 -Mode Visual -Player Atelier -Graphics D3D12 -Size '1280 720'` couvre le logement historique et le 12. Contrôler `RUA_TABLET_OK` avant `RUA_STATION_OK`. Après la création à la table, le test dépose et retire 5 $, puis rejoint la tablette à pied. Les travaux et l’identité sont refusés depuis la table. Le siège et les transferts restent indisponibles depuis la tablette. Une caisse basse passe sous l’écran. Un objet haut ne peut pas le masquer.
+- `./Tools/Verify.ps1 -Mode Coop -Player Atelier -Players 2 -Graphics Auto` contrôle les droits avant et après changement d’hôte. Les deux profils relèvent les lampadaires et les néons à neuf étapes de pose, déplacement et reprise. Vérifier `RUA_TRANSFER_OK`, `RUA_DUO_LIGHTS_OK` et `RUA_NET_OK`.
+- Pour la visite, terminer par `ruaStation`, `ruaFut` et `ruaVille` via `Surface.ps1` au même format 1920 × 1080. Contrôler `RUA_TABLET_LIGHTS_OK` après relecture des deux luminaires. La visite ajoute les captures `studio-caisse`, `studio-tablette-mur`, `studio-tablette` et `ville-tablette-0` à `ville-tablette-4`. Le nombre de luminaires installés ne correspond pas au nombre de sources du rendu. Un tube en utilise deux.

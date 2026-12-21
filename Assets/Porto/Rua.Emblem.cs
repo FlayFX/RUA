@@ -188,7 +188,7 @@ namespace Porto
             Block(44,493,620,1,A(milk,.15f));
             if(EscButton("Annuler",44,502,144))Back();
             if(Button("Confirmer",196,502,468,40,true,14,named&&!Waiting("org")))
-                if(Act("org",badge,tone,creating?0:1,orgDraft,decals:design)&&!party.Visiting)To(Page.Desk);
+                if(Act("org",badge,tone,creating?0:1,orgDraft,decals:design)&&!party.Visiting)To(creating?Page.Desk:ManagementPage);
         }
     }
 }

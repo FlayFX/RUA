@@ -19,11 +19,16 @@ namespace Porto
             desk.Bench();
             desk.Chair();
             desk.Telephone();
-            desk.Screen();
             desk.Finish(table);
+
+            var anchor=Station.Tablet-Station.Offset-Vector3.up*Station.Height;
+            var wall=Child(root,"Tablette murale du 12",anchor,-90);
+            var tablet=new Bureau();
+            tablet.WallTablet(wall);
+            tablet.Finish(wall);
         }
 
-        // Les pièces fixes partagent le repère du plateau et le même atlas.
+        // Chaque ensemble garde son propre repère et partage l’atlas du studio.
         // Un maillage pour les profils à normales continues, un pour les ferrures.
         sealed class Bureau
         {
@@ -40,23 +45,25 @@ namespace Porto
             Quaternion frame;
             Vector2 tint;
 
-            public void Finish(Transform table)
+            public void Finish(Transform host)
             {
-                var mesh=assets.Keep(new Mesh {name="Bureau du 12 · bois, cuir et résine"});
+                bool wood=boards.Count!=0;
+                var mesh=assets.Keep(new Mesh {name=wood?"Bureau du 12 · bois, cuir et résine":host.name});
                 mesh.SetVertices(p);
                 mesh.SetNormals(n);
                 mesh.SetUVs(0,uv);
-                mesh.subMeshCount=2;
+                mesh.subMeshCount=wood?2:1;
                 mesh.SetTriangles(faces,0);
-                mesh.SetTriangles(boards,1);
+                if(wood)mesh.SetTriangles(boards,1);
                 mesh.UploadMeshData(true);
-                Render(table,mesh);
+                Render(host,mesh);
+                s.Finish(Child(host,wood?"Piétement, ferrures et instruments":"Fixations et commandes"));
+                if(!wood)return;
                 var veneer=assets.Keep(new Material(assets.surface){ name="Hêtre poncé et creusé" });
                 veneer.SetTexture("_BaseMap",DeskGrain.Create());
                 veneer.SetTexture("_EmissionMap",Texture2D.blackTexture);
                 veneer.SetFloat("_Smoothness",.19f);
-                table.GetComponent<MeshRenderer>().sharedMaterials=new[]{assets.surface,veneer};
-                s.Finish(Child(table,"Piétement, ferrures et instruments"));
+                host.GetComponent<MeshRenderer>().sharedMaterials=new[]{assets.surface,veneer};
             }
 
             void At(float x,float y,float z,float yaw=0,float pitch=0)
@@ -404,56 +411,70 @@ namespace Porto
                 });
             }
 
-            public void Screen()
+            public void WallTablet(Transform wall)
             {
-                const float x=.579f,z=-.117f,y=.785f,yaw=27,pitch=-53;
-                At(x,y,z,yaw);
-                Plate(Soot,0,.0025f,.005f,.264f,.005f,.176f,.024f,.001f);
-                Plate(Zinc,0,.009f,.005f,.273f,.011f,.183f,.025f,.003f);
-                Plate(Steel,0,.015f,.005f,.264f,.005f,.175f,.021f,.001f);
-                // Socle lesté, chevalet en métal plié et axe de réglage traversant.
+                // Dans le repère de la dalle, +Y pointe vers la pièce et +Z vers le haut.
+                // La vitre est à l'origine. Les 59 mm de support restent derrière elle.
+                At(0,0,0,pitch:-90);
+                const int Graphite=Rock|0x292B2D, Slate=Glow|0x253237, Frost=Glow|0xB7C8C6;
+                Plate(Zinc,0,-.050f,0,.475f,.018f,.269f,.022f,.003f);
+                Plate(Soot,0,-.038f,0,.528f,.012f,.318f,.027f,.004f);
+                Plate(Graphite,0,-.023f,0,.550f,.024f,.340f,.026f,.007f);
+                Plate(Tin,0,-.011f,0,.544f,.002f,.334f,.023f,.0008f);
+                Plate(Steel,0,-.007f,0,.541f,.007f,.331f,.022f,.002f);
+                Plate(Soot,0,-.005f,0,.509f,.004f,.299f,.014f,.001f);
+                Plate(Glass,0,-.0032f,0,.477f,.002f,.267f,.009f,.0005f);
+
+                s.At(0,0,.004f,pitch:-90);
+                // Têtes fraisées, ouïes du haut-parleur et usure de la laque sur les chants.
                 for(int i=-1;i<=1;i+=2)
                 {
-                    s.Rod(Zinc,V(i*.067f,.016f,.066f),V(i*.067f,.112f,.018f),.0105f,.009f,18);
-                    s.Rod(Silver,V(i*.067f,.022f,.063f),V(i*.067f,.03f,.059f),.011f,sides:16);
-                    s.Rod(Soot,V(i*.062f,.112f,.018f),V(i*.081f,.112f,.018f),.014f,sides:20);
-                    s.Rod(Silver,V(i*.081f,.112f,.018f),V(i*.083f,.112f,.018f),.008f,sides:16);
-                    s.Box(Ink,i*.08315f,.112f,.018f,.0006f,.0014f,.011f,pitch:-36);
+                    for(int j=-1;j<=1;j+=2)
+                    {
+                        float x=i*.259f,z=j*.153f;
+                        s.Disc(Soot,x,.0007f,z,.0062f,.0012f,sides:16);
+                        s.Disc(Tin,x,.0013f,z,.0045f,.0013f,.004f,12);
+                        s.Box(Steel,x,.002f,z,.0068f,.0004f,.0014f,yaw:31*i-17*j);
+                    }
+                    for(int j=0;j<6;j++)
+                        s.Box(Soot,i*(.037f+j*.010f),.0008f,-.157f,.006f,.0007f,.003f);
                 }
-                s.Rod(Zinc,V(-.067f,.112f,.018f),V(.067f,.112f,.018f),.011f,sides:24);
-                At(x,y+.108f,z,yaw,pitch);
-                Plate(Zinc,0,-.014f,0,.115f,.014f,.073f,.013f,.004f);
-                Plate(Silver,0,-.002f,0,.314f,.014f,.211f,.018f,.003f);
-                Plate(Soot,0,.005f,0,.312f,.005f,.209f,.017f,.002f);
-                Plate(Glass,0,.00775f,0,.294f,.0016f,.189f,.011f,.00055f);
-                s.Disc(Zinc,0,.0078f,.099f,.0025f,.00085f,sides:16);
-                s.Disc(Glass,0,.0084f,.099f,.00165f,.0006f,sides:12);
-                s.Box(Silver,.1572f,-.002f,.057f,.0016f,.004f,.025f,.0007f);
-                s.Box(Silver,.1572f,-.002f,.024f,.0016f,.004f,.025f,.0007f);
-                // Deux vues de gestion sur dalle sombre. L'éclairage vient de l'atlas.
-                const float screen=.0089f;
-                s.Box(Bone,-.091f,screen,.077f,.084f,.0006f,.004f);
-                s.Box(Silver,-.105f,screen,.068f,.056f,.0006f,.0016f);
-                for(int k=0;k<3;k++)
-                    s.Box(Signal,.097f+k*.006f,screen,.075f,.0038f,.0006f,.003f+k*.002f);
-                s.Box(Signal,.127f,screen,.075f,.017f,.0006f,.006f);
-                Plate(Deep,-.065f,screen,-.007f,.141f,.0006f,.12f,.008f,.0002f);
-                Plate(Enamel,.075f,screen,-.007f,.118f,.0006f,.12f,.008f,.0002f);
-                for(int i=0;i<4;i++)
-                    s.Box(Zinc,-.065f,.00939f,-.046f+.024f*i,.113f,.00025f,.0013f);
-                for(int i=0;i<7;i++)
+                s.Box(Wear,-.263f,.00068f,.082f,.0015f,.0005f,.031f,yaw:7);
+                s.Box(Tin,.198f,.00068f,-.161f,.028f,.0005f,.0016f,yaw:-4);
+                s.Box(Wear,.215f,.00068f,-.159f,.008f,.0005f,.001f,yaw:8);
+                s.Disc(Zinc,0,.0007f,.157f,.006f,.001f,sides:16);
+                s.Disc(Glass,0,.0013f,.157f,.004f,.0006f,sides:16);
+                s.Disc(Signal,.224f,.00135f,.142f,.0022f,.0008f,sides:12);
+
+                s.At(pitch:-90);
+                // Écran de veille. Les états des machines sont réservés à la vue interactive.
+                for(int i=-1;i<=1;i++)
+                    Plate(Slate,i*.136f,-.00165f,0,.119f,.0008f,.116f,.013f,.0003f,4);
+                const float y=-.00085f;
+                // Organisation, logement et réglages.
+                s.Disc(Frost,-.136f,y,.016f,.014f,.0006f,sides:20);
+                Plate(Frost,-.136f,y,-.016f,.053f,.0006f,.024f,.011f,.0002f);
+                for(int i=-1;i<=1;i+=2)
                 {
-                    float h=.022f+i*.008f+.009f*Sin(i*2.5f);
-                    s.Box(i==6?Gold:Signal,-.111f+i*.0153f,.00975f,-.046f+h/2,.009f,.00065f,h);
+                    s.Box(Signal,i*.018f,y,.019f,.049f,.0006f,.007f,yaw:i*38);
+                    s.Box(Signal,i*.024f,y,-.010f,.007f,.0006f,.035f);
+                    s.Box(Signal,i*.017f,y,-.025f,.018f,.0006f,.006f);
                 }
-                // Pictogramme de mallette et loquet dans le second volet.
-                s.Box(Sand,.075f,.0096f,.021f,.038f,.0005f,.005f);
-                for(int side=-1;side<=1;side+=2)
-                    s.Box(Sand,.075f+side*.0165f,.0096f,.016f,.005f,.0005f,.012f);
-                Plate(Gold,.075f,.0098f,-.013f,.081f,.0007f,.05f,.005f,.0002f);
-                s.Box(Patina,.075f,.01035f,-.008f,.081f,.0003f,.002f);
-                s.Box(Bone,.075f,.01065f,-.009f,.012f,.00045f,.009f);
-                s.Box(Silver,0,screen,-.082f,.042f,.0006f,.0025f);
+                for(int i=-1;i<=1;i++)
+                {
+                    s.Box(Frost,.136f,y,i*.022f,.060f,.0006f,.004f);
+                    s.Disc(Frost,.136f+(i==0?.014f:-.012f),y,i*.022f,.0075f,.0006f,sides:16);
+                }
+                s.Box(Frost,0,y,-.114f,.066f,.0006f,.003f);
+
+                if(!assets.glass)return;
+                var glass=new Shape();
+                glass.Panel(Pearl,V(-.241f,.136f,0),V(.241f,.136f,0),V(.241f,-.136f,0),V(-.241f,-.136f,0));
+                var pane=Child(wall,"Verre de protection");
+                glass.Finish(pane);
+                var renderer=pane.GetComponent<MeshRenderer>();
+                renderer.sharedMaterial=assets.glass;
+                renderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
             }
         }
     }

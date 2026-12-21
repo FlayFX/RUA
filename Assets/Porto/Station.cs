@@ -21,6 +21,8 @@ namespace Porto
         internal static readonly Vector3 Gate=At(West-.08f,Height,GateZ);
         internal static readonly Vector3 Approach=At(StairX,Height,GateZ);
         internal static readonly Vector3 Landing=At(-10.7f,Height,GateZ);
+        internal const float TabletZ=-10.72f;
+        internal static readonly Vector3 Tablet=At(West+.059f,Height+1.49f,TabletZ);
         internal static readonly Vector3 Parcel=At(-9.85f,Height,-10.45f);
         internal static readonly Vector3 Seat=At(-6,Height,-11.03f);
         internal static readonly Vector3 Stand=At(-5.12f,Height+.03f,-11.04f);

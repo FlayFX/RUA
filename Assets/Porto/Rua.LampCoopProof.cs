@@ -89,6 +89,9 @@ namespace Porto
                 yield return WaitUntilProof(()=>!Waiting("place")&&!Waiting("take")&&
                     InRoom(floorLamp,floorTube,yaw),"Duo · "+label);
                 Confirm(active.Count==2&&world.Valid(),"Duo · monde valide à l’étape "+stage);
+                TabletLighting(out int lamps,out int neons);
+                Confirm(lamps==(floorLamp.HasValue?1:0)&&neons==(floorTube.HasValue?1:0),
+                    "Duo · relevé de la tablette à l’étape "+stage);
                 if(floorLamp.HasValue&&floorTube.HasValue)
                     Confirm(world.At(patron,0)==null&&world.At(patron,1)==null,"Duo · sac libéré sans doublon");
                 if(!floorLamp.HasValue&&!floorTube.HasValue)

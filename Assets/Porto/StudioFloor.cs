@@ -138,9 +138,21 @@ namespace Porto
                 }
                 return false;
             }
+            // Laisser la tablette visible depuis le palier, même avec une armoire en biais.
+            // Ce contrôle ne concerne que les nouvelles poses, jamais la relecture des saves.
+            static readonly Area screen=new(West+.36f,Station.TabletZ,.72f,.66f,1.28f);
             internal bool Reachable(World world,int kind,Vector3 p,float yaw,int skip,
                 System.Collections.Generic.List<Presence> online)
             {
+                if(World.Size[kind].y>screen.sill)
+                {
+                    var rot=Quaternion.Euler(0,yaw,0);
+                    var right=rot*Vector3.right;
+                    var front=rot*Vector3.forward;
+                    var half=World.Size[kind]*.5f;
+                    if(screen.Intersects(p-Station.Offset,right,front,half,
+                        Abs(right.x)*half.x+Abs(front.x)*half.z,Abs(right.z)*half.x+Abs(front.z)*half.z))return false;
+                }
                 System.Array.Copy(walls,state,walls.Length);
                 foreach(var item in world.items)
                     if(item.slot==Furnishing.Placed && item.id!=skip && item.support==0)
