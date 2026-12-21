@@ -12,6 +12,7 @@ namespace Porto
         void MotorHall(Lot lot)
         {
             const int anthracite=0x25272b, aluminium=0x8d9397, sun=0xffb70a, cold=0xd7ecfb;
+            motorProbe=MotorReflection(lot);
             Group("Véla · galerie",lot.x,lot.z,lot.yaw);
             float depth=lot.d, edge=lot.w*.5f;
             B(0,.027f,depth/2,lot.w,.146f,depth,0x868989,Metal);
@@ -32,7 +33,15 @@ namespace Porto
             B(0,2.874f,-.3f,3.86f,.135f,.843f,anthracite,Metal);
             B(0,2.795f,-.605f,3.63f,.033f,.053f,0xffe19d,Glow);
             B(0,.106f,.776f,2.098f,.012f,1.494f,0x303033);
-            if(shopGlass) Quad(V(-1.155f,2.905f,0),V(-1.155f,4.3f,0),V(1.155f,4.3f,0),V(1.155f,2.905f,0),Chalk,FinishType.StoreGlass);
+            // Un quad par face, en conservant le rejet des faces arrière du
+            // matériau commun. Le vitrage reste visible du hall et de la rue.
+            void Window(Vector3 a,Vector3 b,Vector3 c,Vector3 d)
+            {
+                if(!shopGlass)return;
+                Quad(a,b,c,d,Chalk,FinishType.StoreGlass);
+                Quad(d,c,b,a,Chalk,FinishType.StoreGlass);
+            }
+            Window(V(-1.155f,2.905f,0),V(-1.155f,4.3f,0),V(1.155f,4.3f,0),V(1.155f,2.905f,0));
             for(int side=-1;side<=1;side+=2)
             {
                 float cx=4.07f*side;
@@ -49,12 +58,9 @@ namespace Porto
                 B(side*6.91f,3.548f,4.66f,.15f,.071f,9.28f,anthracite,Metal);
                 B(side*6.91f,.174f,4.66f,.18f,.218f,9.28f,anthracite);
                 B(side*6.91f,2.15f,8.13f,.14f,4.3f,2.2f,0x464846);
-                if(shopGlass)
-                {
-                    Quad(V(cx-2.92f,.24f,0),V(cx-2.92f,4.302f,0),V(cx+2.92f,4.302f,0),V(cx+2.92f,.24f,0),Chalk,FinishType.StoreGlass);
-                    float ex=side*6.913f;
-                    Quad(V(ex,.24f,0),V(ex,4.3f,0),V(ex,4.3f,7.18f),V(ex,.24f,7.18f),Chalk,FinishType.StoreGlass);
-                }
+                Window(V(cx-2.92f,.24f,0),V(cx-2.92f,4.302f,0),V(cx+2.92f,4.302f,0),V(cx+2.92f,.24f,0));
+                float ex=side*6.913f;
+                Window(V(ex,.24f,0),V(ex,4.3f,0),V(ex,4.3f,7.18f),V(ex,.24f,7.18f));
                 B(cx,1.712f,9.107f,5.616f,3.259f,.111f,anthracite);
                 for(int k=-1;k<=1;k++)
                 {
@@ -97,26 +103,41 @@ namespace Porto
                 owner.Lights.Lantern(group.TransformPoint(V(s*6.863f,3.647f,-6.66f)));
             }
             Contact(lot.x,lot.z-4.71f,15,10.74f);
-            void Car(float x,float z,float angle,int paint,int type)
+            void Car(float x,float z,float angle,int paint,int type,float length=4.416f,float width=1.853f)
             {
                 var position=lot.Front+Quaternion.Euler(0,lot.yaw,0)*V(x,0,z);
-                Group(type==2?"Véla · utilitaire":type==1?"Véla · familiale":"Véla · sport",position.x,position.z,lot.yaw+angle);
+                Group(type==3?"Véla · tout-terrain":type==2?"Véla · utilitaire":type==1?"Véla · familiale":"Véla · sport",position.x,position.z,lot.yaw+angle);
                 bool inside=z>0;
                 group.localPosition+=Vector3.up*(inside?.102f:.005f);
-                if(type==2)UtilityVan(paint);else Coachwork(x,paint,type==1);
-                float length=type==2?4.712f:4.416f;
-                Solid(0,.549f,0,length,1.042f,1.853f);
-                if(type==2)Solid(-.31f,1.54f,0,3.999f,1.16f,1.851f);
-                else Solid(-.186f,1.175f,0,2.297f,type==1?.711f:.498f,1.462f);
+                if(type==3)
+                {
+                    Ridge(paint);
+                    Solid(0,.64f,0,length,1.14f,width);
+                    Solid(-.621f,1.555f,0,3.374f,.747f,1.821f);
+                    Solid(.93f,1.334f,0,.244f,.243f,2.212f);
+                }
+                else
+                {
+                    if(type==2)UtilityVan(paint);else Coachwork(x,paint,type==1);
+                    Solid(0,.549f,0,length,1.042f,width);
+                    if(type==2)Solid(-.31f,1.54f,0,3.999f,1.16f,1.851f);
+                    else Solid(-.186f,1.175f,0,2.297f,type==1?.711f:.498f,1.462f);
+                }
                 Panel(V(-length*.58f,.012f,-1.112f),V(-length*.58f,.012f,1.112f),V(length*.58f,.012f,1.112f),
                       V(length*.58f,.012f,-1.112f),1,1,FinishType.Contact);
+                Flush(showcase:true);
             }
-            Car(-5.413f,-4.327f,85,0x2659ab,0);
-            Car(-2.63f,-4.327f,85,0xd7dbd3,1);
-            Car(2.63f,-4.327f,85,0xd45f21,0);
-            Car(5.413f,-4.327f,85,0x252b34,1);
+            void Exterior(int slot,int paint,int model)
+            {
+                var car=CityPlan.ShowCars[slot];
+                Car(car.x,car.z,85,paint,model,car.length,car.width);
+            }
+            Exterior(0,0x207267,3);
+            Exterior(1,0xd7dbd3,1);
+            Exterior(2,0xd45f21,0);
+            Exterior(3,0x2659ab,0);
             Car(-4.184f,3.711f,25,0xc72d26,0);
-            Car(4.127f,3.923f,147,0xc9cec8,2);
+            Car(4.127f,3.923f,147,0xc9cec8,2,4.712f);
         }
     }
 }

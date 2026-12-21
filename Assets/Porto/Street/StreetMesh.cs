@@ -7,7 +7,7 @@ namespace Porto
 {
     internal sealed partial class StreetBuilder
     {
-        enum FinishType { Clay, Metal, Lacquer, Luminous, Apartment, Display, Asphalt, Limestone, Porcelain, Lime, Ochre, Brick, Graphite, Moss, GravelPath, Turf, StoreGlass, Contact }
+        enum FinishType { Clay, Metal, Lacquer, Luminous, Apartment, Display, CoachPaint, Asphalt, Limestone, Porcelain, Lime, Ochre, Brick, Graphite, Moss, GravelPath, Turf, StoreGlass, RidgeGlass, Contact }
         const int SurfaceCount = (int)FinishType.Contact+1;
         const FinishType Clay = FinishType.Clay, Metal = FinishType.Metal, Gloss = FinishType.Lacquer,
                          Glow = FinishType.Luminous, Apartment = FinishType.Apartment, Display = FinishType.Display;
@@ -62,10 +62,11 @@ namespace Porto
         {
             if (surfaces[(int)type]) return surfaces[(int)type];
             if (type == FinishType.Contact) return surfaces[(int)type] = ContactMaterial();
-            if (type == FinishType.StoreGlass)
+            if (type == FinishType.StoreGlass || type == FinishType.RidgeGlass)
             {
-                var glass = owner.Own(new Material(shopGlass) {name = "Vitrines du quai"});
-                glass.SetColor("_BaseColor",new Color(.19f,.34f,.423f,.083f));
+                bool smoked = type == FinishType.RidgeGlass;
+                var glass = owner.Own(new Material(shopGlass) {name = smoked ? "Vitrage fumé" : "Vitrines du quai"});
+                glass.SetColor("_BaseColor",smoked ? new Color(.091f,.17f,.211f,.455f) : new Color(.19f,.34f,.423f,.083f));
                 glass.SetFloat("_Smoothness",.9f);
                 surfaces[(int)type] = glass;
                 return glass;
@@ -73,12 +74,14 @@ namespace Porto
             var m = owner.Own(new Material(Shader.Find("Universal Render Pipeline/Lit")) {name = "Quai · "+type});
             m.SetTexture("_BaseMap", type < FinishType.Asphalt ? palette : Grain(type));
             m.SetFloat("_Smoothness", type switch {
-                Gloss => .82f, Apartment => .77f, Metal => .46f, FinishType.Porcelain => .34f, _ => .13f
+                FinishType.CoachPaint => .86f, Gloss => .82f, Apartment => .77f, Metal => .46f, FinishType.Porcelain => .34f, _ => .13f
             });
-            m.SetFloat("_Metallic", type == Metal ? .4f : type == Gloss ? .28f : 0);
+            m.SetFloat("_Metallic", type == Metal ? .4f : type == Gloss || type == FinishType.CoachPaint ? .28f : 0);
             if (ArtPass.Level>0)
             {
-                float matte=ArtPass.Level/5f;
+                // Le vernis des voitures exposées doit continuer à refléter les
+                // bandes de la vitrine, même quand les murs sont très mats.
+                float matte=ArtPass.Level/5f*(type==FinishType.CoachPaint?.23f:1f);
                 m.SetFloat("_Smoothness",m.GetFloat("_Smoothness")*(1-.86f*matte));
                 m.SetFloat("_Metallic",m.GetFloat("_Metallic")*(1-matte));
             }
@@ -98,7 +101,7 @@ namespace Porto
             palette.SetPixels32(colors);
             palette.Apply(false, true);
             owner.Lights.Configure(owner.transform, surfaces[(int)Glow], surfaces[(int)Apartment],
-                                   surfaces[(int)Display], QuayReflection());
+                                   surfaces[(int)Display], QuayReflection(), motorProbe);
         }
 
         void Group(string label, float x = 0, float z = 0, float yaw = 0)
@@ -111,7 +114,7 @@ namespace Porto
         }
 
         // One static mesh per street section, façade or vehicle for frustum culling.
-        void Flush()
+        void Flush(bool showcase=false)
         {
             if (vertices.Count == 0) return;
             var mesh = owner.Own(new Mesh {name = group.name});
@@ -127,7 +130,7 @@ namespace Porto
             {
                 if (indices[k].Count == 0) continue;
                 mesh.SetTriangles(indices[k], materials.Count, false);
-                materials.Add(Surface((FinishType)k));
+                materials.Add(Surface(showcase && k==(int)Gloss?FinishType.CoachPaint:(FinishType)k));
                 indices[k].Clear();
             }
             mesh.RecalculateBounds();

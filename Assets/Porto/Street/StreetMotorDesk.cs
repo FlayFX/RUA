@@ -5,13 +5,23 @@ namespace Porto
 {
     internal sealed partial class StreetBuilder
     {
-        // Le vendeur regarde vers -Z. Le côté droit du comptoir reste libre.
+        // Le vendeur regarde vers -Z. Deux cloisons basses séparent son bureau des allées.
         void MotorDesk()
         {
             const int carbon=0x171a1c, edge=0x3c4041, gold=0xffc11e, walnut=0x8e5937;
             const float z=6.37f, cx=-.70f, cz=7.83f;
-            Solid(0,.665f,z,2.96f,1.13f,.98f);
-            Solid(cx,.73f,cz,.76f,1.26f,.76f);
+            // Le portillon et les deux retours protègent le personnel. Le
+            // même volume reste réservé pendant son absence le soir.
+            Solid(0,.665f,7.54f,2.96f,1.13f,3.32f);
+            for(int side=-1;side<=1;side+=2)
+            {
+                float x=side*1.402f;
+                B(x,.654f,7.964f,.087f,1.052f,2.315f,carbon);
+                B(x,1.191f,7.964f,.109f,.031f,2.315f,walnut,Metal);
+                for(int k=0;k<20;k++)
+                    B(x+side*.049f,.676f,6.907f+k*.111f,.023f,.941f,.079f,Tone(walnut,.98f+.08f*Sin(k)),Clay);
+                B(x+side*.075f,1.071f,7.671f,.024f,.04f,.193f,Chrome,Metal);
+            }
 
             // Les chants et la bande de lumière épousent le même rayon.
             Slab(.10f,.196f,2.704f,.78f,carbon,Metal);

@@ -26,7 +26,7 @@ Pour reproduire le choix du pilote au lancement normal, ajoute `-Graphics Auto`.
 | `./Tools/Build.ps1 -Mode Windows` | RUA_CHECKS_OK et RUA_BUILD_OK dans le journal de compilation |
 | `./Tools/Verify.ps1 -Mode Visual -Size "1920 1080"` | RUA_ROUTE_OK, RUA_DISK_OK, RUA_ARCHIVE_OK, RUA_RACK_OK et RUA_CAPTURE_OK dans Logs/ruaCheck.log |
 | `./Tools/Verify.ps1 -Mode Coop -Players 4` | RUA_NET_OK par processus et RUA_TRANSFER_OK pour les deux premiers profils |
-| `./Tools/Verify.ps1 -Player Atelier -Mode Bench -Size "1920 1080" -Graphics Auto` | Dix-neuf scènes sur Atelier, dont les quais, le feuillage, la piste du Silo, le Bar du Port, le Bellevue, le Velours et les deux nouvelles boutiques dans Logs/ruaBench.log, valeur médiane et percentiles en millisecondes |
+| `./Tools/Verify.ps1 -Player Atelier -Mode Bench -Size "1920 1080" -Graphics Auto` | Vingt et une scènes sur Atelier, dont les quais, le feuillage, la piste du Silo, le Bar du Port, le Bellevue, le Velours, les deux boutiques et Véla de jour et de nuit dans Logs/ruaBench.log, valeur médiane et percentiles en millisecondes |
 | `./Tools/Verify.ps1 -Mode Cycle -Players 4 -Days 1` | Une journée de jeu en 24 minutes et RUA_CYCLE_OK pour chaque profil |
 | `./Tools/Endurance.ps1 -Players 1,2,3,4 -Days 6 -Accelerate -Graphics Auto` | Quatre sessions successives, six jours accélérés chacune. Journaux par profil et bilan JSON dans un dossier Endurance. |
 | `py -3 Tools/InstallTeam.py --check` | Vérification des entrées de Codex et Claude sans changement |
@@ -66,6 +66,10 @@ Après avoir vérifié que personne ne joue, lancer `./Tools/Surface.ps1 -Player
 Le parcours pousse la capsule contre chacune des trois grilles avant 23 h, entre à l’ouverture et ressort à 5 h. Le Silo couvre en plus minuit, la dernière minute, le changement de rendu sur le seuil et le refus du demi-tour. Dans `Logs/Captures`, regarder les images `ville-atrium.png`, `ville-piste.png`, `ville-foyer.png` et `ville-marine.png`. Le Bar du Port reste accessible en journée.
 
 Une fois le lecteur fermé, lancer `./Tools/Verify.ps1 -Player Atelier -Mode Coop -Players 2 -Graphics Auto`. Après le transfert du monde de test, le premier joueur ressort pendant que le second attend à l’intérieur du Silo. La grille se ferme pour chacun après son passage. Contrôler `RUA_NIGHT_COOP_OK` dans les deux journaux `Logs/coop-2-p*.log`, puis `RUA_NET_OK`. Vérifier que P2 retrouve les éclairages au rechargement. Il s’agit de deux processus sur le même PC.
+
+## Véla et guidage du parvis
+
+Sur Atelier, le parcours `ruaVille` contourne le 4×4 puis rejoint l’accueil depuis le passage piéton. Vérifier `RUA_VELA_OK`, `RUA_PARKING_AUDIT` avec zéro trajet bloqué et `RUA_OFFICE_AUDIT 5` pour le hall. Contrôler le conseiller le jour, son absence la nuit, puis le tracé entre les places dans `ville-radar-vela.png`. Les essais de trajet utilisent des positions libres pour une capsule de 31,3 cm de rayon. Les contacts très proches des carrosseries demandent une vérification supplémentaire. La carte HTML de travail inclut les places de la concession dans les alertes de chevauchement.
 
 ## Jardin, vitrines et rénovation
 

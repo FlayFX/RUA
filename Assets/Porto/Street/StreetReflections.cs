@@ -6,15 +6,37 @@ namespace Porto
 {
     internal sealed partial class StreetBuilder
     {
-        // A compact painted environment for the quay. A single cubemap gives
-        // curved metal and shop windows view-dependent reflections without a
-        // second camera or six scene renders on every lighting change.
-        ReflectionProbe QuayReflection()
+        ReflectionProbe motorProbe;
+
+        ReflectionProbe QuayReflection() =>
+            PaintedProbe("Reflets de la promenade","Façades et ciel des quais",
+                V(0,1.46f,0),V(76,11.6f,11.78f),QuayColour);
+
+        // Le seuil sépare les 7,10 m du parvis du hall. La sonde s'arrête
+        // avant le garage voisin, même avec le fondu en bord de volume.
+        ReflectionProbe MotorReflection(CityPlan.Lot lot)
+        {
+            const float apron=7.1f;
+            var turn=Quaternion.Euler(0,lot.yaw,0);
+            var inverse=Quaternion.Inverse(turn);
+            var center=lot.Front+turn*V(0,1.46f,(lot.d-apron)*.5f);
+            var size=V(lot.w+.6f,6.8f,lot.d+apron+.8f);
+            if(lot.yaw%180!=0)size=V(size.z,size.y,size.x);
+            var probe=PaintedProbe("Reflets de Véla","Vitrage et ciel du parvis",center,size,
+                ray=>MotorColour(inverse*ray));
+            if(probe)probe.importance=1;
+            return probe;
+        }
+
+        // Une texture par lieu, générée au montage. Seule son intensité change
+        // ensuite avec l'heure, sans caméra ni nouvelle capture des six faces.
+        ReflectionProbe PaintedProbe(string label,string texture,Vector3 center,Vector3 extent,
+                                    System.Func<Vector3,Color> colour)
         {
             if (!SystemInfo.SupportsTextureFormat(TextureFormat.RGBAHalf)) return null;
             const int size = 128;
             var cube=owner.Own(new Cubemap(size,TextureFormat.RGBAHalf,true) {
-                name="Façades et ciel des quais",filterMode=FilterMode.Trilinear,
+                name=texture,filterMode=FilterMode.Trilinear,
                 wrapMode=TextureWrapMode.Clamp
             });
             var pixels = new Color[size*size];
@@ -33,21 +55,64 @@ namespace Porto
                         CubemapFace.PositiveZ => V(u,v,1),
                         _ => V(-u,v,-1)
                     };
-                    pixels[y*size+x]=QuayColour(ray.normalized);
+                    pixels[y*size+x]=colour(ray.normalized);
                 }
                 cube.SetPixels(pixels,face);
             }
             cube.Apply(true,true);
-            var go=new GameObject("Reflets de la promenade");
+            var go=new GameObject(label);
             go.transform.SetParent(owner.transform,false);
-            go.transform.localPosition=V(0,1.46f,0);
+            go.transform.localPosition=center;
             var probe=go.AddComponent<ReflectionProbe>();
             probe.mode=ReflectionProbeMode.Custom;
             probe.customBakedTexture=cube;
-            probe.size=V(76,11.6f,11.78f);
+            probe.size=extent;
             probe.blendDistance=.6f;
             probe.boxProjection=false;
             return probe;
+        }
+
+        // Repère de la vitrine, +Z vers la galerie. Les longues lignes claires
+        // dessinent les courbes du capot sans blanchir les fenêtres du véhicule.
+        static Color MotorColour(Vector3 ray)
+        {
+            float d=4.35f/Max(.001f,ray.z);
+            float x=ray.x*d, y=1.46f+ray.y*d;
+            if(ray.z>0 && Abs(x)<7 && y>0 && y<6.2f)
+            {
+                if(Abs(x-1.59f)<.46f && y>3.28f && y<6.04f)return new Color(1.23f,.61f,.055f);
+                if(y>4.3f)return new Color(.042f,.046f,.054f);
+                if(y>4.18f)return new Color(1.76f,1.97f,2.13f);
+                if(Abs(y-3.55f)<.055f || Abs(Repeat(Abs(x)-1.155f+.96f,1.92f)-.96f)<.059f)
+                    return new Color(.025f,.031f,.041f);
+                // Les deux rangées de plafonniers se resserrent vers le fond.
+                if(y>2.3f)
+                {
+                    float ceiling=2.58f/ray.y;
+                    float depth=ceiling*ray.z-4.35f;
+                    if(Abs(Abs(ray.x*ceiling)-4.07f)<1.94f && depth>0 && depth<8.5f &&
+                       Abs(Repeat(depth-.13f,2.12f)-1.06f)<.23f)
+                        return new Color(3.3f,3.74f,4.02f);
+                }
+                return Color.Lerp(new Color(.056f,.074f,.079f),new Color(.39f,.51f,.62f),y*.24f);
+            }
+            if(ray.y<0)
+            {
+                float ground=1.46f/-ray.y;
+                float u=Abs(ray.x*ground);
+                if(ground<8 && (u<1.06f || Abs(Repeat(u+.196f,2.813f)-1.407f)<.067f))
+                    return new Color(.39f,.37f,.31f);
+                return new Color(.081f,.086f,.092f);
+            }
+            // Les ateliers et la ligne des arbres coupent le ciel au nord.
+            if(ray.z<-.42f && ray.y<.32f)
+            {
+                float bay=Repeat(13*ray.x/-ray.z,2.08f);
+                if(bay>.32f && ray.y>.078f && ray.y<.239f)return new Color(.125f,.18f,.22f);
+                return new Color(.47f,.28f,.18f);
+            }
+            if(ray.y<.18f+.04f*Sin(17*ray.z))return new Color(.085f,.14f,.103f);
+            return Color.Lerp(new Color(1.64f,1.72f,1.84f),new Color(.47f,.86f,1.48f),ray.y);
         }
 
         static Color QuayColour(Vector3 ray)

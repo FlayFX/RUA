@@ -17,10 +17,10 @@ namespace Porto
         IEnumerator Bench()
         {
             Begin(0); Warp(Station.Approach,0); Confirm(Act("open"),"Ouverture du studio");
-            string[] names={"quais","studio","boutique","soir","rue-nuit","gare","bus","villas","serres","sorties","forges","canal","feuillage","silo","port","bellevue","velours","blason","bagagerie"};
-            Vector3[] points={V(-9,0,-2),Station.At(-8.41f,4.23f,-9.31f),V(6,0,7.6f),V(12,0,2),V(-6,0,-2.8f),V(-9.32f,0,-15.26f),V(-17,0,-23.1f),V(-38,0,44),V(-50,0,-1.6f),V(39,0,1),V(-53,0,1),V(63,0,69.75f),V(-15.23f,0,16.97f),V(50,.04f,10),V(72,.04f,-8),V(71,.04f,8.6f),V(51,.04f,-8.2f),V(-79,.04f,-8.2f),V(-43,.04f,-28.2f)};
-            float[] facing={57,113,0,-110,76,215,150,62,121,77,290,49,287,0,180,0,180,180,180};
-            float[] hours={13,14,9,19.3f,23,13,22,11,15,23,17,16,14,23.6f,19,23.7f,23.9f,15,21.3f};
+            string[] names={"quais","studio","boutique","soir","rue-nuit","gare","bus","villas","serres","sorties","forges","canal","feuillage","silo","port","bellevue","velours","blason","bagagerie","vela","parvis-nuit"};
+            Vector3[] points={V(-9,0,-2),Station.At(-8.41f,4.23f,-9.31f),V(6,0,7.6f),V(12,0,2),V(-6,0,-2.8f),V(-9.32f,0,-15.26f),V(-17,0,-23.1f),V(-38,0,44),V(-50,0,-1.6f),V(39,0,1),V(-53,0,1),V(63,0,69.75f),V(-15.23f,0,16.97f),V(50,.04f,10),V(72,.04f,-8),V(71,.04f,8.6f),V(51,.04f,-8.2f),V(-79,.04f,-8.2f),V(-43,.04f,-28.2f),V(-77.84f,.04f,-23.35f),V(-77.79f,.04f,-23.15f)};
+            float[] facing={57,113,0,-110,76,215,150,62,121,77,290,49,287,0,180,0,180,180,180,145,144};
+            float[] hours={13,14,9,19.3f,23,13,22,11,15,23,17,16,14,23.6f,19,23.7f,23.9f,15,21.3f,14,23.1f};
             var ms=new List<float>(950);
             Debug.Log("RUA_BENCH "+Screen.width+"x"+Screen.height+" "+SystemInfo.graphicsDeviceName+" "+SystemInfo.graphicsDeviceType);
             for(int j=0;j<names.Length;j++)

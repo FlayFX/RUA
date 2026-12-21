@@ -11,7 +11,9 @@ namespace Porto
             BlasonId=CityPlan.Blason,BagagerieId=CityPlan.Bagagerie, BellevueId=CityPlan.Bellevue, SiloId=CityPlan.SiloId, VeloursId=CityPlan.Velours, PoliceId=16, ArchivesId=17, TaxiId=18, RotondeId=19, AlmaId=20, PortId=21;
         static readonly int[] PublicAddresses={GarageId,MotorsId,ToolsId,RealtyId,EmploymentId,PostId,NurseryId,PoliceId,ArchivesId,TaxiId,RotondeId,AlmaId,SiloId,PortId,BellevueId,VeloursId,BlasonId,BagagerieId};
         static bool VisitAddress(int id)=>System.Array.IndexOf(PublicAddresses,id)>=0;
-        readonly VisitExit[] venueExits=new VisitExit[guideNames.Length];
+        // Après les adresses, les deux sens du parvis de Véla. Ces graphes
+        // sont eux aussi invalidés à chaque reconstruction du décor.
+        readonly VisitExit[] venueExits=new VisitExit[guideNames.Length+2];
         VisitExit decorExit, decorTill, marketAisles;
 
         sealed class VisitExit
@@ -32,7 +34,7 @@ namespace Porto
 
             // Les colliders des stands et des voitures sont statiques. Construire
             // les correspondances une fois à la première visite et les réutiliser.
-            internal VisitExit(Vector3 door,int building)
+            internal VisitExit(Vector3 door,int building,bool apron=false)
             {
                 bool store=building==2||building==3;
                 bool room=!store&&guideLots[building].PublicRoom;
@@ -45,10 +47,24 @@ namespace Porto
                     if(!Physics.CheckCapsule(q+Vector3.up*.426f,q+Vector3.up*1.399f,.306f,~4,QueryTriggerInteraction.Ignore))
                         anchors.Add(q);
                 }
-                if(!store){Node(0,.64f);Node(0,room?4.37f:4.95f);}
+                if(!store&&!apron){Node(0,.64f);Node(0,room?4.37f:4.95f);}
                 foreach(int s in new[]{-1,1})
                 {
-                    if(store)
+                    if(apron)
+                    {
+                        // Les deux interstices suivent les épis à 85°. Côté
+                        // garage, laisser davantage de place au rétroviseur du 4×4.
+                        float mid=s>0?3.935f:-4.022f;
+                        foreach(float z in new[]{1.24f,2.26f,4.42f,5.34f,6.65f,7.44f})
+                            Node(mid-(z-4.35f)*Mathf.Tan(5*Mathf.Deg2Rad),-z);
+                        // Longer le vitrage derrière les voitures et contourner
+                        // le pied de chaque lampadaire par le trottoir.
+                        Node(s*1.12f,-1.11f);Node(s*1.12f,-7.44f);
+                        Node(s*7.13f,-1.14f);Node(s*7.13f,-4.41f);
+                        Node(s*7.22f,-5.97f);Node(s*7.33f,-6.65f);
+                        Node(s*7.39f,-7.33f);Node(s*6.23f,-7.46f);
+                    }
+                    else if(store)
                     {
                         // Au bout de chaque îlot, garder un passage vers l’allée centrale.
                         if(building==3)
@@ -223,6 +239,23 @@ namespace Porto
 
         bool VisitStart(Vector3 p,int id,int building)
         {
+            if(building==MotorsId)
+            {
+                var hall=guideLots[building];
+                float depth=p.z-hall.z;
+                // Les places ne font pas partie de la salle. Le guidage reste
+                // actif jusqu'au seuil si Véla est la destination.
+                if(depth>0 && depth<7.55f && Mathf.Abs(p.x-hall.x)<hall.w*.5f+.55f)
+                {
+                    bool entering=id==MotorsId;
+                    int slot=guideNames.Length+(entering?0:1);
+                    Vector3 goal=entering?forecourts[building]:V(hall.x,0,hall.z+7.65f);
+                    (venueExits[slot]??=new VisitExit(goal,building,true)).Leave(route);
+                    if(entering)return true;
+                    route.Add(V(hall.x,0,-21));
+                    return false;
+                }
+            }
             if(!UnderHall(p,building))return false;
             if(id==building)return true;
             bool car=building==MotorsId;

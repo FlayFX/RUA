@@ -84,6 +84,15 @@ namespace Porto
                 // Carrosserie plus la largeur d’un demi-piéton.
                 foreach(var car in CityPlan.Parked)
                     walls.Add(new Rect(car.x-2.5f,car.y-1.2f,5,2.4f));
+                // Les raccords venant du reste de la ville ne doivent pas
+                // couper en diagonale les deux rangées de la concession.
+                var motors=guideLots[MotorsId];
+                foreach(var car in CityPlan.ShowCars)
+                {
+                    var outline=new Rect(0,0,car.width+1.14f,car.length+.84f);
+                    outline.center=new Vector2(motors.x-car.x,motors.z-car.z);
+                    walls.Add(outline);
+                }
                 // Éviter les quatre bornes dans les raccords obliques au jardin.
                 foreach(float x in new[]{-24f,1f})foreach(float z in new[]{-2.43f,2.43f})
                     walls.Add(new Rect(x-.39f,z-.39f,.78f,.78f));

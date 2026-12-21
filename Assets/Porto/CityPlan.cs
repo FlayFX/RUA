@@ -26,6 +26,12 @@ namespace Porto
                        (Mathf.Abs(lateral-Offset)<PostW/2 && along<PostD/2);
             }
         }
+        // Emprise des quatre véhicules d’exposition en coordonnées du parvis.
+        // Les petits pictogrammes des deux cartes reprennent ces dimensions.
+        internal static readonly (float x,float z,float length,float width)[] ShowCars={
+            (-5.413f,-4.402f,4.932f,2.02f),(-2.63f,-4.327f,4.416f,1.853f),
+            (2.63f,-4.327f,4.416f,1.853f),(5.413f,-4.327f,4.416f,1.853f)
+        };
         internal enum Kind { Maison, Villa, Bloc, Atelier, Boutique, Nuit, Public, Hall, Entresol }
         internal readonly struct Lot
         {
@@ -50,7 +56,7 @@ namespace Porto
             {
                 "Chez Alma"=>5.06f, "La Rotonde"=>6.36f, "Agence immobilière"=>5.49f,
                 "Centre d’emploi"=>5.62f, "Poste"=>5.34f, "Outillage"=>6.65f,
-                "Garage"=>11.7f, "Serres du Canal"=>8.76f,
+                "Concessionnaire"=>9.15f, "Garage"=>11.7f, "Serres du Canal"=>8.76f,
                 "Commissariat"=>7.4f, "Les Archives"=>5.95f,
                 "Armurerie"=>7.3f, "Le Casse"=>6.7f,
                 "Bar du Port"=>7.70f, "Le Silo"=>10f, "Casino Bellevue"=>9.8f, "Velours"=>8.8f,
@@ -236,7 +242,8 @@ namespace Porto
                 {
                     float lateral=Mathf.Abs(p.x-lot.x),depth=lot.z-p.z;
                     if(lateral<lot.w/2 && depth>0 && depth<lot.d &&
-                       (lateral>lot.w/2-.18f||depth>lot.d-.24f||(depth<.18f&&lateral>1.14f)))return false;
+                       (lateral>lot.w/2-.18f||depth>lot.VisitorDepth||(depth<.18f&&lateral>1.14f)||
+                        (lateral<1.48f&&depth>5.88f)))return false;
                     continue;
                 }
                 Vector3 c=lot.Center;

@@ -13,7 +13,7 @@ namespace Porto
         readonly int[] nearest = new int[Budget+1];
         readonly List<Vector3> lanterns = new();
         Material bulbs, flats, displays;
-        ReflectionProbe reflection;
+        ReflectionProbe reflection, motorProbe;
         Camera viewer;
         float previousNight = -1;
 
@@ -63,12 +63,14 @@ namespace Porto
 
         internal void Lantern(Vector3 position) => lanterns.Add(position);
 
-        internal void Configure(Transform root, Material bulbs, Material flats, Material displays, ReflectionProbe reflection)
+        internal void Configure(Transform root, Material bulbs, Material flats, Material displays,
+                                ReflectionProbe reflection, ReflectionProbe motorProbe)
         {
             this.bulbs = bulbs;
             this.flats = flats;
             this.displays = displays;
             this.reflection = reflection;
+            this.motorProbe = motorProbe;
             for (int i=0; i<Budget; ++i)
             {
                 var lamp = new GameObject("Lueur de la promenade").AddComponent<Light>();
@@ -105,6 +107,7 @@ namespace Porto
                 if (flats) flats.SetColor("_EmissionColor", new Color(1,.81f,.58f)*night*1.35f);
                 if (displays) displays.SetColor("_EmissionColor", new Color(1,.87f,.71f)*Mathf.Lerp(.105f,.57f,night));
                 if (reflection) reflection.intensity = Mathf.Lerp(.83f,.13f,night);
+                if (motorProbe) motorProbe.intensity = Mathf.Lerp(.64f,.12f,night);
                 if (night <= .005f)
                     foreach (var light in lights) light.enabled = false;
                 previousNight = night;

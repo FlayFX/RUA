@@ -96,6 +96,53 @@ namespace Porto
                 Leg(path.x,bank);Leg(path.x,road);
             }
             Debug.Log("RUA_QUAYS_OK "+CityPlan.QuayPaths.Length+" sentiers / "+Mathf.RoundToInt(total-initial)+" m");
+            // Contourner le 4×4 côté garage et revenir à la porte derrière la
+            // rangée. Les deux accès coexistent avec la traversée axiale.
+            Warp(V(-80.1f,.02f,-21),180);wish=Vector3.zero;
+            Leg(-80.1f,-24.28f);Leg(-72.54f,-24.28f);Leg(-72.89f,-26.6f);
+            Leg(-72.94f,-27.22f);Leg(-72.94f,-31.33f);Leg(-80.1f,-31.33f);
+            Leg(-80.1f,-34.55f);Leg(-80.1f,-21);
+            var suv=GameObject.Find("Véla · tout-terrain");
+            Confirm(suv && suv.GetComponent<MeshFilter>().sharedMesh.bounds.size.y>1.99f,
+                "Véla · 4×4 sur le parvis après recharge");
+            foreach(var normal in new[]{Vector3.right,Vector3.forward,Vector3.left,Vector3.back})
+            {
+                var start=suv.transform.TransformPoint(normal*(normal.x==0?1.37f:2.94f)+Vector3.up*.73f);
+                Confirm(Physics.Raycast(start,-suv.transform.TransformDirection(normal),out var hit,.55f,~4,
+                    QueryTriggerInteraction.Ignore)&&hit.transform==suv.transform,"Véla · contact sur le 4×4 "+normal);
+            }
+            var probe=GameObject.Find("Reflets de Véla");
+            if(SystemInfo.SupportsTextureFormat(TextureFormat.RGBAHalf))
+            {
+                var mirror=probe.GetComponent<ReflectionProbe>();
+                Confirm(mirror.customBakedTexture && mirror.bounds.Contains(suv.transform.position) &&
+                    mirror.bounds.Contains(V(-80.1f,1.5f,-36)) && !mirror.bounds.Contains(V(-70,1,-33)),
+                    "Véla · reflets limités au parvis et au hall");
+            }
+            int traced=0,missing=0;
+            foreach(int target in new[]{MotorsId,GarageId})
+            for(float x=-87.59f;x<=-72.61f;x+=.205f)
+            for(float z=-32.19f;z<=-24.8f;z+=.205f)
+            {
+                var from=V(x,0,z);
+                if(!SafePoint(from)||Physics.CheckCapsule(from+Vector3.up*.426f,from+Vector3.up*1.399f,
+                    .313f,~4,QueryTriggerInteraction.Ignore))continue;
+                traced++;
+                BuildRoute(from,target);
+                bool ok=route.Count>1 && Distance(route[route.Count-1],MapGoal(target))<.035f;
+                for(int j=1;ok && j<route.Count;j++)
+                {
+                    var origin=route[j-1];
+                    var delta=route[j]-origin;
+                    if(delta.sqrMagnitude<.00001f)continue;
+                    ok=!Physics.CapsuleCast(origin+Vector3.up*.426f,origin+Vector3.up*1.399f,.306f,
+                        delta.normalized,delta.magnitude,~4,QueryTriggerInteraction.Ignore);
+                }
+                if(!ok && ++missing<=8)Debug.Log("RUA_PARKING_GAP "+from+" vers "+target+" via "+(route.Count>1?route[1]:from));
+            }
+            Debug.Log("RUA_PARKING_AUDIT tests "+traced+" / bloqués "+missing);
+            Confirm(missing==0 && traced>1600,"Parvis · guidage entre les voitures");
+            Debug.Log("RUA_VELA_OK sommets="+suv.GetComponent<MeshFilter>().sharedMesh.vertexCount);
             Warp(V(-80.1f,.02f,-21),180);wish=Vector3.zero;
             Leg(-80.1f,-37.22f);
             Confirm(SafePoint(player.position)&&player.position.z< -36.9f,"Véla · accès entre les véhicules puis accueil");
@@ -179,7 +226,7 @@ namespace Porto
                 Debug.Log("RUA_OFFICE_AUDIT "+id+" tests "+checkedCount+" / bloqués "+blocked);
                 Confirm(blocked==0&&checkedCount>240,"Guidage en salle de "+guideNames[id]);
             }
-            AuditOffice(RealtyId);AuditOffice(EmploymentId);
+            AuditOffice(RealtyId);AuditOffice(EmploymentId);AuditOffice(MotorsId);
             Debug.Log("RUA_OFFICES_OK");
 
             Warp(V(24,.035f,22),0);wish=Vector3.zero;
@@ -454,8 +501,16 @@ namespace Porto
                 "Ateliers · deux personnes en journée");
             yield return Scene("auto",-85.8f,-18.76f,158,-6);
             yield return Scene("parvis",-73.45f,-21.08f,213,-5);
+            yield return Scene("tout-terrain",-77.84f,-23.35f,145,9);
+            yield return Scene("jante-terrain",-72.9f,-26.90f,292,43);
+            yield return Scene("cabine-terrain",-72.94f,-28.31f,294,7);
+            yield return Scene("hayon-terrain",-72.9f,-31.51f,333,11);
+            yield return Scene("galerie-vela",-76.44f,-31.45f,179,1);
             yield return Scene("coupe",-81,-33.02f,134,7);
             yield return Scene("hall",-80.1f,-35.03f,180,4);
+            Confirm(dayStaff[MotorsId].gameObject.activeSelf&&!SafePoint(dayStaff[MotorsId].transform.position),
+                "Véla · accueil du jour derrière le comptoir");
+            yield return Scene("conseiller",-80.32f,-37.12f,186,7);
             yield return Scene("fourgon",-79.77f,-33.59f,237,6);
             yield return Scene("alma",9.2f,1.1f,165,-6);
             Confirm(dayStaff[AlmaId].gameObject.activeSelf&&dayStaff[RotondeId].gameObject.activeSelf,"Personnel des cafés en journée");
@@ -606,7 +661,9 @@ namespace Porto
             yield return Scene("bistrot-nuit",-35.63f,23.1f,280,6);
             Confirm(!dayStaff[AlmaId].gameObject.activeSelf&&!dayStaff[RotondeId].gameObject.activeSelf,"Fin du service des cafés");
             yield return Scene("taxis-nuit",19.55f,-13.9f,204,-3);
+            Confirm(!dayStaff[MotorsId].gameObject.activeSelf,"Véla · absence du conseiller la nuit");
             yield return Scene("auto-nuit",-75.19f,-18.31f,200,-5);
+            yield return Scene("tout-terrain-nuit",-77.79f,-23.15f,144,8);
             yield return Scene("sorties",39,1,72,-4);
             yield return Scene("grille",49.11f,2.2f,13,-4);
             Confirm(Street.GateClosed(SiloId)&&!dayStaff[SiloId].gameObject.activeSelf,"Le Silo · veille");
@@ -637,6 +694,10 @@ namespace Porto
             destination=PinId;
             yield return Shot("ville-radar-quais");
             Confirm(symbolIds[1]==PinId&&MapGuide(PinId,false)<48,"Radar · trajet direct par le chemin de halage");
+            Warp(V(-73.04f,.035f,-31.20f),278);pitch=2;
+            destination=GarageId;
+            yield return Shot("ville-radar-vela");
+            Confirm(drawnSymbols>=2&&symbolIds[1]==GarageId,"Radar · départ du 4×4 vers le garage");
             Warp(V(24,.035f,19),0);pitch=2;
             destination=2;
             yield return Shot("ville-radar-poste");

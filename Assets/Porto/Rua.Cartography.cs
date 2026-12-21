@@ -110,6 +110,18 @@ namespace Porto
                 foreach(var lot in CityPlan.Lots)
                 {
                     var p=lot.Center;
+                    if(lot.name=="Concessionnaire")
+                    {
+                        // Les deux bandes libres attestent le passage entre
+                        // l'allée du garage et l'entrée de la galerie.
+                        Area(lot.x-1,lot.x+1,lot.z,lot.z+8.25f,path);
+                        Area(lot.x-7.1f,lot.x+7.1f,lot.z+.21f,lot.z+1.49f,wall);
+                        foreach(var car in CityPlan.ShowCars)
+                        {
+                            float x=lot.x-car.x,z=lot.z-car.z;
+                            Area(x-car.width*.5f,x+car.width*.5f,z-car.length*.5f,z+car.length*.5f,roof,.38f);
+                        }
+                    }
                     Roof(p.x,p.z,lot.Width,lot.Depth,lot.kind==CityPlan.Kind.Entresol||lot.kind==CityPlan.Kind.Hall||
                         lot.PublicRoom||lot.name=="Concessionnaire"||lot.name=="Halle des taxis");
                 }
