@@ -106,6 +106,19 @@ namespace Porto
                 Quad(k, k + 1, k + 2, k + 3);
             }
 
+            // Surfaces cintrées. Les normales aux bords sont communes aux pans voisins.
+            public void SmoothPanel(int color,Vector3 a,Vector3 b,Vector3 c,Vector3 d,
+                Vector3 na,Vector3 nb,Vector3 nc,Vector3 nd)
+            {
+                tone=assets.Pigment(color);
+                int k=points.Count;
+                Add(a,na,-1,-1);
+                Add(b,nb,1,-1);
+                Add(c,nc,1,1);
+                Add(d,nd,-1,1);
+                Quad(k,k+1,k+2,k+3);
+            }
+
             // Même projection sur tous les fragments de l’enduit écaillé.
             public void Plaster(int color,Vector3 a,Vector3 b,Vector3 c,Vector3 d,float l,float r,float lo,float hi)
             {
@@ -253,7 +266,7 @@ namespace Porto
                 }
             }
 
-            public Mesh Bake(string title)
+            public Mesh Bake(string title, System.Action<Mesh> inspect = null)
             {
                 var result = assets.Keep(new Mesh { name = title });
                 if (points.Count > 65535) result.indexFormat = IndexFormat.UInt32;
@@ -261,6 +274,7 @@ namespace Porto
                 result.SetNormals(normals);
                 result.SetUVs(0, tex);
                 result.SetTriangles(triangles, 0);
+                inspect?.Invoke(result);
                 result.UploadMeshData(true);
                 return result;
             }

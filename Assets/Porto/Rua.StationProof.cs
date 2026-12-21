@@ -79,12 +79,69 @@ namespace Porto
                 Mathf.Abs(floor.point.y-Station.Height)<.01f,"Plancher continu sur l’ancienne trémie");
         }
 
+        // Le volume de collision reste volontairement plein. Sonder les vrais triangles
+        // du décor avant envoi au GPU pour détecter une planche qui reboucherait le bac.
+        void ProveSinkMesh(Mesh mesh)
+        {
+            var p=mesh.vertices;
+            var t=mesh.triangles;
+            float Surface(float x,float z)
+            {
+                float top=float.NegativeInfinity;
+                for(int i=0;i<t.Length;i+=3)
+                {
+                    var a=p[t[i]];
+                    var b=p[t[i+1]]-a;
+                    var c=p[t[i+2]]-a;
+                    float det=b.x*c.z-b.z*c.x;
+                    if(Mathf.Abs(det)<1e-9f)continue;
+                    float u=((x-a.x)*c.z-(z-a.z)*c.x)/det;
+                    float v=(b.x*(z-a.z)-b.z*(x-a.x))/det;
+                    if(u<-.0001f||v<-.0001f||u+v>1.0001f)continue;
+                    float y=a.y+u*b.y+v*c.y;
+                    if(y<.95f)top=Mathf.Max(top,y);
+                }
+                return top;
+            }
+            for(int i=-1;i<=1;i++)
+                Confirm(Mathf.Abs(Surface(-6.21f+i*.17f,-7.403f)-.74f)<.004f,"Fond de cuve libre "+i);
+            Confirm(Mathf.Abs(Surface(-6.64f,-7.403f)-.9005f)<.002f,"Plan de travail à gauche de la découpe");
+            Confirm(Surface(-5.73f,-7.403f)>.908f,"Égouttoir en saillie");
+            Debug.Log("RUA_CUVE_OK sommets="+mesh.vertexCount+" triangles="+t.Length/3);
+        }
+
+        void ProveKitchen()
+        {
+            void Check(float x,float height)
+            {
+                var from=Station.At(x,Station.Height+height+.23f,Station.North-.36f);
+                Confirm(Physics.Raycast(from,Vector3.down,out var hit,.45f,~4)&&
+                    hit.collider.name=="Cuisine du fond"&&Mathf.Abs(hit.distance-.23f)<.005f,
+                    "Hauteur du bloc cuisine à "+x);
+                Warp(Station.At(x,Station.Height+.02f,Station.North-1.53f),0);
+                for(int i=0;i<20;i++)motor.Move(V(0,-.01f,.065f));
+                float d=Station.Offset.z+Station.North-player.position.z;
+                Confirm(Home(player.position)&&motor.isGrounded&&d>.81f&&d<1.16f,
+                    "Approche frontale du meuble à "+x+" distance "+d);
+            }
+            Check(-7.395f,1.78f);
+            Check(-6.21f,.9f);
+            Check(-4.944f,.9f);
+            Debug.Log("RUA_CUISINE_OK · réfrigérateur, évier et four · hauteurs et accès");
+        }
+
         IEnumerator StationProof()
         {
             ProveCart();
             classicFixture=false;
             if(Running){To(Page.None);QuitWorld();}
             Begin(0);
+            // Le menu a déjà construit le décor initial. Vérifier aussi sa reconstruction.
+            bool inspected=false;
+            Rooms.inspectKitchen=m=>{ProveSinkMesh(m);inspected=true;};
+            try{RebuildDistrict();}
+            finally{Rooms.inspectKitchen=null;}
+            Confirm(inspected,"Maillage de la cuisine inspecté");
             Confirm(Running&&world.loft&&Rooms.IsLoft&&Distance(player.position,Station.Park)<.03f,"Départ au jardin");
             Confirm(!world.unlocked&&!Act("open")&&!SafePoint(Station.Seat),"Le parc et le studio sont séparés");
             clean=false;notice=0;pitch=2;
@@ -150,6 +207,15 @@ namespace Porto
             yield return Shot("84-literie");
             Warp(Station.At(-5.12f,4.22f,-7.83f),331);pitch=14;
             yield return Shot("85-cuisine");
+            ProveKitchen();
+            Warp(Station.At(-6.21f,4.22f,Station.North-1.21f),0);pitch=46;
+            yield return Shot("cuisine-evier");
+            Warp(Station.At(-6.47f,4.22f,Station.North-1.09f),331);pitch=43;
+            yield return Shot("cuisine-moka");
+            Warp(Station.At(-5.26f,4.22f,Station.North-1.05f),0);pitch=-13;
+            yield return Shot("cuisine-tasses");
+            Warp(Station.At(-4.944f,4.22f,Station.North-1.79f),0);pitch=41;
+            yield return Shot("cuisine-four");
             Warp(Station.At(-4.43f,4.22f,-10.74f),293);pitch=31;
             yield return Shot("86-bureau");
             Warp(Station.At(Station.East-1.01f,4.22f,Station.North-1.42f),90);pitch=38;
@@ -159,6 +225,8 @@ namespace Porto
             var beforeNight=world.minute;
             world.minute=1370;
             yield return Shot("87-nuit-studio");
+            Warp(Station.At(-6.71f,4.22f,Station.North-2.35f),23);pitch=19;
+            yield return Shot("cuisine-nuit");
             world.minute=beforeNight;
             Warp(viewPosition,174);
             pitch=31;FindFocus();
@@ -184,6 +252,9 @@ namespace Porto
             yield return Tap(width-207,536);
             Confirm(world.interior==781,"Rénover les cinq surfaces du studio");
             To(Page.None);
+            ProveKitchen();
+            Warp(Station.At(-5.12f,4.22f,-7.83f),331);pitch=14;
+            yield return Shot("cuisine-renovee");
             Warp(Station.At(-5.24f,4.22f,Station.South+1.45f),180);pitch=7;
             FindFocus();Confirm(focus=="style","Vestiaire dans les combles");Use();
             notice=0;

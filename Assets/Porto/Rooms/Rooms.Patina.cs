@@ -115,13 +115,13 @@ namespace Porto
         {
             for(int i=0;i<4;i++)
             {
-                float x=-6.79f+.522f*i;
-                EnamelWear(s,x,.463f,-7.614f,.51f,.74f,108+i);
+                float x=-6.835f+.434f*i;
+                EnamelWear(s,x,.463f,-7.614f,.425f,.74f,108+i);
                 // Poignées rapportées, grilles d'aération embouties et charnières.
                 for(int k=-1;k<=1;k+=2)
                 {
                     s.Box(Undercoat,x+.096f*k,.764f,-7.632f,.024f,.031f,.046f,.005f);
-                    s.Box(Tin,x-.234f,.434f+.244f*k,-7.624f,.023f,.086f,.018f,.005f);
+                    s.Box(Tin,x+(i%2==0?-.192f:.192f),.434f+.244f*k,-7.620f,.023f,.086f,.018f,.005f);
                 }
                 s.Box(Tin,x,.764f,-7.656f,.21f,.018f,.021f,.008f);
                 for(int j=0;j<3;j++)
@@ -148,51 +148,15 @@ namespace Porto
                     s.Box(Scuff,-7.598f,cap+.003f,-7.7203f,.027f,.002f,.001f);
                 }
             }
-            // Égouttoir nervuré, incliné vers l'évier. La bonde et l'embase
-            // conservent le même axe que le col de cygne et le bac du studio.
-            s.Box(Tin,-5.659f,.905f,-7.361f,.41f,.016f,.415f,.007f);
-            for(int j=0;j<7;j++)
-            {
-                float z=-7.515f+j*.051f;
-                s.Box(Zinc,-5.657f,.914f,z,.341f,.01f,.019f,.005f,roll:.8f);
-            }
-            s.Disc(Tin,-6.21f,.908f,-7.108f,.046f,.019f,.036f);
-            s.Disc(Scuff,-6.21f,1.09f,-7.296f,.021f,.018f);
-            s.Disc(Charcoal,-6.21f,.923f,-7.271f,.026f,.003f);
-            for(int i=0;i<4;i++)
-                s.Rod(Tin,V(-6.21f,.924f,-7.271f),V(-6.21f+Cos(i*PI/2)*.027f,.924f,-7.271f+Sin(i*PI/2)*.027f),.0027f,sides:6);
-            for(int side=-1;side<=1;side+=2)
-            {
-                float x=-6.21f+side*.105f;
-                s.Disc(Tin,x,.924f,-7.108f,.031f,.047f,.021f);
-                s.Disc(Zinc,x,.958f,-7.108f,.028f,.031f);
-                s.Disc(side<0?Clay:Deep,x,.974f,-7.108f,.015f,.003f);
-            }
-            // Plaques spiralées, fonte brunie et boutons rayés par les usages.
-            for(int k=-1;k<=1;k+=2)
-            {
-                float x=-4.944f+.159f*k;
-                s.Disc(Undercoat,x,.941f,-7.365f,.114f,.004f,sides:40);
-                Vector3 Ring(int j,float offset)
-                {
-                    float a=j*(2*PI/32),r=.019f+.00092f*j+offset;
-                    return V(x+r*Cos(a),.944f+.002f*(1-Abs(offset)/.01f),-7.365f+r*Sin(a));
-                }
-                for(int j=0;j<90;j++)
-                {
-                    s.Panel(Charcoal,Ring(j,-.01f),Ring(j+1,-.01f),Ring(j+1,0),Ring(j,0));
-                    s.Panel(Steel,Ring(j,0),Ring(j+1,0),Ring(j+1,.01f),Ring(j,.01f));
-                }
-                s.Box(Charcoal,x,.943f,-7.558f,.004f,.003f,.018f);
-            }
-            for(int j=0;j<3;j++)
-            {
-                float x=-5.173f+.102f*j;
-                s.Rod(Tin,V(x,.74f,-7.668f),V(x,.74f,-7.678f),.026f);
-                s.Box(Charcoal,x,.752f,-7.682f,.005f,.02f,.006f);
-            }
-            s.Box(Carbon,-4.94f,.414f,-7.655f,.502f,.308f,.005f);
-            for(int i=0;i<6;i++)s.Box(Zinc,-4.94f,.281f+i*.021f,-7.658f,.448f,.005f,.003f);
+            // Joint sombre et charnières du combiné. Un billet délavé sous l’aimant.
+            s.Box(Charcoal,-7.395f,1.136f,-7.635f,.566f,.017f,.022f);
+            s.Box(Charcoal,-7.395f,.034f,-7.604f,.562f,.064f,.041f,.009f);
+            for(int k=0;k<4;k++)
+                s.Box(Undercoat,-7.344f+.002f*k,1.452f-.013f*k,-7.676f,k==2?.029f:.045f,.002f,.001f,roll:-9);
+            s.Box(Tin,-7.527f,1.644f,-7.666f,.196f,.04f,.009f,.004f);
+            s.Box(Enamel,-7.527f,1.644f,-7.671f,.183f,.028f,.002f);
+            for(int i=0;i<3;i++)
+                s.Box(Scuff,-7.563f+.024f*i,1.644f,-7.673f,.012f,.021f,.002f,roll:-28);
         }
 
         // Une seule pénombre continue. Les pieds de meubles gardent leur taille réelle.

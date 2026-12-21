@@ -90,7 +90,9 @@ chapters = [
     ("Studio 12", [
         ("76-escalier","Escalier extérieur"), ("75-porte","Palier"), ("77-studio","Sous les combles"),
         ("78-charpente","Charpente"), ("79-table","Table des affaires"), ("84-literie","Literie"),
-        ("85-cuisine","Cuisine"), ("86-bureau","Bureau"), ("87-nuit-studio","De nuit"), ("80-travaux","Rénovation"),
+        ("85-cuisine","Cuisine"), ("cuisine-evier","Évier en inox"), ("cuisine-moka","Cafetière italienne"),
+        ("cuisine-tasses","Tasses émaillées"), ("cuisine-four","Cuisinière"), ("cuisine-nuit","Cuisine de nuit"),
+        ("cuisine-renovee","Après travaux"), ("86-bureau","Bureau"), ("87-nuit-studio","De nuit"), ("80-travaux","Rénovation"),
         ("ville-avant-lampes","Avant la pose"), ("ville-lampe","Lampadaire industriel"), ("ville-neon","Tube néon"),
         ("ville-apres-lampes","Lumières combinées"),
         ("ville-studio","Éclairage après reprise"), ("ville-studio-sans-lampadaire","Sans le lampadaire"),
@@ -154,6 +156,15 @@ for key in images:
     sizes.add(struct.unpack(">II",header[16:24]))
 if len(sizes)!=1:
     raise RuntimeError(f"Résolutions incohérentes {sizes}")
+# L’ancienne prise de vue est facultative. Un autre format ne se superpose pas.
+old=source/"cuisine-avant.png"
+compare=False
+if old.is_file() and old.stat().st_size>30000:
+    with old.open("rb") as f:
+        head=f.read(24)
+    if head.startswith(b"\x89PNG\r\n\x1a\n") and struct.unpack(">II",head[16:24]) in sizes:
+        shutil.copy2(old,files/old.name)
+        compare=True
 for key in images:
     shutil.copy2(source/(key+".png"),files/(key+".png"))
 for suffix in ("Regular","Bold"):
@@ -161,6 +172,6 @@ for suffix in ("Regular","Bold"):
 shutil.copy2(root/"Docs"/"CourierPrime-LICENSE.txt",files)
 shutil.copy2(root/"Tools"/"PlanVilleNuit.html",out/"Plan de RUA - Ville.html")
 template=(root/"Tools"/"VisiteVille.html").read_text(encoding="utf8")
-payload=json.dumps(dict(themes=themes,chapters=chapters),ensure_ascii=False)
+payload=json.dumps(dict(themes=themes,chapters=chapters,compare=compare),ensure_ascii=False)
 (out/"RUA - Visite.html").write_text(template.replace("/*DATA*/null",payload),encoding="utf8")
-print("RUA_VISITE",len(images),sizes)
+print("RUA_VISITE",len(images),sizes,"comparatif",compare)

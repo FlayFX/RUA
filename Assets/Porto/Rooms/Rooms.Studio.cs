@@ -505,6 +505,8 @@ namespace Porto
             s.Finish(bath);
         }
 
+        internal static System.Action<Mesh> inspectKitchen;
+
         static void StudioKitchen(Transform root)
         {
             var kitchen=Child(root,"Cuisine du fond",V(0,0,NorthShift));
@@ -518,59 +520,135 @@ namespace Porto
             s.Box(Bone,-7.327f,1.427f,-7.673f,.087f,.096f,.005f,roll:-9);
             s.Oval(Clay,-7.329f,1.5f,-7.68f,.019f,.019f,.017f,steps:8);
             Solid(kitchen,V(-7.395f,.89f,-7.36f),V(.61f,1.78f,.64f));
-            s.Box(Zinc,-5.745f,.425f,-7.324f,2.625f,.85f,.514f);
-            s.Box(Honey,-5.745f,.87f,-7.331f,2.65f,.061f,.602f,.011f);
             Solid(kitchen,V(-5.745f,.45f,-7.33f),V(2.65f,.90f,.61f));
-            for(int i=0;i<5;i++)
-            {
-                float x=-6.79f+.522f*i;
-                s.Box(Enamel,x,.463f,-7.589f,.512f,.743f,.047f,.008f);
-            }
-            for(int j=0;j<3;j++)
-            for(int i=0;i<24;i++)
-            {
-                if(j>0 && i>=4 && i<12)continue;
-                s.Box((i+j)%3==0?Lime:Chalk,-7.006f+i*.109f,.961f+j*.115f,-7.026f,.105f,.111f,.025f);
-            }
-            s.Box(Zinc,-6.21f,.904f,-7.361f,.694f,.013f,.416f,.006f);
-            s.Box(Steel,-6.21f,.913f,-7.361f,.583f,.009f,.342f,.004f);
-            s.Disc(Flint,-6.21f,.919f,-7.271f,.035f,.006f);
-            // Col de cygne au centre de la baie.
-            s.Disc(Zinc,-6.21f,1.019f,-7.108f,.024f,.237f);
-            Vector3 Arc(int i)=>V(-6.21f,1.137f+.094f*Sin(i*PI/10),-7.202f+.094f*Cos(i*PI/10));
-            for(int i=0;i<10;i++)s.Rod(Zinc,Arc(i),Arc(i+1),.018f);
-            s.Disc(Zinc,-6.21f,1.113f,-7.296f,.018f,.052f);
-            s.Box(Steel,-4.944f,.911f,-7.364f,.717f,.023f,.47f,.008f);
-            for(int i=-1;i<=1;i+=2)
-            {
-                float x=-4.944f+.159f*i;
-                s.Disc(Flint,x,.929f,-7.365f,.132f,.014f);
-                s.Disc(Zinc,x,.938f,-7.365f,.116f,.006f);
-                s.Disc(Brass,x,.932f,-7.548f,.025f,.021f);
-            }
-            s.Box(Zinc,-4.94f,.467f,-7.622f,.725f,.648f,.041f,.01f);
-            s.Box(Soot,-4.94f,.432f,-7.646f,.603f,.414f,.014f,.006f);
-            s.Box(Flint,-4.94f,.662f,-7.676f,.571f,.038f,.063f,.012f);
-            for(int i=0;i<3;i++)s.Rod(Steel,V(-5.173f+.102f*i,.74f,-7.643f),V(-5.173f+.102f*i,.74f,-7.67f),.033f);
-            s.Box(Glow|0x55EBB6,-4.731f,.738f,-7.651f,.087f,.028f,.011f);
+            Paillasse(s);
+            EvierStudio(s);
+            Cuisiniere(s);
             // Étagère à tasses et petite cafetière en métal émaillé.
             s.Box(Heartwood,-5.077f,1.794f,-7.146f,1.266f,.061f,.28f,.009f);
             for(int i=-1;i<=1;i+=2)
-                s.Rod(Steel,V(-5.077f+.485f*i,1.569f,-7.043f),V(-5.077f+.485f*i,1.776f,-7.246f),.016f);
-            for(int i=0;i<3;i++)
             {
-                float x=-5.476f+.192f*i;
-                s.Disc(i==1?Clay:Bone,x,1.885f,-7.157f,.055f,.12f,.066f);
-                s.Disc(Heartwood,x,1.945f,-7.157f,.057f,.003f);
-                s.Oval(i==1?Clay:Bone,x+.065f,1.892f,-7.157f,.034f,.038f,.013f);
+                float x=-5.077f+.609f*i;
+                s.Box(Zinc,x,1.651f,-7.021f,.037f,.226f,.057f,.004f);
+                s.Box(Zinc,x,1.756f,-7.157f,.037f,.016f,.23f,.004f);
+                s.Rod(Steel,V(x,1.57f,-7.041f),V(x,1.754f,-7.234f),.012f);
+                s.Rod(Tin,V(x,1.552f,-7.048f),V(x,1.552f,-7.052f),.006f);
             }
-            s.Disc(Zinc,-6.851f,.952f,-7.293f,.085f,.101f,.055f,8);
-            s.Disc(Enamel,-6.851f,1.065f,-7.293f,.059f,.127f,.086f,8);
-            s.Disc(Steel,-6.851f,1.134f,-7.293f,.088f,.021f,.019f,8);
-            s.Disc(Steel,-6.851f,1.157f,-7.293f,.02f,.028f);
-            s.Rod(Steel,V(-6.932f,1.116f,-7.293f),V(-6.975f,1.013f,-7.293f),.017f);
+            CafeStudio(s);
             UtilityKitchen(s);
-            s.Finish(kitchen);
+            Render(kitchen,s.Bake(kitchen.name,inspectKitchen));
+        }
+
+        static void Paillasse(Shape s)
+        {
+            // Caisson sur socle en retrait. Sous la cuve le vide descend jusqu’à 65 cm.
+            s.Box(Charcoal,-5.745f,.041f,-7.296f,2.576f,.082f,.466f);
+            s.Box(Zinc,-5.745f,.365f,-7.324f,2.625f,.57f,.514f);
+            s.Box(Zinc,-5.745f,.745f,-7.566f,2.625f,.19f,.03f);
+            s.Box(Zinc,-5.745f,.745f,-7.083f,2.625f,.19f,.032f);
+            for(int side=-1;side<=1;side+=2)
+                s.Box(Zinc,-5.745f+side*1.299f,.745f,-7.324f,.027f,.19f,.452f);
+
+            // Les quatre chants de la découpe passent sous la lèvre inox de l’évier.
+            void Plan(float x0,float x1,float z0,float z1)=>
+                s.Box(Honey,(x0+x1)*.5f,.87f,(z0+z1)*.5f,x1-x0,.061f,z1-z0);
+            Plan(-7.07f,-4.42f,-7.632f,-7.542f);
+            Plan(-7.07f,-6.524f,-7.542f,-7.18f);
+            Plan(-5.896f,-4.42f,-7.542f,-7.18f);
+            Plan(-7.07f,-4.42f,-7.18f,-7.03f);
+            s.Box(Fir,-5.745f,.869f,-7.634f,2.65f,.062f,.019f,.006f);
+            s.Box(Heartwood,-5.745f,.844f,-7.644f,2.637f,.006f,.002f);
+            for(int i=0;i<4;i++)
+                s.Box(Enamel,-6.835f+.434f*i,.462f,-7.589f,.425f,.744f,.047f,.012f);
+            s.Box(Enamel,-4.505f,.462f,-7.589f,.128f,.744f,.047f,.009f);
+
+            // Carreaux émaillés, joint en retrait, retour court sous la fenêtre.
+            for(int j=0;j<4;j++)
+            for(int i=0;i<24;i++)
+            {
+                bool sill=i>=4&&i<12;
+                if(j>0&&sill)continue;
+                float x=-7.006f+i*.109f, h=sill?.09f:.109f, y=.901f+.109f*j+h/2;
+                int tint=j==2?Enamel:(i*3+j*5)%11<2?Lime:Chalk;
+                s.Box(Mortar,x,y,-7.016f,.109f,h,.035f);
+                // Face et quatre biseaux, sans subdiviser les faces cachées.
+                Vector3 Coin(int a,int b,bool face=false)
+                {
+                    float inset=face?.003f:0;
+                    return V(x+a*(.053f-inset),y+b*(h*.5f-.0015f-inset),face?-7.042f:-7.033f);
+                }
+                s.Panel(tint,Coin(-1,-1,true),Coin(-1,1,true),Coin(1,1,true),Coin(1,-1,true));
+                for(int k=-1;k<=1;k+=2)
+                {
+                    s.Panel(tint,Coin(k,k),Coin(k,-k),Coin(k,-k,true),Coin(k,k,true));
+                    s.Panel(tint,Coin(-k,k),Coin(k,k),Coin(k,k,true),Coin(-k,k,true));
+                }
+                if(j==2)s.Box(Scuff,x,y+.048f,-7.042f,.099f,.002f,.001f);
+            }
+        }
+
+        static void Cuisiniere(Shape s)
+        {
+            // Deux plaques électriques rapportées, de diamètres différents.
+            const float axis=-4.944f;
+            s.Box(Tin,axis,.9085f,-7.364f,.721f,.016f,.478f,.007f);
+            s.Box(Charcoal,axis,.917f,-7.364f,.705f,.011f,.463f,.005f);
+            for(int side=-1;side<=1;side+=2)
+            {
+                float x=axis+.163f*side, r=side<0?.132f:.101f;
+                s.Disc(WornSteel,x,.926f,-7.34f,r+.009f,.01f,r+.005f,48);
+                s.Disc(Steel,x,.935f,-7.34f,r,.012f,r-.004f,48);
+                // Résistance en ruban, dans une coupelle de fonte.
+                Vector3 Anneau(int j,float dr)
+                {
+                    float a=j*(2*PI/48),rad=.016f+(r-.036f)*j/192+dr;
+                    return V(x+rad*Cos(a),.9415f+.003f*(1-Abs(dr)/.007f),-7.34f+rad*Sin(a));
+                }
+                for(int j=0;j<192;j++)
+                {
+                    s.Panel(Zinc,Anneau(j,-.007f),Anneau(j+1,-.007f),Anneau(j+1,0),Anneau(j,0));
+                    s.Panel(Undercoat,Anneau(j,0),Anneau(j+1,0),Anneau(j+1,.007f),Anneau(j,.007f));
+                }
+                s.Disc(Flint,x,.943f,-7.34f,.019f,.004f);
+            }
+            // Porte vitrée enchâssée, plinthe ajourée et poignée isolante sur entretoises.
+            s.Box(Steel,axis,.46f,-7.605f,.735f,.755f,.062f,.009f);
+            s.Box(Charcoal,axis,.418f,-7.646f,.713f,.539f,.026f,.012f);
+            s.Box(Tin,axis,.39f,-7.661f,.599f,.385f,.006f,.003f);
+            s.Box(Soot,axis,.39f,-7.666f,.591f,.377f,.006f,.003f);
+            s.Box(Carbon,axis,.39f,-7.67f,.535f,.325f,.003f);
+            for(int i=0;i<2;i++)
+            {
+                float y=.298f+.112f*i;
+                s.Box(Zinc,axis,y,-7.673f,.508f,.005f,.004f);
+                for(int j=-7;j<=7;j++)s.Box(Zinc,axis+j*.031f,y+.006f,-7.673f,.003f,.009f,.003f,roll:-20);
+            }
+            for(int side=-1;side<=1;side+=2)
+                s.Box(Tin,axis+.267f*side,.627f,-7.684f,.038f,.041f,.077f,.007f);
+            s.Box(Soot,axis,.627f,-7.722f,.542f,.036f,.037f,.013f);
+            s.Box(Zinc,axis,.639f,-7.738f,.518f,.003f,.002f);
+            for(int j=-6;j<=6;j++)
+                s.Box(Soot,axis+.048f*j,.119f,-7.637f,.04f,.009f,.004f);
+            s.Box(Zinc,axis,.765f,-7.644f,.713f,.139f,.034f,.008f);
+            for(int j=0;j<3;j++)
+            {
+                float x=axis-.25f+.141f*j;
+                for(int n=-3;n<=3;n++)
+                {
+                    float a=n*.69f;
+                    s.Box(Scuff,x+.047f*Sin(a),.76f+.047f*Cos(a),-7.662f,.003f,.009f,.002f,roll:-a*Rad2Deg);
+                }
+                s.Rod(Tin,V(x,.76f,-7.66f),V(x,.76f,-7.67f),.041f,.039f,32);
+                s.Rod(Charcoal,V(x,.76f,-7.67f),V(x,.76f,-7.7f),.037f,.032f,32);
+                s.Box(Chalk,x,.779f,-7.701f,.004f,.022f,.003f);
+            }
+            s.Box(Soot,axis+.209f,.763f,-7.663f,.158f,.064f,.007f,.003f);
+            for(int k=0;k<2;k++)
+            {
+                float x=axis+.169f+.08f*k;
+                s.Rod(Tin,V(x,.763f,-7.666f),V(x,.763f,-7.672f),.014f);
+                s.Rod(k==0?Patina:Glow|0x55EBB6,V(x,.763f,-7.672f),V(x,.763f,-7.675f),.011f,.009f);
+            }
         }
 
         static void StudioWiring(Transform root)

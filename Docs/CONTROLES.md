@@ -95,6 +95,14 @@ Sur Atelier, attendre `RUA_FORGES_OK`, deux lignes `RUA_FORGES_ROUTE`, `RUA_OFFI
 
 Sur la carte P, vérifier le clic sur la Maison et la dernière ligne de la liste. Sur le téléphone, ouvrir la huitième page avec un repère libre. Une seule ligne doit apparaître avec « Maison de quartier » et le bouton du repère libre doit rester utilisable. Vérifier le lancement et l’arrêt du guidage puis le retour aux essentiels. Sur le plan modifiable, le lien de la Maison mène à la façade. Une parcelle déplacée sur l’un des deux raccourcis doit déclencher une alerte. Vérifier leur présence dans l’export SVG.
 
+## Cuisine du studio
+
+Sur Atelier, lancer `./Tools/Surface.ps1 -Player Atelier -Role ruaStation -Size '1920 1080' -Graphics Auto`. Le scénario reconstruit le quartier. Chercher `RUA_CUVE_OK`, deux occurrences de `RUA_CUISINE_OK` puis `RUA_STATION_OK`. Le premier contrôle sonde les triangles en trois points dans le bac et deux autour avant l’envoi au GPU. Les deux suivants vérifient les hauteurs des obstacles et l’approche à pied du réfrigérateur, de l’évier et du four avant puis après rénovation. Le volume physique du plan reste plein.
+
+Comparer `85-cuisine.png` et `cuisine-renovee.png` au même endroit. Vérifier les raccords des carreaux et les ancrages des équerres avec les deux revêtements. Dans les autres prises `cuisine-*.png`, regarder les anses, le trop-plein, le joint de cuve et le dégagement des commandes du four.
+
+Pour la visite, conserver si disponible une ancienne prise du même point de vue sous `Logs/Captures/cuisine-avant.png`. Terminer les deux scénarios `ruaVille` et `ruaStation` dans la même résolution avant d’exécuter `Tools/VisiteVille.py`. Dans **Studio 12 → Cuisine**, le curseur superpose l’ancienne vue à gauche et la nouvelle à droite. Les boutons **Avant** et **Actuel** affichent les vues entières. Une comparaison absente ou de dimensions différentes laisse la nouvelle vue seule.
+
 ## Jardin, vitrines et rénovation
 
 Le parcours en PlayMode traverse le jardin entre le 12 et le comptoir de Décorative. Le contrôle de pose inclut les dix objets. En EditMode, RenovationTests parcourt les 3 125 combinaisons de finitions et contrôle aussi les droits et les modifications concurrentes. La passe Windows doit retrouver RUA_DECOR_OK dans chaque journal visuel.
