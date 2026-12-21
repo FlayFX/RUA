@@ -1,7 +1,7 @@
 param(
     [ValidateSet("Visual","Coop","Bench","Cycle")][string]$Mode="Visual",
     [ValidateRange(1,4)][int]$Players=2,
-    [ValidateSet("Windows","Preview")][string]$Player="Windows",
+    [ValidateSet("Windows","Preview","Atelier")][string]$Player="Windows",
     [ValidatePattern('^\d{3,4} \d{3,4}$')][string]$Size="1440 810",
     [ValidateRange(1,6)][int]$Days=1,
     [switch]$Accelerate,
@@ -72,6 +72,7 @@ try {
         }
         Write-Host "Profil $($job.Id)"
         Get-Content $job.Log | Select-String 'RUA_|Exception|Error|FAILED' | Select-Object -Last 6
+        if(!$cycle -and $Player -eq "Atelier" -and $job.Id -eq 1 -and !(Select-String -Path $job.Log -SimpleMatch "RUA_HAND_COOP_OK" -Quiet)){ $failed=$true }
         if(!$cycle -and !(Select-String -Path $job.Log -SimpleMatch "RUA_ASCENT_OK players=$Players profil=$($job.Id)" -Quiet)){ $failed=$true }
         if($cycle -and $Players -gt 1 -and $job.Id -le 2 -and !(Select-String -Path $job.Log -Pattern "RUA_SHARED_RACK_OK" -Quiet)){ $failed=$true }
         if($app.ExitCode -ne 0 -or !(Select-String -Path $job.Log -Pattern $ok -Quiet) -or

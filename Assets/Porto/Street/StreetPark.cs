@@ -13,7 +13,8 @@ namespace Porto
             // Two long promenades meet the axis of the apartment at x = -6.
             // The low islands leave the view to the fountain clear from the door.
             Group("Square • sable stabilisé");
-            Stripe(-12, 8.625f, 22, 23.95f, 0x998d7a, Gravel);
+            if(Rooms.IsLoft)CityTile(-23,-1,-3.35f,20.6f,Gravel,FinishType.GravelPath);
+            else Stripe(-12, 8.625f, 22, 23.95f, 0x998d7a, Gravel);
             if(ArtPass.Level==0)for (int i = 0; i < 2800; ++i)
             {
                 var p = V(R(-22.93f,-1.07f), Gravel+.002f, R(-3.28f,20.53f));
@@ -36,8 +37,8 @@ namespace Porto
             ParkShrubs(-3.17f,.9f,.93f);
             for (int i = 0; i < 5; ++i)
                 Bloom(-9.59f+i*.43f,.063f,-.54f,.19f,5);
-            PlaneTree(-19.17f,.14f,7.2f);
-            PlaneTree(-3.02f,.04f,6.52f);
+            PlaneTree(-19.17f,.14f,7.2f,.048f);
+            PlaneTree(-3.02f,.04f,6.52f,.048f);
 
             Group("Parterres • mail des platanes");
             ParkLawn(-4.58f,-1.63f,5.98f,11.26f);
@@ -47,10 +48,10 @@ namespace Porto
             ParkShrubs(-3.27f,15.18f,1);
             ParkShrubs(-12.97f,18.61f,1.2f);
             ParkShrubs(-8.8f,13.75f,.86f);
-            PlaneTree(-3.1f,9.05f,7.2f);
-            PlaneTree(-3.1f,17.75f,6.83f);
-            PlaneTree(-9.01f,17.75f,8.42f);
-            PlaneTree(-13.03f,14.54f,6.54f);
+            PlaneTree(-3.1f,9.05f,7.2f,.048f);
+            PlaneTree(-3.1f,17.75f,6.83f,.048f);
+            PlaneTree(-9.01f,17.75f,8.42f,.048f);
+            PlaneTree(-13.03f,14.54f,6.54f,.048f);
 
             Group("Parterres • côté kiosque");
             ParkLawn(-22,-15.64f,5.98f,10.01f);
@@ -58,8 +59,8 @@ namespace Porto
             ParkShrubs(-20.53f,6.82f,.91f);
             ParkShrubs(-16.95f,8.74f,.79f);
             ParkShrubs(-17.21f,18.1f,.88f);
-            PlaneTree(-20.61f,8.39f,7.43f);
-            PlaneTree(-20.1f,18.43f,7.62f);
+            PlaneTree(-20.61f,8.39f,7.43f,.048f);
+            PlaneTree(-20.1f,18.43f,7.62f,.048f);
 
             Group("Réverbères • entrée",0,-.91f);
             Lamp(-13.13f); Lamp(-4.34f);
@@ -105,8 +106,26 @@ namespace Porto
             for (int j = 0; j < bands; ++j)
             {
                 float a = Edge(j), b = Edge(j+1);
+                if(Rooms.IsLoft)
+                {
+                    var pts=new[]{V(left+Span(a),y,a),V(left+Span(b),y,b),V(right-Span(b),y,b),V(right-Span(a),y,a)};
+                    foreach(var p in pts)Vertex(p,Vector3.up,new Vector2(p.x*.25f,p.z*.25f));
+                    FaceIndices(FinishType.Turf);
+                    continue;
+                }
                 Quad(V(left+Span(a),y,a),V(left+Span(b),y,b),V(right-Span(b),y,b),
                     V(right-Span(a),y,a), j%2 == 0 || ArtPass.Level>=2 ? 0x50603c : 0x53643e);
+            }
+
+            // Separate seed so grass never changes the layout of the street.
+            var grass = new System.Random(RoundToInt(2317 * left + 151 * near));
+            int patches = CeilToInt((right-left)*(far-near)*1.44f);
+            for (int j=0; j<patches; ++j)
+            {
+                float z = Lerp(near+.12f,far-.12f,(float)grass.NextDouble());
+                float x = Lerp(left+Span(z)+.12f,right-Span(z)-.12f,(float)grass.NextDouble());
+                float h = Lerp(.041f,.104f,(float)grass.NextDouble());
+                Tuft(V(x,y,z),j*1.07f,h);
             }
 
             int tufts = CeilToInt((right-left)*(far-near)*(ArtPass.Level==0?8:ArtPass.Level==1?.6f:0));
@@ -128,35 +147,22 @@ namespace Porto
             }
         }
 
-        void ParkShrubs(float x,float z,float scale)
+        void ParkShrubs(float x,float z,float scale,float ground=.048f)
         {
-            if(ArtPass.Level>0)
-            {
-                Solid(x,.42f*scale,z,1.46f*scale,.84f*scale,1.02f*scale);
-                Oval(V(x,.36f*scale,z),V(.84f,.50f,.61f)*scale,0x345238,Clay,20);
-                if(ArtPass.Level<=3)
-                    Oval(V(x-.45f*scale,.29f*scale,z+.05f),V(.52f,.38f,.46f)*scale,0x49673d,Clay,16);
-                if(ArtPass.Level==1) Bloom(x,.087f,z-.48f*scale,.235f*scale,3);
-                return;
-            }
-            // Layered boxwood, low roses and a pocket of exposed earth.
-            Oval(V(x,.06f,z),V(1.03f,.035f,.66f)*scale,0x4f4033,Clay,14);
-            for (int i=0;i<5;++i)
-            {
-                float size = (i == 0 ? .53f : R(.23f,.38f))*scale;
-                var p = V(x,size*.87f,z) + Radial(i*1.49f)*(i==0 ? 0 : .54f*scale);
-                int green = i%2==0 ? 0x2a4a34 : 0x475c35;
-                Oval(p,V(1,1.06f,1)*size,green,Clay,10);
-                for (int k=0;k<8;++k)
-                {
-                    var edge = Radial(k*PI*.25f)+Vector3.up*R(.15f,.89f);
-                    Oval(p+edge.normalized*(size*.88f), Vector3.one*(size*.33f),
-                        Tone(green,R(1.06f,1.35f)),Clay,6);
-                }
-            }
-            Solid(x,.42f*scale,z,1.46f*scale,.84f*scale,1.02f*scale);
+            // Raised window boxes have clear space underneath. Keep the original
+            // walkable beds and their obstacle dimensions exactly as before.
+            if (ground>.16f)
+                Solid(x,ground+.42f*scale-.08f,z,1.18f*scale,.84f*scale+.16f,1.02f*scale);
+            else Solid(x,.42f*scale,z,1.46f*scale,.84f*scale,1.02f*scale);
+            Plant(V(x,ground,z),scale,1,true);
             for (int i=-1;i<=1;++i)
-                Bloom(x+i*.52f*scale,.087f,z-.5f*scale,.205f*scale,6);
+            {
+                Tuft(V(x+i*.48f*scale,ground,z-.43f*scale),i+x,.148f*scale);
+                Tuft(V(x-i*.42f*scale,ground,z+.45f*scale),i+z,.165f*scale);
+                if (ArtPass.Level==0)
+                    Bloom(x+i*.52f*scale,ground+.039f,z-.5f*scale,.205f*scale,6);
+            }
+            if (ArtPass.Level==1) Bloom(x,ground+.039f,z-.48f*scale,.235f*scale,3);
         }
 
         void ParkBench(float x,float z,float yaw)
@@ -164,7 +170,7 @@ namespace Porto
             Group("Banc • chêne et fonte",x,z,yaw);
             Solid(0,.257f,0,1.86f,.514f,.57f);
             Solid(0,.69f,.244f,1.86f,.46f,.107f);
-            if(ArtPass.Level>=3)
+            if(ArtPass.Level>=4)
             {
                 B(0,.481f,0,1.86f,.078f,.546f,0x93593c);
                 B(0,.77f,.244f,1.86f,.292f,.076f,0x93593c);

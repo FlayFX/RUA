@@ -59,8 +59,9 @@ namespace Porto
         public World Read(string path) => Read(path,out _);
         // Vérifier le format avant que JsonUtility ne remplace un champ manquant par zéro.
         // World.Valid reste responsable des valeurs, des droits et des liens entre objets.
-        static string CheckV1(JsonElement root)
+        static string CheckSchema(JsonElement root,int version)
         {
+            bool legacy=version==1;
             var keys=new HashSet<string>();
             bool Record(JsonElement obj)
             {
@@ -87,23 +88,25 @@ namespace Porto
                 !Text(root,"title") || !Text(root,"owner") || !Text(root,"org") || !Flag(root,"unlocked") ||
                 !Flag(root,"visited") || !Flag(root,"slept") || !Flag(root,"deposited") ||
                 !Flag(root,"arranged") || !Flag(root,"bought")) return "champs du monde invalides";
+            if(!legacy && (!Flag(root,"loft") || !root.GetProperty("loft").GetBoolean() ||
+                !Integer(root,"interior") || !root.TryGetProperty("decals",out _))) return "monde de la ville incomplet";
             if(!root.TryGetProperty("people",out var people) || people.ValueKind!=JsonValueKind.Array)
                 return "champ people absent ou invalide";
             foreach(var m in people.EnumerateArray())
                 if(!Record(m) || !Text(m,"id") || !Integer(m,"cash") || !Flag(m,"canManage") ||
-                    !Integer(m,"look") || !Integer(m,"denied",optional:true) || !Position(m)) return "membre incomplet ou invalide";
+                    !Integer(m,"look") || !Integer(m,"denied",optional:legacy) || !Position(m)) return "membre incomplet ou invalide";
             if(!root.TryGetProperty("items",out var items) || items.ValueKind!=JsonValueKind.Array)
                 return "champ items absent ou invalide";
             foreach(var i in items.EnumerateArray())
                 if(!Record(i) || !Integer(i,"id") || !Integer(i,"kind") || !Integer(i,"slot") ||
-                    !Integer(i,"support") || !Integer(i,"change",optional:true) || !Text(i,"holder") || !Position(i)) return "objet incomplet ou invalide";
+                    !Integer(i,"support") || !Integer(i,"change",optional:legacy) || !Text(i,"holder") || !Position(i)) return "objet incomplet ou invalide";
             // Les premières sauvegardes v1 précèdent les permissions détaillées et les calques.
             if(root.TryGetProperty("decals",out var decals))
             {
                 if(decals.ValueKind!=JsonValueKind.Array) return "champ decals invalide";
                 foreach(var d in decals.EnumerateArray())
                     if(!Record(d) || !Integer(d,"shape") || !Integer(d,"tint") || !Integer(d,"x") || !Integer(d,"y") ||
-                        !Integer(d,"scale") || !Integer(d,"rotation") || !Integer(d,"fade",optional:true))
+                        !Integer(d,"scale") || !Integer(d,"rotation") || !Integer(d,"fade",optional:legacy))
                         return "calque incomplet ou invalide";
             }
             return null;
@@ -136,9 +139,14 @@ namespace Porto
                             if(root.ValueKind!=JsonValueKind.Object ||
                                !root.TryGetProperty("version",out var schema) || schema.ValueKind!=JsonValueKind.Number ||
                                !schema.TryGetInt32(out int version)) return Reject("version absente ou illisible");
-                            if(version>1) { unavailable=true; return Reject("version future"); }
-                            if(version!=1) return Reject("version non reconnue");
-                            string error=CheckV1(root);
+                            if(version>2) { unavailable=true; return Reject("version future"); }
+                            if(version<1) return Reject("version non reconnue");
+                            if(version==1 && root.TryGetProperty("loft",out var previousLoft) && previousLoft.ValueKind==JsonValueKind.True)
+                            {
+                                unavailable=true;
+                                return Reject("monde de la gare Preview, utiliser son lecteur d’origine");
+                            }
+                            string error=CheckSchema(root,version);
                             if(error!=null) return Reject(error);
                         }
                         phase="JsonUtility";
@@ -224,7 +232,7 @@ namespace Porto
             if(bytes.Length>MaxBytes) throw new InvalidDataException("Monde trop volumineux");
             string temp=path+".tmp",previous=path+".prev",backup=path+".bak";
             bool healthy=Read(path,out bool unavailable)!=null;
-            if(unavailable) throw new IOException("Fichier indisponible ou version plus récente");
+            if(unavailable) throw new IOException("Fichier indisponible ou version incompatible");
             if(createOnly && (File.Exists(path) || File.Exists(backup) || File.Exists(previous) ||
                               Directory.Exists(backup) || Directory.Exists(previous)))
                 throw new IOException("Emplacement indisponible");

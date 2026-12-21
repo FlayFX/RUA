@@ -21,9 +21,9 @@ namespace Porto
         internal static void SelectHome(bool loft)
         {
             IsLoft=loft;
-            Bed=loft ? Station.At(-7.62f,4.61f,-12.10f) : V(-8.85f,.58f,-12.52f);
+            Bed=loft ? Station.At(Station.BedX,Station.Height+.41f,Station.BedZ) : V(-8.85f,.58f,-12.52f);
             Table=loft ? Station.At(-6,4.99f,-10) : V(-8.65f,.79f,-8.35f);
-            Wardrobe=loft ? Station.At(-5.28f,5.6f,-12.69f) : V(-10.66f,1.48f,-11.60f);
+            Wardrobe=loft ? Station.At(-5.28f,Station.Height+1.4f,Station.South+.31f) : V(-10.66f,1.48f,-11.60f);
         }
 
         public static void Build(Transform parent)
@@ -42,7 +42,7 @@ namespace Porto
                 BuildStudio(home);
                 home.localPosition=Station.Offset;
                 Lettering(rooms,"GARE", -8.31f,3.31f,-6.16f,1.56f,.43f,0xFFDC9A,180);
-                Lettering(rooms,"RUE DE LA GARE", -8.66f,3.07f,-21.85f,1.75f,.21f,0xFCEDCF,180);
+                Lettering(rooms,"RUE DE LA GARE", -7.6f,3.07f,-21.85f,1.75f,.21f,0xFCEDCF,180);
             }
             else
             {
@@ -53,6 +53,7 @@ namespace Porto
             Shell(Child(shop, "Boutique", V(6, 0, 6)), true);
             Renovate(0, 0, 0, 0, 0);
             Store(shop);
+            if(IsLoft)GrowDisplay(parent);
             assets.Finish();
         }
 

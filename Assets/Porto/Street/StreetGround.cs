@@ -11,9 +11,10 @@ namespace Porto
         // also baked here so a walk along the whole street needs only two quads.
         Texture2D Grain(FinishType type)
         {
+            if(type>FinishType.Porcelain)return CitySurface(type);
             int style=ArtPass.Level;
             int baseColor=type==FinishType.Asphalt?0x565760:type==FinishType.Porcelain?0x70888d:0xa69c8f;
-            if(style>=3 || (style>0 && type==FinishType.Porcelain))
+            if(style>=4 || (style>0 && type==FinishType.Porcelain))
             {
                 var flat=owner.Own(new Texture2D(1,1,TextureFormat.RGBA32,false){name=type.ToString()});
                 flat.SetPixel(0,0,ArtPass.Paint(baseColor));
@@ -61,6 +62,13 @@ namespace Porto
                     hue=blue ? 0x2f638d : r<petals ? 0x90c4cf : 0xf4eee0;
                     if(Max(Abs(a),Abs(b))>.975f) hue=0x8b928b;
                     value = 1+(value-1)*.14f;
+                }
+                if(style==3)
+                {
+                    Color grain=baseTint*(1+(value-1)*(type==FinishType.Limestone?.78f:.48f));
+                    grain.a=1;
+                    pixels[i]=grain;
+                    continue;
                 }
                 pixels[i] = style==0 ? RGB(Tone(hue,value)) : (Color32)Color.Lerp(baseTint, RGB(Tone(hue,value)),style==1?.33f:.12f);
             }

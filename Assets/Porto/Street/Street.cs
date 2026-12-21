@@ -60,6 +60,13 @@ namespace Porto
 
         public void Construct()
         {
+            if(Rooms.IsLoft)
+            {
+                BuildCity();
+                Grounding();
+                Finish();
+                return;
+            }
             Paving();
             TownPaving();
             Frontages();
@@ -74,7 +81,6 @@ namespace Porto
             Coupe(-29, -2.42f, 0x693237, true);
             Waterfront(1);
             Waterfront(-1);
-            if(Rooms.IsLoft)StationLane();
             Grounding();
             Finish();
         }

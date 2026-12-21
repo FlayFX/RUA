@@ -139,7 +139,13 @@ namespace Porto
             bool hover=rect.Contains(e.mousePosition);
             if(!menuKeys && hover)settingRow=row;
             bool selected=settingRow==row;
-            if(selected)Slant(x-3,y+9,10,18,amber,6);
+            if(selected)
+            {
+                if(uiStyle==4)Slant(x-3,y+9,10,18,amber,6);
+                else if(uiStyle==1)Corners(x,y+2,315,32,amber);
+                else if(uiStyle==3)Block(x,y+2,315,32,A(amber,.13f),7);
+                else Block(x,y+8,3,20,amber);
+            }
             Block(x,y+35,315,1,A(milk,.14f));
             DisplayType(descriptions[(int)key].name,x+14,y,197,36,15,milk);
             var (value,min,max,step)=RangeOf(key);
@@ -148,8 +154,9 @@ namespace Porto
             if(toggle.HasValue)
             {
                 bool on=toggle.Value;
-                Block(x+285,y+11,27,14,on?C(0x74cf83):A(milk,.21f),7);
-                Dot(x+(on?305:292),y+18,5,on?C(0x112c1d):milk);
+                bool rounded=uiStyle==0||uiStyle==3;
+                Block(x+285,y+11,27,14,on?amber:A(milk,.21f),rounded?7:1);
+                Block(x+(on?300:287),y+13,10,10,on?dark:milk,rounded?5:0);
                 DisplayType(on?"Oui":"Non",x+227,y,50,36,15,on?ink:muted,TextAnchor.MiddleRight);
             }
             else DisplayType(ValueLabel(key),x+177,y,135,36,15,ink,TextAnchor.MiddleRight);
@@ -170,7 +177,8 @@ namespace Porto
                 float w=i==1||i==3?105:79;
                 var r=R(x+4,162,w-7,33);
                 bool active=i==detail,hot=r.Contains(Event.current.mousePosition);
-                Slant(x,162,w,33,active?amber:A(milk,hot?.24f:.14f),9);
+                if(uiStyle==4)Slant(x,162,w,33,active?amber:A(milk,hot?.24f:.14f),9);
+                else ButtonSurface(r,active,hot,true,false);
                 Mid(presets[i],x,161,w,33,14,active?dark:milk,2);
                 if(Hit(r,i))
                 {
@@ -213,7 +221,12 @@ namespace Porto
                 var tab=R(x-5,110,w+10,36);
                 bool on=i==settingsTab;
                 DisplayType(tabs[i],x,109,w+3,36,19,on||tab.Contains(e.mousePosition)?milk:edge);
-                if(on)Slant(x-1,141,w,4,amber,2);
+                if(on)
+                {
+                    if(uiStyle==4)Slant(x-1,141,w,4,amber,2);
+                    else if(uiStyle==1)Corners(x-4,112,w+9,30,amber,6);
+                    else Block(x,141,w,uiStyle==3?2:3,amber,UiRadius>0?1:0);
+                }
                 if(Hit(tab,i)){SelectTab(i);Sound(0);}
                 x+=w+23;
             }

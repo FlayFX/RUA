@@ -1,4 +1,4 @@
-param([ValidateSet("Windows","Preview")][string]$Player="Windows", [ValidateSet("ruaCheck","ruaBench","ruaArt","ruaStation")][string]$Role="ruaCheck", [ValidatePattern('^\d{3,4} \d{3,4}$')][string]$Size="1440 810", [int]$Timeout=120, [ValidateSet("Auto","D3D11","D3D12")][string]$Graphics="D3D11")
+param([ValidateSet("Windows","Preview","Atelier")][string]$Player="Windows", [ValidateSet("ruaCheck","ruaBench","ruaArt","ruaStation","ruaVille")][string]$Role="ruaCheck", [ValidatePattern('^\d{3,4} \d{3,4}$')][string]$Size="1440 810", [int]$Timeout=120, [ValidateSet("Auto","D3D11","D3D12")][string]$Graphics="D3D11")
 $ErrorActionPreference="Stop"
 $project=(Resolve-Path -LiteralPath (Join-Path $PSScriptRoot "..")).Path
 $exe=(Resolve-Path -LiteralPath (Join-Path $project "Builds/$Player/RUA.exe")).Path
@@ -61,3 +61,9 @@ $result=[RuaSurface]::Render($exe,$cmd,(Split-Path $exe),1000*$Timeout)
 Write-Output "RUA exit $result"
 Get-Content $log |Select-String 'Exception|Error|Render|Version:\s*Direct3D|RUA_CAPTURE|RUA_ROUTE|RUA_FAIL|Capture hors' | Select-Object -First 28 | ForEach-Object Line
 if($result -ne 0){throw "Echec du rendu de test."}
+if($Role -in @("ruaVille","ruaStation")) {
+    $end=if($Role -eq "ruaVille"){"RUA_VILLE_OK"}else{"RUA_STATION_OK"}
+    if(!(Select-String -LiteralPath $log -Pattern $end -Quiet) -or (Select-String -LiteralPath $log -Pattern "RUA_FAIL|RUA_SAVE_ERROR|RUA_WALK_BLOCKED|Unhandled Exception" -Quiet)){
+        throw "Controle incomplet : $Role"
+    }
+}

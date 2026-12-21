@@ -185,13 +185,13 @@ namespace Porto
             Confirm(destination==0,"Guidage terminé dans le logement");
             var rack=world.At(identity,0); var crate=world.At(identity,1);
             To(Page.Inventory);yield return null;
-            yield return Tap(X-340,Y+238);
+            yield return Tap(BagCell(0).x+34,BagCell(0).y+34);
             Confirm(moving==rack.id,"Sélection dans les poches");
-            yield return Tap(X-340,Y+41);
+            yield return Tap(BagCell(9).x+34,BagCell(9).y+34);
             Confirm(rack.slot==9&&moving<0,"Poche vers le sac");
-            yield return Tap(X-340,Y+41);
+            yield return Tap(BagCell(9).x+34,BagCell(9).y+34);
             yield return Shot("69-sac-charge");
-            yield return Tap(X-340,Y+238);
+            yield return Tap(BagCell(0).x+34,BagCell(0).y+34);
             Confirm(rack.slot==0&&moving<0,"Sac vers la poche");
             Back();
             Warp(V(-7.2f,.05f,-12),90);
@@ -338,10 +338,10 @@ namespace Porto
             yield return WalkTo(-6,-4.7f);
             yield return WalkTo(-9.32f,-4.7f);
             yield return WalkTo(-9.32f,-18);
-            yield return WalkTo(-17,-18);
-            yield return WalkTo(-17,Station.Approach.z);
+            yield return WalkTo(Station.Foot.x,-18);
+            yield return WalkTo(Station.Foot.x,Station.Foot.z);
             yield return WalkTo(Station.Approach.x,Station.Approach.z);
-            player.eulerAngles=Vector3.zero;
+            player.eulerAngles=V(0,90,0);
             pitch=6;
             Confirm(Station.AtGate(player.position)&&!Home(player.position),"Parc vers porte P"+profile);
         }
@@ -350,7 +350,7 @@ namespace Porto
         {
             yield return WalkTo(Station.Landing.x,Station.Landing.z);
             Confirm(Home(player.position)&&SafePoint(player.position),"Montée au palier de P"+profile);
-            yield return WalkTo(Station.Parcel.x,Station.Landing.z);
+            yield return WalkTo(Station.Landing.x,goal.z);
             yield return WalkTo(goal.x,goal.z);
             Confirm(Station.Upstairs(player.position)&&Distance(player.position,goal)<.14f,"Position dans le 12 de P"+profile);
         }
@@ -361,7 +361,7 @@ namespace Porto
             classicFixture=false;
             int count=Arg("-four")?4:Arg("-three")?3:2;
             var desk=Station.At(-6.32f,Station.Height,-9.13f);
-            var bedside=Station.At(-7.5f,Station.Height+.02f,-10.89f);
+            var bedside=Station.Bedside;
             Vector3 Spot(int index)=>index switch {
                 1=>Station.Seat,2=>desk,
                 3=>Station.At(-4.18f,Station.Height,-9.11f),
@@ -386,7 +386,7 @@ namespace Porto
                 yield return ParkToGate();
                 FindFocus();
                 Confirm(focus=="open"&&Act("open")&&world.unlocked&&!Rooms.Door.gameObject.activeSelf,
-                    "Déverrouillage au fond du quai");
+                    "Déverrouillage sur le palier extérieur");
                 yield return WalkUpstairs(desk);
                 Confirm(Act("org",2,1,0,"Equipe Azur"),"Création");
                 Confirm(Act("renovate",782,0),"Finitions de l’hôte");
@@ -405,6 +405,11 @@ namespace Porto
                 Confirm(Act("rights",Member.Funds,text:"local-2") && !world.Person("local-2").Allows(Member.Funds)
                     && world.Person("local-2").Allows(Member.Branding),"Droits indépendants");
                 Confirm(Act("rights",Member.Funds,text:"local-2") && Act("rights",text:"local-2"),"Restriction activée");
+                yield return WaitUntilProof(()=>guestHands.TryGetValue("local-2",out var hand)&&hand.body&&hand.body.enabled&&
+                    hand.mesh.sharedMesh==heldAssets.items[1]&&hand.mesh.transform.parent==guests["local-2"].RightWrist,
+                    "La caisse de P2 est visible depuis l’hôte");
+                yield return WaitUntilProof(()=>!guestHands["local-2"].body.enabled,"P2 change de poche et libère sa main");
+                Debug.Log("RUA_HAND_COOP_OK");
                 yield return WaitUntilProof(()=>Here("local-2")==null,"Départ du membre");
                 Confirm(!shopping.ContainsKey("local-2")&&world.people.Count==count,"Comptoir fermé, profil conservé");
                 yield return WaitUntilProof(()=>Here("local-2")!=null,"Reconnexion du membre");
@@ -501,14 +506,18 @@ namespace Porto
                 Confirm(!CheckoutBusy&&basket[1]==0&&world.items.Count==1&&world.table==20,"Paiement unique confirmé");
                 int crate=world.At(identity,0).id;
                 To(Page.None);
-                yield return WaitUntilProof(()=>!Waiting("leave"),"Sortie du comptoir confirmée");
+                selection=0;
+                yield return WaitUntilProof(()=>!Waiting("leave")&&Self.pocket==1,"Sortie du comptoir et objet en main confirmés");
+                selection=1;
+                yield return WaitUntilProof(()=>Self.pocket==0,"Poche vide confirmée par l’hôte");
+                selection=0;
                 QuitWorld();yield return new WaitForSecondsRealtime(.55f);
                 Connect();yield return WaitUntilProof(()=>Running&&world.Night,"Reconnexion invité");
                 ConfirmStudioArrival(2);
                 Confirm(me.cash==0&&!me.canManage&&world.At(identity,0)?.kind==1,"Personnage restauré");
                 Confirm(world.At(identity,0).id==crate&&world.items.Count==1&&world.people.Count==count&&
                     active.Count==count&&Here("local-1").asleep,"Même caisse et premier dormeur en attente");
-                Warp(Station.At(-8.18f,Station.Height+.02f,-10.89f),180);
+                Warp(Station.Bedside+Vector3.left*.68f,180);
                 Confirm(Act("bed",1),"Demande du deuxième dormeur");
                 yield return WaitUntilProof(()=>world.day==2&&world.ShopOpen&&!Self.asleep,"Réveil invité");
                 Confirm(!Waiting("bed")&&world.slept&&world.interior==782,"Coucher confirmé par l’hôte");
@@ -541,6 +550,7 @@ namespace Porto
         {
             Directory.CreateDirectory(proofDir);
             yield return new WaitForSecondsRealtime(2.5f);
+            if(Arg("-ruaVille")){yield return CityProof();Application.Quit();yield break;}
             if(Arg("-ruaArt")){yield return ArtReview();yield break;}
             if(Arg("-ruaStation"))
             {

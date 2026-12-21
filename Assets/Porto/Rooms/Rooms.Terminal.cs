@@ -8,17 +8,20 @@ namespace Porto
     {
         static void BuildTerminal(Transform parent)
         {
-            var hall = Child(parent, "Gare routière • Jardin des Tilleuls");
+            var hall = Child(parent, "Gare routière • Jardin des Tilleuls", V(0,0,Station.StreetZ+6));
             BusHall.Envelope(hall);
             BusHall.Quay(hall);
             BusHall.Canopy(hall);
             BusHall.Stairs(hall);
             BusHall.WaitingArea(hall);
-            BusHall.Coach(Child(hall, "Navette municipale • 03", V(-3.84f, 0, -10.68f)));
+            BusHall.Coach(Child(hall, "Navette municipale • 03", V(-3.84f, 0, BusHall.CoachZ)));
         }
 
         static class BusHall
         {
+            const float Span=Station.HallWidth,Extra=(Span-10)/2;
+            internal const float CoachZ=-10.68f;
+            const float FrontDoor=3.002f,BackDoor=-.61f;
             const int Concrete = Rock|0x9A9C8F, Cast = Rock|0x86897E, Cement = Rock|0x74766F, Grime = Rock|0x63665F,
                 Joint = 0x383F40, Iron = 0x243039, Black = 0x11151D, Chrome = 0xB6B8B5,
                 Enamel = 0x143E42, Tram = 0x217975, Cream = 0xE8E2D6, Paint = 0xF0B443,
@@ -57,7 +60,7 @@ namespace Porto
 
             static void PavementWear(Shape s)
             {
-                // Marques au droit des deux portes et au virage du couloir.
+                // Marques au droit des portes du bus et devant la banquette.
                 // Le caoutchouc reste sous la peinture du guidage, à 2 mm de la dalle.
                 void Scuff(float x,float z,float yaw,float length)
                 {
@@ -72,10 +75,10 @@ namespace Porto
                 Scuff(-8.41f,-15.427f,41,.22f);
                 Scuff(-8.653f,-15.333f,18,.127f);
                 Scuff(-9.851f,-7.97f,-32,.204f);
-                // Lacunes dans la peinture au bord du quai, jamais sur les flèches.
+                // Lacunes dans la peinture au bord du quai.
                 for(int i=0;i<2;i++)
                 {
-                    float z=-7.678f-i*3.612f;
+                    float z=CoachZ+(i==0?FrontDoor:BackDoor);
                     s.At(-5.882f,.0065f,z,90,-90);
                     Wear(s,Cement,-.17f,-.039f,.134f,.027f,0);
                     Wear(s,Grime,-.018f,-.024f,.045f,.018f,0);
@@ -96,15 +99,14 @@ namespace Porto
                     s.Box(tint, x, y, z, w, h, d);
                     Solid(frame, V(x,y,z), V(w,h,d));
                 }
-                // All four pieces end at the studio's 8 × 6 m floor. No ceiling over the stairwell.
-                Slab(Cast, -6, 4.12f, -6.5f, 10, .16f, 1);
-                Slab(Cast, -6, 4.12f, -14.9f, 10, .16f, 3.8f);
-                Slab(Cast, -10.5f, 4.12f, -10, 1, .16f, 6);
-                Slab(Cast, -1.5f, 4.12f, -10, 1, .16f, 6);
-                Slab(Cement, -6, 2.02f, -16.71f, 10, 4.04f, .18f);
-                Slab(Cast, -10.91f, 2.02f, -11.31f, .18f, 4.04f, 10.62f);
-                Slab(Cast, -1.09f, 2.02f, -11.31f, .18f, 4.04f, 10.62f);
-                Slab(Cast, -6, 3.635f, -6.23f, 10, .81f, .46f);
+                // Le plancher commun ferme tout le quai. La finition du studio affleure
+                // au-dessus des trois millimètres de retrait de la dalle brute.
+                s.Box(Cast,-6,4.1185f,-11.4f,Span,.157f,10.8f);
+                Solid(frame,V(-6,4.12f,-11.4f),V(Span,.16f,10.8f));
+                Slab(Cement, -6, 2.02f, -16.71f, Span, 4.04f, .18f);
+                Slab(Cast, -10.91f-Extra, 2.02f, -11.31f, .18f, 4.04f, 10.62f);
+                Slab(Cast, -1.09f+Extra, 2.02f, -11.31f, .18f, 4.04f, 10.62f);
+                Slab(Cast, -6, 3.635f, -6.23f, Span, .81f, .46f);
 
                 // The formwork joints, tie holes and runoff are flat paint in this mesh.
                 // Local +Z faces the hall on every wall.
@@ -149,22 +151,22 @@ namespace Porto
                     s.Box(Paint,0,1.293f,.011f,width,.041f,.011f);
                     s.At();
                 }
-                Wall(-6,-16.62f,9.64f,0);
-                Wall(-10.82f,-11.31f,10.62f,90);
-                Wall(-1.18f,-11.31f,10.62f,-90);
+                Wall(-6,-16.62f,Span-.36f,0);
+                Wall(-10.82f-Extra,-11.31f,10.62f,90);
+                Wall(-1.18f+Extra,-11.31f,10.62f,-90);
 
                 for(int i=0;i<4;i++)
                 {
                     float z = -6.25f-i*3.295f;
                     for(int side=-1;side<=1;side+=2)
                     {
-                        float x = -6+side*4.713f;
+                        float x = -6+side*(4.713f+Extra);
                         Slab(Cast,x,2.02f,z,.41f,4.04f,.416f);
                         s.Box(Concrete,x-side*.211f,2.12f,z,.025f,3.75f,.27f);
                         s.Box(Enamel,x,.524f,z,.442f,1.048f,.447f);
                         s.Box(Paint,x,1.107f,z,.436f,.109f,.444f);
                         s.Box(Iron,x,3.902f,z,.485f,.26f,.475f);
-                        if(side>0||i<2)PillarWear(s,x,z,-side*90,2*i+(side>0?1:0));
+                        PillarWear(s,x,z,-side*90,2*i+(side>0?1:0));
                     }
                 }
                 Slab(Iron,-6.237f,1.62f,-6.30f,.31f,3.24f,.40f);
@@ -186,18 +188,19 @@ namespace Porto
             {
                 var floor = Child(root, "Quai • chaussée et jalonnement piéton");
                 var s = new Shape();
-                Solid(floor,V(-6,-.09f,-11.4f),V(10,.18f,10.8f));
-                s.Box(Joint,-6,-.097f,-11.4f,10,.166f,10.8f);
+                Solid(floor,V(-6,-.09f,-11.4f),V(Span,.18f,10.8f));
+                s.Box(Joint,-6,-.097f,-11.4f,Span,.166f,10.8f);
                 void PaintFloor(int color,float x,float z,float w,float d,float y=.004f)
                 {
                     float a=x-w/2,b=x+w/2,c=z-d/2,e=z+d/2;
                     s.Panel(color,V(a,y,c),V(a,y,e),V(b,y,e),V(b,y,c));
                 }
-                PaintFloor(Bitumen,-3.425f,-11.4f,4.85f,10.8f,0);
-                for(int i=0;i<3;i++)
+                PaintFloor(Bitumen,-3.425f+Extra/2,-11.4f,4.85f+Extra,10.8f,0);
+                const float tile=(5.15f+Extra)/4;
+                for(int i=0;i<4;i++)
                 for(int j=0;j<6;j++)
-                    PaintFloor((i+3*j)%5==1 ? Rock|0x82817C : Cement,-10.14f+i*1.7166f,
-                        -6.9f-j*1.8f,1.708f,1.791f,0);
+                    PaintFloor((i+3*j)%5==1 ? Rock|0x82817C : Cement,-11-Extra+(i+.5f)*tile,
+                        -6.9f-j*1.8f,tile-.009f,1.791f,0);
                 PaintFloor(Paint,-5.882f,-11.28f,.083f,10.52f);
                 PaintFloor(Cream,-5.557f,-10.97f,.073f,9.92f);
                 PaintFloor(Cream,-2.12f,-10.97f,.073f,9.92f);
@@ -216,18 +219,15 @@ namespace Porto
                     PaintFloor(Black,-3.84f,z,2.84f,.206f,.008f);
                     for(int j=-16;j<=16;j++)PaintFloor(Joint,-3.84f+.085f*j,z,.048f,.201f,.01f);
                 }
-                // A single amber path turns towards the recessed door behind the stairs.
-                for(int i=0;i<5;i++)
+                // Deux zones d'attente ouvertes vers la banquette. Aucune flèche vers le fond du hall.
+                foreach(float z in new[]{CoachZ+FrontDoor,CoachZ+BackDoor})
                 {
-                    float z=-6.81f-i*1.84f;
                     for(int side=-1;side<=1;side+=2)
-                        s.Box(Paint,-8+side*.122f,.006f,z,.335f,.006f,.074f,yaw:-side*36);
-                    PaintFloor(Paint,-8,z-.89f,.058f,1.01f);
+                    {
+                        PaintFloor(Paint,-6.82f,z+.703f*side,1.03f,.066f);
+                        PaintFloor(Paint,-7.302f,z+.594f*side,.066f,.166f);
+                    }
                 }
-                PaintFloor(Paint,-8,-15.54f,.058f,.6f);
-                PaintFloor(Paint,-8.488f,-15.81f,.921f,.058f);
-                for(int side=-1;side<=1;side+=2)
-                    s.Box(Paint,-9.094f,.006f,-15.81f+side*.125f,.073f,.006f,.342f,yaw:side*36);
                 PavementWear(s);
                 s.Finish(floor);
             }
@@ -236,13 +236,12 @@ namespace Porto
             {
                 var arch = Child(root,"Fermes métalliques et enseigne");
                 var s = new Shape();
-                // Cross members stay east of the stair enclosure. Two chords and
-                // alternate ties form a real open web below the concrete slab.
+                // Quatre fermes à treillis, de poteau à poteau sans trémie.
                 for(int i=0;i<4;i++)
                 {
                     float z = -6.61f-i*3.12f;
-                    float a = i==0 || i==3 ? -10.64f : -8.813f;
-                    float b = -1.357f;
+                    float a = -10.64f-Extra;
+                    float b = -1.357f+Extra;
                     s.Box(Iron,(a+b)/2,3.964f,z,b-a,.088f,.135f);
                     s.Box(Iron,(a+b)/2,3.564f,z,b-a,.071f,.134f);
                     int n = RoundToInt((b-a)/.375f);
@@ -254,13 +253,13 @@ namespace Porto
                 }
                 for(int k=0;k<3;k++)
                 {
-                    float x=-8.51f+k*3.39f;
+                    float x=-10.34f+k*4.34f;
                     s.Box(Iron,x,3.989f,-11.4f,.098f,.086f,10.51f);
                 }
                 for(int i=0;i<3;i++)
                 for(int j=0;j<2;j++)
                 {
-                    float x=j==0?-7.397f:-3.65f, z=-8.14f-3.12f*i;
+                    float x=j==0?-8.60f:-3.65f, z=-8.14f-3.12f*i;
                     for(int side=-1;side<=1;side+=2)
                     {
                         s.Disc(Iron,x,3.809f,z+side*.716f,.012f,.462f,sides:6);
@@ -269,14 +268,14 @@ namespace Porto
                     s.Box(Iron,x,3.587f,z,.356f,.081f,1.80f,.019f);
                     s.Box(Cream,x,3.53f,z,.308f,.041f,1.73f);
                 }
-                LightAt(arch,V(-7.46f,3.129f,-8.14f),0xFFFADE,6.05f,4.87f);
-                LightAt(arch,V(-7.46f,3.129f,-13.92f),0xFFFADE,6.3f,5.25f);
+                LightAt(arch,V(-8.60f,3.129f,-8.14f),0xFFFADE,6.6f,5.52f);
+                LightAt(arch,V(-8.60f,3.129f,-13.92f),0xFFFADE,6.82f,5.58f);
                 LightAt(arch,V(-3.89f,3.30f,-8.14f),0xF3FFF6,4.7f,4.02f);
                 LightAt(arch,V(-3.89f,3.30f,-14.38f),0xF3FFF6,5.1f,4.45f);
-                s.Box(Enamel,-6,3.635f,-6.015f,9.987f,.802f,.156f,.028f);
-                s.Box(Iron,-6,4.073f,-6.064f,10,.141f,.338f,.016f);
-                s.Box(Paint,-6,3.272f,-5.927f,9.972f,.051f,.025f);
-                s.Box(Chrome,-6,4.149f,-6.07f,9.985f,.027f,.342f);
+                s.Box(Enamel,-6,3.635f,-6.015f,Span-.013f,.802f,.156f,.028f);
+                s.Box(Iron,-6,4.073f,-6.064f,Span,.141f,.338f,.016f);
+                s.Box(Paint,-6,3.272f,-5.927f,Span-.028f,.051f,.025f);
+                s.Box(Chrome,-6,4.149f,-6.07f,Span-.015f,.027f,.342f);
                 Lettering(arch,"GARE ROUTIÈRE",-6.433f,3.667f,-5.927f,6.85f,.507f,Pearl,180);
                 // Front-view bus pictogram with a separate pair of lamps and wheels.
                 s.Box(Cream,-2.298f,3.675f,-5.921f,.56f,.47f,.042f,.018f);
@@ -296,93 +295,121 @@ namespace Porto
 
             public static void Stairs(Transform root)
             {
-                const float axis=-9.47f, width=1.06f, start=-14.90f, run=5.25f, rise=4.20f;
-                const float entryZ=-15.08f;
-                var stair=Child(root,"Accès privé • escalier du 12");
+                // À l'air libre, à l'ouest du hall. Axe -Z en montant, porte à gauche (+X).
+                const float run=Station.StairRun,rise=Station.Height,width=1.8f;
+                const float landingEnd=7.48f,entryZ=Station.GateZ-Station.StreetZ;
+                const float entryX=Station.West-.08f-Station.StairX;
+                var stair=Child(root,"Escalier extérieur du 12",V(Station.StairX,0,-6));
                 var s=new Shape();
-                void Wall(float x,float y,float z,float w,float h,float d)
+                var incline=R(Atan2(rise,run)*Rad2Deg,0,0);
+                float length=Sqrt(run*run+rise*rise);
+                // Un plan continu à fleur des marches, identique dans les deux sens.
+                var slope=Child(stair,"Volée",V(0,rise*.5f,-run*.5f));
+                slope.localRotation=incline;
+                Solid(slope,V(0,-.08f,0),V(width,.16f,length));
+                var center=V(0,rise*.5f,-(run+landingEnd)*.5f);
+                Solid(stair,center,V(width,rise,landingEnd-run));
+                s.Box(Cast,center.x,center.y-.012f,center.z,width,rise-.024f,landingEnd-run);
+                s.Box(Cement,0,rise-.012f,center.z,width,.024f,landingEnd-run);
+                s.Box(Brushed,0,-.022f,-.071f,width,.044f,.142f);
+                Solid(stair,V(0,-.022f,-.071f),V(width,.044f,.142f));
+                const int steps=22;
+                const float tread=run/steps,step=rise/steps;
+                // Le joueur peut longer la joue ouest depuis la rue. Fermer aussi le volume
+                // sous la pente sans créer d'arêtes sur la surface de marche.
+                for(int i=2;i<steps;i+=2)
                 {
-                    s.Box(Cast,x,y,z,w,h,d);
-                    Solid(stair,V(x,y,z),V(w,h,d));
+                    float h=i*step-.04f;
+                    Solid(stair,V(0,h*.5f,-(i+1)*tread),V(width,h,2*tread));
                 }
-                // Full-height cheeks seal the stairwell from the public concourse.
-                // The north return ends exactly at the underside of the landing.
-                Wall(-10.407f,2.02f,-12.34f,.814f,4.04f,5.62f);
-                Wall(-8.88f,2.02f,-12.34f,.12f,4.04f,5.62f);
-                Wall(axis,2.02f,-9.59f,width,4.04f,.12f);
-                Wall(axis,3.19f,entryZ,width,1.70f,.14f);
-                s.Box(Enamel,-9.82f,.57f,-9.519f,1.97f,1.14f,.033f);
-                s.Box(Paint,-9.82f,1.179f,-9.519f,1.97f,.058f,.033f);
-                s.Box(Enamel,-8.811f,.57f,-12.34f,.031f,1.14f,5.62f);
-                s.Box(Paint,-8.811f,1.179f,-12.34f,.031f,.058f,5.62f);
-                s.Box(Iron,-9.801f,1.977f,-9.484f,1.782f,.617f,.098f,.015f);
-                Lettering(stair,"STUDIO 12",-9.934f,1.981f,-9.424f,1.212f,.277f,Cream,180);
-                // World +X is left to someone looking into the hall from the street.
-                s.Box(Paint,-9.237f,1.946f,-9.423f,.213f,.058f,.014f);
-                s.Box(Paint,-9.319f,2.048f,-9.423f,.051f,.236f,.014f);
-                for(int side=-1;side<=1;side+=2)
-                    s.Box(Paint,-9.121f,1.946f+side*.053f,-9.421f,.178f,.046f,.014f,roll:-side*42);
-                s.At(-8.811f,0,-12.329f,90);
-                // Couloir vers le studio. Les chocs sont concentrés au départ et au coude.
-                for(int side=-1;side<=1;side+=2)
-                {
-                    float u=side*2.557f;
-                    Wear(s,Faded,u-.081f,.674f,.231f,.021f,.0185f);
-                    Wear(s,Primer,u-.047f,.707f,.073f,.012f,.0185f);
-                    Wear(s,Primer,u-.125f,.162f,.117f,.062f,.0185f);
-                    Wear(s,Faded,u-.163f,1.163f,.137f,.017f,.0185f);
-                    Wear(s,Cement,u-.178f,1.354f,.081f,.21f,-.006f);
-                }
-                s.Box(Enamel,0,1.984f,.025f,3.44f,.633f,.057f,.018f);
-                s.Box(Paint,1.233f,1.984f,.062f,.436f,.078f,.015f);
-                for(int side=-1;side<=1;side+=2)
-                    s.Box(Paint,1.425f,1.984f+side*.085f,.064f,.258f,.076f,.016f,roll:-side*45);
-                s.At();
-                Lettering(stair,"STUDIO 12",-8.743f,1.985f,-12.08f,2.147f,.321f,Cream,-90);
-
-                // The local +Z axis follows the incline. The collider's top face, not
-                // its centre, joins the lower and upper floors. No colliders on treads.
-                var slope=Child(stair,"Rampe continue",V(axis,rise*.5f,start+run*.5f));
-                slope.localRotation=Quaternion.Euler(-Atan2(rise,run)*Rad2Deg,0,0);
-                Solid(slope,V(0,-.08f,0),V(width,.16f,Sqrt(run*run+rise*rise)));
-                const int steps=20;
-                const float tread=run/steps;
-                // Centre the risers on the ramp. The last half tread ends at the landing.
                 for(int i=0;i<steps;i++)
                 {
-                    float front=start+(i+.5f)*tread, depth=i==steps-1?tread*.5f:tread;
-                    float h=(i+1)*rise/steps;
-                    s.Box(Joint,axis,h*.5f,front+depth*.5f,width,h,depth);
-                    s.Box(Cement,axis,h-.017f,front+depth*.5f,width,.034f,depth+.006f);
-                    s.Box(i==0||i==steps-1?Paint:Chrome,axis,h-.009f,front+.011f,1.044f,.020f,.026f);
+                    float front=-(i+.5f)*tread,depth=i==steps-1?tread*.5f:tread;
+                    float h=(i+1)*step,z=front-depth*.5f;
+                    s.Box(Cast,0,(h-.034f)*.5f,z,width,h-.034f,depth);
+                    s.Box(i%5==1?Dust:Cement,0,h-.017f,z,width,.034f,depth+.005f,.005f);
+                    s.Box(i==0||i==steps-1?Paint:Brushed,0,h-.009f,front+.001f,width-.14f,.02f,.025f,.003f);
+                    if(i%3!=1)continue;
+                    s.At(.34f*Sin(i*1.57f),h+.001f,front-.081f,11,-90);
+                    Wear(s,Grime,-.064f,0,.159f,.018f,0);
+                    s.At();
+                }
+                // Montants peints, mains courantes arrondies et chasse-roues continus.
+                // Les retours s'interrompent à l'aplomb du seuil pour laisser 1,06 m utile.
+                void Post(float x,float y,float z)
+                {
+                    s.Box(Iron,x,y+.525f,z,.057f,1.05f,.057f,.004f);
+                    s.Box(Joint,x,y+.034f,z,.135f,.068f,.142f,.008f);
+                    s.Box(Enamel,x,y+.88f,z,.063f,.062f,.063f);
                 }
                 for(int side=-1;side<=1;side+=2)
                 {
-                    float x=axis+side*.475f;
-                    s.Rod(Iron,V(x,.899f,start),V(x,3.99f,start+3.864f),.027f);
-                    for(int j=0;j<5;j++)
+                    float x=side*.815f;
+                    var rail=Child(stair,"Garde-corps",V(x,rise*.5f+.54f,-run*.5f));
+                    rail.localRotation=incline;
+                    Solid(rail,Vector3.zero,V(.10f,1.08f*run/length,length));
+                    for(int i=0;i<=6;i++)
                     {
-                        float z=start+.202f+.851f*j,y=.899f+(z-start)*.8f;
-                        s.Rod(Iron,V(x,y,z),V(axis+side*.53f,y-.048f,z),.014f,sides:8);
+                        float t=i/6f;
+                        Post(x,rise*t,-run*t);
                     }
-                    s.Rod(Tube,V(axis+side*.521f,.204f,start),V(axis+side*.521f,3.90f,start+4.62f),.011f,sides:6);
+                    for(int level=0;level<=3;level++)
+                    {
+                        float h=level==3?1.054f:.157f+level*.284f;
+                        s.Rod(level==3?Enamel:Iron,V(x,h,0),V(x,h+rise,-run),level==3?.037f:.016f,sides:20);
+                    }
+                    s.Rod(Iron,V(x,.063f,0),V(x,rise+.063f,-run),.056f);
+                    s.Box(Iron,x,1.56f,-.052f,.072f,3.12f,.084f,.006f);
+                    Solid(stair,V(x,1.56f,-.052f),V(.072f,3.12f,.084f));
                 }
-                LightAt(stair,V(axis,3.49f,-13.431f),0xFFF1BB,2.04f,2.74f);
-                // Steel frame stays in place when the numbered door is unlocked.
+                void Return(Vector3 from,Vector3 to)
+                {
+                    var span=to-from;
+                    Solid(stair,(from+to)*.5f+Vector3.up*.54f,V(Abs(span.x)+.08f,1.08f,Abs(span.z)+.08f));
+                    for(int level=0;level<=3;level++)
+                    {
+                        var up=Vector3.up*(level==3?1.054f:.157f+level*.284f);
+                        s.Rod(level==3?Enamel:Iron,from+up,to+up,level==3?.037f:.016f,sides:20);
+                    }
+                }
+                const float rear=landingEnd-.072f;
+                Post(-.815f,rise,-rear);
+                Post(.815f,rise,-rear);
+                Post(-.815f,rise,center.z);
+                Post(0,rise,-rear);
+                Return(V(-.815f,rise,-run),V(-.815f,rise,-rear));
+                Return(V(-.815f,rise,-rear),V(.815f,rise,-rear));
+                Return(V(.815f,rise,-rear),V(.815f,rise,entryZ-.697f));
+                foreach(int side in new[]{-1,1})
+                {
+                    float z=entryZ+side*.697f;
+                    Post(.815f,rise,z);
+                    Post(entryX-.152f,rise,z);
+                    Return(V(.815f,rise,z),V(entryX-.087f,rise,z));
+                }
+                // Une seule enseigne visible depuis la rue et deux éclairages de montée.
+                Solid(stair,V(0,2.827f,-.046f),V(1.776f,.572f,.132f));
+                s.Box(Enamel,0,2.847f,-.046f,1.776f,.532f,.128f,.023f);
+                s.Box(Paint,0,2.611f,.021f,1.72f,.024f,.012f);
+                Lettering(stair,"STUDIO 12",0,2.857f,.024f,1.451f,.248f,Cream,180);
+                s.Box(Tube,0,2.563f,-.056f,1.36f,.042f,.081f,.009f);
+                LightAt(stair,V(0,2.245f,-.206f),0xFFEECC,2.07f,3.56f);
+                s.At(entryX,rise,entryZ,90);
                 for(int side=-1;side<=1;side+=2)
-                    s.Box(Iron,axis+side*.555f,1.17f,entryZ-.061f,.074f,2.34f,.074f);
-                s.Box(Iron,axis,2.382f,entryZ-.065f,1.183f,.091f,.08f);
-                s.Box(Iron,axis,2.585f,entryZ-.101f,.86f,.09f,.164f,.015f);
-                s.Box(Tube,axis,2.528f,entryZ-.125f,.779f,.036f,.098f);
-                LightAt(stair,V(axis,2.332f,-15.524f),0xFFEAAD,1.76f,2.36f);
+                    s.Box(Iron,side*.563f,1.104f,0,.066f,2.208f,.215f,.006f);
+                s.Box(Iron,0,2.232f,0,1.192f,.072f,.215f,.006f);
+                s.Box(Brushed,0,.004f,0,1.061f,.008f,.245f);
+                s.Box(Iron,0,2.307f,-.136f,.88f,.076f,.153f,.012f);
+                s.Box(Tube,0,2.26f,-.167f,.746f,.032f,.076f,.009f);
+                LightAt(stair,V(entryX-.492f,rise+1.984f,entryZ),0xFFE5A9,2.37f,3.88f);
                 s.Finish(stair);
 
-                Door=Child(stair,"Porte n° 12",V(axis,0,entryZ));
-                Solid(Door,V(0,1.17f,0),V(width,2.34f,.114f));
+                Door=Child(stair,"Porte n° 12",V(entryX,rise,entryZ),90);
+                Solid(Door,V(0,1.1f,0),V(1.06f,2.2f,.114f));
                 var door=new Shape();
-                door.Box(Enamel,0,1.17f,0,width,2.34f,.11f);
-                door.Box(Tram,0,1.256f,-.057f,.932f,2.021f,.024f,.009f);
-                door.Box(Enamel,0,1.256f,-.071f,.887f,1.977f,.018f);
+                door.Box(Enamel,0,1.1f,0,1.06f,2.2f,.11f,.009f);
+                door.Box(Tram,0,1.18f,-.057f,.932f,1.868f,.024f,.009f);
+                door.Box(Enamel,0,1.18f,-.071f,.887f,1.824f,.018f);
                 door.Box(Chrome,0,.123f,-.062f,1.018f,.176f,.021f);
                 door.Box(Iron,0,1.732f,-.098f,.508f,.403f,.049f,.02f);
                 door.Box(Paint,0,1.732f,-.128f,.473f,.368f,.018f,.008f);
@@ -391,12 +418,20 @@ namespace Porto
                 door.Rod(Iron,V(.369f,1.054f,-.118f),V(.369f,1.054f,-.177f),.028f);
                 door.Rod(Chrome,V(.369f,1.054f,-.174f),V(.214f,1.054f,-.174f),.02f);
                 door.Rod(Black,V(.369f,.963f,-.118f),V(.369f,.963f,-.132f),.019f);
+                EnamelWear(door,0,1.18f,-.081f,.889f,1.824f,285);
+                EnamelWear(door,.28f,.996f,-.081f,.24f,.313f,831);
+                for(int j=0;j<3;j++)
+                {
+                    float y=.259f+j*.818f;
+                    door.Disc(Iron,-.516f,y,-.074f,.021f,.139f);
+                    door.Disc(Brushed,-.516f,y,-.074f,.023f,.019f);
+                }
                 door.Finish(Door);
             }
 
             public static void WaitingArea(Transform root)
             {
-                var waiting=Child(root,"Salle d'attente • plan de ligne");
+                var waiting=Child(root,"Salle d'attente • plan de ligne",V(-Extra,0,0));
                 var s=new Shape();
                 // Three pressed-shell seats share one crossbar and two bolted feet.
                 s.Box(Iron,-10.348f,.35f,-7.998f,.083f,.118f,2.192f);
@@ -523,7 +558,7 @@ namespace Porto
                     }
                     s.Box(Tube,side*.82f,2.371f,-.084f,.075f,.031f,6.316f);
                 }
-                foreach(float z in new[]{3.002f,-.61f})
+                foreach(float z in new[]{FrontDoor,BackDoor})
                 {
                     // A pair of rubber-edged leaves, safety rails and a raised threshold.
                     s.Box(Black,-1.182f,.725f,z,.066f,.975f,1.205f,.015f);

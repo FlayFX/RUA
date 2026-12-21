@@ -21,7 +21,9 @@ namespace Porto
                     B(0,.491f,0,1.64f,.076f,.666f,Cream);
                     B(0,.535f,0,1.56f,.019f,.585f,Soil);
                     for(int j=-1;j<=1;j+=2) Bloom(j*.468f,.534f,0,.265f,13);
-                    PlaneTree(0,0,h+.6f);
+                    Solid(0,(h+.6f)*.37f,0,.44f,(h+.6f)*.74f,.44f);
+                    Plant(V(0,.5445f,0),h,.86f,false);
+                    PlantFoot(0,.5445f,0,true);
                 }
                 Group("Lampes de promenade",0,s*3.924f);
                 foreach(float x in new []{-25.6f,-13.1f,-3.5f,16.3f,27.7f})
@@ -37,7 +39,7 @@ namespace Porto
         {
             owner.Lights.Lantern(group.TransformPoint(V(x,3.47f,0)));
             Solid(x,1.973f,0,.259f,3.946f,.259f);
-            if(ArtPass.Level>=3)
+            if(ArtPass.Level>=4)
             {
                 Shaft(x,.005f,0,.33f,.133f,.108f,Ink,Metal);
                 Shaft(x,.32f,0,3.24f,.074f,.059f,Ink,Metal);
@@ -77,7 +79,7 @@ namespace Porto
 
         void Bloom(float x,float y,float z,float radius,int n)
         {
-            if(ArtPass.Level>=3)return;
+            if(ArtPass.Level>=4)return;
             if(ArtPass.Level>0)n=ArtPass.Level==1?3:1;
             int blossom=seed.Next(3) switch { 0=>0xef4056,1=>0xff9b17,_=>0xfff1ca };
             bool curb=radius>.2f;

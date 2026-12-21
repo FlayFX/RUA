@@ -5,15 +5,17 @@ namespace Porto
     public sealed partial class Rua
     {
         static readonly Rect MapBounds=R(24,24,150,150);
-        const float MapScale=4;
+        Rect mapFrame;
+        float mapScale;
         Vector2 mapOrigin;
+        Vector2? guideEdge;
 
-        // Nord (+Z) en haut. Les coordonnées hors cadre restent utiles pour couper les rues.
-        Vector2 MapPoint(float x,float z) => mapOrigin+new Vector2(x,-z)*MapScale;
-        Vector2 MapPoint(Vector3 p) => MapPoint(p.x,p.z);
-        static Vector2 MapClamp(Vector2 p,float margin) => new Vector2(
-            Mathf.Clamp(p.x,MapBounds.xMin+margin,MapBounds.xMax-margin),
-            Mathf.Clamp(p.y,MapBounds.yMin+margin,MapBounds.yMax-margin));
+        // Même projection, nord en haut, sur le téléphone et sur la minicarte.
+        Vector2 MapPoint(float x,float z)=>mapOrigin+new Vector2(x,-z)*mapScale;
+        Vector2 MapPoint(Vector3 p)=>MapPoint(p.x,p.z);
+        Vector2 MapClamp(Vector2 p,float margin)=>new(
+            Mathf.Clamp(p.x,mapFrame.xMin+margin,mapFrame.xMax-margin),
+            Mathf.Clamp(p.y,mapFrame.yMin+margin,mapFrame.yMax-margin));
 
         void MapBlock(float west,float east,float south,float north,Color color)
         {
@@ -21,59 +23,71 @@ namespace Porto
             var b=MapClamp(MapPoint(east,south),0);
             if(b.x>a.x&&b.y>a.y)Block(a.x,a.y,b.x-a.x,b.y-a.y,color);
         }
-        void MapRoad(float left,float right)
-        {
-            MapBlock(left,right,-3.6f,3.6f,A(Color.black,.4f));
-            for(float x=left+1.2f;x+1.8f<right;x+=4)
-                MapBlock(x,x+1.8f,-.15f,.15f,A(HudPaper,.42f));
-        }
+
         void MapDistrict()
         {
-            Block(MapBounds.x,MapBounds.y,MapBounds.width,MapBounds.height,A(Color.black,.56f));
-            var paving=A(HudPaper,.21f);
-            MapBlock(-38,38,-6,6,paving);
-            MapBlock(-29,1,6,26,paving);
-            MapRoad(-34,-24);
-            MapRoad(1,34);
+            var road=A(HudPaper,.28f);
             var building=A(HudPaper,.12f);
-            MapBlock(-38,-29.5f,6.5f,26,building);
-            MapBlock(1.5f,11,14.5f,26,building);
-            for(int i=0;i<3;i++)
-            {
-                float x=12+i*9;
-                MapBlock(x,x+8,6.5f,14,building);
-                MapBlock(x,x+8,-14,-6.5f,building);
-                MapBlock(-x-8,-x,-14,-6.5f,building);
-            }
-            MapBlock(1,11,-14,-6.5f,building);
+            var address=A(HudPaper,.36f);
             if(world.loft)
             {
-                MapBlock(-7,-1,-14,-6,building);
-                MapBlock(-11.65f,-7,-14,-6,paving);
-                MapBlock(-26,1,-22,-14,paving);
-                MapBlock(-26,1,-20.4f,-15.6f,A(Color.black,.32f));
-                MapBlock(-26,-20.4f,-30,-22,building);
-                MapBlock(-9.6f,1,-30,-22,building);
-                MapBlock(-20,-10,-32.8f,-22,A(HudPaper,.31f));
-                MapBlock(-15.1f,-11,-30.6f,-23.1f,A(Color.black,.48f));
-                MapBlock(-19,-17.94f,-31.06f,-25.65f,A(Color.black,.68f));
-            }
-            else MapBlock(-11,-1,-14,-6,A(HudPaper,.31f));
-            MapBlock(1,11,6,14,A(HudPaper,.31f));
+                MapBlock(-CityPlan.X,CityPlan.X,-CityPlan.Z,CityPlan.Z,A(HudPaper,.045f));
+                foreach(var h in CityPlan.EastWest)
+                    MapBlock(h.y,h.z,h.x-h.w/2,h.x+h.w/2,road);
+                foreach(var v in CityPlan.NorthSouth)
+                    MapBlock(v.x-v.w/2,v.x+v.w/2,v.y,v.z,road);
+                foreach(var lot in CityPlan.Lots)
+                {
+                    Vector3 p=lot.Center;
+                    bool shop=lot.kind==CityPlan.Kind.Entresol||lot.kind==CityPlan.Kind.Hall;
+                    MapBlock(p.x-lot.Width/2,p.x+lot.Width/2,p.z-lot.Depth/2,p.z+lot.Depth/2,shop?address:building);
+                }
 
-            // Jardin des Tilleuls, deux allées, fontaine et kiosque.
+                MapBlock(-11.65f,-7,-14,-6,road);
+                MapBlock(-26,1,-20.43f,-15.57f,road);
+                MapBlock(-8.8f,1,-30,-22,building);
+                float stair=Station.Foot.x,front=Station.Offset.z+Station.StreetZ;
+                MapBlock(-15-Station.HallWidth/2,-15+Station.HallWidth/2,front-10.8f,front,address);
+                MapBlock(stair-.9f,stair+.9f,front-7.5f,front,address);
+                if(mapScale>2)
+                {
+                    MapBlock(-14.03f,-11.65f,-30.44f,-22.92f,A(Color.black,.45f));
+                    for(float z=front-.9f;z>front-Station.StairRun;z-=1.2f)
+                        MapBlock(stair-.9f,stair+.9f,z-.36f,z,A(Color.black,.65f));
+                }
+            }
+            else
+            {
+                // Les anciennes sauvegardes gardent le 12 en face du parc.
+                MapBlock(-38,-24,-3.6f,3.6f,road);
+                MapBlock(1,38,-3.6f,3.6f,road);
+                MapBlock(-38,-29.5f,6.5f,26,building);
+                MapBlock(1.5f,11,14.5f,26,building);
+                for(int i=0;i<3;i++)
+                {
+                    float x=12+i*9;
+                    MapBlock(x,x+8,6.5f,14,building);
+                    MapBlock(x,x+8,-14,-6.5f,building);
+                    MapBlock(-x-8,-x,-14,-6.5f,building);
+                }
+                MapBlock(1,11,-14,-6.5f,building);
+                MapBlock(-11,-1,-14,-6,address);
+                MapBlock(1,11,6,14,address);
+                MapBlock(-11,1,26,34,address);
+            }
             MapBlock(-23,-1,-3.35f,20.6f,C(0x436951,.75f));
             var path=A(HudPaper,.31f);
             MapBlock(-6.9f,-5.1f,-3.35f,20.6f,path);
             MapBlock(-23,-1,3.1f,4.9f,path);
             var water=MapPoint(-11.36f,8.46f);
-            if(water==MapClamp(water,6))
+            float radius=mapScale*1.7f;
+            if(water==MapClamp(water,radius))
             {
-                Dot(water.x,water.y,6,path);
-                Dot(water.x,water.y,4.5f,C(0x6ca5b6));
+                Dot(water.x,water.y,radius,path);
+                Dot(water.x,water.y,radius*.75f,C(0x6ca5b6));
             }
             var kiosk=MapPoint(-18.67f,13.63f);
-            if(kiosk==MapClamp(kiosk,5))Border(kiosk.x-5,kiosk.y-5,10,10,path,5,2);
+            if(mapScale>2&&kiosk==MapClamp(kiosk,5))Border(kiosk.x-5,kiosk.y-5,10,10,path,5,2);
         }
 
         static void MapLine(Vector2 a,Vector2 b,float thickness,Color ink)
@@ -95,107 +109,42 @@ namespace Porto
             Dot(p.x,p.y,5.3f,HudLime);
         }
 
-        // Le guidage du mobile suit le seuil à la sortie d'un intérieur.
-        void MapGuide(Vector2 here,Vector2 end)
+        // Couper chaque tronçon, sans dessiner de faux parcours le long du cadre.
+        static bool ClipAxis(float a,float d,float lo,float hi,ref float start,ref float end)
         {
-            if(Home(player.position)||Shop(player.position))
-            {
-                var exit=MapPoint(Home(player.position)?DoorPoint:marketDoor);
-                MapLine(here,exit,2,HudLime);
-                here=exit;
-            }
-            float y=Mathf.Clamp(here.y,MapPoint(0,4).y,MapPoint(0,-4.8f).y);
-            if(Mathf.Abs(here.x-end.x)<6)y=here.y;
-            var a=new Vector2(here.x,y);
-            var b=new Vector2(end.x,y);
-            MapLine(here,a,2,HudLime);
-            MapLine(a,b,2,HudLime);
-            MapLine(b,end,2,HudLime);
+            if(Mathf.Abs(d)<.0001f)return a>=lo&&a<=hi;
+            float l=(lo-a)/d,h=(hi-a)/d;
+            start=Mathf.Max(start,Mathf.Min(l,h));
+            end=Mathf.Min(end,Mathf.Max(l,h));
+            return start<end;
         }
-        // Même parcours sur le téléphone et la mini-carte. Les segments proches
-        // de la gare restent sur la chaussée, le quai puis l'escalier.
-        void StationRoute(Vector3 goal,System.Func<Vector3,Vector2> project,Color ink,float size)
+        float MapGuide(int id,bool draw)
         {
-            var p=player.position;
-            var a=project(p);
-            void Via(Vector3 point)
+            BuildRoute(player.position,id);
+            float length=0;
+            for(int i=1;i<route.Count;i++)
             {
-                var b=project(point);
-                MapLine(a,b,size,ink);a=b;
+                length+=Vector3.Distance(route[i-1],route[i]);
+                if(!draw)continue;
+                var a=MapPoint(route[i-1]);
+                var delta=MapPoint(route[i])-a;
+                float start=0,end=1;
+                if(ClipAxis(a.x,delta.x,mapFrame.xMin+2,mapFrame.xMax-2,ref start,ref end)&&
+                   ClipAxis(a.y,delta.y,mapFrame.yMin+2,mapFrame.yMax-2,ref start,ref end))
+                {
+                    MapLine(a+delta*start,a+delta*end,2,HudLime);
+                    if(end<1)guideEdge=a+delta*end;
+                }
             }
-            var path=Station.Trail;
-            int at=Station.Progress(p);
-            bool inbound=destination==1;
-            if(inbound)
-            {
-                if(at==0)
-                {
-                    if(Shop(p))Via(marketDoor);
-                    if(p.z>4.5f)Via(V(p.x,0,4));
-                    if(p.z> -3.6f)Via(V(-6,0,Mathf.Min(4,p.z)));
-                    if(p.z> -3.6f)Via(path[0]);
-                }
-                if(at==2)Via(V(p.x,0,-18));
-                if(at==3)Via(V(-17,0,p.z));
-                if(at==4)Via(V(p.x,0,-31.86f));
-                if(!Home(p))
-                    for(int i=at+1;i<=(world.unlocked?6:5);i++)Via(path[i]);
-                Via(goal);
-            }
-            else
-            {
-                if(at>0)
-                {
-                    if(Home(p))Via(Station.Landing);
-                    if(at==2)Via(V(p.x,0,-18));
-                    for(int i=at;i>=1;i--)Via(path[i]);
-                    p=path[1];
-                }
-                if(Shop(p)){Via(marketDoor);p=marketDoor;}
-                if(destination==3 && p.z<20)
-                {
-                    if(p.z< -3.6f)Via(path[0]);
-                    Via(V(-6,0,Mathf.Max(p.z,-4.68f)));
-                    Via(V(-6,0,21.6f));
-                    Via(V(goal.x,0,21.6f));
-                }
-                else if(destination==2)
-                {
-                    float cross=Mathf.Clamp(p.z,-4.68f,4);
-                    Via(V(p.x,0,cross));
-                    Via(V(goal.x,0,cross));
-                }
-                Via(goal);
-            }
+            return length;
         }
-        Vector2 ProjectMini(Vector3 p)=>MapClamp(MapPoint(p),3);
 
-        void MapPin(int id,Vector3 goal,Vector2 here)
+        void MapSymbol(int id,Vector2 icon,bool guiding)
         {
-            if(!markers&&destination!=id)return;
-            bool guiding=destination==id;
             var color=guiding?HudLime:HudPaper;
-            var p=MapPoint(goal);
-            var door=MapClamp(p,3);
-            // Les icônes restent dans des bandes distinctes, même aux extrémités de la rue.
-            var icon=MapClamp(p+(id==1?new Vector2(-16,22):id==2?new Vector2(16,-22):new Vector2(22,0)),12);
-            float dy=here.y-icon.y;
-            if(Mathf.Abs(dy)<21)
-            {
-                float gap=Mathf.Sqrt(21*21-dy*dy);
-                icon.x=id==1?Mathf.Min(icon.x,here.x-gap):Mathf.Max(icon.x,here.x+gap);
-                icon=MapClamp(icon,12);
-            }
-            if(guiding)
-            {
-                if(world.loft)StationRoute(goal,ProjectMini,HudLime,2);
-                else MapGuide(here,door);
-            }
-            MapLine(door,icon,1.2f,A(color,.78f));
-            Dot(door.x,door.y,2,color);
             float x=icon.x,y=icon.y;
             if(guiding)Dot(x,y,11,HudLime);
-            Dot(x,y,9,A(Color.black,.88f));
+            Dot(x,y,9,A(Color.black,.92f));
             if(id==1)Mid("12",x-10,y-10,20,20,11,color,2);
             else if(id==2)
             {
@@ -204,36 +153,99 @@ namespace Porto
             }
             else
             {
-                // Losange ajouré de Décorative.
                 var old=GUI.matrix;
                 GUI.matrix=old*Matrix4x4.TRS(icon,Quaternion.Euler(0,0,45),Vector3.one);
                 Border(-4.5f,-4.5f,9,9,color,1.5f,2);
                 GUI.matrix=old;
             }
         }
-        void Minimap()
+
+        readonly Vector2[] mapIcons=new Vector2[4];
+        bool PinSpace(Vector2 here,Vector2 point,int count)
         {
-            var position=player.position;
-            mapOrigin=MapBounds.center-new Vector2(Mathf.Clamp(position.x,-24,24),
-                -Mathf.Clamp(position.z,world.loft?-20:1.5f,11.5f))*MapScale;
-            var here=MapPoint(position);
-            MapDistrict();
-            if(markers)foreach(var member in active)
+            if((point-here).sqrMagnitude<23*23)return false;
+            for(int i=1;i<=count;i++)if((mapIcons[i]-point).sqrMagnitude<23*23)return false;
+            return true;
+        }
+        Vector2 PinPosition(Vector2 here,Vector2 anchor,int id)
+        {
+            Vector2 offset=id==1?new(-18,16):id==2?new(18,-13):new(-18,-14);
+            var desired=MapClamp(anchor+offset,12);
+            if(PinSpace(here,desired,id-1))return desired;
+            // Répartir les repères sur le bord, même si les trois visent le même coin.
+            var best=desired;
+            float distance=float.PositiveInfinity;
+            for(int x=-3;x<=3;x++)for(int y=-3;y<=3;y++)
+            {
+                var p=MapClamp(desired+new Vector2(x,y)*24,12);
+                float cost=(p-desired).sqrMagnitude+(p-anchor).sqrMagnitude;
+                if(cost>=distance||!PinSpace(here,p,id-1))continue;
+                distance=cost;
+                best=p;
+            }
+            return best;
+        }
+
+        void MapMarkers(bool phone)
+        {
+            var here=MapPoint(player.position);
+            if(phone||markers)foreach(var member in active)
             {
                 if(member.id==identity)continue;
                 var friend=world.Person(member.id);
                 if(friend==null)continue;
-                var p=MapClamp(MapPoint(friend.pos),4);
-                Dot(p.x,p.y,4,Color.black);
-                Dot(p.x,p.y,2.8f,coral);
+                var p=MapClamp(MapPoint(friend.pos),5);
+                Dot(p.x,p.y,5,Color.black);
+                Dot(p.x,p.y,3.3f,coral);
             }
-            MapPin(1,HomeTarget,here);
-            MapPin(2,marketDoor,here);
-            MapPin(3,Street.DecorVendor,here);
-            float north=MapPoint(Street.DecorVendor).x>MapBounds.center.x?MapBounds.x+10:MapBounds.xMax-10;
-            if(Mathf.Abs(here.x-north)>16||here.y>MapBounds.y+29)
-                Mid("N",north-7,MapBounds.y+3,14,15,10,HudPaper,2);
-            MapHeading(here,player.eulerAngles.y);
+            for(int i=1;i<=3;i++)
+            {
+                var door=MapPoint(MapGoal(i));
+                if(!phone)
+                {
+                    var delta=door-here;
+                    float extent=Mathf.Max(Mathf.Abs(delta.x),Mathf.Abs(delta.y));
+                    // Hors champ, accrocher l’icône guidée à la sortie effective de la rue.
+                    float reach=mapFrame.width/2-3;
+                    if(extent>reach)door=destination==i&&guideEdge.HasValue?
+                        guideEdge.Value:here+delta*(reach/extent);
+                }
+                var icon=mapIcons[i]=PinPosition(here,door,i);
+                if(!phone&&!markers&&destination!=i)continue;
+                var color=destination==i?HudLime:HudPaper;
+                MapLine(door,icon,1.2f,A(color,.74f));
+                Dot(door.x,door.y,2,color);
+            }
+            for(int i=1;i<=3;i++)if(phone||markers||destination==i)
+                MapSymbol(i,mapIcons[i],destination==i);
+            if(phone)
+            {
+                Dot(here.x,here.y,6,dark);
+                Dot(here.x,here.y,3.6f,milk);
+            }
+            else
+            {
+                for(int i=0;i<3;i++)
+                {
+                    var n=new Vector2(mapFrame.x+11+i*64,mapFrame.y+11);
+                    if(!PinSpace(here,n,3))continue;
+                    Mid("N",n.x-7,n.y-7,14,15,10,HudPaper,2);
+                    break;
+                }
+                MapHeading(here,player.eulerAngles.y);
+            }
+        }
+
+        void Minimap()
+        {
+            mapFrame=MapBounds;
+            mapScale=3.3f;
+            mapOrigin=mapFrame.center-new Vector2(player.position.x,-player.position.z)*mapScale;
+            Block(mapFrame.x,mapFrame.y,mapFrame.width,mapFrame.height,A(Color.black,.64f));
+            MapDistrict();
+            guideEdge=null;
+            if(destination>0)MapGuide(destination,true);
+            MapMarkers(false);
         }
     }
 }

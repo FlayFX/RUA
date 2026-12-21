@@ -85,48 +85,11 @@ namespace Porto
             B(0,.063f,-.4f,1.79f,.126f,.77f,0x867970);
         }
 
-        void PlaneTree(float x,float z,float h)
+        void PlaneTree(float x,float z,float h,float ground=0,float spread=1)
         {
-            int bark=0x5d5141;
             Solid(x,h*.37f,z,.44f,h*.74f,.44f);
-            if(ArtPass.Level>0)
-            {
-                // Smooth, broad crowns. Keep the trunk and all pedestrian clearances unchanged.
-                int level=ArtPass.Level;
-                int forks=level==1?5:level==2?4:level<=4?3:2;
-                Shaft(x,0,z,h*.69f,.235f,.103f,bark,Clay,16);
-                Shaft(x,0,z,.47f,.302f,.215f,0x51443b,Clay,16);
-                float spread=level>=4?.74f:.96f;
-                for(int i=0;i<forks;i++)
-                {
-                    float a=i*2*PI/forks+x*.89f+z;
-                    var fork=V(x,h*(.41f+.04f*i),z);
-                    var top=V(x,h*(.829f+.038f*Sin(2*a)),z)+Radial(a)*spread;
-                    Tube(fork,top,.119f,.041f,bark,Clay,12);
-                    float r=1.08f+.11f*Cos(3*a);
-                    int green=level>=4 ? 0x4b6244 : i%2==0 ? 0x425934 : 0x53683e;
-                    Oval(top,V(r,r*(level==2?1.15f:.89f),r),green,Clay,20);
-                }
-                Oval(V(x,h*.94f,z),V(1.53f,level==5?1.66f:1.34f,1.54f),
-                    level==5?0x4b6244:0x5b7248,Clay,24);
-                return;
-            }
-            Shaft(x,0,z,h*.55f,.235f,.145f,bark,Clay,10);
-            Shaft(x,0,z,.53f,.33f,.215f,0x51443b);
-            for(int i=0;i<6;i++)
-            {
-                float a=i*PI/3+x;
-                var fork=V(x,h*(.37f+.027f*i),z);
-                var mid=fork+Radial(a)*.48f+Vector3.up*.65f;
-                var top=V(x,h*R(.71f,.9f),z)+Radial(a)*R(.8f,1.42f);
-                Tube(fork,mid,.123f,.095f,bark,Clay,7);
-                Tube(mid,top,.09f,.044f,bark,Clay,7);
-                int leaf=i%3==0?0x425337:i%3==1?0x67733f:0x53643c;
-                float r=R(.86f,1.27f);
-                Oval(top,V(r,r*.88f,r),leaf,Clay,8);
-                Oval(top+Radial(a+.64f)*.66f+Vector3.up*.39f,V(.83f,.64f,.89f),Tone(leaf,1.13f),Clay,8);
-            }
-            Oval(V(x,h*.93f,z),V(1.44f,1.15f,1.37f),0x687746,Clay,10);
+            Plant(V(x,ground,z),h,spread,false);
+            PlantFoot(x,ground,z,false);
         }
     }
 }

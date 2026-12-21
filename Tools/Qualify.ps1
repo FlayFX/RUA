@@ -4,9 +4,10 @@ param(
     [ValidateRange(1,4)][int]$Players=4,
     [switch]$ScreenMatrix,
     [ValidateSet("Auto","D3D11","D3D12")][string]$Graphics="D3D11",
-    [ValidateSet("Windows","Preview")][string]$Player="Windows"
+    [ValidateSet("Windows","Preview","Atelier")][string]$Player="Windows"
 )
 $ErrorActionPreference="Stop"
+if($Player -eq "Atelier" -and !$ReusePlayer){throw "Utiliser -ReusePlayer pour le lecteur Atelier"}
 $root=(Resolve-Path -LiteralPath (Join-Path $PSScriptRoot "..")).Path
 $logs=Join-Path $root "Logs"
 $run=Join-Path $logs ("Controle-"+(Get-Date -Format 'yyyyMMdd-HHmmss'))
@@ -39,6 +40,18 @@ function Invoke-RuaVisual([string]$size){
         Copy-Item -LiteralPath $image.FullName -Destination $previews
     }
     Register-RuaResult "Visuel-$key" (Join-Path $logs "ruaCheck.log")
+    if($Player -eq "Atelier"){
+        $startCity=Get-Date
+        & (Join-Path $PSScriptRoot Surface.ps1) -Player Atelier -Role ruaVille -Size $size -Graphics $Graphics
+        $shots=@(Get-ChildItem -LiteralPath (Join-Path $logs 'Captures') -Filter 'ville-*.png'|Where-Object {$_.LastWriteTime -ge $startCity -and $_.Length -gt 30000})
+        foreach($name in @('menu','hud','pause','options','sac')){
+            foreach($i in 0..4){
+                if($shots.Name -notcontains "ville-$name-$i.png"){throw "Image de la ville manquante : $key $name $i"}
+            }
+        }
+        $shots | Copy-Item -Destination $previews
+        Register-RuaResult "Ville-$key" (Join-Path $logs "ruaVille.log")
+    }
 }
 $begin=Get-Date
 try{

@@ -11,24 +11,28 @@ namespace Porto
             foreach(int hz in new[]{30,60,120})
             {
                 float dt=1f/hz;
-                void Steps(float speed,float seconds,bool jump=false)
+                void Rest(float seconds)
                 {
-                    int n=Mathf.RoundToInt(seconds*hz);
-                    for(int i=0;i<n;i++)MovePlayer(dt,Vector3.forward*speed,jump&&i==0);
+                    for(int i=0;i<Mathf.CeilToInt(seconds*hz);i++)MovePlayer(dt,Vector3.zero,false);
                 }
-                Warp(Station.Approach,0);
+                void RunTo(float z,int direction)
+                {
+                    // Réserver la distance de freinage, sans utiliser la rambarde comme butoir.
+                    for(int i=0;i<4*hz && direction*(z-player.position.z)>.55f;i++)
+                        MovePlayer(dt,Vector3.forward*(direction*5.9f),false);
+                    Rest(.57f);
+                }
+                Warp(Station.Foot,180);
                 wish=Vector3.zero;
-                Steps(0,.15f);
-                Steps(5.9f,2.4f);
-                Steps(0,.27f);
-                Confirm(Home(player.position)&&Distance(player.position,Station.Landing)<.32f,
-                    "Montée en courant à "+hz+" Hz "+player.position);
-                Steps(-5.9f,2.4f);
-                Steps(0,.55f);
-                Confirm(Station.AtGate(player.position)&&player.position.y<.1f,
+                Rest(.15f);
+                RunTo(Station.Approach.z,-1);
+                Confirm(Station.AtGate(player.position)&&Distance(player.position,Station.Approach)<.34f &&
+                    motor.isGrounded && !Home(player.position),"Montée en courant à "+hz+" Hz "+player.position);
+                RunTo(Station.Foot.z,1);
+                Confirm(Distance(player.position,Station.Foot)<.34f&&player.position.y<.1f&&motor.isGrounded,
                     "Descente en courant à "+hz+" Hz "+player.position);
-                Warp(Station.At(-6,4.23f,-8.56f),180);
-                Steps(0,.17f);
+                Warp(Station.At(-6,4.23f,-10+4*Station.Depth/17),180);
+                Rest(.17f);
                 float peak=player.position.y;
                 for(int i=0;i<hz/2;i++)
                 {
@@ -37,14 +41,14 @@ namespace Porto
                 }
                 Confirm(peak>4.72f&&peak+1.64f<6.72f,
                     "Saut sous la poutre à "+hz+" Hz · sommet "+peak);
-                Steps(0,.72f);
+                Rest(.72f);
                 Confirm(motor.isGrounded&&Home(player.position),"Retour au sol du studio");
             }
         }
 
         void ProveCart()
         {
-            var sample=new World{title="Paniers",loft=true};
+            var sample=new World{title="Paniers",version=2,loft=true};
             var buyer=sample.Join("test");
             int start=sample.next;
             foreach(string cart in new[]{"1,0,0,0,0,1,0,0,0,0","0,0,0,0,0,0,0,0,0,0",
@@ -52,12 +56,27 @@ namespace Porto
                 Confirm(sample.Checkout(buyer,0,cart,false)!=null&&sample.next==start&&buyer.cash==100&&sample.items.Count==0,
                     "Panier refusé sans débit partiel");
             buyer.cash=500;
-            string lot="0,35,0,0,1,0,0,0,0,0";
-            Confirm(sample.Checkout(buyer,0,lot,false)!=null&&sample.items.Count==0&&buyer.cash==500,
+            // Dix-sept caisses et une armoire de deux cases exigent dix-neuf places.
+            string lot="0,17,0,0,1,0,0,0,0,0";
+            Confirm(sample.Checkout(buyer,0,lot,false)!=null&&sample.items.Count==0&&buyer.cash==500&&sample.next==start,
                 "Refus d’une commande trop volumineuse");
-            Confirm(sample.Checkout(buyer,0,lot,true)==null&&sample.items.Count==36&&buyer.cash==280
+            Confirm(sample.Checkout(buyer,0,lot,true)==null&&sample.items.Count==18&&buyer.cash==370
                 &&sample.items.TrueForAll(i=>i.slot==Furnishing.Delivery)&&sample.Valid(),
-                "Livraison complète des 36 articles");
+                "Livraison complète des 18 articles");
+        }
+
+        void ProveStudioDimensions()
+        {
+            // Mesurer les véritables faces intérieures au-dessus du mobilier.
+            var center=Station.At(-6,Station.Height+1.89f,-10);
+            float Wall(Vector3 dir)=>Physics.Raycast(center,dir,out var hit,8,~4)?hit.distance:0;
+            float w=Wall(Vector3.right)+Wall(Vector3.left);
+            float d=Wall(Vector3.forward)+Wall(Vector3.back);
+            Confirm(Mathf.Abs(w*d-96)<.01f&&Mathf.Abs(3*w-4*d)<.01f,
+                "Studio de 96 m² au format 4:3, largeur "+w+" et profondeur "+d);
+            var passage=Station.At(-9.46f,Station.Height+1.35f,-11.29f);
+            Confirm(Physics.Raycast(passage,Vector3.down,out var floor,2,~4)&&
+                Mathf.Abs(floor.point.y-Station.Height)<.01f,"Plancher continu sur l’ancienne trémie");
         }
 
         IEnumerator StationProof()
@@ -79,49 +98,64 @@ namespace Porto
             yield return WalkTo(-9.32f,-15.26f);
             clean=true;pitch=-12;player.eulerAngles=V(0,215,0);
             yield return Shot("72-gare");
-            yield return WalkTo(-9.32f,-18);
-            yield return WalkTo(-17,-18);
-            player.eulerAngles=V(0,164,0);pitch=-9;
+            yield return WalkTo(-9.32f,-16.7f);
+            yield return WalkTo(-15.9f,-16.7f);
+            player.eulerAngles=V(0,180,0);pitch=-13;
             yield return Shot("73-hangar");
+            yield return WalkTo(-17,-18);
             yield return WalkTo(-17,-23.13f);
             clean=false;player.eulerAngles=V(0,150,0);pitch=0;
+            Confirm(Station.Inside(player.position)&&!Station.AtGate(player.position)&&!Act("open"),"Quai public");
+            notice=0;
             yield return Shot("74-quai");
-            yield return WalkTo(-17,-31.86f);
-            yield return WalkTo(-18.47f,-31.86f);
-            player.eulerAngles=Vector3.zero;pitch=6;
+            yield return WalkTo(-17,-20.96f);
+            yield return WalkTo(Station.Foot.x,-20.96f);
+            yield return WalkTo(Station.Foot.x,Station.Foot.z);
+            Confirm(!Station.AtGate(player.position)&&!Act("open"),"La clé exige le palier");
+            player.eulerAngles=V(0,180,0);pitch=-31;notice=0;
+            yield return WalkTo(Station.Foot.x,-23.18f);
+            yield return Shot("76-escalier");
+            yield return WalkTo(Station.Approach.x,Station.Approach.z);
+            player.eulerAngles=V(0,90,0);pitch=6;
             FindFocus();
-            Confirm(focus=="open"&&!Home(player.position),"Porte au fond du quai");
+            Confirm(focus=="open"&&SafePoint(player.position)&&!Home(player.position),"Porte ouest au palier extérieur");
             yield return Shot("75-porte");
-            for(int j=0;j<15;j++)motor.Move(V(0,-.031f,.09f));
-            Confirm(player.position.z<-31&&Rooms.Door.gameObject.activeSelf,"Escalier verrouillé");
-            yield return WalkTo(-18.47f,-31.86f);
-            player.eulerAngles=Vector3.zero;
+            for(int j=0;j<18;j++)motor.Move(V(.09f,-.031f,0));
+            Confirm(player.position.x<Station.Gate.x && !SafePoint(Station.Landing) &&
+                Rooms.Door.gameObject.activeSelf,"Le verrou empêche l'entrée dans le studio");
+            yield return WalkTo(Station.Approach.x,Station.Approach.z);
+            player.eulerAngles=V(0,90,0);
             FindFocus();Use();yield return null;
             Confirm(world.unlocked&&!Rooms.Door.gameObject.activeSelf,"Studio récupéré");
-            pitch=-35;notice=0;
-            yield return WalkTo(-18.47f,-30.15f);
-            yield return Shot("76-escalier");
-            yield return WalkTo(-18.47f,-25.31f);
-            Confirm(Home(player.position)&&SafePoint(player.position),"Palier à 4,20 m "+player.position);
-            pitch=4;clean=true;
-            yield return WalkTo(-17.41f,-25.31f);
-            player.eulerAngles=V(0,113,0);
+            yield return WalkTo(Station.Landing.x,Station.Landing.z);
+            Confirm(Home(player.position)&&SafePoint(player.position),"Seuil à 4,20 m "+player.position);
+            pitch=4;clean=true;notice=0;
+            player.eulerAngles=V(0,68,0);
+            ProveStudioDimensions();
             yield return Shot("77-studio");
-            yield return WalkTo(-15.32f,-25.13f);
+            // Revenir depuis la salle d'eau sans longer la table ni monter sur le lit.
+            var bathDoor=Station.At(Station.West+1.56f,Station.Height,Station.North-1.84f);
+            yield return WalkTo(Station.Landing.x,bathDoor.z-1);
+            yield return WalkTo(bathDoor.x,bathDoor.z-1);
+            yield return WalkTo(bathDoor.x,bathDoor.z+.19f);
+            Confirm(Home(player.position)&&motor.isGrounded,"Passage de la salle d’eau");
+            var desk=Station.At(-6.32f,Station.Height,-9.13f);
+            yield return WalkTo(bathDoor.x,desk.z);
+            yield return WalkTo(desk.x,desk.z);
             player.eulerAngles=V(0,174,0);pitch=-23;
             yield return Shot("78-charpente");
             // Vues de référence sur les matériaux de départ, avant rénovation.
             var viewPosition=player.position;
-            Warp(Station.At(-6.32f,4.22f,-10.91f),228);pitch=32;
+            Warp(Station.At(-7.12f,4.22f,-11.85f),228);pitch=32;
             yield return Shot("84-literie");
-            Warp(Station.At(-5.12f,4.22f,-9.04f),331);pitch=14;
+            Warp(Station.At(-5.12f,4.22f,-7.83f),331);pitch=14;
             yield return Shot("85-cuisine");
             Warp(Station.At(-4.43f,4.22f,-10.74f),293);pitch=31;
             yield return Shot("86-bureau");
-            Warp(Station.At(-3.01f,4.22f,-8.42f),90);pitch=38;
+            Warp(Station.At(Station.East-1.01f,4.22f,Station.North-1.42f),90);pitch=38;
             for(int k=0;k<16;k++)motor.Move(V(.08f,-.01f,0));
-            Confirm(player.position.x < -11.33f, "Collision du radiateur près de la fenêtre");
-            Warp(Station.At(-3.11f,4.22f,-7.77f),217);pitch=9;
+            Confirm(player.position.x < Station.Offset.x+Station.East-.33f, "Collision du radiateur près de la fenêtre");
+            Warp(Station.At(Station.East-1.11f,4.22f,Station.North-.77f),232);pitch=9;
             var beforeNight=world.minute;
             world.minute=1370;
             yield return Shot("87-nuit-studio");
@@ -150,11 +184,12 @@ namespace Porto
             yield return Tap(width-207,536);
             Confirm(world.interior==781,"Rénover les cinq surfaces du studio");
             To(Page.None);
-            Warp(Station.At(-5.24f,4.22f,-11.55f),180);pitch=7;
+            Warp(Station.At(-5.24f,4.22f,Station.South+1.45f),180);pitch=7;
             FindFocus();Confirm(focus=="style","Vestiaire dans les combles");Use();
+            notice=0;
             yield return Shot("82-tenue");
             Back();yield return null;
-            Warp(Station.At(-7.5f,4.22f,-10.89f),180);pitch=23;
+            Warp(Station.Bedside,180);pitch=23;
             world.minute=1330;
             FindFocus();Confirm(focus=="bed","Accès au lit du studio");Use();
             Confirm(world.slept&&world.ShopOpen,"Réveil au studio");
@@ -181,26 +216,32 @@ namespace Porto
             active.RemoveAt(active.Count-1);
             world.people.Remove(below);
             Confirm(!world.Fits(0,shelfPoint-Vector3.up*Station.Height,0,0),"Pas de pose dans le hall");
+            var corner=V(-10.50f,Station.Height,-30);
+            Confirm(world.Fits(0,corner,0,0)&&!world.Fits(0,corner+Vector3.right,0,0),
+                "Nouvelle surface aménageable et refus face au mur est");
             yield return AimPlacement(0,shelfPoint);
             Confirm(legal,"Placement à l’étage");
+            notice=0;
             yield return Shot("83-amenager");
             ConfirmPlacement();
             Confirm(world.arranged&&world.Valid(),"Meuble posé à l’étage");
             var placed=world.items.Find(i=>i.slot==Furnishing.Placed);
             StartPlace(placed);
             Confirm(movingRack&&!decor[placed.id].GetComponent<Renderer>().enabled,"Déplacement de l’étagère");
-            Warp(Station.At(-8.39f,4.23f,-9.32f),270);
-            yield return WalkTo(-18.47f,-25.31f);
-            yield return WalkTo(-18.47f,-31.82f);
-            Confirm(player.position.y<.15f&&!Home(player.position),"Descente de l’escalier");
+            Warp(Station.Landing,270);
+            yield return WalkTo(Station.Approach.x,Station.Approach.z);
+            Confirm(Station.AtGate(player.position)&&!Home(player.position),"Franchir le seuil vers l’extérieur");
+            yield return WalkTo(Station.Foot.x,Station.Foot.z);
+            for(int i=0;i<18;i++)motor.Move(V(0,-.045f,0));
+            Confirm(player.position.y<.15f&&!Home(player.position)&&motor.isGrounded,"Descente de l’escalier");
             Preview(false);
             Confirm(!ghost&&!movingRack&&decor[placed.id].GetComponent<Renderer>().enabled,"Sortir rétablit le meuble");
-            yield return WalkTo(-17,-31.82f);
+            yield return WalkTo(Station.Foot.x,-19);
             yield return WalkTo(-17,-19);
             ProveStairs();
             int previous=slot;
             QuitWorld();Begin(previous);
-            Confirm(Running&&world.loft&&world.unlocked&&world.interior==781&&Distance(player.position,Station.Park)<.03f&&
+            Confirm(Running&&world.loft&&world.unlocked&&!Rooms.Door.gameObject.activeSelf&&world.interior==781&&Distance(player.position,Station.Park)<.03f&&
                 world.items.Exists(i=>i.slot==Furnishing.Placed&&Vector3.Distance(i.pos,shelfPoint)<.03f),"Reprise au parc avec studio meublé");
             Debug.Log("RUA_STATION_OK");
         }

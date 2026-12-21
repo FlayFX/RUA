@@ -17,7 +17,7 @@ namespace Porto
         Vector3 wish;
         bool crouched;
         Citizen vendor, avatar;
-        readonly Citizen[] walkers=new Citizen[9];
+        readonly Citizen[] walkers=new Citizen[Walks.Length];
         readonly Dictionary<string,Citizen> guests=new Dictionary<string,Citizen>();
         readonly Dictionary<int,GameObject> decor=new Dictionary<int,GameObject>();
         readonly List<GameObject> piles=new List<GameObject>();
@@ -51,7 +51,7 @@ namespace Porto
             sun.shadowBias=.045f;sun.shadowNormalBias=.29f;
             RenderSettings.sun=sun;
             BuildScenery();
-            for(int j=0;j<walkers.Length;j++) walkers[j]=Citizen.Create(map,2+j);
+            for(int j=0;j<CentrePhases.Length;j++) walkers[j]=Citizen.Create(map,2+j);
             closed=Access.MakeGate();
             var money=new Material(Resources.Load<Material>("Solid")){color=new Color(.35f,.6f,.37f)};
             var paper=new Material(money){color=new Color(1,.85f,.56f)};
@@ -117,8 +117,10 @@ namespace Porto
             Warp(p,me.yaw);
             pitch=4;wish=Vector3.zero;
         }
-        bool SafePoint(Vector3 p)=>World.Finite(p) && Mathf.Abs(p.x)<39 && p.y>-.45f && p.y<(world.loft?6:5) &&
-                (Mathf.Abs(p.z)<=6.1f || (p.z>6&&p.z<=26.1f&&p.x<1.05f&&p.x> -38) || (world.loft?Station.Walkable(p,world.unlocked):Home(p)&&world.unlocked) || Shop(p));
+        bool SafePoint(Vector3 p)=>World.Finite(p) && p.y>-.45f && (world.loft
+            ? p.y<6 && CityPlan.Free(p,world.unlocked)
+            : Mathf.Abs(p.x)<39 && p.y<5 &&
+                (Mathf.Abs(p.z)<=6.1f || (p.z>6&&p.z<=26.1f&&p.x<1.05f&&p.x> -38) || (Home(p)&&world.unlocked) || Shop(p)));
         void Warp(Vector3 point,float angle)
         {
             motor.enabled=false;
@@ -136,7 +138,7 @@ namespace Porto
             foreach(var o in decor.Values) Destroy(o);
             decor.Clear();
             foreach(var o in guests.Values) Destroy(o.gameObject);
-            guests.Clear();
+            guests.Clear();guestHands.Clear();
             parcel.SetActive(false);Access.UpdateGate(closed,true,Vector3.zero); vendor.gameObject.SetActive(true);
             foreach(var p in piles)p.SetActive(false);
             Rooms.Door.gameObject.SetActive(true);
@@ -196,7 +198,8 @@ namespace Porto
                 Street.SetDecorOpen(world.ShopOpen||page==Page.Shop&&shopIndex==1);
             }
             if(vendor.gameObject.activeSelf)vendor.Pose(0,false);
-            for(int i=0;i<walkers.Length;i++)
+            MoveWalkers(dt);
+            if(!Rooms.IsLoft)for(int i=0;i<CentrePhases.Length;i++)
             {
                 float rate=1.04f+i%3*.15f;
                 float t=Mathf.Repeat(simTime*rate+13.6f*i+16,120);
@@ -235,13 +238,17 @@ namespace Porto
                 if(!guests.TryGetValue(a.id,out rig))
                 {
                     guests.Add(a.id,rig=Citizen.Create(map,other.look));
+                    guestHands[a.id]=new HeldModel();
                     rig.transform.position=other.pos;
                 }
                 rig.gameObject.SetActive(true);
                 float dist=Vector3.Distance(rig.transform.position,other.pos);
                 rig.transform.position=Vector3.Lerp(rig.transform.position,other.pos,1-Mathf.Exp(-18*dt));
                 rig.transform.rotation=Quaternion.Slerp(rig.transform.rotation,Quaternion.Euler(0,other.yaw,0),18*dt);
+                var remote=ReadPocket(a);
+                rig.Carrying=remote!=null;
                 rig.Pose(Mathf.Min(6,dist*13),false,a.seated,null,a.crouched);
+                ShowHeld(guestHands[a.id],rig,remote,1,rig.transform.localScale);
             }
             foreach(var pair in guests) if(Here(pair.Key)==null)pair.Value.gameObject.SetActive(false);
             bool sitting=Self.seated;
@@ -263,7 +270,10 @@ namespace Porto
                     cam.transform.SetPositionAndRotation(center+length*ray,orbit);
                 }
             }
+            var held=world.At(identity,EquippedPocket-1);
+            avatar.Carrying=held!=null;
             avatar.Pose(lastWalk,first,sitting,cam,crouched);
+            ShowHeld(myHand,avatar,held,first?0:screenView,proportions);
             if(first)
             {
                 cam.fieldOfView=fov;

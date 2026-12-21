@@ -20,6 +20,8 @@ namespace Porto
         Mesh upperMesh, lowerMesh;
         CitizenHands hands;
         Camera view;
+        internal bool Carrying { get; set; }
+        internal Transform RightWrist => view ? hands.RightWrist : right.hand;
         float cycle, pace, offset, reach, headroom, reachTime = -1;
         public int Look { get; private set; }
 
@@ -90,7 +92,7 @@ namespace Porto
 
         void LateUpdate()
         {
-            if (view && hands != null) hands.Pose(view, cycle, pace, reach);
+            if (view && hands != null) hands.Pose(view, cycle, pace, reach, Carrying);
         }
 
         public void Pose(float speed, bool firstPerson, bool seated = false, Camera camera = null, bool crouched = false)
@@ -167,6 +169,18 @@ namespace Porto
                 side.shin.localRotation = Quaternion.Euler(2 * knee, 0, 0);
                 side.shoe.localRotation = Quaternion.Inverse(side.thigh.localRotation * side.shin.localRotation)
                     * Quaternion.Euler(pitch, s * (6 + 3 * relax), 0);
+
+                if (s > 0 && Carrying)
+                {
+                    // Écarter le coude pour que l'objet reste visible de dos.
+                    // La paume reste horizontale, même en position accroupie.
+                    side.arm.localRotation = Quaternion.Euler(-7 + stride * 3, 0, 30 + breath);
+                    side.elbow.localRotation = Quaternion.Euler(-82 - stride * 3, 0, 10);
+                    var bendToWrist = chest.localRotation * side.arm.localRotation * side.elbow.localRotation;
+                    side.hand.localRotation = Quaternion.Inverse(bendToWrist) * CitizenHands.PalmUp;
+                    side.fingers.localRotation = Quaternion.identity;
+                    return;
+                }
 
                 float shoulder = seated ? -27 : 7 - s * stride * (23 + 16 * run) + breath * 1.3f + 1.8f*idle + 6*s*shift;
                 float bend = seated ? -62 : -19 - 52 * run + s * 6 * stride + s * 4 * shift;

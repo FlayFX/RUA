@@ -2,7 +2,7 @@ param(
     [ValidateRange(1,4)][int[]]$Players=@(1,2,3,4),
     [ValidateRange(1,6)][int]$Days=1,
     [switch]$Accelerate,
-    [ValidateSet("Windows","Preview")][string]$Player="Windows",
+    [ValidateSet("Windows","Preview","Atelier")][string]$Player="Windows",
     [ValidateSet("Auto","D3D11","D3D12")][string]$Graphics="D3D11"
 )
 # Ne travaille que sur les mondes temporaires de Verify. Une passe par effectif.

@@ -9,7 +9,9 @@ namespace Porto
         const int Mortar=Rock|0x484943, Limestone=Rock|0x827F71, Lime=Limewash|0xAEA68F, Flint=Rock|0x77766E,
             Shale=Rock|0x64645C, Zinc=0x454B50, Chalk=0xCDC7B3, Enamel=0x475E58,
             Fir=Grain|0x956440, Heartwood=Grain|0x69412A, Honey=Grain|0xAC8058;
-        const float GableSlope=1.75f/4;
+        const float HalfSpan=Station.Width/2,HalfDepth=Station.Depth/2,GableSlope=1.75f/HalfSpan;
+        const float NorthShift=Station.North+7,WestShift=Station.West+10;
+        const float RafterStep=Station.Depth/17;
         static readonly Mesh[,] studioSkins=new Mesh[4,5];
         static readonly MeshFilter[] studioParts=new MeshFilter[4];
         static readonly Light[] studioLights=new Light[4];
@@ -20,14 +22,13 @@ namespace Porto
         // la dalle. Le garage s'arrête sous celle-ci, sa couronne porte les quatre murs.
         static void BuildStudio(Transform parent)
         {
-            var loft=Child(parent,"Le 12 · studio sous les combles",V(0,4.2f,0));
+            var loft=Child(parent,"Le 12 · studio sous les combles",V(0,Station.Height,0));
             var fabric=new Shape();
             var glass=new Shape();
             var walls=new Shape[5];
             for(int i=0;i<5;i++)walls[i]=new Shape();
             StudioEnvelope(loft,fabric,glass,walls);
             StudioTrusses(loft,fabric);
-            StudioLanding(loft,fabric);
             fabric.Finish(Child(loft,"Maçonnerie, verrières et charpente"));
             if(assets.glass)
             {
@@ -97,15 +98,9 @@ namespace Porto
 
         static void StudioEnvelope(Transform root,Shape s,Shape glass,Shape[] skins)
         {
-            // Deux rectangles fermés. Les cinq revêtements reprennent cette même découpe.
-            void Slab(float left,float right,float back,float front)
-            {
-                float x=(left+right)*.5f,z=(back+front)*.5f;
-                s.Box(Zinc,x,-.081f,z,right-left,.158f,front-back);
-                Solid(root,V(x,-.08f,z),V(right-left,.16f,front-back));
-            }
-            Slab(-8.94f,-2,-13,-7);
-            Slab(-10,-8.94f,-9.65f,-7);
+            // Dalle d'un seul tenant au-dessus du quai, sans trémie.
+            s.Panel(Zinc,V(Station.West,-.002f,Station.North),V(Station.East,-.002f,Station.North),
+                V(Station.East,-.002f,Station.South),V(Station.West,-.002f,Station.South));
 
             // Chaque façade regarde vers le +Z de son repère. Les baies sont des
             // ouvertures réelles et vitrées, avec une collision continue comme les murs.
@@ -114,14 +109,27 @@ namespace Porto
             {
                 var wall=Child(root,"Mur porteur",V(x,0,z),yaw);
                 const float eave=2.445f;
-                Solid(wall,V(length/2,eave/2,-.08f),V(length,eave,.16f));
+                const float gate=Station.North-Station.GateZ,halfDoor=.53f;
+                bool entrance=yaw==90;
+                if(!entrance)Solid(wall,V(length/2,eave/2,-.08f),V(length,eave,.16f));
                 s.At(x,0,z,yaw);
                 glass.At(x,0,z,yaw);
                 foreach(var skin in skins)skin.At(x,0,z,yaw);
                 void Section(float left,float right,float floor,float high)
                 {
+                    if(entrance)Solid(wall,V((left+right)/2,(floor+high)/2,-.08f),V(right-left,high-floor,.16f));
                     s.Box(Mortar,(left+right)/2,(floor+high)/2,-.08f,right-left,high-floor,.16f);
                     StudioFacing(skins,left,right,floor,high);
+                }
+                void Baseboard(float a,float b)=>s.Box(Zinc,(a+b)/2,.059f,.013f,b-a,.118f,.026f);
+                if(entrance)
+                {
+                    Section(0,gate-halfDoor,0,eave);
+                    Section(gate-halfDoor,gate+halfDoor,2.20f,eave);
+                    Section(gate+halfDoor,length,0,eave);
+                    Baseboard(0,gate-halfDoor);
+                    Baseboard(gate+halfDoor,length);
+                    return;
                 }
                 float start=0;
                 foreach(var (a,b,low,high,panes) in windows)
@@ -151,32 +159,36 @@ namespace Porto
                     glass.Panel(Pearl,tl,tr,br,bl);
                 }
                 Section(start,length,0,eave);
-                s.Box(Zinc,length/2,.059f,.013f,length,.118f,.026f);
-                if(length!=8)return;
+                Baseboard(0,length);
+                if(length!=Station.Width)return;
                 // Pointes des pignons. Les joints épousent la pente jusqu'au faîtage.
                 for(int side=-1;side<=1;side+=2)
                 {
-                    float u=4+4*side;
+                    float u=HalfSpan*(1+side);
                     s.Box(Mortar,u+.08f*side,eave/2,-.08f,.16f,eave,.16f);
                     var a=V(u,eave,0);
-                    var b=V(4,eave,0);
-                    var c=V(4,4.25f,0);
+                    var b=V(HalfSpan,eave,0);
+                    var c=V(HalfSpan,4.25f,0);
                     if(side>0)(a,b)=(b,a);
                     s.Panel(Mortar,a,b,c,c);
                     var outwards=V(0,0,-.16f);
                     s.Panel(Flint,b+outwards,a+outwards,c+outwards,c+outwards);
-                    for(int i=0;i<4;i++)
+                    const float part=HalfSpan/6;
+                    for(int i=0;i<6;i++)
                     {
-                        float height=(4-i)*GableSlope;
-                        Solid(wall,V(4+(i+.5f)*side,eave+height/2,-.08f),V(1,height,.16f));
+                        float height=(6-i)*part*GableSlope;
+                        Solid(wall,V(HalfSpan+(i+.5f)*part*side,eave+height/2,-.08f),V(part,height,.16f));
                     }
                 }
-                StudioStone(s,0,8,eave,4.19f,true);
+                StudioStone(s,0,length,eave,4.19f,true);
             }
-            Facade(-10,-13,0,8,(3,4.4f,.86f,2.3f,5),(6.4f,7.6f,.86f,2.3f,4));
-            Facade(-2,-7,180,8,(3.8f,4.6f,1.07f,2.27f,3),(6.5f,7.1f,1.42f,2.23f,2));
-            Facade(-2,-13,-90,6,(3.8f,5.4f,.81f,2.31f,6));
-            Facade(-10,-7,90,6);
+            Facade(Station.West,Station.South,0,Station.Width,
+                (HalfSpan-1,HalfSpan+.4f,.86f,2.3f,5),(Station.Width-2.16f,Station.Width-.6f,.86f,2.3f,5));
+            Facade(Station.East,Station.North,180,Station.Width,
+                (HalfSpan-.2f,HalfSpan+.6f,1.07f,2.27f,3),(Station.Width-1.5f,Station.Width-.9f,1.42f,2.23f,2));
+            Facade(Station.East,Station.South,-90,Station.Depth,
+                (Station.Depth-2.2f,Station.Depth-.6f,.81f,2.31f,6));
+            Facade(Station.West,Station.North,90,Station.Depth);
             s.At();
         }
 
@@ -188,8 +200,8 @@ namespace Porto
             for(int j=0;low+j*row<top-.018f;j++)
             {
                 float bottom=low+j*row+.005f,upper=Min(top,bottom+row-.011f);
-                float limit=gable?Min(4,(4.245f-upper)/GableSlope):4;
-                float start=gable?4-limit:left,end=gable?4+limit:right;
+                float limit=Min(HalfSpan,(4.245f-upper)/GableSlope);
+                float start=gable?HalfSpan-limit:left,end=gable?HalfSpan+limit:right;
                 for(float x=start;x<end-.018f;)
                 {
                     float next=Min(end,x+.29f+(float)rng.NextDouble()*.27f);
@@ -285,8 +297,8 @@ namespace Porto
                 _=>new[]{Honey,Fir,Grain|0xCE905E}
             };
             bool timber=option==1 || option==4;
-            int rows=timber?36:option==0?6:option==2?12:24;
-            float stride=timber?2.04f:option==0?1:6f/rows;
+            int rows=timber?51:option==0?9:option==2?18:33;
+            float stride=timber?2.04f:Station.Depth/rows;
             void Tile(float l,float r,float b,float t,int tint)
             {
                 if(r-l<.008f || t-b<.008f)return;
@@ -294,27 +306,26 @@ namespace Porto
             }
             for(int j=0;j<rows;j++)
             {
-                float t=-7-j*6f/rows-.002f,b=t-6f/rows+.004f;
-                float left=-10;
-                for(int i=0;left<-2.01f;i++)
+                float t=Station.North-j*Station.Depth/rows-.002f,b=t-Station.Depth/rows+.004f;
+                float left=Station.West;
+                for(int i=0;left<Station.East-.01f;i++)
                 {
-                    float right=Min(-2,left+(timber && i==0?.52f+j%4*.39f:stride));
+                    float right=Min(Station.East,left+(timber && i==0?.52f+j%4*.39f:stride));
                     int tint=colors[option==2?(i+j)%2:rng.Next(colors.Length)];
                     float l=left+.002f,r=right-.002f;
                     left=right;
-                    if(t> -9.65f)Tile(l,r,Max(b,-9.65f),t,tint);
-                    if(b< -9.65f)Tile(Max(l,-8.94f),r,b,Min(t,-9.65f),tint);
-                    if(option!=0 || l< -8.94f && b< -9.65f)continue;
-                    for(int k=0;k<5;k++)
+                    Tile(l,r,b,t,tint);
+                    if(option!=0 || r-l<.32f)continue;
+                    for(int k=0;k<3;k++)
                     {
-                        float x=l+.08f+.77f*Rand(),z=b+.21f+Rand()*.67f;
+                        float x=l+.08f+(r-l-.2f)*Rand(),z=b+.21f+Rand()*.67f;
                         float h=.016f+.121f*Rand(),w=.004f+.019f*Rand();
                         s.Panel(k==1?Flint:Shale,V(x,.001f,z),V(x+w,.001f,z),
                             V(x+.58f*h+w*.25f,.001f,z-h),V(x+.58f*h,.001f,z-h));
                     }
                 }
             }
-            return s.Bake("12 · sol découpé "+option);
+            return s.Bake("12 · sol "+option);
         }
 
         static Mesh StudioLining(int option)
@@ -322,16 +333,16 @@ namespace Porto
             var s=new Shape();
             float angle=Atan(GableSlope)*Rad2Deg;
             float slopeLength=Sqrt(1+GableSlope*GableSlope);
-            int boards=option switch{0=>36,1=>5,2=>20,3=>6,_=>1};
-            int rows=option switch{1=>6,3=>8,_=>1};
+            int boards=option switch{0=>49,1=>7,2=>28,3=>8,_=>1};
+            int rows=option switch{1=>8,3=>11,_=>1};
             var rng=new System.Random(124);
             for(int side=-1;side<=1;side+=2)
             for(int i=0;i<boards;i++)
             for(int j=0;j<rows;j++)
             {
-                float dx=(i+.5f)*4/boards;
-                float x=-6+side*dx,y=4.167f-GableSlope*dx,z=-13+(j+.5f)*6/rows;
-                float w=4*slopeLength/boards,d=6f/rows;
+                float dx=(i+.5f)*HalfSpan/boards;
+                float x=-6+side*dx,y=4.167f-GableSlope*dx,z=Station.South+(j+.5f)*Station.Depth/rows;
+                float w=HalfSpan*slopeLength/boards,d=Station.Depth/rows;
                 int tone=option switch
                 {
                     0=>rng.Next(5) switch{0=>Heartwood,1=>Honey,_=>Fir},
@@ -352,7 +363,7 @@ namespace Porto
                 if(option!=0)continue;
                 for(int k=0;k<3;k++)
                 {
-                    float knot=z-2.85f+(float)rng.NextDouble()*5.7f;
+                    float knot=z-HalfDepth+.15f+(float)rng.NextDouble()*(Station.Depth-.3f);
                     s.Oval(Heartwood,x,y-.021f,knot,.015f,.003f,.047f,roll:turn,steps:8);
                 }
             }
@@ -366,72 +377,59 @@ namespace Porto
             for(int side=-1;side<=1;side+=2)
             {
                 float turn=-side*angle;
-                var center=V(-6+side*2.14f,4.245f-GableSlope*2.14f,-10);
-                var size=V(4.32f*slopeLength,.11f,6.68f);
+                const float mid=(HalfSpan+.28f)/2;
+                var center=V(-6+side*mid,4.245f-GableSlope*mid,-10);
+                var size=V((HalfSpan+.32f)*slopeLength,.11f,Station.Depth+.68f);
                 s.Box(Zinc,center.x,center.y,center.z,size.x,size.y,size.z,roll:turn);
                 var roof=Child(root,"Versant",center);
                 roof.localRotation=R(0,0,turn);
                 Solid(roof,Vector3.zero,size);
-                for(int j=-5;j<=5;j++)
+                for(int j=-7;j<=7;j++)
                     s.Box(Steel,center.x,center.y+.062f,-10+j*.61f,size.x,.036f,.033f,roll:turn);
                 // Bandeaux sur les deux pignons et gouttière à chaque égout.
                 for(int end=-1;end<=1;end+=2)
-                    s.Box(Heartwood,center.x,center.y-.017f,-10+end*3.34f,size.x,.178f,.058f,roll:turn);
-                s.Rod(Steel,V(-6+4.32f*side,2.348f,-13.34f),V(-6+4.32f*side,2.348f,-6.66f),.061f);
-                for(int i=0;i<3;i++)
+                    s.Box(Heartwood,center.x,center.y-.017f,-10+end*(HalfDepth+.34f),size.x,.178f,.058f,roll:turn);
+                float gutter=-6+(HalfSpan+.32f)*side;
+                s.Rod(Steel,V(gutter,2.365f,Station.South-.34f),V(gutter,2.365f,Station.North+.34f),.061f);
+                for(int i=0;i<4;i++)
                 {
-                    float run=.99f+1.35f*i;
-                    s.Box(Heartwood,-6+side*run,4.069f-GableSlope*run,-10,.131f,.154f,6,roll:turn);
-                    if(i==2)Solid(root,V(-6+side*run,4.069f-GableSlope*run,-10),V(.162f,.176f,6));
+                    float run=1.03f+1.35f*i;
+                    s.Box(Heartwood,-6+side*run,4.069f-GableSlope*run,-10,.131f,.154f,Station.Depth,roll:turn);
+                    if(i==3)Solid(root,V(-6+side*run,4.069f-GableSlope*run,-10),V(.162f,.176f,Station.Depth));
                 }
-                for(int j=-6;j<=6;j++)
+                for(int j=-8;j<=8;j++)
                 {
-                    float z=-10+.48f*j;
-                    bool main=Abs(j)==3;
-                    s.Box(main?Heartwood:Fir,-6+2*side,4.117f-2*GableSlope,z,
-                        4*slopeLength,main?.189f:.073f,main?.166f:.067f,roll:turn);
+                    float z=-10+RafterStep*j;
+                    bool main=Abs(j)==4;
+                    s.Box(main?Heartwood:Fir,-6+HalfSpan*.5f*side,4.117f-HalfSpan*.5f*GableSlope,z,
+                        HalfSpan*slopeLength,main?.189f:.073f,main?.166f:.067f,roll:turn);
                 }
             }
-            s.Box(Steel,-6,4.314f,-10,.153f,.066f,6.78f,.012f);
-            s.Box(Heartwood,-6,4.043f,-10,.185f,.218f,6);
+            s.Box(Steel,-6,4.314f,-10,.153f,.066f,Station.Depth+.78f,.012f);
+            s.Box(Heartwood,-6,4.043f,-10,.185f,.218f,Station.Depth);
             for(int end=-1;end<=1;end+=2)
             {
-                float z=-10+1.44f*end;
-                s.Box(Heartwood,-6,2.62f,z,7.36f,.184f,.155f,.006f);
-                Solid(root,V(-6,2.62f,z),V(7.36f,.184f,.155f));
+                float z=-10+4*RafterStep*end;
+                s.Box(Heartwood,-6,2.62f,z,Station.Width-.92f,.184f,.155f,.006f);
+                Solid(root,V(-6,2.62f,z),V(Station.Width-.92f,.184f,.155f));
                 s.Box(Fir,-6,3.32f,z,.156f,1.397f,.143f);
                 for(int side=-1;side<=1;side+=2)
                 {
-                    s.Box(Heartwood,-6+side*1.04f,3.271f,z,2.22f,.112f,.126f,roll:-side*32);
-                    s.Box(Zinc,-6+side*2.84f,2.62f,z,.099f,.193f,.17f,.005f);
-                    s.Rod(Steel,V(-6+side*2.84f,2.62f,z-.094f),V(-6+side*2.84f,2.62f,z+.094f),.029f,sides:8);
+                    s.Box(Heartwood,-6+side*1.48f,3.271f,z,3.11f,.112f,.126f,roll:-side*23);
+                    s.Box(Zinc,-6+side*4.21f,2.62f,z,.099f,.193f,.17f,.005f);
+                    s.Rod(Steel,V(-6+side*4.21f,2.62f,z-.094f),V(-6+side*4.21f,2.62f,z+.094f),.029f,sides:8);
                 }
                 s.Box(Zinc,-6,2.688f,z,.194f,.285f,.17f,.009f);
                 for(int i=0;i<2;i++)
                     s.Rod(Brass,V(-6,2.62f+.142f*i,z-.094f),V(-6,2.62f+.142f*i,z+.094f),.021f,sides:8);
             }
             // Le câble de chacune des cinq suspensions se termine dans cette traverse.
-            s.Box(Heartwood,-6,3.378f,-10,3.66f,.136f,.142f,.005f);
-        }
-
-        static void StudioLanding(Transform root,Shape s)
-        {
-            // Aucune traverse sur le débouché nord de l'escalier.
-            Solid(root,V(-8.9f,.53f,-11.325f),V(.08f,1.06f,3.35f));
-            s.Box(Steel,-8.9f,.081f,-11.325f,.046f,.129f,3.35f);
-            s.Box(Heartwood,-8.9f,1.025f,-11.325f,.08f,.07f,3.35f,.012f);
-            for(int i=0;i<5;i++)
-            {
-                float z=-12.95f+.81f*i;
-                s.Box(Zinc,-8.9f,.505f,z,.054f,1.01f,.055f,.005f);
-                s.Box(Steel,-8.9f,.017f,z,.08f,.034f,.11f);
-            }
-            for(int j=1;j<=4;j++)s.Rod(Zinc,V(-8.9f,.17f*j+.126f,-12.96f),V(-8.9f,.17f*j+.126f,-9.71f),.01f,sides:6);
+            s.Box(Heartwood,-6,3.378f,-10,4.66f,.136f,.142f,.005f);
         }
 
         static void StudioBath(Transform root)
         {
-            var bath=Child(root,"Salle d’eau · palier");
+            var bath=Child(root,"Salle d’eau nord-ouest",V(WestShift,0,NorthShift));
             var s=new Shape();
             void Wall(float x,float y,float z,float w,float h,float d)
             {
@@ -508,7 +506,7 @@ namespace Porto
 
         static void StudioKitchen(Transform root)
         {
-            var kitchen=Child(root,"Cuisine du fond");
+            var kitchen=Child(root,"Cuisine du fond",V(0,0,NorthShift));
             var s=new Shape();
             // Réfrigérateur compact à gauche, plan de travail sous la fenêtre de l'évier.
             s.Box(Chalk,-7.395f,.89f,-7.334f,.61f,1.774f,.588f,.029f);
@@ -597,16 +595,18 @@ namespace Porto
                 for(int i=-1;i<=1;i+=2)
                     metal.Box(Zinc,i*length/2,0,.061f,.049f,.086f,.102f,.01f);
             }
-            Strip(warm,-8.079f,1.467f,-12.987f,0,1.067f);
-            Strip(cool,-2.014f,2.09f,-11.597f,-90,1.878f);
-            Strip(cool,-5.077f,1.723f,-7.039f,180,1.083f);
+            const float wireX=Station.BedX-1.038f,wireZ=Station.South+.063f,endX=Station.East-.064f;
+            const float coldEnd=-10.656f;
+            Strip(warm,Station.BedX-.459f,1.467f,Station.South+.013f,0,1.067f);
+            Strip(cool,Station.East-.014f,2.09f,coldEnd-.941f,-90,1.878f);
+            Strip(cool,-5.077f,1.723f,Station.North-.039f,180,1.083f);
             metal.At();
-            metal.Disc(Zinc,-8.658f,1.86f,-12.937f,.016f,1.039f);
-            metal.Box(Steel,-8.658f,1.334f,-12.937f,.119f,.129f,.068f,.01f);
-            metal.Rod(Zinc,V(-8.658f,2.367f,-12.937f),V(-2.064f,2.367f,-12.937f),.018f);
-            metal.Rod(Zinc,V(-2.064f,2.367f,-12.937f),V(-2.064f,2.367f,-10.656f),.018f);
-            metal.Disc(Zinc,-2.064f,2.224f,-10.656f,.016f,.284f);
-            for(int i=0;i<=6;i++)metal.Box(Steel,-8.499f+i*1.04f,2.367f,-12.963f,.042f,.069f,.107f);
+            metal.Disc(Zinc,wireX,1.86f,wireZ,.016f,1.039f);
+            metal.Box(Steel,wireX,1.334f,wireZ,.119f,.129f,.068f,.01f);
+            metal.Rod(Zinc,V(wireX,2.367f,wireZ),V(endX,2.367f,wireZ),.018f);
+            metal.Rod(Zinc,V(endX,2.367f,wireZ),V(endX,2.367f,coldEnd),.018f);
+            metal.Disc(Zinc,endX,2.224f,coldEnd,.016f,.284f);
+            for(int i=0;i<=9;i++)metal.Box(Steel,Lerp(wireX+.159f,endX-.19f,i/9f),2.367f,wireZ-.026f,.042f,.069f,.107f);
             metal.Finish(Child(root,"Conduites et appliques"));
             void Connect(Shape tubes,Material mat)
             {
@@ -616,7 +616,7 @@ namespace Porto
             }
             Connect(cool,studioCool);
             Connect(warm,studioWarm);
-            studioLights[0]=LightAt(root,V(-6,2.226f,-10),Pearl,3.85f,4.28f);
+            studioLights[0]=LightAt(root,V(-6,2.226f,-10),Pearl,4.36f,5.97f);
             var pendant=studioLights[0];
             pendant.type=LightType.Spot;
             pendant.transform.localRotation=R(90,0,0);
@@ -626,12 +626,12 @@ namespace Porto
             pendant.shadowBias=.028f;
             pendant.shadowNormalBias=.15f;
             pendant.shadowStrength=.8f;
-            studioLights[1]=LightAt(root,V(-2.559f,1.995f,-11.52f),Pearl,2.47f,3.32f);
-            studioLights[2]=LightAt(root,V(-8.074f,1.47f,-12.548f),Pearl,1.37f,2.72f);
-            studioLights[3]=LightAt(root,V(-5.13f,1.644f,-7.557f),Pearl,1.55f,2.42f);
+            studioLights[1]=LightAt(root,V(Station.East-.559f,1.995f,-11.52f),Pearl,2.57f,4.12f);
+            studioLights[2]=LightAt(root,V(Station.BedX-.454f,1.47f,Station.South+.452f),Pearl,1.56f,3.27f);
+            studioLights[3]=LightAt(root,V(-5.13f,1.644f,Station.North-.557f),Pearl,1.94f,3.13f);
             // Deux rebonds doux éclairent les chevrons et le palier, même de nuit.
-            LightAt(root,V(-5.772f,3.032f,-9.25f),0xFFD6A0,1.96f,3.93f);
-            LightAt(root,V(-8.837f,1.838f,-9.723f),0xFFE2BA,1.66f,2.8f);
+            LightAt(root,V(-5.772f,3.032f,-9.25f),0xFFD6A0,2.21f,5.3f);
+            LightAt(root,V(Station.West+1.59f,1.838f,-9.91f),0xFFE2BA,1.85f,3.69f);
         }
     }
 }

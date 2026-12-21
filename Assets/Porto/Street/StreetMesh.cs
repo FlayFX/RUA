@@ -7,7 +7,7 @@ namespace Porto
 {
     internal sealed partial class StreetBuilder
     {
-        enum FinishType { Clay, Metal, Lacquer, Luminous, Apartment, Display, Asphalt, Limestone, Porcelain, StoreGlass, Contact }
+        enum FinishType { Clay, Metal, Lacquer, Luminous, Apartment, Display, Asphalt, Limestone, Porcelain, Lime, Ochre, Brick, Graphite, Moss, GravelPath, Turf, StoreGlass, Contact }
         const int SurfaceCount = (int)FinishType.Contact+1;
         const FinishType Clay = FinishType.Clay, Metal = FinishType.Metal, Gloss = FinishType.Lacquer,
                          Glow = FinishType.Luminous, Apartment = FinishType.Apartment, Display = FinishType.Display;

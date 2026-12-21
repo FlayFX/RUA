@@ -54,38 +54,7 @@ namespace Porto
                 Stripe(-6.3f+2.8f*i,-18,1.19f,.075f,0xb7aa8f);
             }
             Stripe(-14.99f,-20.26f,9.83f,.099f,0xe0ac58);
-            // Façades arrière de la rangée du parc et leurs petites cours fermées.
-            for(int i=0;i<2;i++)
-            {
-                float l=i==0?-26:-7, r=i==0?-11.65f:1;
-                Solid((l+r)/2,1.8f,-13.98f,r-l,3.6f,.11f);
-                B((l+r)/2,.27f,-14.07f,r-l,.54f,.14f,0x71695d);
-                B((l+r)/2,2.02f,-13.95f,r-l,4.04f,.12f,i==0?0x8c7e6f:0x817973);
-                for(float x=l+1.38f;x<r-.64f;x+=2.84f)
-                {
-                    for(int n=0;n<3;n++)
-                    {
-                        float y=1.88f+n*3.07f;
-                        B(x,y,-14.09f,1.36f,1.96f,.16f,0x5b5651);
-                        B(x,y,-14.18f,1.18f,1.78f,.04f,n==2&&x< -17?0xb18857:0x30383a,n==2&&x< -17?Display:Gloss);
-                        B(x,y,-14.23f,.054f,1.84f,.057f,0x635e55);
-                        B(x,y-.99f,-14.15f,1.53f,.11f,.31f,0xa79e90);
-                    }
-                }
-            }
-            // Les portails ferment la limite des zones encore en chantier.
-            for(int side=0;side<2;side++)
-            {
-                float x=side==0?-26:1;
-                Solid(x,2,-18,.18f,4,8);
-                B(x,.37f,-18,.33f,.74f,8,0x665f54);
-                for(int j=0;j<32;j++)B(x,1.54f,-14.125f-j*.25f,.047f,1.81f,.047f,Iron);
-                B(x,2.24f,-18,.08f,.079f,8,Iron);
-                B(x,1.03f,-18,.08f,.079f,8,Iron);
-                B(x+(side==0?-3:3),-.095f,-18,6,.16f,8,0x655f54);
-                B(x+(side==0?-7:7),3.65f,-18,6,7.4f,11,0x79736b);
-                B(x+(side==0?-7:7),7.51f,-18,6.39f,.38f,11.32f,0x363a3d);
-            }
+            // Le Passage et les Archives ont désormais des façades arrière complètes.
             Group("Réverbères",0,-14.88f);
             Lamp(-20.89f);Lamp(-3.23f);
             // Front bâti en retrait, plus bas que la rangée du parc.
@@ -101,10 +70,10 @@ namespace Porto
                 int bays=Max(2,RoundToInt(w/3.1f));
                 for(int j=0;j<bays;j++)Window((j+.5f-bays*.5f)*w/bays,4.06f,1.47f,1.84f,Style.Stucco,wood);
             }
-            Corner(-26,-20,0x8b8071,0x3d4641);
-            Corner(-10,1,0x87776a,0x394647);
+            // Le côté ouest accueille l’escalier extérieur du 12.
+            Corner(-8.8f,1,0x87776a,0x394647);
             Group("Plaque émaillée");
-            B(-8.66f,3.07f,-21.93f,2.04f,.4f,.08f,0x273744);
+            B(-7.60f,3.07f,-21.93f,2.04f,.4f,.08f,0x273744);
         }
     }
 }

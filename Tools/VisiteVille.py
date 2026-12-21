@@ -1,0 +1,67 @@
+"""Assemble la visite hors ligne à partir de deux parcours réussis dans le lecteur."""
+from pathlib import Path
+import argparse
+import json
+import shutil
+import struct
+
+root = Path(__file__).resolve().parents[1]
+parser = argparse.ArgumentParser()
+parser.add_argument("captures", nargs="?", type=Path, default=root/"Logs"/"Captures")
+source = parser.parse_args().captures
+out = root / "Builds"
+files = out / "Visite"
+files.mkdir(exist_ok=True)
+themes = [
+    ("Signal", "#daff58", "Noir fumé, sélection citron et cases fines. Un repère vif dans une scène sombre."),
+    ("Acier", "#87dff8", "Repères cyan et équipement à gauche. Les angles ouverts allègent la grille."),
+    ("Carbone", "#ffaa55", "Orange chaud et lignes franches. La poche active se soulève pour distinguer la sélection."),
+    ("Minuit", "#fff7e5", "Blanc cassé et contours arrondis. Le sac et l’équipement sont séparés."),
+    ("Transit", "#ff7874", "Rouge, boutons en biais et équipement à droite. Le menu reprend le rythme des enseignes.")
+]
+screens = [("hud","En jeu"), ("sac","Inventaire"), ("menu","Accueil"), ("options","Paramètres"), ("pause","Pause"), ("table","Table"), ("magasin","Magasin")]
+chapters = [
+    ("Interfaces", screens),
+    ("Quartiers", [
+        ("ville-jardin","Grand Jardin"), ("ville-centre","Centre-ville"), ("ville-passage","Passage de la gare"),
+        ("ville-gare","Gare routière"), ("ville-velos","Stationnement vélo"),
+        ("ville-quai-nord","Allée du nord"), ("ville-canal","Canal"), ("ville-viaduc","Viaduc"), ("ville-villas","Les hauteurs"), ("ville-blocs","Cité des Forges"),
+        ("ville-rue","Rue des maisons"), ("ville-commerce","Commerces du canal"), ("ville-garage","Garage"),
+        ("ville-sorties","Sortie du soir"), ("ville-nuit","Nuit au parc"), ("ville-plan","Guidage vers le marché"),
+        ("ville-plan-loin","Plan du quartier")
+    ]),
+    ("Studio 12", [
+        ("76-escalier","Escalier extérieur"), ("75-porte","Palier"), ("77-studio","Sous les combles"),
+        ("78-charpente","Charpente"), ("79-table","Table des affaires"), ("84-literie","Literie"),
+        ("85-cuisine","Cuisine"), ("86-bureau","Bureau"), ("87-nuit-studio","De nuit"), ("80-travaux","Rénovation"),
+        ("81-choix-1","Finition 02"), ("81-choix-2","Finition 03"), ("81-choix-3","Finition 04"), ("81-choix-4","Finition 05")
+    ]),
+    ("Objets", [
+        ("ville-serres","Les vitrines"), ("ville-vitrine","Serres du Canal"), ("ville-atelier","Machines de l’atelier"),
+        ("ville-main-0","Armoire en main"), ("ville-main-4","Chaise en main"), ("ville-main-6","Cactus en main"),
+        ("ville-vue-1","Caméra arrière"), ("ville-vue-2","Caméra avant"), ("88-armoire","Armoire installée"),
+        ("89-etageres","Étagères"), ("90-caisse","Caisse")
+    ])
+]
+images = [f"ville-{key}-{n}" for n in range(len(themes)) for key, _ in screens]
+images += [key for _, views in chapters[1:] for key, _ in views]
+sizes=set()
+for key in images:
+    png=source/(key+".png")
+    with png.open("rb") as f:
+        header=f.read(24)
+    if not header.startswith(b"\x89PNG\r\n\x1a\n") or png.stat().st_size < 30000:
+        raise RuntimeError(png)
+    sizes.add(struct.unpack(">II",header[16:24]))
+if len(sizes)!=1:
+    raise RuntimeError(f"Résolutions incohérentes {sizes}")
+for key in images:
+    shutil.copy2(source/(key+".png"),files/(key+".png"))
+for suffix in ("Regular","Bold"):
+    shutil.copy2(root/"Assets"/"Resources"/"Fonts"/f"CourierPrime-{suffix}.ttf",files)
+shutil.copy2(root/"Docs"/"CourierPrime-LICENSE.txt",files)
+shutil.copy2(root/"Tools"/"PlanVilleNuit.html",out/"Plan de RUA - Ville.html")
+template=(root/"Tools"/"VisiteVille.html").read_text(encoding="utf8")
+payload=json.dumps(dict(themes=themes,chapters=chapters),ensure_ascii=False)
+(out/"RUA - Visite.html").write_text(template.replace("/*DATA*/null",payload),encoding="utf8")
+print("RUA_VISITE",len(images),sizes)

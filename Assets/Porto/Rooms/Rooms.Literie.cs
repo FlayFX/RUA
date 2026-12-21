@@ -88,7 +88,7 @@ namespace Porto
 
         static void StudioLiterie(Transform root)
         {
-            var bed=Child(root,"Lit du studio",V(-7.62f,0,-12.1f));
+            var bed=Child(root,"Lit du studio",V(Station.BedX,0,Station.BedZ));
             Solid(bed,V(0,.205f,0),V(2.064f,.41f,1.424f));
             Solid(bed,V(-1.042f,.355f,0),V(.064f,.71f,1.396f));
             var frame=new Shape();
@@ -254,7 +254,7 @@ namespace Porto
 
         static void StudioSweatshirt(Transform root)
         {
-            var rail=Child(root,"Vestiaire du 12",V(-5.28f,0,-12.969f));
+            var rail=Child(root,"Vestiaire du 12",V(-5.28f,0,Station.South+.031f));
             Solid(rail,V(0,1.642f,.152f),V(.624f,1.282f,.304f));
             var s=new Shape();
             var fabric=new Linen();

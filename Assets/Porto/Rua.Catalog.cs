@@ -31,9 +31,9 @@ namespace Porto
         bool ShopButton(string label,Rect r,bool selected=false,bool enabled=true,int size=14,bool plain=false)
         {
             bool over=enabled&&r.Contains(Event.current.mousePosition);
-            if(selected)Block(r.x,r.y,r.width,r.height,A(Color.white,enabled?(over?.89f:1):.30f),5);
-            else if(!plain||over)Block(r.x,r.y,r.width,r.height,A(Color.white,over?.16f:.08f),5);
-            Mid(label,r.x,r.y,r.width,r.height,size,selected?shopBlack:!enabled||plain&&!over?shopGrey:shopWhite);
+            if(!plain||over||selected)ButtonSurface(r,selected,over,enabled,false);
+            var ink=!enabled?shopGrey:selected?shopBlack:plain&&!over?shopGrey:shopWhite;
+            Mid(label,r.x,r.y,r.width,r.height,size,ink);
             if(!enabled||!Hit(r))return false;
             Sound(0);
             return true;
@@ -88,9 +88,9 @@ namespace Porto
             foreach(var item in world.items)
                 if(item.holder==identity&&item.slot>=0)used+=item.Width;
             Kicker("Inventaire",x+38,y+298,118,shopGrey);
-            Text((36-used)+" / 36 libres",x+38,y+318,116,28,13,shopWhite,1);
+            Text((world.Capacity-used)+" / "+world.Capacity+" libres",x+38,y+318,116,28,13,shopWhite,1);
             Block(x+38,y+352,114,3,shopLine,1);
-            if(used>0)Block(x+38,y+352,114*used/36f,3,shopGrey,1);
+            if(used>0)Block(x+38,y+352,114f*used/world.Capacity,3,shopGrey,1);
             Kicker("Horaires",x+38,y+586,115,shopGrey);
             Text("7 h - 22 h",x+38,y+603,120,26,13,shopWhite,1);
             Text(world.ShopOpen?"Ouvert":"Dernier achat",x+38,y+626,122,21,13,shopGrey);

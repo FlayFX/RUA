@@ -41,90 +41,49 @@ namespace Porto
             }
         }
 
+        readonly int[] tripMeters={-1,-1,-1,-1};
+        readonly string[] tripLabels=new string[4];
         void MapApp(float x,float y)
         {
-            Block(x,y,292,190,C(0x1f2226),2);
-            Color road=A(milk,.22f);
-            Vector2 Map(Vector3 p) => world.loft ? new Vector2(x+146+p.x*3.5f,y+90-p.z*2.72f) : new Vector2(x+146+p.x*3.5f,y+115-p.z*3.15f);
-            if(world.loft)
+            bool paint=Event.current.type==EventType.Repaint;
+            if(paint)
             {
-                void Area(float west,float east,float bottom,float top,Color ink)
+                mapFrame=R(x,y,292,232);
+                mapScale=world.loft?Mathf.Min(272/(2*CityPlan.X),212/(2*CityPlan.Z)):3.5f;
+                mapOrigin=mapFrame.center+(world.loft?Vector2.zero:new Vector2(0,31));
+                Block(x,y,mapFrame.width,mapFrame.height,C(0x181a1d),2);
+                MapDistrict();
+                for(int id=1;id<=3;id++)
                 {
-                    Vector2 a=Map(V(west,0,top)),b=Map(V(east,0,bottom));
-                    Block(a.x,a.y,b.x-a.x,b.y-a.y,ink);
+                    int meters=Mathf.CeilToInt(MapGuide(id,destination==id));
+                    if(tripMeters[id]==meters)continue;
+                    tripMeters[id]=meters;
+                    tripLabels[id]=meters+" m";
                 }
-                Area(-38,38,-6,6,road);
-                Area(-38,1,6,26,C(0x292e30));
-                Area(-23,-1,-3.35f,20.6f,C(0x344f42));
-                Area(-6.9f,-5.1f,-3.35f,20.6f,road);
-                Area(-23,-1,3.1f,4.9f,road);
-                Area(-11.65f,-7,-14,-6,road);
-                Area(-26,1,-22,-14,road);
-                Area(-20,-10,-32.8f,-22,A(milk,.12f));
-                Area(1,11,6,14,A(milk,.16f));
-                Mid("Jardin",x+65,y+48,55,16,11,C(0xcde0d0),1);
-                Mid("Rue de la Gare",x+111,y+115,118,16,11,muted,1);
-                Mid("Fête",x+222,y+49,53,25,11,muted,0);
+                MapMarkers(true);
             }
-            else
-            {
-            Block(x,y+97,292,2,road);
-            Block(x,y+131,292,2,road);
-            for(int i=0;i<292;i+=6)Block(x+i,y+115,4,2,road);
-            Block(x+48,y+33,102,99,C(0x292e30),4);
-            Block(x+65,y+50,78,75,C(0x344f42),4);
-            Block(x+124,y+32,2,100,road);
-            Block(x+65,y+100,78,2,road);
-            Dot(x+106,y+88,7,C(0x548390));
-            Mid("Jardin",x+67,y+59,74,16,11,C(0xcde0d0),1);
-            Mid("Fête",x+223,y+103,53,25,11,muted,0);
-            Mid("Résidentiel",x+210,y+146,74,24,11,muted,0);
-            Mid("Blocs",x+1,y+55,48,22,11,muted,0);
-            Mid("Villas",x+152,y+46,48,22,11,muted,0);
-            }
-            Vector2 here=Map(player.position);
+            Kicker("GUIDAGE",x,y+246,292,muted);
             for(int n=1;n<=3;n++)
             {
-                bool home=n==1,selected=destination==n;
-                string label=home?(world.loft?"Studio 12":"Appartement 12"):n==2?"F-Market":"Décorative";
-                Vector3 door=home?HomeTarget:n==2?marketDoor:Street.DecorVendor;
-                float pin=Map(door).x,tagTop=y+(home?153:n==2?68:9),tagWidth=home?101:n==2?65:84;
-                if(n==2)pin+=18;
-                if(world.loft)tagTop=y+(home?145:n==2?40:3);
-                if(selected&&world.loft)StationRoute(door,Map,amber,2);
-                else if(selected)
-                {
-                    float end=home?tagTop-2:tagTop+24;
-                    Block(Mathf.Min(here.x,pin)-1.5f,here.y-1.5f,Mathf.Abs(here.x-pin)+3,3,amber);
-                    Block(pin-1.5f,Mathf.Min(here.y,end),3,Mathf.Abs(here.y-end),amber);
-                }
-                Block(pin-tagWidth/2,tagTop,tagWidth,22,selected?amber:A(milk,.15f),2);
-                Mid(label,pin-tagWidth/2,tagTop,tagWidth,22,11,selected?dark:milk);
-
-                float top=y+231+(n-1)*50;
-                int meters=Mathf.CeilToInt(Distance(player.position,door));
+                bool selected=destination==n;
+                string label=n==1?(world.loft?"Studio 12":"Appartement 12"):n==2?"F-Market":"Décorative";
+                float top=y+274+(n-1)*50;
                 Rect row=R(x,top,211,44);
                 Block(x,top+46,292,1,A(milk,.15f));
                 if(row.Contains(Event.current.mousePosition))Block(x,top,211,44,sheet,2);
-                Text(label,x+12,top,118,44,14,milk,1);
-                Right(meters+" m",x+132,top,71,44,14,selected?amber:muted);
+                if(paint)
+                {
+                    MapSymbol(n,new Vector2(x+13,top+22),selected);
+                    Text(label,x+30,top,120,44,14,milk,1);
+                    Right(tripLabels[n],x+151,top,53,44,14,selected?amber:muted);
+                }
                 if(Hit(row)){destination=n;Sound(0);}
                 float w=selected?71:68;
                 if(Button(selected?"Arrêter":"Guider",x+284-w,top+6,w,32,selected,13))
                     destination=selected?0:n;
             }
-            foreach(var member in active)
-            {
-                if(member.id==identity)continue;
-                Vector2 friend=Map(world.Person(member.id).pos);
-                Dot(friend.x,friend.y,6,dark);
-                Dot(friend.x,friend.y,4,coral);
-            }
-            Dot(here.x,here.y,7,dark);
-            Dot(here.x,here.y,4,milk);
-            Kicker("GUIDAGE",x,y+203,292,muted);
-            Text(destination==0?"Ta position en blanc, tes amis en corail.":"Destination indiquée dans le quartier.",
-                 x,y+387,292,18,12,muted);
+            Text(destination==0?"Ta position en blanc, tes amis en corail.":"Le tracé suit les rues et les accès.",
+                 x,y+430,292,18,12,muted);
         }
 
         void Milestones(float x,float y)
@@ -176,7 +135,7 @@ namespace Porto
             if(world.arranged)Message(world.loft?"Studio 12":"Appartement 12","Étagère · E pour ouvrir,\nR pour déplacer.");
             if(world.org!="")Message(world.org,"Tes dépôts sont communs\nà l’organisation.");
             Message("F-Market","Commande en caisse entre 7 h et 22 h.");
-            if(world.loft)Message("Studio 12","Au sud du parc, suis GARE.\nEscalier au fond à droite.");
+            if(world.loft)Message("Studio 12","Au sud du parc, suis GARE.\nEscalier extérieur à droite.");
             else Message("Appartement 12","Tes clés débloquent ton logement\nune seule fois.");
         }
 

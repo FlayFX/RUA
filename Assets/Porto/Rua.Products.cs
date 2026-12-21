@@ -6,13 +6,13 @@ namespace Porto
 {
     public sealed partial class Rua
     {
-        const int ProductLayer=29, ProductCount=World.DecorStart;
+        const int ProductLayer=29, ProductColumns=World.DecorStart;
+        static readonly int ProductRows=(World.Names.Length+ProductColumns-1)/ProductColumns;
         const uint ProductLightMask=1u<<2;
         GameObject productStudio;
         Camera productCamera;
         RenderTexture productAtlas;
         Transform productSource;
-        int firstProduct;
 
         void ProductLamp(Vector3 position,Color tint,float power)
         {
@@ -28,9 +28,8 @@ namespace Porto
             lamp.GetUniversalAdditionalLightData().renderingLayers=ProductLightMask;
         }
 
-        void StageProduct(int slot)
+        void StageProduct(int kind)
         {
-            int kind=firstProduct+slot;
             var item=Rooms.Furniture(kind,productStudio.transform);
             item.GetComponent<BoxCollider>().enabled=false;
             item.layer=ProductLayer;
@@ -56,32 +55,32 @@ namespace Porto
             float scale=.91f/Mathf.Max(projected.extents.x,projected.extents.y);
             item.transform.localScale=Vector3.one*scale;
             item.transform.localRotation=turn;
-            item.transform.localPosition=V(2*slot+1-ProductCount,0,0)-turn*(box.center*scale);
+            int column=kind%ProductColumns,row=kind/ProductColumns;
+            item.transform.localPosition=V(2*column+1-ProductColumns,2*row+1-ProductRows,0)-turn*(box.center*scale);
         }
 
         void UpdateProducts()
         {
-            if(!Running || page!=Page.Shop)
+            if(!Running)
             {
                 if(productStudio)ReleaseProducts();
                 return;
             }
-            int first=shopIndex*ProductCount;
-            if(productStudio && firstProduct==first && productSource==scenery)
+            if(productStudio && productSource==scenery)
             {
-                // Une seule prise par catalogue. Si le pilote perd la texture, la refaire.
+                // Une seule prise pour les deux boutiques, les poches et le sac.
+                // La refaire si le pilote perd la texture ou si le décor change.
                 bool capture=!productAtlas.IsCreated();
                 if(productStudio.activeSelf!=capture)productStudio.SetActive(capture);
                 return;
             }
             ReleaseProducts();
-            firstProduct=first;
             productSource=scenery;
             productStudio=new GameObject("Vitrine du catalogue");
             productStudio.SetActive(false);
             productStudio.transform.position=V(0,400,0);
             const int side=320;
-            productAtlas=new RenderTexture(side*ProductCount,side,24,RenderTextureFormat.ARGB32)
+            productAtlas=new RenderTexture(side*ProductColumns,side*ProductRows,24,RenderTextureFormat.ARGB32)
             {
                 name="Articles du catalogue",wrapMode=TextureWrapMode.Clamp,
                 useMipMap=true,autoGenerateMips=true,filterMode=FilterMode.Trilinear
@@ -91,8 +90,8 @@ namespace Porto
             eye.transform.localPosition=V(0,0,-2.5f);
             eye.targetTexture=productAtlas;
             eye.orthographic=true;
-            eye.orthographicSize=1;
-            eye.aspect=ProductCount;
+            eye.orthographicSize=ProductRows;
+            eye.aspect=(float)ProductColumns/ProductRows;
             eye.nearClipPlane=.1f;
             eye.farClipPlane=5;
             eye.cullingMask=1<<ProductLayer;
@@ -103,28 +102,30 @@ namespace Porto
             data.renderShadows=data.renderPostProcessing=false;
             data.requiresDepthOption=data.requiresColorOption=CameraOverrideOption.Off;
             data.antialiasing=AntialiasingMode.None;
-            // Sources éloignées pour éclairer les cinq articles de façon homogène.
+            // Sources éloignées pour éclairer les articles de façon homogène.
             ProductLamp(V(-9,12,-16),new Color(1,.95f,.88f),640);
             ProductLamp(V(16,4,-10),new Color(.78f,.87f,1),235);
             ProductLamp(V(2,8,10),new Color(.86f,.94f,1),110);
-            for(int slot=0;slot<ProductCount;slot++)StageProduct(slot);
+            for(int kind=0;kind<World.Names.Length;kind++)StageProduct(kind);
             productStudio.SetActive(true);
         }
 
+        void ItemIcon(int kind,float x,float y,float side) => ProductImage(kind,x,y,side,side);
+
         void ProductImage(int kind,float x,float y,float w,float h)
         {
-            if(Event.current.type!=EventType.Repaint || !Running || page!=Page.Shop)return;
+            if(Event.current.type!=EventType.Repaint || (uint)kind>=World.Names.Length)return;
             float side=Mathf.Min(w,h);
             x+=(w-side)*.5f;
             y+=(h-side)*.5f;
-            int slot=kind-firstProduct;
-            if((uint)slot>=ProductCount || !productAtlas || !productAtlas.IsCreated())
+            if(!productAtlas || !productAtlas.IsCreated())
             {
-                ItemIcon(kind,x,y,side);
+                OutlineIcon(kind,x,y,side);
                 return;
             }
+            float u=1f/ProductColumns,v=1f/ProductRows;
             GUI.DrawTextureWithTexCoords(R(x,y,side,side),productAtlas,
-                R((float)slot/ProductCount,0,1f/ProductCount,1),true);
+                R(kind%ProductColumns*u,kind/ProductColumns*v,u,v),true);
         }
 
         void ReleaseProducts()

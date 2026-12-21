@@ -11,7 +11,8 @@ namespace Porto
 
         int profile=1;
         bool markers=true;
-        static readonly Color dark=C(0x0a0a0a),pane=C(0x090909,.93f),sheet=C(0xf2f2f2,.075f),yellow=C(0xeaeaea),amber=C(0xffffff),
+        static Color pane=>A(UiBase,.94f);
+        static readonly Color dark=C(0x0a0a0a),sheet=C(0xf2f2f2,.075f),yellow=C(0xeaeaea),
             milk=C(0xf2f2f2),muted=C(0xbcbcbc),mint=C(0xb3dbc7),coral=C(0xff8a80),edge=C(0x8a8e96);
         static Color C(int v,float alpha=1) => new Color((v>>16&255)/255f,(v>>8&255)/255f,(v&255)/255f,alpha);
         static Color A(Color c,float alpha) { c.a=alpha; return c; }
@@ -23,6 +24,7 @@ namespace Porto
         void LoadOptions()
         {
             if(!automated)profile=Mathf.Clamp(PlayerPrefs.GetInt("profile",1),1,4);
+            if(!automated)uiStyle=Mathf.Clamp(PlayerPrefs.GetInt("rua.ui",0),0,4);
             LoadUserSettings();
             regular=GameType.Regular;
             medium=bold=GameType.Bold;

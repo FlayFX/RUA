@@ -13,6 +13,10 @@ namespace Porto
         }
 
         readonly Grip left = new(), right = new();
+        // Repère du modèle au repos : la paume droite regarde vers -X et les doigts vers -Y.
+        internal static readonly Quaternion PalmUp = Quaternion.LookRotation(Vector3.right, Vector3.back);
+        internal static readonly Quaternion CarryPose = Quaternion.Euler(-16, -32, 0) * PalmUp;
+        internal Transform RightWrist => right.wrist;
         readonly Transform neutral, root;
         readonly Material cloth;
         readonly Texture2D palette;
@@ -46,7 +50,7 @@ namespace Porto
             if (palette) Object.Destroy(palette);
         }
 
-        internal void Pose(Camera cam, float cycle, float speed, float reach)
+        internal void Pose(Camera cam, float cycle, float speed, float reach, bool carrying)
         {
             var actorScale = neutral.parent.lossyScale;
             neutral.localScale = new Vector3(1 / actorScale.x, 1 / actorScale.y, 1 / actorScale.z);
@@ -64,6 +68,23 @@ namespace Porto
 
             void Animate(Grip hand, int sign)
             {
+                if (sign > 0 && carrying)
+                {
+                    // Le bras et l'objet partagent le même repère animé. Les rapprocher
+                    // ensemble du joueur en grand angle, loin du centre de la visée.
+                    float span = tan * cam.aspect;
+                    float inset = Mathf.Clamp(1.28f / span, .65f, 1);
+                    float across = Mathf.Min(.70f * span, 1.80f) + .014f * swing;
+                    float level = -.82f + .012f * pulse + .026f * swing;
+                    hand.wrist.localPosition = new Vector3(across, level * tan, 1) * (.112f * inset / scale);
+                    hand.wrist.localScale = Vector3.one * inset;
+                    hand.wrist.localRotation = CarryPose;
+                    hand.thumb.localRotation = Quaternion.Euler(11, 0, -4);
+                    hand.knuckles.localRotation = Quaternion.Euler(0, 0, -3);
+                    hand.tips.localRotation = Quaternion.Euler(0, 0, -9);
+                    return;
+                }
+                if (sign > 0) hand.wrist.localScale = Vector3.one;
                 float action = sign > 0 ? reach : 0;
                 float lead = sign * swing;
                 float rise = walk * .205f + run * .125f + lead * (.15f + run * .13f);

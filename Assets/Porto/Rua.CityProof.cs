@@ -1,0 +1,202 @@
+using System.Collections;
+using UnityEngine;
+
+namespace Porto
+{
+    public sealed partial class Rua
+    {
+        // Parcourir les artères au sol avec la capsule du joueur et ses vrais contrôles,
+        // y compris les limites de sécurité. Un obstacle ou un retour de secours fait échouer le test.
+        void DistrictCircuit()
+        {
+            float total=0;
+            void Leg(float x,float z)
+            {
+                var goal=V(x,0,z);
+                float length=Distance(player.position,goal);
+                int budget=60+Mathf.CeilToInt(length*12);
+                for(int j=0;j<budget;j++)
+                {
+                    var delta=goal-player.position;delta.y=0;
+                    if(delta.magnitude<.11f)break;
+                    float speed=Mathf.Min(5.9f,Mathf.Sqrt(32*delta.magnitude));
+                    MovePlayer(1f/50,delta.normalized*speed,false);
+                }
+                for(int j=0;j<13;j++)MovePlayer(1f/50,Vector3.zero,false);
+                Confirm(Distance(player.position,goal)<.26f&&SafePoint(player.position),"Ville · rue "+goal+" atteinte à "+player.position);
+                total+=length;
+            }
+            Warp(Station.Park,180);wish=Vector3.zero;
+            Leg(-6,-4.1f);Leg(-9.32f,-4.1f);Leg(-9.32f,-18);Leg(-29.95f,-18);
+            Leg(-29.95f,0);Leg(-82,0);Leg(-47.5f,0);Leg(-47.5f,23);
+            Leg(-89.4f,23);Leg(-89.4f,45);Leg(85,45);Leg(85,0);
+            Leg(36,0);Leg(36,-24);Leg(85,-24);Leg(85,-46);Leg(-33,-46);
+            Leg(-33,-21);Leg(-82,-21);Leg(-33,-21);Leg(-29.95f,-21);Leg(-29.95f,-18);
+            Leg(-9.32f,-18);Leg(-9.32f,-4.1f);Leg(-6,-4.1f);Leg(-6,9);
+            Debug.Log("RUA_CIRCUIT_OK "+Mathf.RoundToInt(total)+" m");
+        }
+
+        // Utilise exclusivement le profil de contrôle créé par -ruaVille.
+        IEnumerator CityProof()
+        {
+            classicFixture=false;
+            Rect Footprint(CityPlan.Lot l)=>new(l.Center.x-l.Width/2+.01f,l.Center.z-l.Depth/2+.01f,l.Width-.02f,l.Depth-.02f);
+            for(int i=0;i<CityPlan.Lots.Length;i++)
+            {
+                var lot=CityPlan.Lots[i];
+                var rect=Footprint(lot);
+                bool clear=true;
+                for(int j=0;j<i;j++)clear&=!rect.Overlaps(Footprint(CityPlan.Lots[j]));
+                foreach(var r in CityPlan.EastWest)clear&=!rect.Overlaps(new Rect(r.y,r.x-r.w/2,r.z-r.y,r.w));
+                foreach(var r in CityPlan.NorthSouth)clear&=!rect.Overlaps(new Rect(r.x-r.w/2,r.y,r.w,r.z-r.y));
+                Confirm(clear,"Ville · emprise "+lot.name);
+            }
+            for(int k=0;k<UiNames.Length;k++){uiStyle=k;yield return Shot("ville-menu-"+k);}
+            uiStyle=0;
+            Begin(0);
+            Confirm(Running&&world.loft&&world.Capacity==18,"Ville · nouveau monde de 18 emplacements");
+            var away=world.Join("ville-invite");
+            away.pos=V(CityPlan.X+.01f,0,0);
+            Confirm(!world.Valid(),"Ville · rejet d’un visiteur au-delà de la carte");
+            away.pos=V(70,.035f,0);
+            away.canManage=true;away.denied=1;
+            Warp(V(75,.035f,-46),0);
+            Confirm(SafePoint(away.pos)&&SafePoint(me.pos)&&Save(false),"Ville · sauvegarde des membres éloignés");
+            string valid=System.IO.File.ReadAllText(storage.FileAt(slot));
+            foreach(string key in new[]{"denied","interior","loft","decals"})
+            {
+                string incomplete=valid.Replace("\""+key+"\"","\"obsolete\"");
+                System.IO.File.WriteAllText(storage.Exchange,incomplete);
+                Confirm(incomplete!=valid && storage.Read(storage.Exchange)==null,"Ville · import incomplet "+key);
+            }
+            // Profil jetable uniquement. Un secours valide ne doit jamais masquer un monde Preview.
+            string spare=storage.FileAt(5);
+            world.version=1;
+            string preview=JsonUtility.ToJson(world,true);
+            world.version=2;
+            System.IO.File.WriteAllText(spare,preview);
+            System.IO.File.WriteAllText(spare+".bak",valid);
+            Confirm(storage.Load(5,out bool recovered)==null&&!recovered,"Ville · préservation Preview");
+            bool rejected=false;
+            try{storage.Save(world,5);}catch(System.IO.IOException){rejected=true;}
+            Confirm(rejected&&System.IO.File.ReadAllText(spare)==preview&&System.IO.File.ReadAllText(spare+".bak")==valid,
+                "Ville · aucun écrasement de la gare Preview ou de son secours");
+            int citySlot=slot;
+            QuitWorld();Begin(citySlot);
+            Confirm(Running&&world.people.Exists(m=>m.id=="ville-invite"&&m.pos.x==70&&m.denied==1)&&
+                Distance(me.pos,Station.Park)<.5f,"Ville · invité hors ligne conservé et départ au parc");
+            DistrictCircuit();
+            world.minute=858;clean=true;notice=0;
+            IEnumerator Scene(string name,float x,float z,float angle,float look)
+            {
+                Warp(V(x,.04f,z),angle);pitch=look;
+                Confirm(SafePoint(player.position),"Ville · position "+name);
+                yield return Shot("ville-"+name);
+            }
+            yield return Scene("jardin",-6,-1.9f,328,-6);
+            yield return Scene("centre",-15,22,119,-3);
+            yield return Scene("passage",-6,-2.4f,213,-5);
+            yield return Scene("gare",-18.4f,-14.87f,196,-12);
+            yield return Scene("villas",-38,44,62,-4);
+            yield return Scene("blocs",-53,1,287,-6);
+            yield return Scene("rue",10,-45.2f,123,-3);
+            yield return Scene("commerce",-49,.5f,141,-4);
+            yield return Scene("vitrine",-47.34f,-2.1f,180,9);
+            yield return Scene("atelier",-38.66f,-2.1f,180,9);
+            yield return Scene("garage",-51,-20,232,-3);
+            yield return Scene("velos",-23.12f,-20.86f,211,17);
+            yield return Scene("canal",9,70.74f,27,4);
+            yield return Scene("viaduc",-7,-70.72f,147,0);
+            yield return Scene("serres",-45.4f,-1.3f,162,-2);
+            world.minute=1050;
+            yield return Scene("quai-nord",0,39.75f,64,-4);
+            world.minute=1368;
+            yield return Scene("sorties",39,1,72,-4);
+            yield return Scene("nuit",-6,9,180,0);
+            world.minute=844;
+            clean=false;
+            Warp(Station.Approach,90);pitch=7;
+            destination=2;
+            yield return Shot("ville-palier");
+            To(Page.Phone);app=0;
+            yield return Shot("ville-plan");
+            To(Page.None);
+            Warp(V(75,.035f,-46),0);destination=3;
+            yield return Shot("ville-residentiel");
+            To(Page.Phone);
+            yield return Shot("ville-plan-loin");
+            To(Page.None);
+            // Figer le passage des piétons durant les comparaisons des cinq interfaces.
+            artReview=true;simTime=16;world.minute=870;
+            Warp(V(-5.85f,.035f,5),193);pitch=0;
+            destination=1;
+            me.cash=800;
+            Confirm(world.Checkout(me,0,"1,1,1,1,1,0,0,0,0,0",false)==null &&
+                world.Checkout(me,1,"0,0,0,0,0,1,1,1,1,1",false)==null,"Ville · panier des dix objets");
+            Confirm(world.Valid() && world.At(identity,0)==world.At(identity,1),"Ville · armoire sur deux emplacements");
+            for(int i=0;i<9;i++)
+            {
+                selection=i;
+                yield return null;yield return null;
+                Confirm(myHand.body&&myHand.body.enabled&&myHand.mesh.transform.parent==avatar.RightWrist&&
+                    myHand.mesh.sharedMesh==heldAssets.items[world.At(identity,i).kind],"Ville · main "+i);
+                if(i==0||i==4||i==6)yield return Shot("ville-main-"+i);
+            }
+            selection=4;
+            for(screenView=1;screenView<=2;screenView++)yield return Shot("ville-vue-"+screenView);
+            screenView=0;
+            To(Page.Inventory);yield return null;yield return null;
+            Confirm(!myHand.body.enabled && productAtlas && productAtlas.IsCreated(),"Ville · inventaire 3D");
+            for(int k=0;k<UiNames.Length;k++)
+            {
+                uiStyle=k;
+                yield return Shot("ville-sac-"+k);
+                yield return Tap(BagCell(4).x+33,BagCell(4).y+33);
+                Confirm(Picked!=null&&Picked.kind==2,"Ville · sélection dans "+UiNames[k]);
+                moving=-1;
+            }
+            uiStyle=0;
+            yield return Tap(BagCell(4).x+33,BagCell(4).y+33);
+            yield return Tap(BagCell(17).x+33,BagCell(17).y+33);
+            Confirm(world.At(identity,4)==null && world.At(identity,17)?.kind==2,"Ville · transfert à la dernière case");
+            Confirm(!Act("move",world.At(identity,17).id,18),"Ville · refus hors sac");
+            To(Page.None);notice=0;
+            yield return null;yield return null;
+            Confirm(!myHand.body.enabled,"Ville · main libre");
+            selection=2;
+            for(int k=0;k<UiNames.Length;k++)
+            {
+                uiStyle=k;
+                To(Page.None);
+                yield return Shot("ville-hud-"+uiStyle);
+                To(Page.Pause);
+                yield return Shot("ville-pause-"+uiStyle);
+                To(Page.Options);
+                yield return Shot("ville-options-"+uiStyle);
+                Back();
+            }
+            uiStyle=0;
+            To(Page.None);
+            artReview=false;
+            int previous=slot;
+            QuitWorld();Begin(previous);
+            Confirm(Running&&world.loft&&world.Capacity==18&&world.At(identity,17)?.kind==2,"Ville · reprise de l’inventaire");
+            world.minute=833;
+            Warp(Station.Approach,90);
+            Confirm(Act("open"),"Ville · accès à la table");
+            Warp(Station.At(-6.32f,4.23f,-9.13f),270);
+            Confirm(Act("org",1,2,0,"La Jetée")&&Act("sit")&&Self.seated,"Ville · organisation");
+            To(Page.Desk);notice=0;
+            for(int k=0;k<UiNames.Length;k++){uiStyle=k;yield return Shot("ville-table-"+k);}
+            To(Page.None);
+            if(Self.seated)Confirm(Act("sit"),"Ville · quitter la table");
+            Warp(V(6,.02f,9.4f),0);
+            Confirm(Act("shop",0),"Ville · catalogue du quartier");
+            shopIndex=0;ResetMarket();To(Page.Shop);notice=0;
+            ChangeBasketItem(1,2);ChangeBasketItem(2,1);
+            for(int k=0;k<UiNames.Length;k++){uiStyle=k;yield return Shot("ville-magasin-"+k);}
+            uiStyle=0;
+            Debug.Log("RUA_VILLE_OK");
+        }
+    }
+}

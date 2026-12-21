@@ -32,6 +32,8 @@ namespace Porto
     {
         public string id;
         public bool asleep, seated, crouched;
+        // Zéro pour la main vide, puis les neuf touches du joueur. Jamais enregistré sur disque.
+        public int pocket;
     }
     [Serializable] public sealed class Snapshot
     {
@@ -43,7 +45,9 @@ namespace Porto
     public sealed class LocalParty : IDisposable
     {
         readonly int port;
-        public LocalParty(int localPort=43872) { port=localPort; }
+        // Un lecteur historique (port 43872) ne connaît ni la gare ni le sac à 18 cases.
+        internal const int Protocol=2;
+        public LocalParty(int localPort=43875) { port=localPort; }
         public sealed class Peer
         {
             readonly TcpClient client;
@@ -93,7 +97,7 @@ namespace Porto
             try {
                 c.Connect(IPAddress.Loopback,port);
                 server=new Peer(c);
-                Send(new Request {verb="join",text=id});
+                Send(new Request {verb="join",a=Protocol,text=id});
             } catch { c.Close(); server=null; throw; }
         }
         public void Send(Request r) => server.Send(r);

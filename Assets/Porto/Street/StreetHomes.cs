@@ -236,11 +236,41 @@ namespace Porto
                 B(x,mid,-depth/2,w,h,depth,pane,lit?Apartment:Clay);
                 return;
             }
-            B(x,mid,-.057f,w+.18f,h+.17f,.149f,frame);
-            const float z = -.143f;
-            Quad(V(x-w/2,y,z),V(x-w/2,y+h,z),V(x+w/2,y+h,z),V(x+w/2,y,z),
-                level<=2 ? Tone(pane,.64f) : pane,lit ? Apartment : level==1 ? Gloss : Clay,pane);
-            if (level<=2 || level==3 && w>2)
+
+            // Heure bleue. Recess the sash within the old depth, except on the thicker modern end wall.
+            bool house = level==3 && style!=Style.Modern;
+            if (house) B(x,mid,-.023f,w+.18f,h+.17f,.08f,frame);
+            else B(x,mid,-.057f,w+.18f,h+.17f,.149f,frame);
+            float z = house ? -.075f : -.143f;
+            float l=x-w/2, r=x+w/2, top=y+h;
+            int bottom = Tone(pane,.64f);
+            if (level==3)
+            {
+                bottom = lit ? 0x815438 : 0x273849;
+                pane = lit ? 0xd9a46b : variant switch {
+                    1 => 0x576d7e, 2 => 0x788b97, 3 => 0x57717a, _ => 0x687f92
+                };
+            }
+
+            // The two curtains meet the glass edge to edge, sharing its night emission.
+            float cloth = house && lit ? w : 0;
+            var a=V(l+cloth*.12f,y,z); var b=V(l+cloth*.16f,top,z);
+            var c=V(r-cloth*.23f,top,z); var d=V(r-cloth*.19f,y,z);
+            Quad(a,b,c,d,bottom,lit ? Apartment : level==1 ? Gloss : Clay,pane);
+            if (cloth>0)
+            {
+                Quad(V(l,y,z),V(l,top,z),b,a,0x553a30,Apartment,0x946e50);
+                Quad(d,c,V(r,top,z),V(r,y,z),0x614133,Apartment,0xa17a59);
+            }
+            if (house)
+            {
+                float split = h*.73f;
+                B(x,y+split*.5f,-.092f,.074f,split,.068f,frame);
+                B(x,y+split,-.093f,w,.064f,.076f,frame);
+                B(x,y-.024f,-.094f,w+.16f,.112f,.098f,0xafa193);
+                return;
+            }
+            if (level<=2 || w>2)
                 B(x,mid,-.166f,.073f,h,.058f,frame);
             if (level==1) B(x,y+h*.73f,-.17f,w,.059f,.056f,frame);
             if (level<=2 && style!=Style.Modern) B(x,y-.071f,-.131f,w+.34f,.138f,.313f,0xb6a99a);

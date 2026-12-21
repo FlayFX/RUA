@@ -55,7 +55,7 @@ namespace Porto
 
         static void Radiator(Transform root)
         {
-            var t=Child(root,"Radiateur en fonte · mur est",V(-2.007f,0,-8.42f),-90);
+            var t=Child(root,"Radiateur en fonte · mur est",V(Station.East-.007f,0,Station.North-1.42f),-90);
             var s=new Shape();
             const int paint=Rock|0x858274;
             for(int i=0;i<19;i++)
@@ -145,30 +145,31 @@ namespace Porto
             for(int i=0;i<6;i++)s.Box(Zinc,-4.94f,.281f+i*.021f,-7.658f,.448f,.005f,.003f);
         }
 
-        // Occultation douce sur le sol et au contact des meubles fixes. Le plan de
-        // l'escalier est découpé, y compris depuis le quai et en vue à la troisième personne.
+        // Une seule pénombre continue. Les pieds de meubles gardent leur taille réelle.
         static void StudioOcclusion(Transform root)
         {
-            const int w=384,h=288;
+            const int w=544,h=408;
             var tex=assets.Keep(new Texture2D(w,h,TextureFormat.RGBA32,true){name="Studio · pénombres",wrapMode=TextureWrapMode.Clamp});
             var px=new Color32[w*h];
             for(int i=0;i<px.Length;i++)
             {
-                float x=-10+(i%w+.5f)/48f,z=-13+(i/w+.5f)/48f;
+                float x=Station.West+(i%w+.5f)*Station.Width/w,z=Station.South+(i/w+.5f)*Station.Depth/h;
                 float Shade(float cx,float cz,float dx,float dz,float edge)
                 {
                     float a=Max(0,Abs(x-cx)-dx)/edge,b=Max(0,Abs(z-cz)-dz)/edge;
                     float v=Max(0,1-a*a-b*b);
                     return v*v;
                 }
-                float wall=Min(Min(x+10,-2-x),Min(z+13,-7-z));
+                float jamb=Max(0,.53f-Abs(z-Station.GateZ));
+                float west=x-Station.West;
+                float wall=Min(Min(Sqrt(west*west+jamb*jamb),Station.East-x),Min(z-Station.South,Station.North-z));
                 float v=.44f*Exp(-5.7f*wall)+.24f*Exp(-28*wall);
-                v+=.52f*Shade(-7.62f,-12.1f,.92f,.49f,.53f);
-                v+=.37f*Shade(-5.97f,-7.39f,1.49f,.27f,.35f);
-                v+=.39f*Shade(-7.8f,-7.97f,.03f,.94f,.32f);
-                v+=.25f*Shade(-9.43f,-8.84f,.58f,.07f,.31f);
-                v+=.33f*Shade(-8.9f,-11.35f,.04f,1.62f,.24f);
-                v+=.21f*Shade(-2.07f,-8.42f,.05f,.55f,.27f);
+                v+=.52f*Shade(Station.BedX,Station.BedZ,.92f,.49f,.53f);
+                v+=.37f*Shade(-5.97f,Station.North-.39f,1.49f,.27f,.35f);
+                v+=.39f*Shade(Station.West+2.20f,Station.North-.97f,.03f,.94f,.32f);
+                v+=.25f*Shade(Station.West+.57f,Station.North-1.84f,.58f,.07f,.31f);
+                v+=.25f*Shade(Station.West+2.11f,Station.North-1.84f,.13f,.07f,.31f);
+                v+=.21f*Shade(Station.East-.07f,Station.North-1.42f,.05f,.55f,.27f);
                 v+=.19f*Shade(-6,-10,.56f,.26f,.78f);
                 v+=.3f*Shade(-6,-11.03f,.18f,.14f,.37f);
                 for(int a=-1;a<=1;a+=2)
@@ -186,11 +187,10 @@ namespace Porto
             mat.renderQueue=(int)RenderQueue.Transparent-2;
             var mesh=assets.Keep(new Mesh{name="Pénombres · sol du 12"});
             float f=.007f;
-            var p=new[]{V(-8.94f,f,-13),V(-8.94f,f,-7),V(-2,f,-7),V(-2,f,-13),
-                V(-10,f,-9.65f),V(-10,f,-7),V(-8.94f,f,-7),V(-8.94f,f,-9.65f)};
-            var uv=new Vector2[p.Length];
-            for(int i=0;i<p.Length;i++)uv[i]=new Vector2((p[i].x+10)/8,(p[i].z+13)/6);
-            mesh.vertices=p;mesh.uv=uv;mesh.triangles=new[]{0,1,2,0,2,3,4,5,6,4,6,7};
+            mesh.vertices=new[]{V(Station.West,f,Station.South),V(Station.West,f,Station.North),
+                V(Station.East,f,Station.North),V(Station.East,f,Station.South)};
+            mesh.uv=new[]{Vector2.zero,Vector2.up,Vector2.one,Vector2.right};
+            mesh.triangles=new[]{0,1,2,0,2,3};
             mesh.UploadMeshData(true);
             studioShade=Child(root,"Ombres de contact du studio").gameObject;
             studioShade.AddComponent<MeshFilter>().sharedMesh=mesh;

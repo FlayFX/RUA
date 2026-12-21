@@ -64,7 +64,7 @@ namespace Porto
             if(!promptRoot)CreateTag();
             Vector3 eye=cam.transform.position;
             Vector3 anchor=focus switch {
-                "open"=>DoorPoint+V(0,1.4f,world.loft?-.22f:.22f),
+                "open"=>DoorPoint+(world.loft?V(-.22f,1.4f,0):V(0,1.4f,.22f)),
                 "desk"=>Rooms.Table+V(0,.52f,0),
                 "shop"=>Rooms.Vendor+V(0,1.32f,-.42f),
                 "delivery"=>ParcelPoint+V(0,.68f,0),

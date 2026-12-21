@@ -10,6 +10,12 @@ namespace Porto
         internal readonly StreetLights Lights = new();
         internal GameObject DecorShutter;
         internal Citizen DecorClerk;
+        internal Material River;
+
+        void LateUpdate()
+        {
+            if(River)River.SetTextureOffset("_BaseMap",new Vector2(Mathf.Repeat(Time.time*.008f,1),Mathf.Repeat(Time.time*.004f,1)));
+        }
 
         public T Own<T>(T asset) where T : Object
         {

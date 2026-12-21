@@ -1,5 +1,5 @@
 param(
-    [ValidateSet("Windows","Preview")][string]$Player="Preview",
+    [ValidateSet("Windows","Preview","Atelier")][string]$Player="Preview",
     [switch]$ReuseCaptures
 )
 $ErrorActionPreference="Stop"

@@ -71,11 +71,12 @@ namespace Porto
         public List<Decal> decals=new List<Decal>();
         // Absent des mondes d’origine. Leurs meubles et leurs collisions gardent le plan initial.
         public bool loft;
+        public int Capacity => loft ? 18 : 36;
         public float FloorY => loft ? Station.Height : 0;
-        public float West => loft ? -13.75f : Left;
-        public float East => loft ? -11.14f : Right;
-        public float South => loft ? -28.82f : Bottom;
-        public float North => loft ? -23.94f : Top;
+        public float West => loft ? Station.Offset.x-4.75f : Left;
+        public float East => loft ? Station.Offset.x+Station.East-.18f : Right;
+        public float South => loft ? Station.Offset.z+Station.South+.18f : Bottom;
+        public float North => loft ? Station.Offset.z+Station.North-.94f : Top;
         public bool unlocked, visited, slept, deposited, arranged, bought;
         public float minute = 8 * 60;
         public List<Member> people = new List<Member>();
@@ -109,14 +110,14 @@ namespace Porto
 
         public Furnishing At(string who, int slot)
         {
-            if (slot<0 || slot>=36) return null;
+            if (slot<0 || slot>=Capacity) return null;
             foreach(var i in items)
                 if(i.holder==who && i.slot>=0 && slot>=i.slot && slot<i.slot+i.Width)return i;
             return null;
         }
         public int Space(string who, int width)
         {
-            for (int s=0;s<36;s++)
+            for (int s=0;s<Capacity;s++)
                 if (At(who,s)==null && (width==1 || (s%9<8 && At(who,s+1)==null))) return s;
             return -1;
         }
@@ -130,7 +131,7 @@ namespace Porto
             if(fields.Length!=Names.Length)return invalid;
             int cost=0;
             var order=new List<Furnishing>();
-            var used=new bool[36];
+            var used=new bool[Capacity];
             if(!delivery)for(int j=0;j<used.Length;j++)used[j]=At(m.id,j)!=null;
             // Les armoires ont besoin de deux cases contiguës. Les placer avant les petits objets.
             for(int pass=0;pass<Names.Length;pass++)
@@ -149,8 +150,8 @@ namespace Porto
                     if(!delivery)
                     {
                         int s=0;
-                        while(s<36&&(used[s]||obj.Width==2&&(s%9==8||used[s+1])))s++;
-                        if(s>=36)return "Inventaire plein • essaie la livraison";
+                        while(s<Capacity&&(used[s]||obj.Width==2&&(s%9==8||used[s+1])))s++;
+                        if(s>=Capacity)return "Inventaire plein • essaie la livraison";
                         obj.slot=s;
                         for(int j=s;j<s+obj.Width;j++)used[j]=true;
                     }
@@ -203,7 +204,7 @@ namespace Porto
         }
         public string Move(Member m,Furnishing i,int dest)
         {
-            if (i==null || i.slot<0 || i.holder!=m.id || dest<0 || dest>=36 || dest%9+i.Width>9) return "Emplacement impossible";
+            if (i==null || i.slot<0 || i.holder!=m.id || dest<0 || dest>=Capacity || dest%9+i.Width>9) return "Emplacement impossible";
             for(int s=dest;s<dest+i.Width;s++)
             {
                 var other=At(m.id,s);
@@ -281,20 +282,20 @@ namespace Porto
         public static bool Finite(Vector3 p) => Finite(p.x)&&Finite(p.y)&&Finite(p.z);
         public bool Valid()
         {
-            if(version!=1 || interior<0 || interior>=Interiors || !Finite(minute) || minute<0 || minute>=1440 || day<1 || day>MaxDay ||
+            if(version!=(loft?2:1) || interior<0 || interior>=Interiors || !Finite(minute) || minute<0 || minute>=1440 || day<1 || day>MaxDay ||
                 title==null || title.Length>32 || string.IsNullOrEmpty(owner) || org==null || org.Length>24 ||
                 people==null || people.Count<1 || people.Count>32 || items==null || items.Count>128 ||
                 !Decal.ValidSet(decals) || ink<0 || ink>=5 || emblem<0 || emblem>=4 || next<1 || next>MaxSequence || table<0 || table>MaxFunds) return false;
             var ids=new HashSet<string>();
             foreach (var m in people)
                 if (m==null || string.IsNullOrEmpty(m.id) || m.id.Length>64 || !ids.Add(m.id) || m.cash<0 ||
-                    m.denied<0 || m.denied>Member.All || m.cash>MaxFunds || !Finite(m.pos) || m.pos.sqrMagnitude>2500 || !Finite(m.yaw) || !Wardrobe.IsValid(m.look)) return false;
+                    m.denied<0 || m.denied>Member.All || m.cash>MaxFunds || !Finite(m.pos) || (loft ? !CityPlan.InBounds(m.pos) : m.pos.sqrMagnitude>2500) || !Finite(m.yaw) || !Wardrobe.IsValid(m.look)) return false;
             if(!ids.Contains(owner)) return false;
             var seen=new HashSet<int>(); var used=new HashSet<string>();
             foreach(var i in items)
             {
                 if(i==null || i.kind<0 || i.kind>=Names.Length || i.id<=0 || i.id>=next || !seen.Add(i.id) || !ids.Contains(i.holder) ||
-                    !Finite(i.pos) || !Finite(i.yaw) || i.slot< -2 || i.slot>=36 || (i.slot!=-1 && i.support!=0)) return false;
+                    !Finite(i.pos) || !Finite(i.yaw) || i.slot< -2 || i.slot>=Capacity || (i.slot!=-1 && i.support!=0)) return false;
                 if(i.slot<0) continue;
                 if(i.slot%9+i.Width>9) return false;
                 for(int s=i.slot;s<i.slot+i.Width;s++) if(!used.Add(i.holder+"/"+s)) return false;

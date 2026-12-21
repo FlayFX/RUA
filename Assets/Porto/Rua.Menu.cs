@@ -266,12 +266,18 @@ namespace Porto
         void MenuList(string[] labels,float top)
         {
             float x=64;
+            if(uiStyle==1)
+            {
+                Block(43,top-16,361,labels.Length*47+26,A(UiBase,.7f));
+                Corners(43,top-16,361,labels.Length*47+26,A(amber,.68f),17);
+            }
             var e=Event.current;
             if((previousPointer-e.mousePosition).sqrMagnitude>1 || e.isMouse)menuKeys=false;
             previousPointer=e.mousePosition;
             for(int i=0;i<labels.Length;i++)
             {
                 float y=top+i*47;
+                x=uiStyle==4?105-i*7:64;
                 var r=R(x,y,319,41);
                 bool enabled=MenuEnabled(i);
                 if(!menuKeys && enabled && r.Contains(e.mousePosition))menuChoice=i;
@@ -280,29 +286,32 @@ namespace Porto
                 if(page==Page.Home && i==0 && latest>0)title="Continuer";
                 if(page==Page.Pause && world.loft && i==5)title="Retour au parc";
                 if(page==Page.Pause && party.Visiting && i==4)title="Sauvegarde par l’hôte";
-                if(page==Page.Home)
-                {
-                    if(hot)Block(x,y,319,41,milk);
-                    Text(title.ToUpperInvariant(),x+15,y,290,41,19,hot?dark:milk,2);
-                    if(Hit(r,i)){RunMenu(i);return;}
-                    continue;
-                }
-                if(hot)
-                {
-                    Slant(x,y,319,41,amber);
-                    Slant(x-9,y,14,41,amber,9);
-                    Text("›",x+281,y-2,22,41,24,dark,2);
-                }
-                if(hot)Text(title,x+20,y-1,260,41,18,dark,2);
-                else DisplayType(title,x+20,y-1,288,41,20,enabled?milk:edge);
+                InterfaceRow(title,i,x,y,enabled,hot);
                 if(enabled && Hit(r,i)){RunMenu(i);return;}
             }
         }
         void Landing()
         {
-            DisplayType("RUA",59,Y-170,370,111,104,milk,TextAnchor.MiddleLeft,1.06f);
-            DisplayType("v"+Application.version,66,Y-78,325,34,19,C(0x96d48d));
+            if(uiStyle==3)
+            {
+                Block(37,Y-180,373,473,A(UiBase,.78f),18);
+                DisplayType("RUA",64,Y-167,319,102,95,milk,TextAnchor.MiddleCenter,1.09f);
+                Mid("v"+Application.version,64,Y-87,319,36,18,amber,2);
+            }
+            else
+            {
+                bool tilt=uiStyle==4;
+                if(uiStyle==2)
+                {
+                    Block(64,Y-62,317,2,amber);
+                    for(int i=0;i<3;i++)Slant(315+23*i,Y-128,28,52,amber,16);
+                }
+                if(tilt)Slant(86,Y-151,24,77,amber,13);
+                DisplayType("RUA",tilt?119:59,Y-179,370,111,104,uiStyle==2?amber:milk,TextAnchor.MiddleLeft,1.06f);
+                DisplayType("v"+Application.version,uiStyle==2?300:tilt?115:66,Y-85,211,25,17,amber);
+            }
             MenuList(startLabels,Y-23);
+            StyleControl(width-310,height-73);
         }
         void Credits()
         {
@@ -320,6 +329,7 @@ namespace Porto
             Kicker(world.title+"   /   Jour "+world.day+"   /   "+world.Clock,66,125,506,amber);
             MenuList(pauseLabels,177);
             float x=64;MenuHint("↑ ↓","Choisir",ref x);MenuHint("Entrée","Valider",ref x);MenuHint("Échap","Reprendre",ref x);
+            StyleControl(width-310,height-122);
             if(Button("F7    ·    "+StyleName,width-310,height-73,246,40))queuedStyle=ArtPass.Next(1);
         }
     }

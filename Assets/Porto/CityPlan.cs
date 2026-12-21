@@ -1,0 +1,107 @@
+using UnityEngine;
+
+namespace Porto
+{
+    // Toutes les cotes sont en mètres, nord = +Z. Le point d'un lot est son seuil.
+    internal static class CityPlan
+    {
+        internal const float X=92, Z=72;
+        internal enum Kind { Maison, Villa, Bloc, Atelier, Boutique, Nuit, Public, Hall, Entresol }
+        internal readonly struct Lot
+        {
+            internal readonly string name;
+            internal readonly float x,z,w,d;
+            internal readonly int floors,yaw;
+            internal readonly Kind kind;
+            internal Lot(string name,Kind kind,float x,float z,float w,float d,int floors,int yaw=0)
+            {
+                this.name=name;this.kind=kind;this.x=x;this.z=z;this.w=w;this.d=d;this.floors=floors;this.yaw=yaw;
+            }
+            internal Vector3 Front => new(x,0,z);
+            internal Vector3 Center => Front+Quaternion.Euler(0,yaw,0)*Vector3.forward*(d/2);
+            internal float Width => yaw%180==0?w:d;
+            internal float Depth => yaw%180==0?d:w;
+        }
+        // Chaque adresse possède son volume, son obstacle et son emplacement sur le plan.
+        internal static readonly Lot[] Lots={
+            new("F-Market",Kind.Entresol,6,6,10,8,3),
+            new("Décorative",Kind.Hall,-5,26,12,8,3),
+            new("Le Passage",Kind.Boutique,-3,-6,7.96f,8,3,180),
+            new("Les Archives",Kind.Public,-18.85f,-6,14.4f,8,4,180),
+            new("Agence immobilière",Kind.Boutique,-19,26,11.8f,8,3),
+            new("Centre d’emploi",Kind.Public,-34,10,13,10,3,-90),
+            new("La Rotonde",Kind.Boutique,-34,24,11,9,2,-90),
+            new("Les Tilleuls",Kind.Maison,6,26,9.4f,9,3),
+            new("Commissariat",Kind.Public,24,6,14,12,3),
+            new("Poste",Kind.Public,24,26,11,8,2),
+            new("Chez Alma",Kind.Boutique,11,-6,12,8,3,180),
+            new("Le Clairon",Kind.Maison,25,-6,11,8,4,180),
+            new("Serres du Canal",Kind.Boutique,-43,-6,16,10,2,180),
+            new("Outillage",Kind.Atelier,-62,-6,16,10,2,180),
+            new("Armurerie",Kind.Atelier,-81,-6,14,11,2,180),
+            new("Le Casse",Kind.Boutique,-43,-26,14,10,2,180),
+            new("Garage",Kind.Atelier,-63,-26,19,12,2,180),
+            new("Concessionnaire",Kind.Atelier,-81,-26,13,13,2,180),
+            new("Cité des Forges",Kind.Bloc,-79.5f,7,14,11,5),
+            new("Les Forges B",Kind.Bloc,-60,8,17,10,4),
+            new("Les Forges C",Kind.Bloc,-70,29,24,10,5),
+            new("Maison de quartier",Kind.Public,-49,29,11,9,2),
+            new("Le Silo",Kind.Nuit,50,6,15,13,3),
+            new("Casino Bellevue",Kind.Nuit,71,6,21,14,3),
+            new("Velours",Kind.Nuit,51,-6,17,13,2,180),
+            new("Bar du Port",Kind.Nuit,72,-6,16,11,2,180),
+            new("Hôtel des Bains",Kind.Bloc,54,30,18,11,4),
+            new("Les Pêcheurs",Kind.Maison,73,31,12,9,3),
+            new("Les Pins",Kind.Villa,-74,53,13,10,2),
+            new("La Verrière",Kind.Villa,-49,55,16,10,2),
+            new("Belvédère",Kind.Villa,-23,52,16,10,2),
+            new("Les Roches",Kind.Villa,0,54,14,11,2),
+            new("La Passerelle",Kind.Villa,26,53,13,11,2),
+            new("Le Moulin",Kind.Maison,49,53,12,10,3),
+            new("Le Saule",Kind.Maison,71,53,14,10,3),
+            new("Halle des taxis",Kind.Atelier,15,-23,19,10,2,180),
+            new("Les Marées",Kind.Maison,37,-30,11,10,2,180),
+            new("Les Alizés",Kind.Maison,55,-31,12,10,2,180),
+            new("La Longère",Kind.Maison,74,-30,15,10,2,180),
+            new("Les Acacias",Kind.Maison,76,-53,11,10,2,180),
+            new("Les Arcades",Kind.Maison,59,-52,11,10,3,180),
+            new("L’Écluse",Kind.Maison,41,-54,10,9,2,180),
+            new("Les Toits noirs",Kind.Maison,20,-52,13,9,3,180),
+            new("Les Toits rouges",Kind.Maison,1,-53,13,9,2,180),
+            new("Dépôt municipal",Kind.Atelier,-21,-52,21,10,2,180),
+            new("Les Ateliers",Kind.Atelier,-51,-52,22,12,2,180),
+            new("Entrepôts",Kind.Atelier,-77,-52,18,11,2,180)
+        };
+        // x ou z constant, début et fin de la chaussée, largeur.
+        internal static readonly Vector4[] EastWest={
+            new(0,-92,-24,6.4f),new(0,1,92,6.4f),
+            new(45,-92,92,6.4f),new(-46,-92,92,6.4f),
+            new(-21,-92,-30,5.4f),new(-18,-30,-26,4.86f),new(-18,1,36,4.86f),
+            new(23,-92,-47.5f,5.4f),new(22,13,36,4.8f),new(25,36,92,5.6f),new(-24,36,92,5.6f)
+        };
+        internal static readonly Vector4[] NorthSouth={
+            new(-29.95f,-46,45,5.6f),new(36,-24,45,6.6f),new(14,0,45,4.35f),
+            new(-47.5f,0,23,4.4f),new(85,-46,45,5.3f),new(-89.4f,0,45,4.15f),
+            new(-33,-46,-21,4.6f),new(28.2f,-46,-18,4.5f)
+        };
+
+        // Les visiteurs déconnectés aussi gardent leur dernière position dans le monde.
+        internal static bool InBounds(Vector3 p) => Mathf.Abs(p.x)<=X && Mathf.Abs(p.z)<=Z && p.y>-.45f && p.y<6;
+
+        internal static bool Free(Vector3 p,bool unlocked)
+        {
+            if(!InBounds(p))return false;
+            if(Station.Inside(p) || (p.x>=-22.9f && p.x<=-20.64f && p.z< -21.93f && p.z> -29.5f))
+                return Station.Walkable(p,unlocked);
+            if(p.x> -8.8f && p.x<1 && p.z> -30 && p.z< -22)return false;
+            if(p.y>1.6f)return false;
+            foreach(var lot in Lots)
+            {
+                if(lot.kind==Kind.Entresol)continue;
+                Vector3 c=lot.Center;
+                if(Mathf.Abs(c.x-p.x)<lot.Width*.5f-.08f && Mathf.Abs(c.z-p.z)<lot.Depth*.5f-.08f)return false;
+            }
+            return true;
+        }
+    }
+}

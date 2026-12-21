@@ -16,122 +16,125 @@ namespace Porto
             "Une pièce décorative à poser au sol.",
             "Un coin arcade dans l’appartement."
         };
-        static readonly string[] kitNames={"TÊTE","HAUT","BAS","SAC"};
-        static readonly int[] kitParts={4,2,3,5};
         Furnishing Picked => moving<0?null:world.items.Find(i=>i.id==moving&&i.slot>=0&&i.holder==identity);
         static readonly Color smoked=C(0x171719,.68f);
 
-        void KitIcon(int i,float x,float y,Color ink)
+        // Les deux rangées interactives sont les poches puis le sac. Le matériel
+        // de combat reste une réservation graphique tant qu'il n'y a rien à équiper.
+        Vector2 BagCell(int index)
         {
-            if(i==0){Block(x-8,y-6,16,10,ink,6);Block(x-10,y+1,20,3,ink,1);}
-            if(i==1)
-            {
-                Block(x-7,y-7,14,16,ink,2);
-                Block(x-11,y-6,22,7,ink,2);
-                Dot(x,y-7,3,A(dark,.95f));Block(x,y-4,1,13,dark);
-            }
-            if(i==2){Block(x-7,y-7,14,6,ink,2);Block(x-7,y-3,6,12,ink);Block(x+1,y-3,6,12,ink);}
-            if(i==3){Border(x-4,y-9,8,9,ink,2,2);Block(x-8,y-5,16,14,ink,3);Block(x-5,y+1,10,1,dark);}
+            float x=X-(page==Page.Rack?558:338)+(EquipmentRail?(uiStyle==1?106:-106):0);
+            int row=index<9?world.Capacity/9-1:index/9-1;
+            float y=Y+(EquipmentRail?-54:8)+(row-(world.Capacity/9-2)*.5f)*79;
+            return new Vector2(x+index%9*76,y);
         }
-        void Kit(float x,float y,Furnishing held)
+        static void GearIcon(float cx,float cy,int kind,Color c)
         {
-            for(int i=0;i<4;i++)
+            if(Event.current.type!=EventType.Repaint)return;
+            void Stroke(float x,float y,float a,float b,float t=1.6f)
             {
-                float row=y+i*61;
-                bool active=Wardrobe.Label(me.look,kitParts[i])!="Aucun";
-                var ink=active?milk:edge;
-                Block(x,row,49,51,smoked,4);
-                KitIcon(i,x+24,row+19,ink);
-                Mid(kitNames[i],x,row+31,49,16,11,ink,1);
+                float w=a-x,h=b-y;
+                Tilt(Mathf.Atan2(h,w)*Mathf.Rad2Deg,new Vector2(cx+x,cy+y),()=>
+                    Block(cx+x-.45f,cy+y-t/2,Mathf.Sqrt(w*w+h*h)+.9f,t,c,t*.5f));
             }
-            x+=58;
-            Block(x,y,185,234,smoked,5);
-            Text("Sur moi",x+10,y+4,159,23,13,milk,2);
-            DrawPortrait(x+9,y+24,167,164);
-            Mid(Wardrobe.Label(me.look,2),x+4,y+189,177,19,12,milk,1);
-            Mid(Wardrobe.Label(me.look,3),x+4,y+207,177,18,12,muted);
-            Mid("EN MAIN",x+192,y+158,55,21,11,muted,1);
-            Block(x+195,y+184,49,50,smoked,4);
-            if(held!=null)ItemIcon(held.kind,x+206,y+195,27);
-            else Mid("—",x+195,y+184,49,50,16,edge);
+            if(kind==0)
+            {
+                for(int k=-1;k<=1;k+=2)
+                {
+                    Stroke(0,-11,5*k,-15);Stroke(5*k,-15,6*k,-20);
+                    Stroke(6*k,-20,14*k,-18);Stroke(14*k,-18,14*k,-9);
+                    Stroke(14*k,-9,18*k,-4);Stroke(18*k,-4,16*k,18);
+                    Stroke(16*k,18,0,20);Stroke(10*k,4,10*k,13);
+                }
+                Block(cx-10,cy-6,20,5,c,1);
+                Stroke(-16,3,16,3);Stroke(-16,13,16,13);Stroke(0,4,0,12);
+            }
+            else if(kind==1)
+            {
+                Stroke(-32,0,-22,-4,5);Stroke(-32,-2,-32,6,3);
+                Border(cx-20,cy-8,41,10,c,1,2);
+                Stroke(21,-4,33,-4,2);Stroke(-12,-11,3,-11,2);
+                Stroke(-16,3,-19,12,5);Stroke(3,3,7,12,7);
+                Stroke(-10,7,-4,7);Stroke(-4,7,-2,3);
+                for(int i=0;i<4;i++)Stroke(7+i*3,-5,7+i*3,-2,1);
+            }
+            else
+            {
+                Border(cx-21,cy-11,43,9,c,1,2);
+                Stroke(-16,-1,-20,15,3);Stroke(-20,15,-9,15,2);Stroke(-9,15,-4,-1,2);
+                Stroke(-5,6,3,6);Stroke(3,6,6,-1);Stroke(-1,-1,0,2);
+                Stroke(-17,-14,-13,-14,2);Stroke(17,-13,19,-13,2);
+                for(int k=0;k<3;k++)Stroke(-16+3*k,-8,-17+3*k,-5,1);
+            }
         }
-        void ItemSheet(float x,float y,Furnishing item)
+        void GearSpace(float x,float y,float w,int kind)
         {
-            Block(x,y,406,234,smoked,5);
-            x+=15;
-            if(item==null)
-            {
-                Text("Mains libres",x,y+11,340,29,22,milk,2);
-                Text("Choisis un objet pour voir sa fiche.",x,y+43,380,23,14,muted);
-                for(int i=0;i<3;i++)Border(x+i*56,y+94,48,48,A(milk,.12f),4);
-                Block(x,y+163,376,1,A(milk,.14f));
-                Text("Les achats du quartier arrivent ici.",x,y+179,370,32,13,muted);
-                return;
-            }
-            int k=item.kind;
-            Text(World.Names[k],x,y+9,250,29,22,milk,2);
-            Text(k<World.DecorStart?"F-Market":"Décorative",x,y+36,234,20,13,muted);
-            Block(x+260,y+13,116,23,milk,3);
-            Mid(k<World.DecorStart?"MOBILIER":"DÉCORATION",x+260,y+13,116,23,12,dark,2);
-            Text(itemHelp[k],x,y+56,380,26,13,milk);
-            Block(x,y+93,56,56,sheet,4);
-            ItemIcon(k,x+9,y+102,38);
-            Text("Dimensions",x+71,y+95,288,23,13,muted);
-            var size=World.Size[k];
-            Text(string.Format("{0:0.##} × {1:0.##} × {2:0.##} m",size.x,size.y,size.z),x+71,y+117,288,25,16,milk,2);
-            Block(x,y+163,376,1,A(milk,.14f));
-            Text("Valeur",x,y+173,101,18,12,muted);
-            Text(World.Cost[k]+" $",x,y+191,100,31,22,milk,2);
-            Text("Place",x+119,y+173,100,18,12,muted);
-            Text(item.Width==2?"2 cases":"1 case",x+119,y+192,94,28,15,milk,1);
-            if(Picked==item&&Button("Aménager",x+230,y+178,146,37,true,14,Home(player.position)&&me.Allows(Member.Furniture)))
-                StartPlace(item);
+            Block(x,y,w,74,A(Color.black,.32f),UiRadius);
+            if(uiStyle==1)Corners(x,y,w,74,A(amber,.6f));
+            else if(uiStyle==2)Block(x,y+72,w,2,A(amber,.54f));
+            else if(uiStyle==4)Slant(x+5,y+5,8,13,amber,4);
+            else Border(x,y,w,74,A(milk,.14f),UiRadius);
+            GearIcon(x+w/2,y+37,kind,A(milk,.45f));
         }
+
+        // Les variantes Acier et Transit groupent l’équipement sur le côté.
+        bool EquipmentRail=>page!=Page.Rack && (uiStyle==1||uiStyle==4) && world.loft;
+
         void Bag()
         {
-            bool paired=page==Page.Rack;
-            float x=X-(paired?580:380),y=Y-284;
-            DisplayType("INVENTAIRE",X-580,y-60,215,51,32,milk);
-            string location=Home(player.position)?(world.loft?"Studio 12":"Appartement 12"):world.loft&&Station.Inside(player.position)?"Gare routière":Shop(player.position)?"Boutique":"Centre-ville";
-            Text(location+"  ·  Jour "+world.day+"  ·  "+world.Clock,X-366,y-48,655,39,14,muted,1);
-            Block(x,y,760,568,C(0x0b0b0e,.61f),7);
-            x+=18;
-            var held=world.At(identity,selection);
-            var pick=Picked;
-            if(pick==null)moving=-1;
-            Kit(x,y+18,held);
-            Furnishing target=pick??held;
-            for(int i=0;i<36;i++)
+            if(Picked==null)moving=-1;
+            var a=BagCell(9);
+            float x=a.x,top=a.y-195, head=a.y-49;
+            float end=BagCell(0).y+94;
+            if(EquipmentRail)
             {
-                float left=x+i%9*50, top=y+(i<9?501:303+(i/9-1)*50);
-                if(pick==null&&R(left,top,45,45).Contains(Event.current.mousePosition))
-                    target=world.At(identity,i)??held;
-                Slot(i,left,top,45,true);
+                float side=uiStyle==1?x-223:x+716;
+                float y=head-18;
+                Block(x-23,y,722,end-y,A(UiBase,.94f));
+                Block(side-12,y,190,end-y,A(UiBase,.94f));
+                if(uiStyle==1)
+                {
+                    Corners(x-23,y,722,end-y,amber,13);
+                    Corners(side-12,y,190,end-y,A(amber,.65f));
+                }
+                else Slant(side+139,y,27,26,amber,11);
+                Text("ARMURE",side,head,154,23,15,milk,2);
+                GearSpace(side,head+24,166,0);
+                Text("ARMES",side,head+105,164,23,15,milk,2);
+                GearSpace(side,head+130,80,1);
+                GearSpace(side+86,head+130,80,2);
+                if(CloseButton(x+645,head-3)){Back();return;}
             }
-            ItemSheet(x+318,y+18,target);
-            int occupied=0,worth=0;
-            foreach(var item in world.items)
-                if(item.slot>=0&&item.holder==identity){occupied+=item.Width;worth+=World.Cost[item.kind];}
-            Text("Sac",x,y+272,41,22,16,milk,2);
-            Text("27 cases   ·   "+(Wardrobe.Label(me.look,5)=="Aucun"?"Sans sac équipé":Wardrobe.Label(me.look,5)),x+44,y+272,395,22,13,muted);
-            Text("Poches",x,y+471,73,22,16,milk,2);
-            Text("1 à 9   ·   La case claire est en main",x+74,y+471,370,22,13,muted);
-            x+=462;
-            Block(x,y+303,262,243,smoked,4);
-            void Total(float top,string label,string value,bool accent=false)
+            else
             {
-                Text(label,x+15,y+top,234,22,13,muted);
-                Text(value,x+15,y+top+21,234,39,accent?26:21,milk,2);
-                if(top<450)Block(x+15,y+top+66,232,1,A(milk,.09f));
+                bool floating=uiStyle==3;
+                if(floating)
+                {
+                    Block(x-23,top-18,722,141,A(UiBase,.86f),14);
+                    Block(x-23,top+132,722,end-top-132,A(UiBase,.9f),14);
+                }
+                else
+                {
+                    Block(x-23,top-18,722,end-top+18,A(UiBase,.92f),UiRadius);
+                    Block(x,top+126,676,1,A(milk,.16f));
+                    if(uiStyle==1)Corners(x-23,top-18,722,end-top+18,amber,15);
+                    if(uiStyle==2)Block(x-23,top-18,722,4,amber);
+                }
+                Text("ARMURE",x,top,230,23,15,milk,2);
+                Text("ARMES",x+228,top,260,23,15,milk,2);
+                for(int i=0;i<3;i++)GearSpace(x+i*228,top+31,220,i);
+                if(CloseButton(x+645,top-8)){Back();return;}
             }
-            Total(314,"Valeur des objets",worth+" $",true);
-            Total(392,"Espèces",me.cash+" $");
-            Total(470,"Places libres",(36-occupied)+" / 36");
-            float hint=X-289;
-            MenuHint("Clic",pick==null?"Sélectionner":"Déplacer",ref hint);
-            MenuHint("1 - 9","En poche",ref hint);
-            MenuHint("Tab","Fermer",ref hint);
-            if(EscButton("Fermer",X+163,height-70,140))Back();
+            Text("INVENTAIRE",x,head,190,29,19,amber,2);
+            var hover=Picked;
+            for(int i=0;i<world.Capacity;i++)
+            {
+                var cell=BagCell(i);
+                if(hover==null&&R(cell.x,cell.y,68,68).Contains(Event.current.mousePosition))
+                    hover=world.At(identity,i);
+                Slot(i,cell.x,cell.y,68,true);
+            }
+            if(hover!=null)Right(World.Names[hover.kind],x+213,head,EquipmentRail?414:463,29,15,milk);
         }
         void PocketInput()
         {

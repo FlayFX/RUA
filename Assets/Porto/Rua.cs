@@ -46,14 +46,14 @@ namespace Porto
             Application.targetFrameRate=90;
             QualitySettings.vSyncCount=0;
             Application.runInBackground=true;
-            automated=Arg("-ruaStation") || Arg("-ruaArt") || Arg("-ruaCheck") || Arg("-ruaHost") || Arg("-ruaClient") || Arg("-ruaBench") || Arg("-ruaCycle");
+            automated=Arg("-ruaVille") || Arg("-ruaStation") || Arg("-ruaArt") || Arg("-ruaCheck") || Arg("-ruaHost") || Arg("-ruaClient") || Arg("-ruaBench") || Arg("-ruaCycle");
             if(automated)
             {
                 party=new LocalParty(Arg("-ruaCycle")?43874:43873);
                 AudioListener.volume=0;
             }
             var dir=automated ? Path.Combine(Application.temporaryCachePath,"RuaChecks",Guid.NewGuid().ToString("N")) :
-                Path.Combine(Application.persistentDataPath,"Mondes");
+                Path.Combine(Application.persistentDataPath,"Mondes-Ville");
             storage=new Storage(dir);
             LoadOptions();
             SetUpView();
@@ -118,7 +118,7 @@ namespace Porto
             if(n<1) { Notice("Les cinq emplacements sont occupés",true);return; }
             if(!Acquire(n,fresh)) return;
             bool rescued=false;
-            world=fresh ? new World{loft=!classicFixture,title=string.IsNullOrWhiteSpace(titleDraft)?"Les quais":titleDraft.Trim()} : storage.Load(n,out rescued);
+            world=fresh ? new World{version=classicFixture?1:2,loft=!classicFixture,title=string.IsNullOrWhiteSpace(titleDraft)?"Les quais":titleDraft.Trim()} : storage.Load(n,out rescued);
             if(world==null) { lease.Dispose();lease=null;Notice("Sauvegarde indisponible",true);return;}
             identity="local-"+profile;
             slot=n;
@@ -210,7 +210,6 @@ namespace Porto
             ReleaseGuide();
             ReleaseContacts();
             ReleaseVeil();
-            ReleasePortrait();
             ReleaseProducts();
             sound?.Dispose();
             if(display){QualitySettings.renderPipeline=originalPipeline;Destroy(display);}
@@ -232,7 +231,7 @@ namespace Porto
             if(r==null) throw new InvalidDataException();
             if(p.id==null)
             {
-                if(r.verb!="join"||string.IsNullOrEmpty(r.text)||r.text.Length!=7||!r.text.StartsWith("local-")||
+                if(r.verb!="join"||r.a!=LocalParty.Protocol||string.IsNullOrEmpty(r.text)||r.text.Length!=7||!r.text.StartsWith("local-")||
                     r.text[6]<'1'||r.text[6]>'4'||Here(r.text)!=null||world.Join(r.text)==null)
                     throw new InvalidDataException();
                 p.id=r.text;active.Add(new Presence{id=p.id}); Notice("Un membre a rejoint le quartier"); return;
@@ -272,6 +271,7 @@ namespace Porto
                 return;
             }
             if(s.world==null || s.online==null) return;
+            if(s.world.version!=(s.world.loft?2:1))throw new InvalidDataException();
             var old=Self;
             bool wasNight=world!=null&&world.Night;
             world=s.world; me=world.Person(identity);
@@ -337,6 +337,7 @@ namespace Porto
                 if(joining&&Time.unscaledTime>waitUntil) throw new TimeoutException();
                 if(send && Running && party.Visiting && !Self.seated && !Self.asleep)
                     Act("walk",point:player.position,angle:player.eulerAngles.y);
+                if(send&&Running&&party.Hosting)Self.pocket=EquippedPocket;
                 var snap=send&&party.Hosting ? new Snapshot{world=world,online=active}:null;
                 party.Tick(Handle,Receive,id=>{
                     active.RemoveAll(a=>a.id==id);shopping.Remove(id);
@@ -359,7 +360,7 @@ namespace Porto
                 // Même flux TCP. La position de l'action doit arriver avant l'action elle-même.
                 if(Running && !Self.seated && !Self.asleep && !Act("walk",point:player.position,angle:player.eulerAngles.y)) return false;
             }
-            if(verb=="walk")a=crouched?1:0;
+            if(verb=="walk"){a=crouched?1:0;b=EquippedPocket;}
             var r=new Request{verb=verb,a=a,b=b,c=c,text=text,point=point,angle=angle,decals=decals,number=++edition};
             if(party.Visiting)
             {
@@ -387,7 +388,11 @@ namespace Porto
             if(r.verb=="walk")
             {
                 if(!status.asleep&&!status.seated&&SafePoint(r.point) && (!Home(r.point)||world.unlocked))
-                {m.pos=r.point;m.yaw=r.angle;status.crouched=r.a==1;}
+                {
+                    m.pos=r.point;m.yaw=r.angle;status.crouched=r.a==1;
+                    // Le joueur ne peut désigner qu’une poche de son propre inventaire.
+                    status.pocket=r.b>=1 && r.b<=9 && world.At(m.id,r.b-1)!=null?r.b:0;
+                }
                 return null;
             }
             var item=world.items.Find(it=>it.id==r.a);
@@ -512,7 +517,8 @@ namespace Porto
             if(queuedStyle>=0){SelectStyle(queuedStyle);queuedStyle=-1;}
             else if(!automated && !away && Time.frameCount>resumeFrame)
             {
-                if((page==Page.Home || page==Page.Pause || InWorld) && Key(KeyCode.F7))
+                if(Key(KeyCode.F9))SwitchInterface(Down(KeyCode.LeftShift,KeyCode.RightShift)?-1:1);
+                else if((page==Page.Home || page==Page.Pause || InWorld) && Key(KeyCode.F7))
                     SelectStyle(ArtPass.Next(Down(KeyCode.LeftShift,KeyCode.RightShift)?-1:1));
                 else Controls(dt);
             }
@@ -520,7 +526,6 @@ namespace Porto
             UpdateContacts();
             UpdateTag();
             PrepareVeil();
-            UpdatePortrait();
             UpdateProducts();
         }
     }

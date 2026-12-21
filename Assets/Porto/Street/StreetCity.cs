@@ -1,0 +1,457 @@
+using UnityEngine;
+using static UnityEngine.Mathf;
+using Kind=Porto.CityPlan.Kind;
+using Lot=Porto.CityPlan.Lot;
+
+namespace Porto
+{
+    internal sealed partial class StreetBuilder
+    {
+        // Enduit blanchi, terre cuite, tôle nervurée et sols. Les quatre mètres
+        // de matière se raccordent à chaque bord et partagent un seul matériau par finition.
+        Texture2D CitySurface(FinishType t)
+        {
+            const int n=256;
+            var tex=owner.Own(new Texture2D(n,n,TextureFormat.RGBA32,true){
+                name="Faubourg · "+t,filterMode=FilterMode.Trilinear,anisoLevel=6
+            });
+            var noise=new float[n*n];
+            var rng=new System.Random(97631);
+            for(int i=0;i<noise.Length;i++)noise[i]=(float)rng.NextDouble()-.5f;
+            float GrainAt(int x,int y,int dx,int dy)
+            {
+                int a=x/dx,b=y/dy,c=(a+1)%(n/dx),d=(b+1)%(n/dy);
+                float u=(float)(x%dx)/dx,v=(float)(y%dy)/dy;
+                return Lerp(Lerp(noise[a+n*b],noise[c+n*b],u),Lerp(noise[a+n*d],noise[c+n*d],u),v);
+            }
+            Color tint=ArtPass.Paint(t switch{
+                FinishType.Brick=>0xa36149,FinishType.Lime=>0xc6bfb2,FinishType.Ochre=>0xb58a60,
+                FinishType.Graphite=>0x384450,FinishType.Moss=>0x738679,FinishType.Turf=>0x637a44,_=>0xaf9e82
+            });
+            var data=new Color32[n*n];
+            for(int y=0;y<n;y++)for(int x=0;x<n;x++)
+            {
+                int p=x+n*y;
+                float grit=noise[p],weather=GrainAt(x,y,32,32),streak=GrainAt(x,y,4,64);
+                float f=1+.085f*grit+.10f*weather+.057f*streak;
+                if(t==FinishType.Brick)
+                {
+                    int a=(x+8*(y/8%2))%16,b=y%8;
+                    f+=noise[((x-a+n)%n)+y/8*n]*.16f;
+                    if(a==0||b==0)f*=1.19f;
+                    else if(a==1||b==7)f*=.86f;
+                }
+                else if(t==FinishType.Graphite)
+                    f+=((x%10)==0?-.11f:(x%10)==1?.075f:0);
+                else if(t==FinishType.Turf||t==FinishType.GravelPath)
+                    f+=.24f*grit+.16f*GrainAt(x,y,4,4)+.13f*weather;
+                Color c=tint*f;c.a=1;data[p]=c;
+            }
+            tex.SetPixels32(data);tex.Apply(true,true);return tex;
+        }
+
+        void CityTile(float l,float r,float near,float far,float y,FinishType type)
+        {
+            Panel(V(l,y,near),V(l,y,far),V(r,y,far),V(r,y,near),(r-l)*.25f,(far-near)*.25f,type);
+        }
+
+        void BuildCity()
+        {
+            // Le parc reste piéton. Le simple sol continu évite les accrocs de capsule
+            // sur les joints de chaussée et les passages entre deux îlots.
+            Group("Centre et faubourgs");
+            const float x=CityPlan.X,z=CityPlan.Z;
+            Solid(0,-.18f,0,2*x,.36f,2*z);
+            CityTile(-x,x,-z,z,-.024f,FinishType.Limestone);
+            CityTile(-x,x,50.12f,z,-.018f,FinishType.Turf);
+            CityTile(-1.5f,92,-72,-51.12f,-.018f,FinishType.Turf);
+            foreach(var row in CityPlan.EastWest)Boulevard(row,false);
+            foreach(var row in CityPlan.NorthSouth)Boulevard(row,true);
+            foreach(float crossing in new[]{-29.95f,14,36,85})
+            {
+                for(int j=-3;j<=3;j++)Stripe(crossing+4.27f,j*.86f,1.83f,.41f,0xd0ccc0,.009f);
+            }
+            foreach(int side in new[]{-1,1})
+            {
+                for(int j=0;j<2;j++)
+                {
+                    float w=j==0?184:2, d=j==0?2:144;
+                    float gx=j==0?0:side*93,gz=j==0?side*73:0;
+                    var tint=j==0&&side<0?0x9a9589:0x666d62;
+                    if(j==1)
+                    {
+                        B(gx,.32f,gz,w,.68f,d,tint);
+                        B(gx,.7f,gz,w+.06f,.12f,d+.06f,0x878780);
+                    }
+                    Solid(gx,1.75f,gz,w,3.5f,d);
+                }
+            }
+            StationLane();
+            foreach(var lot in CityPlan.Lots)BuildLot(lot);
+            DecorShutter();
+            CityPark();
+            CityEdges();
+            CityFurniture();
+            // Les arceaux restent sur les places et les trottoirs, en retrait des parcours.
+            BikeStand(-24.83f,-23.6f,0,1);
+            BikeStand(-38f,17.5f,0,2);
+            BikeStand(9f,22.41f,0,3);
+            BikeStand(-59f,19.4f,0,4);
+            BikeStand(40.9f,-12f,90,5);
+            BikeStand(3f,-27f,90,6);
+            BikeStand(10f,38f,0,7);
+            BikeStand(-43.6f,-17.13f,0,8);
+        }
+
+        void Boulevard(Vector4 lane,bool upright)
+        {
+            float h=lane.w*.5f;
+            float start=lane.y,end=lane.z,at=lane.x;
+            void Strip(float l,float r,float a,float b,int paint,float y)
+            {
+                if(upright)Stripe((l+r)/2,(a+b)/2,r-l,b-a,paint,y);
+                else Stripe((a+b)/2,(l+r)/2,b-a,r-l,paint,y);
+            }
+            if(upright)CityTile(at-h,at+h,start,end,.002f,FinishType.Asphalt);
+            else CityTile(start,end,at-h,at+h,0,FinishType.Asphalt);
+            // Marquage interrompu aux intersections.
+            var cross=upright?CityPlan.EastWest:CityPlan.NorthSouth;
+            bool Junction(float m,float r)
+            {
+                foreach(var other in cross)
+                    if(at+h>=other.y && at-h<=other.z && Abs(other.x-m)<other.w*.5f+r)return true;
+                return false;
+            }
+            for(float i=start;i<end;i+=1.2f)
+            {
+                var b=Min(i+1.19f,end);
+                if(b-i<.015f||Junction((i+b)*.5f,.57f))continue;
+                foreach(int s in new[]{-1,1})
+                {
+                    float e=at+s*(h+.081f);
+                    Strip(e-.088f,e+.088f,i,b,0xaaa79c,.005f);
+                }
+            }
+            // Caniveaux en fonte dans le fil d’eau. Les ouvertures suivent le sens du trottoir.
+            for(float m=start+7;m<end-1.2f;m+=22.8f)
+            {
+                if(Junction(m,1.82f))continue;
+                for(int side=-1;side<=1;side+=2)
+                {
+                    float rim=at+side*(h-.226f);
+                    Strip(rim-.193f,rim+.193f,m-.358f,m+.358f,0x464342,.008f);
+                    Strip(rim-.159f,rim+.159f,m-.314f,m+.314f,0x17191a,.009f);
+                    for(int j=0;j<7;j++)
+                    {
+                        float q=m-.27f+.09f*j;
+                        Strip(rim-.171f,rim+.171f,q-.016f,q+.016f,0x696460,.011f);
+                    }
+                }
+            }
+            if(lane.w>5)
+                for(float i=start+1;i<end-1.6f;i+=4.2f)
+                    if(!Junction(i+.68f,.98f))Strip(at-.046f,at+.046f,i,i+1.34f,0xc5bdad,.007f);
+        }
+
+        int cityWindowIndex;
+        void BuildLot(Lot lot)
+        {
+            float w=lot.w,d=lot.d,eave=3.6f+(lot.floors-1)*3.09f;
+            int id=Abs(RoundToInt(lot.x*11+lot.z*3));
+            bool upper=lot.kind==Kind.Entresol, hall=lot.kind==Kind.Hall;
+            bool living=lot.kind==Kind.Maison || lot.kind==Kind.Villa || lot.kind==Kind.Bloc;
+            bool industrial=lot.kind==Kind.Atelier, night=lot.kind==Kind.Nuit;
+            bool modern=industrial || night || lot.kind==Kind.Bloc;
+            int trim=night?0x27232c:industrial?0x425051:id%3==0?0x474338:id%3==1?0x425553:0x503a39;
+            int stone=lot.kind==Kind.Public?0xdbd1bc:0xbba990;
+            FinishType skin=night?FinishType.Graphite:industrial?FinishType.Brick:lot.kind==Kind.Villa?FinishType.Lime:
+                (id%5) switch{0=>FinishType.Moss,1=>FinishType.Brick,2=>FinishType.Lime,3=>FinishType.Ochre,_=>FinishType.Lime};
+            Group(lot.name,lot.x,lot.z,lot.yaw);
+            if(!upper)
+            {
+                Solid(0,1.8f,d/2,w,3.6f,d);
+                if(hall)DecorShop(w,0xa89079);
+                else if(living)ResidentialEntry(w,trim,stone);
+                else Arcade(lot,trim,stone,night,industrial);
+            }
+            B(0,(eave+3.6f)*.5f,d/2,w,eave-3.6f,d,stone);
+            Solid(0,(eave+3.6f)*.5f,d/2,w,eave-3.6f,d);
+            B(0,3.62f,d/2,w+.19f,.134f,d+.21f,trim);
+            B(0,3.76f,d/2,w+.12f,.094f,d+.17f,stone);
+            B(0,eave-.12f,d/2,w+.18f,.21f,d+.22f,trim);
+            B(0,eave+.028f,d/2,w+.33f,.126f,d+.39f,stone);
+            if(!modern)SlateRoof(w,d,eave,id);
+            else
+            {
+                B(0,eave+.12f,d/2,w+.23f,.14f,d+.26f,Ink,Metal);
+                B(w*.21f,eave+.74f,d*.61f,3.42f,1.21f,2.2f,0x626968,Metal);
+                for(int j=0;j<6;j++)B(w*.21f,eave+.39f+.138f*j,d*.61f-1.11f,3.08f,.068f,.051f,Ink);
+            }
+            CityThreshold(lot,id,trim,stone,eave);
+            var c=lot.Center;
+            Contact(c.x,c.z,lot.Width+1.55f,lot.Depth+1.54f);
+            // Les quatre façades existent réellement, y compris les pignons vus depuis les venelles.
+            var turn=Quaternion.Euler(0,lot.yaw,0);
+            for(int face=0;face<4;face++)
+            {
+                float span=face%2==0?w:d;
+                var pos=lot.Front+turn*(face switch{0=>Vector3.zero,1=>V(-w*.5f,0,d*.5f),2=>V(0,0,d),_=>V(w*.5f,0,d*.5f)});
+                Group(lot.name+" · façade",pos.x,pos.z,lot.yaw+90*face);
+                float y0=upper || face==0&&!living ? 3.69f : 0;
+                float edge=span*.5f;
+                if(face!=0&&!upper)
+                {
+                    B(0,1.8f,.06f,span,3.60f,.115f,trim);
+                    B(0,.26f,-.028f,span,.53f,.096f,0x685f58);
+                }
+                Panel(V(-edge,y0,-.012f),V(-edge,eave,-.012f),V(edge,eave,-.012f),V(edge,y0,-.012f),span/4,(eave-y0)/4,skin);
+                int count=Max(2,RoundToInt(span/(industrial?4.6f:3.24f)));
+                float pitch=span/count;
+                for(int floor=face==0||upper?1:0;floor<lot.floors;floor++)
+                {
+                    float y=floor==0?1.04f:4.21f+(floor-1)*3.09f;
+                    for(int j=0;j<count;j++)
+                    {
+                        float u=(j+.5f-count*.5f)*pitch;
+                        if(face%2==1&&j==count-1)continue;
+                        int variant=(id+7*floor+3*j+face*3)%11;
+                        float bw=industrial?pitch*.75f:modern?1.67f:1.3f;
+                        if(industrial)y=floor==0?1.36f:4.56f;
+                        Casement(u,y,bw,industrial?1.25f:1.83f,Style.Stucco,trim,variant);
+                        if(floor>0 || living)WindowLife(u,y,bw,industrial?1.25f:1.83f,11*(cityWindowIndex++)+variant,industrial);
+                        if(face==0&&!industrial&&!night&&floor>0)
+                        {
+                            if((floor==1 && j%2==0)||lot.kind==Kind.Bloc)Balcony(u,y,bw+.47f,trim);
+                            else if(!modern&&pitch>2.74f)
+                                foreach(int k in new[]{-1,1})
+                                {
+                                    float b=u+k*(bw*.5f+.36f);
+                                    B(b,y+.91f,-.077f,.47f,1.86f,.113f,trim);
+                                    B(b,y+.91f,-.142f,.37f,1.68f,.03f,Tone(trim,1.21f));
+                                    for(int t=0;t<2;t++)B(b,y+.35f+t*1.12f,-.168f,.43f,.061f,.04f,Iron,Metal);
+                                }
+                        }
+                    }
+                }
+                if(face!=0 || !upper)
+                {
+                    float u=-edge+.22f;
+                    Tube(V(u,.04f,-.133f),V(u,eave,-.133f),.057f,.057f,0x494b47,Metal,10);
+                    for(float y=.72f;y<eave;y+=2.7f)B(u,y,-.12f,.17f,.057f,.17f,Iron,Metal);
+                }
+            }
+        }
+
+        void SlateRoof(float w,float d,float y,int i)
+        {
+            float ridge=y+Min(2.81f,d*.273f);
+            float e=w*.5f+.16f;
+            var a=V(-e,y,-.22f);var b=V(e,y,-.22f);var c=V(e,y,d+.22f);var q=V(-e,y,d+.22f);
+            var l=V(-e+1.4f,ridge,d/2);var r=V(e-1.4f,ridge,d/2);
+            int slate=i%4==0?0x714c42:0x383e46;
+            Quad(a,l,r,b,slate);Quad(c,r,l,q,slate);Tri(a,q,l,slate);Tri(b,r,c,slate);
+            Tube(l,r,.125f,.125f,Tone(slate,1.26f),Clay,12);
+            foreach(int s in new[]{-1,1})
+            {
+                float u=s*w*.245f;
+                B(u,ridge-.16f,d*.45f,.76f,1.52f,.61f,0x947367);
+                B(u,ridge+.59f,d*.45f,.89f,.126f,.72f,0xb3a694);
+                for(int k=0;k<2;k++)Shaft(u-.18f+k*.36f,ridge+.62f,d*.45f,.31f,.132f,.096f,0x99634a,Clay,12);
+                float z=s<0?-.22f:d+.22f;
+                Tube(V(-e,y,z),V(e,y,z),.083f,.083f,Iron,Metal);
+            }
+            // Rangs d’ardoise sur les deux versants et arêtiers sur les croupes.
+            foreach(var p in new[]{a,q,b,c})
+                Tube(p,p.x<0?l:r,.084f,.077f,Tone(slate,1.18f),Clay,10);
+            for(int k=1;k<12;k++)
+            {
+                float t=k/12f;
+                var v=Vector3.up*.016f;
+                Tube(Vector3.Lerp(a,l,t)+v,Vector3.Lerp(b,r,t)+v,.026f,.026f,Tone(slate,.82f),Clay,6,false);
+                Tube(Vector3.Lerp(q,l,t)+v,Vector3.Lerp(c,r,t)+v,.026f,.026f,Tone(slate,.82f),Clay,6,false);
+                Tube(Vector3.Lerp(a,l,t)+v,Vector3.Lerp(q,l,t)+v,.026f,.026f,Tone(slate,.82f),Clay,6,false);
+                Tube(Vector3.Lerp(b,r,t)+v,Vector3.Lerp(c,r,t)+v,.026f,.026f,Tone(slate,.82f),Clay,6,false);
+            }
+        }
+        void Balcony(float x,float y,float w,int paint)
+        {
+            B(x,y-.095f,-.34f,w,.157f,.73f,0xc5baa2);
+            B(x,y-.19f,-.32f,w-.14f,.059f,.62f,0x71665e);
+            for(int j=0;j<=9;j++)
+                B(x+w*(j/9f-.5f),y+.43f,-.668f,.027f,.91f,.031f,Iron,Metal);
+            B(x,y+.14f,-.668f,w,.041f,.048f,Iron);
+            Tube(V(x-w/2,y+.91f,-.668f),V(x+w/2,y+.91f,-.668f),.038f,.038f,paint,Metal);
+            for(int j=-1;j<=1;j+=2)
+            {
+                B(x+j*w/2,y+.91f,-.35f,.059f,.055f,.65f,paint);
+                B(x+j*w/2,y+.44f,-.35f,.031f,.91f,.028f,Iron);
+            }
+        }
+
+        void Arcade(Lot lot,int trim,int stone,bool night,bool industrial)
+        {
+            float w=lot.w;
+            int fascia=lot.kind==Kind.Public?0x213c5a:night?0x211d2d:industrial?0x664433:0x21433b;
+            int accent=night?(lot.x>61?0xffb175:0xea7495):0xffdb9d;
+            B(0,1.8f,lot.d/2,w,3.6f,lot.d,trim);
+            B(0,.246f,-.083f,w,.49f,.17f,0x6f635b);
+            B(0,3.043f,-.108f,w-.22f,.748f,.25f,fascia);
+            B(0,3.447f,-.163f,w-.05f,.068f,.37f,stone);
+            B(0,2.635f,-.193f,w-.22f,.055f,.45f,Iron,Metal);
+            B(0,2.59f,-.316f,w-.44f,.026f,.062f,accent,Glow);
+            float glass=w*.5f-1.52f;
+            for(int k=-1;k<=1;k+=2)
+            {
+                B(k*(w/2-.19f),1.36f,-.117f,.36f,2.72f,.31f,stone);
+                B(k*.51f,1.27f,-.193f,1,2.54f,.094f,fascia);
+                B(k*.51f,1.51f,-.25f,.82f,1.78f,.044f,0x435561,Gloss);
+                Shaft(k*.155f,.93f,-.341f,.48f,.025f,.025f,Brass,Metal);
+                float x=k*(1.125f+glass/2);
+                if(industrial && k==1)
+                {
+                    B(x,1.27f,-.123f,glass,2.54f,.16f,0x746f68,Metal);
+                    for(int r=0;r<9;r++)
+                    {
+                        float h=.105f+r*.286f;
+                        B(x,h,-.221f,glass,.038f,.038f,0x4b4945,Metal);
+                        B(x,h+.026f,-.229f,glass,.015f,.042f,0x9b968a,Metal);
+                    }
+                    B(x,.063f,-.265f,glass,.102f,.145f,Ink);
+                    B(x,.723f,-.244f,.65f,.072f,.21f,Iron,Metal);
+                    B(x,.68f,-.349f,.41f,.084f,.041f,0x9c968c,Metal);
+                    for(int r=-1;r<=1;r++)B(x+glass*.23f*r,1.66f,-.269f,.89f,.29f,.076f,Ink,Gloss);
+                    continue;
+                }
+                B(x,.527f,-.163f,glass,.114f,.324f,stone);
+                int count=Max(2,RoundToInt(glass/1.36f));
+                for(int j=0;j<count;j++)
+                {
+                    float u=x-glass/2+glass/count*(j+.5f),h=glass/count*.5f-.031f;
+                    Quad(V(u-h,.59f,-.136f),V(u-h,2.53f,-.136f),V(u+h,2.53f,-.136f),V(u+h,.59f,-.136f),
+                         night?0x271e2d:0x273537,Gloss,night?0x633659:0x7d9398);
+                    B(u-h,1.55f,-.172f,.053f,1.99f,.11f,trim,Metal);
+                }
+                B(x,2.12f,-.183f,glass,.052f,.063f,trim);
+                if(night)B(x,1.99f,-.22f,glass-.3f,.031f,.05f,accent,Glow);
+            }
+            if(night)
+            {
+                B(0,2.535f,-.75f,3.31f,.184f,1.63f,Ink,Metal);
+                B(0,2.54f,-1.591f,3.21f,.07f,.053f,accent,Glow);
+            }
+            if(lot.kind==Kind.Public || night)
+                owner.Lights.Lantern(group.TransformPoint(V(0,2.27f,-1.47f)));
+        }
+
+        void CityEdges()
+        {
+            Canals();
+            CanalBarge(16.4f,84.8f,-5,0);
+            CanalBarge(-37.2f,105.36f,180,1);
+            CanalBarge(71.85f,76.4f,180,2);
+            CanalBarge(-56.8f,-76.6f,0,3);
+            CanalBarge(16.1f,-89.5f,179,1);
+            Group("Viaduc");
+            for(int i=-7;i<=7;i++)
+            {
+                float x=i*16f;
+                ViaductCap(x);
+                B(x,3.45f,-97,2.8f,11,5,0x736e64);
+                B(x,9.17f,-97,16.05f,1.34f,7,0x807973);
+                B(x,10.18f,-93.54f,16.06f,.77f,.28f,Iron);
+                B(x,10.18f,-100.46f,16.06f,.77f,.28f,Iron);
+                Shaft(x,9.73f,-96,6.23f,.087f,.061f,Ink,Metal);
+                Tube(V(x,15.75f,-96),V(x+16,15.75f,-96),.027f,.027f,Iron,Metal,6);
+            }
+            Horizon();
+        }
+        void CityFurniture()
+        {
+            Group("Alignement du canal");
+            for(int i=-5;i<=5;i++)
+            {
+                float x=i*16.78f;
+                PlaneTree(x,67+Cos(i)*1.2f,7.5f+Cos(3*i),-.018f,.95f);
+                PlaneTree(x,-67,6.73f+Cos(i),x< -1.5f?-.024f:-.018f,.91f);
+            }
+            foreach(float x in new[]{-88f,-64f,-37f,-10f,12f,37f,60f,84f})
+            {
+                PlaneTree(x,53,7.2f,-.018f);
+                ParkShrubs(x+1.63f,53,.92f,-.018f);
+            }
+            foreach(float x in new[]{-35f,-7f,10f,30f,51f,67f,86f})PlaneTree(x,-55,6.72f,x< -1.5f?-.024f:-.018f);
+            // Les massifs restent entièrement hors de la chaussée et des bâtiments.
+            foreach(var loc in new[]{
+                new Vector2(-25.3f,7f),
+                new Vector2(-25.5f,16f),
+                new Vector2(-34.9f,32f),
+                new Vector2(-25f,23f),
+                new Vector2(-25.3f,-28f),
+                new Vector2(-14f,23f),
+                new Vector2(4f,17f),
+                new Vector2(27f,36f),
+                new Vector2(-55f,6f),
+                new Vector2(40.62f,12f),
+                new Vector2(-58f,27f),
+                new Vector2(78f,29.5f),
+                new Vector2(20f,-38f),
+                new Vector2(-69f,-41f),
+                new Vector2(20f,38f),
+                new Vector2(-19f,38f),
+                new Vector2(-7f,38.1f),
+                new Vector2(1.4f,38.2f),
+                new Vector2(-40f,31.5f),
+                new Vector2(-84f,27.9f),
+                new Vector2(-56.5f,33.1f),
+                new Vector2(-70.5f,14f),
+                new Vector2(-39f,-41f),
+                new Vector2(-63f,-41.3f),
+                new Vector2(2.5f,-40.1f),
+                new Vector2(8.3f,-36.5f),
+                new Vector2(45.22f,-36.5f),
+                new Vector2(63.36f,-37f),
+                new Vector2(52f,-28.55f),
+                new Vector2(69.2f,-28.21f),
+                new Vector2(41f,30.36f),
+                new Vector2(-80f,-41.4f),
+                new Vector2(40.55f,38f),
+                new Vector2(48f,20.68f),
+                new Vector2(15.5f,-36.92f)})
+            {
+                float rise=Sin(loc.x*2+loc.y*.81f);
+                PlaneTree(loc.x,loc.y,7.3f+rise*1.27f,.006f,.87f+rise*.095f);
+                ParkShrubs(loc.x+.73f,loc.y+.42f,.88f,.006f);
+                CityTile(loc.x-1.23f,loc.x+1.84f,loc.y-1.3f,loc.y+1.27f,.006f,FinishType.Turf);
+            }
+            foreach(var road in CityPlan.EastWest)
+            {
+                float s=road.x<0?-1:1;
+                Group("Éclairage public",0,road.x+s*(road.w*.5f+.83f));
+                for(float x=road.y+6;x<road.z-2;x+=16.5f)
+                {
+                    if(Abs(x+29.95f)<4.52f||Abs(x-36)<4.7f||Abs(x-14)<3.41f||Abs(x+47.5f)<3.2f)continue;
+                    if(road.x==0 && x< -34 && x> -44)continue;
+                    Lamp(x);
+                }
+            }
+            foreach(var pos in new[]{new Vector2(-77,2.2f),new Vector2(-56,-2.2f),new Vector2(-39,2.2f),new Vector2(20,-2.2f),
+                new Vector2(49,2.2f),new Vector2(69,-2.2f),new Vector2(-58,-22.37f),new Vector2(21,-19.14f),
+                new Vector2(-20,43),new Vector2(60,43),new Vector2(72,-48),new Vector2(-49,-48)})
+                Coupe(pos.x,pos.y,pos.x>22?0x723c37:0x3c585b,pos.y>0);
+        }
+    }
+
+    public static partial class Rooms
+    {
+        internal static void DistrictSigns(Transform root)
+        {
+            foreach(var lot in CityPlan.Lots)
+            {
+                if(lot.kind!=Kind.Public&&lot.kind!=Kind.Nuit&&lot.kind!=Kind.Atelier&&lot.kind!=Kind.Boutique)continue;
+                var sign=lot.Front+Quaternion.Euler(0,lot.yaw,0)*new Vector3(0,3.05f,-.245f);
+                Lettering(root,lot.name.ToUpperInvariant(),sign.x,sign.y,sign.z,lot.w-.84f,.82f,
+                    lot.kind==Kind.Nuit?0xffac95:0xffe8bd,lot.yaw);
+            }
+        }
+    }
+}

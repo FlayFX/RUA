@@ -37,8 +37,9 @@ namespace Porto
             if(world.loft && step==0)
             {
                 var p=player.position;
-                return Station.AtGate(p)?"Ouvrir le studio 12":Station.Inside(p)?"Escalier au fond à droite":
-                    p.z> -6?"Rejoindre la gare":"Entrer dans le hangar";
+                return Station.AtGate(p)?"Ouvrir le studio 12":Station.Inside(p)?"Ressortir sur la rue":
+                    p.z> -6?"Rejoindre la gare":p.z> -14?"Traverser le passage":
+                    Mathf.Abs(p.x-Station.Foot.x)<1.6f?"Monter au 12":"Escalier extérieur";
             }
             if(world.loft && step==1 && !Home(player.position))return "Monter au studio 12";
             if(step==0)return "Ouvrir le n° 12";
@@ -46,23 +47,24 @@ namespace Porto
             if(step==3)return Delivered!=null?"Retirer le colis au n° 12":"Aménager la pièce";
             return StepLabel(step);
         }
-        static readonly Color HudLime=C(0xdcff57),HudPaper=C(0xfff6e5);
+        static Color HudLime=>amber;
+        static readonly Color HudPaper=C(0xfff6e5);
         void Objectives()
         {
             int current=CurrentStep();
             if(current<0)return;
             float x=MapBounds.x,y=MapBounds.yMax+6;
-            var accent=C(0xffcf83);
+            var accent=amber;
             string task=TaskName(current);
             float w=Mathf.Ceil(TextWidth(task,12,2))+33;
-            Block(x,y,w,25,A(Color.black,.62f));
+            Block(x,y,w,25,A(Color.black,.62f),UiRadius);
             Border(x+8,y+7.5f,10,10,accent,0,1.5f);
             Text(task,x+24,y,w-28,25,12,accent,2);
             int next=CurrentStep(current+1);
             if(next<0)return;
             string following=StepLabel(next);
             w=Mathf.Ceil(TextWidth(following,11,1))+29;
-            Block(x+12,y+27,w,22,A(Color.black,.57f));
+            Block(x+12,y+27,w,22,A(Color.black,.57f),UiRadius);
             Border(x+19,y+34,8,8,HudPaper,0);
             Text(following,x+33,y+27,w-25,22,11,HudPaper,1);
         }
@@ -74,7 +76,14 @@ namespace Porto
             else InteractionHud();
             Minimap();
             Objectives();
-            for(int i=0;i<9;i++)Slot(i,X-261+i*59,height-70,50,false);
+            float step=uiStyle switch {1=>54,2=>58,3=>61,4=>56,_=>59};
+            float left=X-4*step-25;
+            if(uiStyle==1||uiStyle==3)
+                Block(left-7,height-77,step*8+64,64,A(UiBase,.58f),UiRadius+2);
+            if(uiStyle==4)
+                Slant(left-19,height-76,step*8+88,64,A(UiBase,.53f),14);
+            for(int i=0;i<9;i++)
+                Slot(i,left+i*step,height-70-(uiStyle==2&&i==selection?6:0),50,false);
         }
         void ActionLabel(string key,string label,float x,float y,float width,bool primary)
         {
@@ -161,29 +170,27 @@ namespace Porto
             bool hover=bag&&rect.Contains(Event.current.mousePosition);
             bool chosen=bag?item!=null&&moving==item.id:
                 ghost?item!=null&&item.id==placing:index==selection;
-            if(bag)
+            SlotSurface(x,y,sz,bag,chosen,hover,bag&&index==selection,item!=null);
+            if(!bag)
             {
-                Block(x,y,sz,sz,C(0x0c0c0d,.66f),4);
-                Border(x,y,sz,sz,A(milk,.16f),4);
-                if(chosen||hover||index==selection)Border(x,y,sz,sz,chosen?amber:index==selection?milk:edge,4,chosen||index==selection?2:1);
-            }
-            else
-            {
-                Block(x,y,sz,sz,A(Color.black,chosen?.46f:item!=null?.36f:.24f),4);
-                if(chosen)Border(x,y,sz,sz,HudPaper,4,1.6f);
                 Mid(SlotKeys[index],x+.7f,y+sz-8,sz,19,14,A(Color.black,.78f),2);
                 Mid(SlotKeys[index],x,y+sz-9.5f,sz,19,14,chosen?milk:A(milk,.91f),2);
             }
             if(item!=null)
             {
-                float side=bag?sz*24/56:22;
                 if(item.slot==index)
                 {
-                    ItemIcon(item.kind,x+(sz-side)*.5f,y+(sz-side)*.5f-(bag?3:1),side);
-                    if(bag && item.Width==1)Right(World.Cost[item.kind]+" $",x+2,y+sz-14,sz-5,13,11,milk,2);
-                    if(item.Width==2)Right("1/2",x+2,y+sz-(bag?17:13),sz-7,bag?15:12,bag?10:9,milk);
+                    float side=sz-(bag?8:6);
+                    ItemIcon(item.kind,x+(sz-side)*.5f,y+2,side);
+
+                    if(bag && item.Width==2)Right("1/2",x+2,y+sz-15,sz-7,13,10,milk);
                 }
-                else Mid("2/2",x,y,sz,sz,12,muted);
+                else
+                {
+                    // La deuxième poche prolonge le meuble sans répéter son icône.
+                    if(!bag)Block(x-9,y+sz*.5f-1,9,2,A(HudPaper,.78f));
+                    Mid("2/2",x,y,sz,sz,12,chosen?milk:muted);
+                }
             }
             if(bag&&index<9)Text(SlotKeys[index],x+6,y+3,18,14,10,chosen?milk:muted,chosen?1:0);
             if(bag&&Hit(rect,item!=null?item.id:-index-1))
@@ -196,7 +203,8 @@ namespace Porto
                 else if(item!=null){moving=item.id;if(index<9)selection=index;}
             }
         }
-        void ItemIcon(int type,float x,float y,float s)
+        // Conserve les silhouettes si le pilote doit recréer l'atlas.
+        void OutlineIcon(int type,float x,float y,float s)
         {
             if(Event.current.type!=EventType.Repaint)return;
             float k=s/24;

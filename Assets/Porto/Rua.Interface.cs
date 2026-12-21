@@ -93,11 +93,7 @@ namespace Porto
         {
             var r=R(x,y,w,h);
             bool hot=on&&r.Contains(Event.current.mousePosition);
-            Color tone=main?amber:danger?A(coral,hot?.23f:.13f):A(milk,hot?.235f:.11f);
-            Block(x,y,w,h,on?tone:A(milk,.045f),1);
-            if(!main && !danger)Border(x,y,w,h,A(milk,hot?.63f:on?.23f:.08f),1);
-            if(hot&&main)Block(x,y,w,h,A(milk,.16f),3);
-            if(hot&&!main)Block(x,y,3,h,danger?coral:amber,1);
+            ButtonSurface(r,main,hot,on,danger);
             if(!string.IsNullOrEmpty(label))Mid(label,x,y-.5f,w,h,size,!on?edge:main?dark:danger?coral:milk,main?2:1);
             if(!on||!Hit(r))return false;
             Sound(0);return true;

@@ -46,9 +46,9 @@ namespace Porto
             // Laisser le centre de la pièce à gauche du panneau.
             if(world.loft)
             {
-                if(roomAngle==0)cam.transform.SetPositionAndRotation(Station.At(-2.35f,5.73f,-7.56f),Quaternion.Euler(2,-109,0));
-                else if(roomAngle==1)cam.transform.SetPositionAndRotation(Station.At(-8.71f,5.68f,-9.36f),Quaternion.Euler(1,132,0));
-                else cam.transform.SetPositionAndRotation(Station.At(-5.46f,5.33f,-12.19f),Quaternion.Euler(-29,23,0));
+                if(roomAngle==0)cam.transform.SetPositionAndRotation(Station.At(Station.East-.56f,5.79f,Station.North-.81f),Quaternion.Euler(4,-103,0));
+                else if(roomAngle==1)cam.transform.SetPositionAndRotation(Station.At(Station.West+.56f,5.78f,Station.GateZ),Quaternion.Euler(2,91,0));
+                else cam.transform.SetPositionAndRotation(Station.At(-5.97f,5.49f,Station.South+.76f),Quaternion.Euler(-24,21,0));
             }
             else if(roomAngle==0)cam.transform.SetPositionAndRotation(V(-5.95f,1.46f,-6.67f),Quaternion.Euler(-5,-122,0));
             else if(roomAngle==1)cam.transform.SetPositionAndRotation(V(-6.94f,1.33f,-11.4f),Quaternion.Euler(-4,-96,0));

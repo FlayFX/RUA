@@ -25,6 +25,7 @@ namespace Porto
             Grade();
             Street.Build(scenery);
             Rooms.Build(scenery);
+            if(Rooms.IsLoft)Rooms.DistrictSigns(scenery);
             Street.DressDecorShop(scenery);
             vendor=Citizen.Create(scenery,1);
             vendor.transform.position=Rooms.Vendor;

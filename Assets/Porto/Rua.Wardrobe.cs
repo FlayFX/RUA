@@ -46,7 +46,7 @@ namespace Porto
             float distance=world.loft?1.88f:2.52f;
             const float pixelsPerMetre=250;
             float halfHeight=Mathf.Max(360,640/cam.aspect);
-            Vector3 spot=world.loft ? Station.At(-7.31f,4.2f,-10.92f) : V(-6.15f,0,-9.78f);
+            Vector3 spot=world.loft ? Station.At(-7.31f,4.2f,-12.15f) : V(-6.15f,0,-9.78f);
             cam.fieldOfView=2*Mathf.Rad2Deg*Mathf.Atan(halfHeight/(distance*pixelsPerMetre));
             var look=Quaternion.Euler(0,180,0);
             cam.transform.SetPositionAndRotation(spot+V(-190/pixelsPerMetre,.75f,distance),look);
