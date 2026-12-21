@@ -124,7 +124,7 @@ function init(n) {
  else {
   const links=[[],
    [["ville-jardin","Jardin"],["ville-gare","Gare"],["ville-platelage","Canal"],["ville-auto","Voitures"],["ville-carte","Carte"],["ville-carte-seuil","Seuil"],["ville-arcades","Maisons"],["ville-graminees","Jardins"],["ville-docks","Entrepôts"],["ville-sheds","Ateliers"],["ville-regie","Dépôt"],["ville-maison-forges","Forges"],["ville-veille","Police"],["ville-lecture","Archives"],["ville-alma","Cafés"],["ville-marine","Port"],["ville-piste","Silo"],["ville-atrium","Bellevue"],["ville-foyer","Velours"]],
-   [["76-escalier","Accès"],["77-studio","Studio"],["toit-terrasse","Toit T2"],["toit-plan","Plan du toit"],["79-table","Table"],["85-cuisine","Cuisine"],["bains-vasque","Salle d’eau"],["bains-radar","Sortie"],["cuisine-renovee","Après travaux"],["80-travaux","Travaux"],["ville-apres-lampes","Éclairage"]],
+   [["76-escalier","Accès"],["77-studio","Studio"],["toit-terrasse","Toit T2"],["toit-plan","Plan du toit"],["toit-carte","Adresse"],["toit-maison","Maison"],["toit-acces","Entrée"],["toit-joueur","Sur le toit"],["79-table","Table"],["85-cuisine","Cuisine"],["bains-vasque","Salle d’eau"],["bains-radar","Sortie"],["cuisine-renovee","Après travaux"],["80-travaux","Travaux"],["ville-apres-lampes","Éclairage"]],
    [["ville-epicerie","F-Market"],["ville-deco","Décorative"],["fut-market","Catalogue 3D"],["fut-curseur","Fût 04"],["fut-main","Vrac"],["ville-tout-terrain","4×4"],["ville-cabine-break","Habitacles"],["ville-entree-garage","Garage"],["ville-outils","Outils"],["ville-agence","Agences"],["ville-horticulture","Serres"],["ville-blason","Armurerie"],["ville-bagagerie","Le Casse"],["ville-main-0","En main"]]];
   for(const [id,name] of links[n]){
    const to=entries.findIndex(e=>e[0]===id);
@@ -165,7 +165,13 @@ function go(i) {
  const note=!group?themes[i][2]+" En jeu, F9 change d’interface.":
   available?"Déplace le curseur pour comparer les deux versions sous le même angle. À gauche, l’ancienne vue. À droite, la nouvelle.":
   /^bains-(radar|carte)$/.test(key)?"En suivant F-Market depuis la douche, la ligne violette contourne la vasque, passe la porte et rejoint le palier.":
-  /^toit-/.test(key)?"Maison de palier 2 · étude en 3D, non visitable. Six emplacements sur 6 × 5 m et une allée centrale de 1,20 m. Le site au bord du canal reste à choisir.":
+  key==="ville-passerelle"?"Ces logements privés restent fermés en partie normale. Dans l’essai Toit et fût, appuie sur E à la porte bleue de La Passerelle.":
+  key==="ville-roches"?"Les Roches · proposition de maison de palier 2 sans toit accessible. Les logements privés restent fermés.":
+  key==="toit-carte"?"Dans l’essai Toit et fût, appuie sur P et sélectionne La Passerelle, au nord du parc, près du canal.":
+  key==="toit-maison"?"Boulevard nord · traverse depuis la Poste. La porte bleue se trouve entre les deux boîtes aux lettres, sous les trois balcons.":
+  key==="toit-acces"?"Face à la porte, appuie sur E pour rejoindre le palier. Monte ensuite l’escalier à pied.":
+  key==="toit-retour"?"Redescends l’escalier, tourne-toi vers la porte du palier et appuie sur E pour sortir dans la rue.":
+  /^toit-/.test(key)?"La Passerelle · visite d’essai du toit de 6 × 5 m. Six bacs décoratifs autour d’une allée de 1,20 m. L’adresse reste provisoire.":
   /^fut-(market|decorative)$/.test(key)?"Chaque vignette vient du modèle 3D utilisé dans la pièce et dans la main du personnage.":
   /^fut-/.test(key)?"Essai isolé aux Serres du Canal. Le fût conserve les dixièmes de gramme. La quantité portée reste visible dans la barre rapide.":
   /^bains-/.test(key)?"Sous la fenêtre, la paroi laisse 65 cm de passage vers la douche. Le miroir et les sanitaires sont décoratifs.":
@@ -182,7 +188,7 @@ function go(i) {
   /^ville-(regie|regie-nuit|sectionnelles)$/.test(key)?"La façade en bois abrite les bureaux du dépôt municipal. Deux accès sont réservés aux véhicules. Les portes restent fermées.":
   /^ville-(traverse-ouest|traverse-est|radar-docks|plan-docks)$/.test(key)?"Deux passages piétons prolongent les allées du quai de la Traverse. Pose un repère sur la carte avec P pour suivre le trajet sur le radar.":
   /^ville-(soleils|sauges|graminees)$/.test(key)?"Sauges, agapanthes et graminées au pied des platanes. Les allées du canal restent dégagées.":
-  /^ville-(verriere|belvedere|roches|passerelle|porte-pins|rives-nuit)$/.test(key)?"Côté nord du canal, chaque villa a son propre porche. Les logements privés restent fermés.":
+  /^ville-(verriere|belvedere|porte-pins|rives-nuit)$/.test(key)?"Côté nord du canal, chaque villa a son propre porche. Les logements privés restent fermés.":
   /^ville-(azulejos|alizes|moulin|arcades|lucarnes|entree-marees|arcades-nuit)$/.test(key)?"Les entrées, baies et toitures distinguent les maisons du quartier. Les logements privés restent fermés.":
   key==="ville-carte-seuil"?"À la porte du garage, le pictogramme se décale sur le toit. Clique sur le symbole ou sur l’entrée pour sélectionner le lieu.":
   /^ville-(maison-forges|porche-forges|agora|benevole|bibliotheque|poterie)/.test(key)?"La Maison de quartier est en accès libre. Un bénévole tient le comptoir de 7 h à 22 h. Le coin lecture et la céramique sont décoratifs.":

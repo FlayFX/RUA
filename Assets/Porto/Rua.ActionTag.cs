@@ -67,6 +67,8 @@ namespace Porto
                 "open"=>DoorPoint+(world.loft?V(-.22f,1.4f,0):V(0,1.4f,.22f)),
                 "desk"=>Rooms.Table+V(0,.52f,0),
                 "shop"=>Rooms.Vendor+V(0,1.32f,-.42f),
+                "roof"=>Rooftop.StreetDoor+V(0,crouched?1.14f:1.55f,.65f),
+                "street"=>Rooftop.Exit+V(0,crouched?1.11f:1.51f,-1.14f),
                 "drum"=>Rooms.DrumBase+V(0,1.01f,.08f),
                 "delivery"=>ParcelPoint+V(0,.68f,0),
                 "style"=>Rooms.Wardrobe+(world.loft?V(0,0,.44f):V(.2f,0,0)),

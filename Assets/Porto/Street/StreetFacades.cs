@@ -226,9 +226,12 @@ namespace Porto
                 if(lot.kind==Kind.Villa)
                 {
                     float x=(h.bay==Bay.Ribbon?1:-1)*w*.166f;
-                    B(x,y+.891f,d*.46f,w*.417f,1.756f,3.095f,h.paint);
+                    // Raccorder la verrière à la porte du palier de La Passerelle.
+                    float lift=lot.name=="La Passerelle"?.50f:0;
+                    if(lift>0)x-=.90f;
+                    B(x,y+.891f+lift*.5f,d*.46f,w*.417f,1.756f+lift,3.095f,h.paint);
                     B(x,y+1.073f,d*.46f-1.561f,w*.392f,1.167f,.108f,0x365266,Gloss);
-                    B(x,y+1.813f,d*.46f,w*.47f,.165f,3.8f,h.stone);
+                    B(x,y+1.813f+lift,d*.46f,w*.47f,.165f,3.8f,h.stone);
                     for(int i=-2;i<=2;i++)
                         B(x+i*w*.076f,y+1.073f,d*.46f-1.627f,.071f,1.221f,.065f,h.paint,Metal);
                 }

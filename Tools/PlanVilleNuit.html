@@ -409,6 +409,8 @@ const previews=new Map([...halls,...suppliers,...residences,...industry,["lot23"
 const notes={
   ...Object.fromEntries([...residences.keys()].map(id=>[id,"Logement privé. Tu peux rejoindre le seuil depuis la rue. La porte reste fermée."])),
   ...Object.fromEntries([...suppliers.keys()].map(id=>[id,"Visite de 7 h à 22 h. Le personnel est présent, les achats restent indisponibles."])),
+  lot32:"Proposition de maison de palier 2 sans toit accessible. Façade uniquement.",
+  lot33:"Proposition de maison de palier 2 avec toit. Accès par la porte sud dans l’essai Toit et fût. Les six bacs sont décoratifs.",
   lot22:"Entrée libre. La fresque du martin-pêcheur longe la venelle qui rejoint le boulevard nord. L’accueil est tenu de 7 h à 22 h.",
   lot45:"Bureaux et deux accès de service. Les portes du dépôt restent fermées.",
   lot46:"Ancien atelier de brique avec un grand portail. Accès au canal des deux côtés.",
@@ -715,6 +717,19 @@ function focusRoute(){
  floor=false;$("route").checked=true;panel.classList.remove("open");
  focusRect({x:(h.x+p.x)/2,z:(h.z+p.z)/2,w:Math.abs(h.x-p.x)+37,d:Math.abs(h.z-p.z)+23});buttonState();
 }
+// Le cadrage suit les éventuels déplacements sur le plan.
+function compareHomes(){
+ const a=item("lot32"),b=item("lot33");
+ if(!a || !b)return alertMap("L’une des deux maisons a été retirée du plan.");
+ const left=Math.min(a.x-a.w/2,b.x-b.w/2),right=Math.max(a.x+a.w/2,b.x+b.w/2);
+ const low=Math.min(a.z-a.d/2,b.z-b.d/2)-8,high=Math.max(a.z+a.d/2,b.z+b.d/2)+4;
+ floor=false;mode=original?"pan":"move";selected=original?"":b.id;
+ panel.classList.remove("open");sync();
+ focusRect({x:(left+right)/2,z:(low+high)/2,w:right-left,d:high-low});
+ // Garder le canal en haut de la vue sur téléphone et profiter de la hauteur pour voir le centre.
+ const top=Math.max(high,78)-map.clientHeight/(2*view.k);
+ if(top<view.z){view.z=top;updateView();render()}
+}
 function coord(clientX,clientY){
  const r=map.getBoundingClientRect();
  return [view.x+(clientX-r.left-r.width/2)/view.k,view.z-(clientY-r.top-r.height/2)/view.k];
@@ -854,10 +869,13 @@ function updatePanel(){
     $("resume").onclick=toggleOrigin;
  }else if(!a){
     details.innerHTML=`<h3>RUA / PLAN DE TRAVAIL</h3><h2>Centre et quartiers</h2><p>Fais glisser un bâtiment ou sélectionne-le pour modifier son nom et ses cotes.</p>
-    <div class="row"><button class="primary" id="station">Voir le trajet</button><button id="all">Vue entière</button></div><p class="subtle">Tes modifications restent sur ce plan. Exporte le JSON pour les conserver.</p>`;
+    <div class="row"><button class="primary" id="station">Voir le trajet</button><button id="all">Vue entière</button></div>
+    <button class="wide" id="compareT2">Comparer les maisons T2</button><p class="subtle">Tes modifications restent sur ce plan. Exporte le JSON pour les conserver.</p>`;
     $("station").disabled=!item("hangar");
     $("all").onclick=()=>{floor=false;sync();fit();panel.classList.remove("open")};
     $("station").onclick=focusRoute;
+    $("compareT2").onclick=compareHomes;
+    $("compareT2").disabled=!item("lot32")||!item("lot33");
  }else if(a.points){
     details.innerHTML=`<h3>Annotation</h3><h2>Croquis</h2><div class="fields"><label>Encre<input type="color" data-field="color" value="${a.color}"></label>${numeric("Trait (m)","size",a.size,.02,4)}</div><button class="wide danger" id="remove">Supprimer le trait</button>`;
     $("remove").onclick=removeSelected;
@@ -871,6 +889,7 @@ function updatePanel(){
     <label>Façade principale<select data-field="door">${[["","Non indiqué"],["n","Nord"],["s","Sud"],["e","Est"],["o","Ouest"]].map(([k,t])=>opt(k,t,a.door)).join("")}</select></label>
     ${notes[a.id]?`<p class="subtle">À l’origine · ${esc(notes[a.id])}</p>`:""}
     ${previews.has(a.id)?`<p><a style="color:#106453;font-weight:700" href="RUA%20-%20Visite.html#ville-${previews.get(a.id)}" target="_blank" rel="noopener">Voir le lieu en jeu ↗</a></p>`:""}
+    ${a.id==="lot33"?'<p><a style="color:#106453;font-weight:700" href="RUA%20-%20Visite.html#toit-terrasse" target="_blank" rel="noopener">Voir le toit en 3D ↗</a></p>':""}
     <div class="row"><button id="locate">Cadrer</button><button id="copy">Dupliquer</button></div>
     <button id="remove" class="wide danger">Supprimer${a.id==="hangar"&&item("studio")?" avec le studio":""}</button>`;
     showStats(a);
@@ -1205,7 +1224,8 @@ try{
  else $("status").textContent="Plan de conception · Hors jeu";
 }catch{$("status").textContent="Exporte en JSON pour conserver tes idées"}
 sync();fit();
-if(map.clientWidth<560){if(!localEdits()&&map.clientHeight>420)focusRoute();alertMap("Pince pour zoomer. Le bouton de cadrage affiche toute la ville.")}
+if(location.hash==="#maisons-t2")compareHomes();
+else if(map.clientWidth<560){if(!localEdits()&&map.clientHeight>420)focusRoute();alertMap("Pince pour zoomer. Le bouton de cadrage affiche toute la ville.")}
 new ResizeObserver(()=>{
  if(view.k<=view.home*1.03)fit();
  else{

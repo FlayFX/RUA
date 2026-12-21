@@ -4,6 +4,16 @@
 
 Base jouable locale du Projet Unity Steam de Tiago. RUA et Cais do Sol sont des noms de travail. Les prix, la dotation de 100 $ et le choix du rendu restent à éprouver en jeu.
 
+## Toit et fût · essai local dans Atelier
+
+Ouvre **RUA - Toit et fût** à la racine du projet, ou lance `./Builds/Atelier/RUA.exe -ruaVrac`. Crée une partie dans cet espace séparé (`Mondes-Essai-Vrac`). Sur le [plan des deux maisons](Builds/Plan%20de%20RUA%20-%20Ville.html#maisons-t2), les emplacements restent des propositions.
+
+- Appuie sur **P** et sélectionne **La Passerelle** en bas de la liste. Depuis le parc, suis le tracé violet vers le nord jusqu’à la [porte bleue](Builds/RUA%20-%20Visite.html#toit-maison).
+- Appuie sur **E** face à la porte pour accéder au palier. Monte à pied jusqu’aux [six bacs](Builds/RUA%20-%20Visite.html#toit-terrasse). Pour revenir dans la rue, redescends et appuie sur **E** face à la porte du palier.
+- Aux **Serres du Canal**, de 7 h à 22 h, approche le [fût 04](Builds/RUA%20-%20Visite.html#fut-curseur) à droite de la caisse. **E** ouvre le réglage de quantité.
+
+Le palier se rejoint directement depuis la rue. L’intérieur de la maison, l’achat et l’utilisation des bacs restent à faire. Le fût contient un échantillon de démonstration.
+
 ## Essai du studio dans Preview
 
 Sur ce PC ouvre **Jouer aux essais RUA** ou `Builds/Preview/RUA.exe`. Crée un **nouveau monde** depuis le menu pour découvrir le trajet de la gare. Les mondes existants conservent l’appartement de plain-pied et la position des meubles. Le raccourci initial **Jouer à RUA** et le dossier **Windows** gardent la version précédente.

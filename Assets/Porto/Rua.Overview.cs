@@ -65,18 +65,19 @@ namespace Porto
             mapOrigin=mapFrame.center+overviewOffset;
             int hovered=0;
             var visible=R(mapFrame.x+12,top+12,mapFrame.width-24,h-24);
-            float row=Mathf.Min(34,(h-38)/(guideNames.Length-1));
+            float row=Mathf.Min(34,(h-38)/GuideCount);
             // Séparer la flèche des pictogrammes, en gardant les vraies portes
             // comme extrémités de trajet et comme cibles de clic secondaires.
             var here=MapPoint(player.position);
-            int last=destination==PinId?PinId:guideNames.Length-1;
+            int last=world.DrumTrial?RoofId:destination==PinId?PinId:GuideCount;
             float nearest=12*12;
             int doorHit=0;
             for(int id=1;id<=last;id++)
             {
-                if(id!=PinId && R(panel,top+38+row*(id-1),302,row).Contains(cursor))hovered=id;
-                var door=MapPoint(MapGoal(id));
                 mapIcons[id]=Vector2.zero;
+                if(id==PinId&&destination!=PinId)continue;
+                if(id!=PinId && R(panel,top+38+row*(GuideRow(id)-1),302,row).Contains(cursor))hovered=id;
+                var door=MapPoint(MapGoal(id));
                 if(!visible.Contains(door))continue;
                 var icon=door;
                 if(id!=PinId && (door-here).sqrMagnitude<23*23)
@@ -98,8 +99,8 @@ namespace Porto
             {
                 var xy=(cursor-mapOrigin)/mapScale;
                 var site=V(xy.x,0,-xy.y);
-                for(int i=1;i<guideLots.Length;i++)
-                    if(guideLots[i].Contains(site)){hovered=i;break;}
+                for(int i=1;i<=GuideCount;i++)
+                    if(guideLots[GuideId(i)].Contains(site)){hovered=GuideId(i);break;}
             }
             if(over && e.type==EventType.MouseDown && e.button==0)
             {
@@ -114,8 +115,7 @@ namespace Porto
                     if(hovered>0){destination=hovered;Sound(0);}
                     else if(Mathf.Abs(pick.x)<=CityPlan.X && Mathf.Abs(pick.y)<=CityPlan.Z)
                     {
-                        streets??=new StreetRoutes();
-                        if(streets.SetPin(V(pick.x,0,-pick.y))){destination=PinId;Sound(0);}
+                        if(StreetNetwork.SetPin(V(pick.x,0,-pick.y))){destination=PinId;Sound(0);}
                     }
                 }
                 overviewDrag=false;e.Use();
@@ -126,7 +126,7 @@ namespace Porto
                 Block(24,top,mapFrame.width,h,C(0x1c1d23));
                 MapDistrict();
                 int focus=hovered>0?hovered:destination;
-                if(focus>0 && focus<guideLots.Length)
+                if(focus>0 && focus!=PinId)
                 {
                     var lot=guideLots[focus];
                     var center=MapPoint(lot.Center);
@@ -164,10 +164,11 @@ namespace Porto
             }
             Block(panel,top,302,h,C(0x1b1c21));
             Kicker("DESTINATIONS",panel+16,top+10,218,muted);
-            Right((guideNames.Length-1).ToString(),panel+237,top+6,48,24,14,muted);
-            for(int i=1;i<guideNames.Length;i++)
+            Right(GuideCount.ToString(),panel+237,top+6,48,24,14,muted);
+            for(int index=1;index<=GuideCount;index++)
             {
-                float y=top+38+(i-1)*row;
+                int i=GuideId(index);
+                float y=top+38+(index-1)*row;
                 bool on=destination==i;
                 if(on||i==hovered)Block(panel,y,302,row,on?MapPurple:C(0x393841));
                 if(draw)

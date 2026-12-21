@@ -101,7 +101,9 @@ chapters = [
         ("ville-studio","Éclairage après reprise"), ("ville-studio-sans-lampadaire","Sans le lampadaire"),
         ("ville-studio-sans-neon","Sans le néon"),
         ("81-choix-1","Finition 02"), ("81-choix-2","Finition 03"), ("81-choix-3","Finition 04"), ("81-choix-4","Finition 05"),
-        ("toit-terrasse","Projet de toit-terrasse"), ("toit-plan","Six emplacements"), ("toit-palier","Vue du palier")
+        ("toit-terrasse","La Passerelle · toit T2"), ("toit-plan","Six emplacements"), ("toit-palier","Vue du palier"),
+        ("toit-carte","Trouver la maison"), ("toit-maison","Façade depuis le boulevard"), ("toit-acces","Accès depuis la rue"), ("toit-montee","Dernière volée"),
+        ("toit-joueur","Sur le toit"), ("toit-retour","Retour à la rue")
     ]),
     ("Objets", [
         ("ville-epicerie","F-Market"), ("ville-frais","Épicerie"), ("ville-maison","Entretien et maison"),

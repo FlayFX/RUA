@@ -252,6 +252,8 @@ namespace Porto
                     case 3: To(Page.Invite);break;
                     case 4: Save();break;
                     case 5:
+                        if(Waiting("roof"))break;
+                        if(party.Visiting && world.OnRoof(player.position))Act("walk",point:Station.Park,angle:180);
                         Warp(world.loft?Station.Park:V(-6,.06f,-3.35f),180);
                         pitch=4;wish=Vector3.zero;
                         To(Page.None);

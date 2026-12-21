@@ -6,6 +6,7 @@ namespace Porto
     {
         internal static Vector3 DrumBase {get; private set;}
         internal static GameObject DrumProp {get; private set;}
+        internal static GameObject RoofProp {get; private set;}
         internal static readonly Vector3 RoofOrigin=new(29.15f,9.936f,61.11f);
 
         static void TrialProps(Transform root,Transform shop)
@@ -32,16 +33,34 @@ namespace Porto
             }
             assets.loose=s.Bake("Vrac · T2");
 
-            // Le rendu d’étude ne fixe pas l’adresse de la maison, ni la collision.
-            if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-ruaFut")<0)return;
-            var roof=Child(root,"Étude · étage en retrait",RoofOrigin);
+            var roof=Child(root,"La Passerelle · toit en visite",RoofOrigin);
+            RoofProp=roof.gameObject;
+            RoofProp.SetActive(false);
             var facade=new Shape();
             facade.Box(Lime,0,-1.645f,0,5.97f,2.90f,4.95f);
             // Palier bas sur le toit existant. Liaison à la porte de la verrière.
             facade.Box(Timber,-8.25f,-3.084f,-.952f,1.13f,.047f,.656f);
             facade.Box(Enamel,-8.25f,-1.97f,-1.511f,1.005f,2.21f,.49f);
             facade.Box(Zinc,-8.25f,-1.986f,-1.26f,.89f,2.062f,.036f);
-            facade.Box(Tin,-8.542f,-2.012f,-1.2f,.138f,.035f,.089f);
+            // Porte de service en tôle pliée, grille basse et béquille sur rosace.
+            facade.At(-8.25f,-3.06f,-1.24f,0);
+            facade.Box(IronCast,0,.43f,.012f,.50f,.307f,.022f,.009f);
+            for(int i=0;i<7;i++)
+                facade.Box(Tin,0,.305f+.041f*i,.031f,.472f,.016f,.042f,.004f,pitch:26);
+            for(int side=-1;side<=1;side+=2)
+            {
+                facade.Box(IronCast,side*.444f,1.039f,.006f,.018f,2.065f,.016f);
+                facade.Box(Tin,side*.472f,1.05f,.01f,.031f,2.14f,.044f,.006f);
+            }
+            for(int i=0;i<3;i++)
+                facade.Rod(IronCast,V(.437f,.17f+i*.813f,.031f),V(.437f,.293f+i*.813f,.031f),.017f);
+            facade.Box(IronCast,-.365f,.991f,.017f,.062f,.197f,.02f,.008f);
+            facade.Rod(Tin,V(-.365f,1.049f,.023f),V(-.365f,1.049f,.083f),.016f);
+            facade.Box(Tin,-.299f,1.049f,.08f,.165f,.031f,.042f,.009f);
+            facade.Rod(Brass,V(-.365f,.936f,.021f),V(-.365f,.936f,.03f),.015f);
+            facade.At();
+            // Retrait du vantail, pour que l'invite reste sur la porte même en butée.
+            Solid(roof,Rooftop.StreetDoor-RoofOrigin+V(0,1.12f,.66f),V(2.38f,2.24f,.39f));
             for(int side=-1;side<=1;side+=2)
             {
                 facade.Box(Zinc,0,-.26f,side*2.49f,6,.16f,.08f);
@@ -54,7 +73,7 @@ namespace Porto
                     facade.Box(Zinc,x,-2.37f,side*2.54f,1.61f,.07f,.235f);
                 }
             }
-            facade.Finish(Child(roof,"Façades du volume d’étude"));
+            facade.Finish(Child(roof,"Façades du volume en retrait"));
             BuildRooftop(roof);
         }
 

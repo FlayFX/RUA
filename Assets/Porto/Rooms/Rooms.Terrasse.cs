@@ -5,13 +5,15 @@ namespace Porto
 {
     public static partial class Rooms
     {
-        // Maquette sans collision. Repère au milieu de l'allée, nord du plan vers +Z.
+        // Repère au milieu de l'allée, nord du plan vers +Z.
         public static void BuildRooftop(Transform parent)
         {
             var deck=new Shape();
-            RoofStudy.Deck(deck);
-            RoofStudy.Stairs(deck);
-            deck.Finish(Child(parent,"Toit-terrasse · platelage, escalier et serrurerie"));
+            var structure=Child(parent,"Toit-terrasse · platelage, escalier et serrurerie");
+            RoofStudy.Deck(deck,structure);
+            RoofStudy.Stairs(deck,structure);
+            deck.Finish(structure);
+            var planters=Child(parent,"Six bacs · socles numérotés côté allée");
             var pots=new Shape();
             var garden=new Shape();
             for(int i=0;i<6;i++)
@@ -20,10 +22,11 @@ namespace Porto
                 float x=(i%3-1)*1.8f,z=side*1.5f;
                 pots.At(x,0,z,side>0?0:180);
                 RoofStudy.Planter(pots,i);
+                Solid(planters,V(x,.235f,z),V(.86f,.47f,.81f));
                 garden.At(x,0,z,i*67);
                 RoofStudy.Plant(garden,i);
             }
-            pots.Finish(Child(parent,"Six bacs · socles numérotés côté allée"));
+            pots.Finish(planters);
             garden.Finish(Child(parent,"Collection du toit"));
         }
 
@@ -32,8 +35,11 @@ namespace Porto
             const int Black=0x171B21,Slate=0x455969,Petrol=0x143E42,Teal=0x217975,
                 Mint=0x51C7B0,LimeTip=0xA0C360,Green=0x519660,Violet=0xAD91EC;
 
-            internal static void Deck(Shape s)
+            const float RailHeight=1.08f,RailWidth=.063f,StairEdge=.629f;
+
+            internal static void Deck(Shape s,Transform root)
             {
+                Solid(root,V(0,-.11f,0),V(6,.22f,5));
                 s.Box(Black,0,-.142f,0,6,.174f,5);
                 // Dalles des bandes latérales, lame de rive et joints de dilatation.
                 for(int side=-1;side<=1;side+=2)
@@ -45,15 +51,10 @@ namespace Porto
                     s.Box(Black,0,-.084f,side*2.489f,6.06f,.215f,.056f);
                     s.Box(Black,side*3,-.084f,0,.058f,.215f,4.93f);
                     s.Box(Brass,0,-.016f,.601f*side,5.94f,.034f,.014f);
-                    s.At(0,0,side*2.472f);
-                    Guard(s,5.944f,5);
-                    s.At(-2.972f,0,1.55f*side,90);
-                    Guard(s,1.842f,2);
-                    s.At();
+                    Guard(s,root,V(0,0,side*2.472f),5.944f,5);
+                    Guard(s,root,V(-2.972f,0,1.55f*side),1.842f,2,true);
                 }
-                s.At(2.972f,0,0,90);
-                Guard(s,4.944f,4);
-                s.At();
+                Guard(s,root,V(2.972f,0,0),4.944f,4,true);
                 // Pose à joints décalés sur l'axe de 1,20 m, têtes des vis affleurantes.
                 int[] wood={Timber,TimberLight,Fir,Timber};
                 for(int i=0;i<8;i++)
@@ -75,8 +76,11 @@ namespace Porto
                 }
             }
 
-            static void Guard(Shape s,float span,int bays)
+            static void Guard(Shape s,Transform root,Vector3 origin,float span,int bays,bool alongZ=false)
             {
+                var size=alongZ?V(RailWidth,RailHeight,span+.051f):V(span+.051f,RailHeight,RailWidth);
+                Solid(root,origin+Vector3.up*(RailHeight*.5f),size);
+                s.At(origin.x,origin.y,origin.z,alongZ?90:0);
                 s.Box(Black,0,1.039f,0,span,.056f,.063f);
                 s.Box(Black,0,.122f,0,span,.041f,.039f);
                 for(int i=0;i<=bays;i++)
@@ -89,12 +93,18 @@ namespace Porto
                 for(int i=1;i<bars*bays;i++)
                     if(i%bars!=0)
                         s.Box(Black,span*((float)i/(bars*bays)-.5f),.577f,0,.016f,.881f,.023f);
+                s.At();
             }
 
-            internal static void Stairs(Shape s)
+            internal static void Stairs(Shape s,Transform root)
             {
                 const float going=.26f,rise=.17f,run=going*18,drop=rise*18;
+                const float foot=-3-run,landing=1.14f,doorZ=-1.24f;
                 float pitch=Atan2(rise,going)*Rad2Deg,length=Sqrt(run*run+drop*drop);
+                // La face supérieure relie les nez de marche, du palier au platelage.
+                var slope=Child(root,"Volée",V(-3-run*.5f,-drop*.5f,0));
+                slope.localRotation=R(0,0,pitch);
+                Solid(slope,V(0,-.08f,0),V(length,.16f,1.217f));
                 for(int i=0;i<18;i++)
                 {
                     float x=-3-going*(i+.5f),y=-rise*(i+1);
@@ -105,7 +115,12 @@ namespace Porto
                 }
                 for(int side=-1;side<=1;side+=2)
                 {
-                    float z=side*.629f,x=-3-run*.5f;
+                    float z=side*StairEdge,x=-3-run*.5f;
+                    // Couper la protection inclinée à l'aplomb du passage de porte.
+                    float h=RailHeight*run/length,trim=h*drop/length;
+                    Solid(slope,V(trim*.5f*length/run,h*.5f,z),V(length-trim*length/run,h,RailWidth));
+                    Solid(root,V(foot+trim*.5f,-drop+RailHeight*.5f,z),V(trim,RailHeight,RailWidth));
+                    Solid(root,V(-3-trim*.5f,RailHeight*.5f,z),V(trim,RailHeight,RailWidth));
                     s.Box(Black,x,-drop*.5f-.128f,z,length+.075f,.184f,.063f,roll:pitch);
                     s.Box(Black,x,-drop*.5f+1.039f,z,length+.068f,.052f,.059f,roll:pitch);
                     for(int i=1;i<36;i++)
@@ -113,11 +128,14 @@ namespace Porto
                         float w=i%6==0?.049f:.016f;
                         s.Box(Black,-3-i*going*.5f,.471f-i*rise*.5f,z,w,1.133f,w);
                     }
-                    s.At(-3-run-.57f,-drop,z);
-                    Guard(s,1.14f,1);
-                    s.At();
                 }
-                s.At();
+                // Le seuil au sud reste libre. La ferronnerie revient de chaque côté du battant.
+                const float midX=foot-landing*.5f,midZ=(doorZ+StairEdge)*.5f;
+                Solid(root,V(midX,-drop-.09f,midZ),V(landing,.18f,StairEdge-doorZ));
+                Solid(root,V(midX,-drop+1.1f,doorZ+.052f),V(landing,2.2f,.32f));
+                Guard(s,root,V(midX,-drop,StairEdge),landing,1);
+                Guard(s,root,V(foot-landing,-drop,midZ),StairEdge-doorZ,2,true);
+                Guard(s,root,V(foot,-drop,(doorZ-StairEdge)*.5f),-doorZ-StairEdge,1,true);
                 s.Box(Black,-3-run-.57f,-drop-.115f,0,1.16f,.174f,1.314f);
                 for(int i=0;i<8;i++)
                     s.Box(i%3==1?Timber:TimberLight,-3-run-.07125f-i*.1425f,-drop-.022f,0,.137f,.044f,1.226f);

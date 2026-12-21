@@ -18,15 +18,22 @@ namespace Porto
             "Serres du Canal","Armurerie","Le Casse","Casino Bellevue","Le Silo","Velours",
             "Commissariat","Les Archives","Halle des taxis","La Rotonde","Chez Alma","Bar du Port","Maison de quartier"};
         static readonly string[] placeLetters={"A","B","C"};
-        static readonly bool[] sideDoors=new bool[guideNames.Length];
-        static readonly CityPlan.Lot[] guideLots=new CityPlan.Lot[guideNames.Length];
+        // Le repère libre garde son numéro. La dernière ligne d'essai saute ce numéro.
+        static int PinId=>guideNames.Length;
+        static int RoofId=>PinId+1;
+        static int AddressCount(bool withRoof)=>withRoof?PinId:PinId-1;
+        int GuideCount=>AddressCount(world.DrumTrial);
+        static int GuideId(int row)=>row==PinId?RoofId:row;
+        static int GuideRow(int id)=>id==RoofId?PinId:id;
+        static readonly bool[] sideDoors=new bool[RoofId+1];
+        static readonly CityPlan.Lot[] guideLots=new CityPlan.Lot[RoofId+1];
         static readonly Vector3[] forecourts=LocateFronts();
         static Vector3[] LocateFronts()
         {
-            var result=new Vector3[guideNames.Length];
+            var result=new Vector3[RoofId+1];
             guideLots[1]=new CityPlan.Lot(guideNames[1],CityPlan.Kind.Hall,Station.Offset.x-6,
                 Station.Offset.z+Station.StreetZ,Station.HallWidth,10.8f,2,180);
-            for(int i=2;i<result.Length;i++)
+            for(int i=2;i<guideNames.Length;i++)
             {
                 var lot=System.Array.Find(CityPlan.Lots,l=>l.name==guideNames[i]);
                 if(lot.name==null)throw new System.InvalidOperationException("Adresse absente : "+guideNames[i]);
@@ -38,11 +45,11 @@ namespace Porto
                     _=>throw new System.InvalidOperationException(lot.name)};
                 result[i]=lot.Front+approach*1.72f;
             }
+            guideLots[RoofId]=System.Array.Find(CityPlan.Lots,l=>l.name=="La Passerelle");
+            result[RoofId]=Rooftop.StreetDoor;
             return result;
         }
 
-        // Le repère libre est une destination locale, sans entrée dans les pages du mobile.
-        static int PinId=>guideNames.Length;
         Vector3 MapGoal(int id)=>id==PinId?streets.Pin:
             id switch{1=>HomeTarget,2=>marketDoor,3=>GuideToTill?decorCounter:decorStop,_=>forecourts[id]};
 
@@ -53,8 +60,8 @@ namespace Porto
             {
                 internal Vector3 at;
                 internal readonly List<Junction> links=new(4);
-                internal readonly Junction[] next=new Junction[guideNames.Length+1];
-                internal readonly float[] cost=new float[guideNames.Length+1];
+                internal readonly Junction[] next=new Junction[RoofId+1];
+                internal readonly float[] cost=new float[RoofId+1];
                 internal Junction()=>System.Array.Fill(cost,float.PositiveInfinity);
             }
             readonly List<Junction> nodes=new();
@@ -67,8 +74,10 @@ namespace Porto
                 var j=new Junction{at=p};nodes.Add(j);return j;
             }
 
-            internal StreetRoutes()
+            internal readonly bool withRoof;
+            internal StreetRoutes(bool withRoof=false)
             {
+                this.withRoof=withRoof;
                 foreach(var lot in CityPlan.Lots)
                 {
                     var p=lot.Center;
@@ -80,6 +89,15 @@ namespace Porto
                 walls.Add(CityPlan.Annex);
                 walls.Add(new Rect(-13.7f,6.1f,4.7f,4.7f)); // fontaine
                 walls.Add(new Rect(-21,11.3f,4.7f,4.7f));   // kiosque
+                if(withRoof)
+                {
+                    // À La Passerelle, les deux clôtures et les piliers ne laissent
+                    // qu'un accès dans l'axe de la porte, depuis le boulevard nord.
+                    var lot=guideLots[RoofId];
+                    float edge=lot.w*.5f;
+                    walls.Add(new Rect(lot.x-edge,lot.z-3.4f,edge-1,3.4f));
+                    walls.Add(new Rect(lot.x+1,lot.z-3.4f,edge-1,3.4f));
+                }
 
                 // Carrosserie plus la largeur d’un demi-piéton.
                 foreach(var car in CityPlan.Parked)
@@ -111,8 +129,10 @@ namespace Porto
                 // Relier chaque trottoir à l'axe existant le plus proche qui ne
                 // traverse pas de bâtiment. Ne pas utiliser une autre entrée comme axe.
                 int horizontal=ew.Count,vertical=ns.Count;
-                for(int id=4;id<forecourts.Length;id++)
+                int countAddresses=AddressCount(withRoof);
+                for(int row=4;row<=countAddresses;row++)
                 {
+                    int id=GuideId(row);
                     Vector3 stop=forecourts[id];
                     bool across=sideDoors[id];
                     var lanes=across?ns:ew;
@@ -128,7 +148,7 @@ namespace Porto
                         if(!Clear(stop,end))continue;
                         road=lane.x;closest=Mathf.Abs(at-road);
                     }
-                    if(float.IsInfinity(closest))throw new System.InvalidOperationException(guideNames[id]);
+                    if(float.IsInfinity(closest))throw new System.InvalidOperationException(guideLots[id].name);
                     Point(stop);
                     (across?ew:ns).Add(new Vector4(along,Mathf.Min(road,at),Mathf.Max(road,at),0));
                 }
@@ -146,7 +166,11 @@ namespace Porto
                 Prepare(1,V(Station.Foot.x,0,Station.Foot.z));
                 Prepare(2,marketExit);
                 Prepare(3,decorStop);
-                for(int id=4;id<forecourts.Length;id++)Prepare(id,forecourts[id]);
+                for(int row=4;row<=countAddresses;row++)
+                {
+                    int id=GuideId(row);
+                    Prepare(id,forecourts[id]);
+                }
             }
 
             void Connect(Vector4 lane,bool vertical)
@@ -276,11 +300,30 @@ namespace Porto
         }
 
         StreetRoutes streets;
+        StreetRoutes StreetNetwork=>streets!=null&&streets.withRoof==world.DrumTrial?
+            streets:(streets=new StreetRoutes(world.DrumTrial));
         readonly List<Vector3> route=new(48);
         void BuildRoute(Vector3 p,int id)
         {
             route.Clear();
             route.Add(p);
+            if(world.OnRoof(p))
+            {
+                if(id==RoofId)return;
+                // Retour par l'allée entre les bacs, puis la volée et le palier.
+                var origin=Rooms.RoofOrigin;
+                var roofTop=origin+V(-3,0,0);
+                var roofBottom=origin+V(-7.68f,-3.06f,0);
+                if(p.x>roofTop.x)
+                {
+                    route.Add(V(p.x,origin.y,origin.z));
+                    route.Add(roofTop);
+                }
+                if(p.x>roofBottom.x)route.Add(roofBottom);
+                route.Add(Rooftop.Exit);
+                p=Rooftop.StreetDoor;
+                route.Add(p);
+            }
             bool home=Home(p);
             if(id==1&&home||id==2&&Shop(p)||id==3&&AtCounter(p,1))return;
             if(id==2&&Mathf.Abs(p.x-6)<.8f&&p.z>=4&&p.z<=6){route.Add(marketDoor);return;}
@@ -373,8 +416,7 @@ namespace Porto
                 if(id==1)route.Add(V(foot.x,0,-21));
             }
 
-            streets??=new StreetRoutes();
-            streets.Follow(route,id);
+            StreetNetwork.Follow(route,id);
             if(id==1)
             {
                 route.Add(bottom);route.Add(top);route.Add(Station.Approach);

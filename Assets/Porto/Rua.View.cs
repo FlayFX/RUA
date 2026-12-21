@@ -122,7 +122,7 @@ namespace Porto
             pitch=4;wish=Vector3.zero;
         }
         bool SafePoint(Vector3 p)=>World.Finite(p) && p.y>-.45f && (world.loft
-            ? p.y<6 && CityPlan.Free(p,world.unlocked)
+            ? world.OnRoof(p) || CityPlan.Free(p,world.unlocked)
             : Mathf.Abs(p.x)<39 && p.y<5 &&
                 (Mathf.Abs(p.z)<=6.1f || (p.z>6&&p.z<=26.1f&&p.x<1.05f&&p.x> -38) || (Home(p)&&world.unlocked) || Shop(p)));
         void Warp(Vector3 point,float angle)
@@ -215,10 +215,16 @@ namespace Porto
             if(open&&(!Running||(actor.transform.position-player.position).sqrMagnitude<400))
                 actor.Pose(0,false);
         }
+        void ShowTrial()
+        {
+            if(!Rooms.IsLoft)return;
+            bool show=Running&&world.DrumTrial;
+            if(Rooms.DrumProp && Rooms.DrumProp.activeSelf!=show)Rooms.DrumProp.SetActive(show);
+            if(Rooms.RoofProp && Rooms.RoofProp.activeSelf!=show)Rooms.RoofProp.SetActive(show);
+        }
         void View(float dt)
         {
-            if(Rooms.IsLoft && Rooms.DrumProp && Rooms.DrumProp.activeSelf!=(Running&&world.DrumTrial))
-                Rooms.DrumProp.SetActive(Running&&world.DrumTrial);
+            ShowTrial();
             Daylight();
             if(Running)
             {

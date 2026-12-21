@@ -315,7 +315,7 @@ namespace Porto
             var ids=new HashSet<string>();
             foreach (var m in people)
                 if (m==null || string.IsNullOrEmpty(m.id) || m.id.Length>64 || !ids.Add(m.id) || m.cash<0 ||
-                    m.denied<0 || m.denied>Member.All || m.cash>MaxFunds || !Finite(m.pos) || (loft ? !CityPlan.InBounds(m.pos) : m.pos.sqrMagnitude>2500) || !Finite(m.yaw) || !Wardrobe.IsValid(m.look)) return false;
+                    m.denied<0 || m.denied>Member.All || m.cash>MaxFunds || !Finite(m.pos) || (loft ? !CityPlan.InBounds(m.pos) && !OnRoof(m.pos) : m.pos.sqrMagnitude>2500) || !Finite(m.yaw) || !Wardrobe.IsValid(m.look)) return false;
             if(!ids.Contains(owner)) return false;
             var seen=new HashSet<int>(); var used=new HashSet<string>();
             if(!ValidDrum(used))return false;

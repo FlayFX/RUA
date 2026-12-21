@@ -45,18 +45,19 @@ namespace Porto
 
         // Les distances ne sont recalculées que pour la page visible, plus
         // le guidage en cours si le joueur feuillette un autre quartier.
-        readonly int[] tripMeters=new int[guideNames.Length];
-        readonly string[] tripLabels=new string[guideNames.Length];
+        readonly int[] tripMeters=new int[RoofId+1];
+        readonly string[] tripLabels=new string[RoofId+1];
         readonly string[] pageLabels=new string[guidePages.Length];
         int FirstGuide=>1+guidePage*3;
         // La dernière page peut être incomplète. Ne jamais y inclure le repère libre.
-        int EndGuide=>Mathf.Min(FirstGuide+3,guideNames.Length);
-        bool OtherGuide=>destination>0&&(destination<FirstGuide||destination>=EndGuide);
-        string GuideTitle(int id)=>id==PinId?"Repère libre":id==1&&!world.loft?"Appartement 12":guideNames[id];
+        int EndGuide=>Mathf.Min(FirstGuide+3,GuideCount+1);
+        bool OtherGuide=>destination>0&&(destination==PinId||GuideRow(destination)<FirstGuide||GuideRow(destination)>=EndGuide);
+        string GuideTitle(int id)=>id==PinId?"Repère libre":id==RoofId?guideLots[id].name:
+            id==1&&!world.loft?"Appartement 12":guideNames[id];
 
         string GuideStatus(int id)=>CityPlan.Evening(id)?(world.VenuesOpen?"Ferme à 5 h":"Ouvre à 23 h"):
             CityPlan.Supplier(id)?(world.ShopOpen?"Visite 7 h – 22 h":"Ouvre à 7 h"):
-            id==1?"Logement":VisitAddress(id)?"Entrée libre":id>3?"Vue de rue":
+            id==1?"Logement":id==RoofId?"Toit-terrasse":VisitAddress(id)?"Entrée libre":id>3?"Vue de rue":
             world.ShopOpen?"Ouvert jusqu’à 22 h":"Ouvre à 7 h";
 
         void MapApp(float x,float y)
@@ -68,7 +69,8 @@ namespace Porto
                     guidePage=(guidePage+guidePages.Length-1)%guidePages.Length;
                 if(Button(">",x+256,y+242,36,32,false,18))
                     guidePage=(guidePage+1)%guidePages.Length;
-                Text(guidePages[guidePage],x+47,y+242,154,32,15,milk,2);
+                string title=world.DrumTrial&&guidePage==guidePages.Length-1?"Forges et nord":guidePages[guidePage];
+                Text(title,x+47,y+242,154,32,15,milk,2);
                 if(paint)
                 {
                     pageLabels[guidePage]??=(guidePage+1)+" / "+guidePages.Length;
@@ -85,8 +87,9 @@ namespace Porto
                 mapOrigin=mapFrame.center+(world.loft?Vector2.zero:new Vector2(0,31));
                 Block(x,y,mapFrame.width,mapFrame.height,C(0x181a1d),2);
                 MapDistrict();
-                for(int id=first;id<EndGuide;id++)
+                for(int index=first;index<EndGuide;index++)
                 {
+                    int id=GuideId(index);
                     int meters=Mathf.CeilToInt(MapGuide(id,destination==id));
                     if(tripMeters[id]==meters&&tripLabels[id]!=null)continue;
                     tripMeters[id]=meters;
@@ -96,9 +99,10 @@ namespace Porto
                 MapMarkers(true);
             }
             if(world.loft&&Hit(R(x,y,292,232))){OpenOverview();return;}
-            for(int id=first;id<EndGuide;id++)
+            for(int index=first;index<EndGuide;index++)
             {
-                int i=id-first;
+                int id=GuideId(index);
+                int i=index-first;
                 bool selected=destination==id;
                 float top=y+280+i*56;
                 Rect row=R(x,top,208,49);

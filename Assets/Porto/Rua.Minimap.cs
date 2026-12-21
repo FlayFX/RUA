@@ -108,6 +108,8 @@ namespace Porto
             for(int pass=0;pass<(draw?2:1);pass++)
             for(int i=1;i<route.Count;i++)
             {
+                // Le changement d'étage n'est pas un tronçon à pied à travers la façade.
+                if(route[i]==Rooftop.StreetDoor&&world.OnRoof(route[i-1]))continue;
                 if(pass==0)length+=Vector3.Distance(route[i-1],route[i]);
                 if(!draw)continue;
                 var a=MapPoint(route[i-1]);
@@ -138,12 +140,12 @@ namespace Porto
                 Dot(x,y,5.5f,MapBlack);
                 Dot(x,y,2.5f,Color.white);
             }
-            else ChartGlyph(id,icon,13,guiding?MapBlack:Color.white);
+            else ChartGlyph(id==RoofId?1:id,icon,13,guiding?MapBlack:Color.white);
         }
 
-        // Un emplacement par adresse et un dernier pour le repère libre sur la carte P.
+        // Les emplacements correspondent aux identifiants sur la carte P.
         // Le radar et le téléphone n’utilisent que les quatre premières places.
-        readonly Vector2[] mapIcons=new Vector2[guideNames.Length+1];
+        readonly Vector2[] mapIcons=new Vector2[RoofId+1];
         void MapLeader(int id,Vector2 door,Vector2 icon)
         {
             if((icon-door).sqrMagnitude<=100)return;
@@ -217,6 +219,7 @@ namespace Porto
             if(world.ShopOpen){Offer(2);Offer(3);}
             if(world.loft)foreach(int id in PublicAddresses)
                 if(world.DoorOpen(id))Offer(id);
+            if(world.DrumTrial)Offer(RoofId);
             return n;
         }
         void MapMarkers(bool phone)
@@ -252,7 +255,11 @@ namespace Porto
             if(destination>0)Pin(destination);
             if(phone)
             {
-                for(int i=FirstGuide;i<EndGuide;i++)if(i!=destination)Pin(i);
+                for(int i=FirstGuide;i<EndGuide;i++)
+                {
+                    int id=GuideId(i);
+                    if(id!=destination)Pin(id);
+                }
             }
             else if(markers)
             {

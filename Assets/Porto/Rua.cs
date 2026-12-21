@@ -140,6 +140,7 @@ namespace Porto
             selection=0;screenView=0;crouched=false;lastWalk=0;app=0;guidePage=0;destination=world.loft&&!world.unlocked?1:0;
             if(Rooms.IsLoft!=world.loft)RebuildDistrict();
             saveAt=Time.unscaledTime+55;
+            ShowTrial();
             RefreshMap();
             Physics.SyncTransforms();
             Spawn();
@@ -235,6 +236,9 @@ namespace Porto
                 if(r.verb!="join"||r.a!=LocalParty.Protocol||string.IsNullOrEmpty(r.text)||r.text.Length!=7||!r.text.StartsWith("local-")||
                     r.text[6]<'1'||r.text[6]>'4'||Here(r.text)!=null||world.Join(r.text)==null)
                     throw new InvalidDataException();
+                // Comme Spawn, une reconnexion en ville repart du parc.
+                var arriving=world.Person(r.text);
+                if(world.OnRoof(arriving.pos)){arriving.pos=Station.Park;arriving.yaw=180;}
                 p.id=r.text;active.Add(new Presence{id=p.id}); Notice("Un membre a rejoint le quartier"); return;
             }
             if(r.number<=p.last) return;
@@ -312,6 +316,7 @@ namespace Porto
                     case "look":
                         if(page==Page.Style){To(Page.None); Notice("Tenue enregistrée");}
                         break;
+                    case "roof": ArriveRoof();break;
                     case "withdraw": DrumFeedback(accepted.a);break;
                     case "basket": Paid(accepted.a,accepted.b==1);break;
                     case "buy":
@@ -366,7 +371,7 @@ namespace Porto
             {
                 if(verb=="basket" && CheckoutBusy)return false;
                 if(verb=="buy" && Buying(a,b))return false;
-                if((verb=="withdraw" || verb=="shop" || verb=="renovate" || verb=="org" || verb=="place" || verb=="relocate" || verb=="sit" || verb=="look") && Waiting(verb))return false;
+                if((verb=="roof" || verb=="withdraw" || verb=="shop" || verb=="renovate" || verb=="org" || verb=="place" || verb=="relocate" || verb=="sit" || verb=="look") && Waiting(verb))return false;
                 // Même flux TCP. La position de l'action doit arriver avant l'action elle-même.
                 if(Running && !Self.seated && !Self.asleep && !Act("walk",point:player.position,angle:player.eulerAngles.y)) return false;
             }
@@ -400,7 +405,9 @@ namespace Porto
             if(r.verb=="walk")
             {
                 if(!status.asleep&&!status.seated&&SafePoint(r.point) && (!Home(r.point)||world.unlocked)
-                    && world.BlockedVenue(m.pos,r.point)==0)
+                    && world.BlockedVenue(m.pos,r.point)==0
+                    && (!world.DrumTrial || world.OnRoof(m.pos)==world.OnRoof(r.point) ||
+                        (r.point-Station.Park).sqrMagnitude<.25f))
                 {
                     m.pos=r.point;m.yaw=r.angle;status.crouched=r.a==1;
                     // Le joueur ne peut désigner qu’une poche de son propre inventaire.
@@ -411,6 +418,9 @@ namespace Porto
             var item=world.items.Find(it=>it.id==r.a);
             switch(r.verb)
             {
+                case "roof":
+                    if(status.seated || status.asleep || (r.a!=0 && r.a!=1) || !EnterRoof(m,r.a==1))return denied;
+                    break;
                 case "open":
                     if(world.loft ? !Station.AtGate(m.pos) : Distance(m.pos,DoorPoint)>2.9f) return denied;
                     world.unlocked=true;break;
@@ -532,7 +542,8 @@ namespace Porto
             if(Running && page!=Page.Overview && ((destination==1 && Home(player.position)) || (destination==2 && Shop(player.position)) || (destination==3 && AtCounter(player.position,1))
                 || (!world.ShopOpen && (destination==2||destination==3) && Distance(player.position,MapGoal(destination))<.71f)
                 || (VisitAddress(destination) && UnderHall(player.position,destination))
-                || (destination>3 && Distance(player.position,MapGoal(destination))<1.4f)))
+                || (destination==RoofId && (world.OnRoof(player.position)||Rooftop.AtStreet(player.position)))
+                || (destination>3 && destination!=RoofId && Distance(player.position,MapGoal(destination))<1.4f)))
                 destination=0;
             if(Running && page==Page.Drum && (!world.DrumTrial||!NearDrum(player.position)||!world.ShopOpen))To(Page.None);
             if(Running && page==Page.Rack && !CanBrowseRack())To(Page.None);

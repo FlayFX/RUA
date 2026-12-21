@@ -38,6 +38,13 @@ namespace Porto
                 Begin(0);LaunchHost();
                 Confirm(Running&&party.Hosting&&world.DrumTrial,"Profil isolé du fût");
                 Debug.Log("RUA_NET_READY");
+                yield return WaitUntilProof(()=>active.Count==2 && world.OnRoof(world.Person("local-2").pos),"P2 sur le palier");
+                AtRoofDoor();Use();WalkRoof(Vector3.right,147);
+                Confirm(me.pos.y>9.7f && world.Valid(),"P1 sur la terrasse");
+                yield return WaitUntilProof(()=>Rooftop.AtStreet(world.Person("local-2").pos),"P2 revenu au trottoir");
+                WalkRoof(Vector3.left,164);
+                WalkRoof(Vector3.back,4);Use();
+                Confirm(Rooftop.AtStreet(me.pos),"P1 revenu au trottoir");
                 yield return WaitUntilProof(()=>active.Count==2 && DrumUnits==28,"Action de l’invité");
                 Warp(pos+Vector3.left*.78f,166);
                 Confirm(!Act("withdraw",1,108) && LooseGrams==0,"Requête concurrente sur ancien stock refusée");
@@ -55,6 +62,12 @@ namespace Porto
             {
                 guestIndex=2;Connect();
                 yield return WaitUntilProof(()=>Running && world.DrumTrial,"Connexion au fût");
+                AtRoofDoor();Use();
+                yield return WaitUntilProof(()=>!Waiting("roof") && Rooftop.AtExit(player.position) &&
+                    world.Person("local-1").pos.y>9.7f,"P2 voit P1 sur la terrasse");
+                WalkRoof(Vector3.back,4);Use();
+                yield return WaitUntilProof(()=>!Waiting("roof") && Rooftop.AtStreet(player.position) &&
+                    Rooftop.AtStreet(world.Person("local-1").pos),"Deux retours confirmés");
                 Warp(pos,180);FindFocus();Use();
                 Confirm(page==Page.Drum,"Invité près du fût");
                 Withdraw(8);Withdraw(1);
@@ -106,6 +119,7 @@ namespace Porto
             yield return RoofView("terrasse",V(-6.13f,6.95f,-6.7f),V(-.8f,.35f,0),43);
             yield return RoofView("plan",V(-2.94f,12,-.08f),V(-2.94f,0,0),45);
             yield return RoofView("palier",V(-3.45f,1.59f,0),V(1.5f,.72f,0),76);
+            yield return RoofProof(legacy);
             world.minute=12*60;
             Confirm(Apply(me,new Request{verb="withdraw",a=5,b=108})!=null && DrumUnits==108,"Retrait distant refusé");
             Warp(Rooms.DrumBase+V(-.17f,.025f,1.46f),182);
