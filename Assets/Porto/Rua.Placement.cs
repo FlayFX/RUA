@@ -38,13 +38,25 @@ namespace Porto
             float left=world.West,right=world.East,lower=world.South,upper=world.North;
             if(grid)
             {
-                for(float x=left+.25f;x<right;x+=.25f)Strip(x-.004f,x+.004f,lower,upper);
+                for(float x=world.loft?Mathf.Ceil(left*4)*.25f:left+.25f;x<right;x+=.25f)Strip(x-.004f,x+.004f,lower,upper);
                 for(float z=Mathf.Ceil(lower*4)*.25f;z<upper;z+=.25f)Strip(left,right,z-.004f,z+.004f);
             }
             else
             {
                 Strip(left,left+.042f,lower,upper);Strip(right-.042f,right,lower,upper);
                 Strip(left,right,lower,lower+.042f);Strip(left,right,upper-.042f,upper);
+                if(world.loft)
+                {
+                    // Fin contour des accès protégés, notamment le colis encore invisible.
+                    foreach(var zone in StudioFloor.service)
+                    {
+                        float x=zone.x+Station.Offset.x,z=zone.z+Station.Offset.z;
+                        float x0=Mathf.Max(left,x-zone.rx),x1=Mathf.Min(right,x+zone.rx);
+                        float z0=Mathf.Max(lower,z-zone.rz),z1=Mathf.Min(upper,z+zone.rz);
+                        Strip(x0,x0+.017f,z0,z1);Strip(x1-.017f,x1,z0,z1);
+                        Strip(x0,x1,z0,z0+.017f);Strip(x0,x1,z1-.017f,z1);
+                    }
+                }
             }
             var mesh=new Mesh{name=go.name};
             mesh.SetVertices(points);mesh.SetTriangles(indices,0);mesh.RecalculateNormals();

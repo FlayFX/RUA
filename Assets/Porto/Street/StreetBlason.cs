@@ -14,11 +14,6 @@ namespace Porto
             const float floor=.04f, desk=7.30f, aisle=4.25f;
             float half=lot.w*.5f;
 
-            void Wall(float x,float y,float z,float w,float h,float d,int color)
-            {
-                B(x,y,z,w,h,d,color);
-                Solid(x,y,z,w,h,d);
-            }
             void Target(float x,float y,float z,float r)
             {
                 for(int i=0;i<6;i++)
@@ -32,9 +27,9 @@ namespace Porto
 
             // Socle, fonds et plafonds. Seuil centré de 2,80 m pour la grille.
             Solid(0,0,lot.d/2,lot.w,floor*2,lot.d);
-            Wall(0,3.49f,lot.d/2,lot.w,.22f,lot.d,plaster);
-            Wall(0,1.7f,lot.d-.11f,lot.w,3.4f,.22f,fir);
-            Wall(0,3.10f,.10f,lot.w,1,.20f,fir);
+            ShopWall(0,3.49f,lot.d/2,lot.w,.22f,lot.d,plaster,0xcacac9,Vector3.down);
+            ShopWall(0,1.7f,lot.d-.11f,lot.w,3.4f,.22f,fir,0x353536,Vector3.back);
+            ShopWall(0,3.10f,.10f,lot.w,1,.20f,fir,0x434345,Vector3.forward);
             B(0,3.497f,-.094f,lot.w,.172f,.24f,pine);
             B(0,3.367f,-.084f,lot.w,.055f,.202f,gilt,Metal);
             B(0,2.676f,-.076f,lot.w,.14f,.205f,pine);
@@ -63,7 +58,7 @@ namespace Porto
             Target(0,3.06f,-.22f,.216f);
             for(int s=-1;s<=1;s+=2)
             {
-                Wall(s*(half-.11f),1.7f,lot.d/2,.22f,3.4f,lot.d,plaster);
+                ShopWall(s*(half-.11f),1.7f,lot.d/2,.22f,3.4f,lot.d,plaster,0x9d9d9c,Vector3.left*s);
                 B(s*.995f,3.037f,-.063f,1.02f,.035f,.065f,gilt,Metal);
                 B(s*.883f,2.963f,-.063f,.79f,.017f,.065f,gilt,Metal);
                 float x=s*3.70f;
@@ -205,7 +200,7 @@ namespace Porto
                     B(s*4.258f,.489f,z,.031f,.367f,.728f,walnut);
                     Tube(V(s*4.234f,.605f,z-.088f),V(s*4.234f,.605f,z+.088f),.019f,.019f,gilt,Metal,8);
                 }
-                B(s*5.572f,1.916f,mid,.376f,2.151f,span,shade);
+                B(s*5.572f,1.916f,mid,.376f,2.151f,span,0x292a2b);
                 B(s*5.151f,2.733f,mid,1.18f,.161f,span,oak);
                 B(s*5.151f,2.837f,mid,1.227f,.071f,span,walnut);
                 B(s*4.758f,2.647f,mid,.157f,.023f,span-.14f,milk,Display);
@@ -277,14 +272,14 @@ namespace Porto
             B(.951f,1.157f,7.698f,.45f,.019f,.33f,plaster);
             B(.951f,1.167f,7.698f,.012f,.007f,.329f,dark);
             Etui(-1.87f,1.084f,7.746f,hide);
-            B(0,1.7f,9.397f,11.57f,3.38f,.223f,fir);
-            B(0,2.24f,9.242f,2.705f,2.124f,.126f,shade);
+            B(0,1.7f,9.397f,11.57f,3.38f,.223f,0x3f4041);
+            B(0,2.24f,9.242f,2.705f,2.124f,.126f,0x19191a);
             Target(0,2.46f,9.168f,.664f);
             for(int s=-1;s<=1;s+=2)
             {
                 float x=s*3.364f;
                 B(x,1.646f,8.937f,3.81f,3.206f,.763f,walnut);
-                B(x,1.797f,8.514f,3.58f,2.519f,.141f,dark);
+                B(x,1.797f,8.514f,3.58f,2.519f,.141f,0x292a2b);
                 for(int j=0;j<4;j++)
                 {
                     float y=.683f+j*.599f;

@@ -21,7 +21,7 @@ namespace Porto
             B(x,.18f,1.23f,edge*2,.16f,2.07f,rail);
             B(x,.26f,1.23f,edge*2+.045f,.046f,2.107f,garage?0x8e8980:wood);
             B(x,1.35f,2.15f,edge*2,2.134f,.098f,accent,Display);
-            B(x,1.322f,2.08f,edge*2-.106f,1.873f,.05f,garage?0x9a9d97:0xb7b29e,Display);
+            B(x,1.322f,2.08f,edge*2-.106f,1.873f,.05f,garage?0x9a9b9a:0xb3b4b3,Display);
             B(x,2.368f,1.926f,edge*2,.077f,.552f,rail,Metal);
             B(x,2.32f,1.76f,edge*2-.35f,.033f,.106f,0xffe1af,Glow);
 
@@ -29,7 +29,7 @@ namespace Porto
             void Board(float c,float width)
             {
                 B(c,1.62f,1.45f,width,1.233f,.087f,rail);
-                B(c,1.61f,1.396f,width-.092f,1.119f,.034f,garage?0x465054:0x3c514e,Display);
+                B(c,1.61f,1.396f,width-.092f,1.119f,.034f,garage?0x4a4b4c:0x393a3b,Display);
                 for(int side=-1;side<=1;side+=2)
                     B(c+side*(width*.5f-.046f),1.242f,1.438f,.088f,1.918f,.109f,rail,Metal);
                 Bar(c-width*.45f,1.96f,c+width*.45f,1.96f,1.34f,.026f,steel);
@@ -113,9 +113,9 @@ namespace Porto
                     float u=tank+s*.586f;
                     Tube(V(u,.445f,.832f),V(u,.445f,1.197f),.162f,.162f,Tyre,Clay,24);
                     Tube(V(u,.445f,.834f),V(u,.445f,.809f),.08f,.08f,steel,Metal,16);
-                    Oval(V(tank+s*.653f,.833f,1),V(.305f,.354f,.354f),red,Gloss,22);
+                    Oval(V(tank+s*.653f,.833f,1),V(.305f,.354f,.354f),0x252627,Gloss,22);
                 }
-                Tube(V(tank-.653f,.833f,1),V(tank+.653f,.833f,1),.354f,.354f,red,Gloss,30);
+                Tube(V(tank-.653f,.833f,1),V(tank+.653f,.833f,1),.354f,.354f,0x252627,Gloss,30);
                 B(tank,1.199f,1,.97f,.079f,.547f,rail,Metal);
                 for(int i=-1;i<=1;i+=2)
                 {
@@ -145,27 +145,27 @@ namespace Porto
                 B(t,1.065f,.884f,3.919f,.125f,1.018f,wood);
                 B(t,1.108f,.368f,3.891f,.018f,.02f,cream);
                 float vice=t-1.267f;
-                Shaft(vice,1.127f,.764f,.101f,.23f,.185f,enamel,Gloss,24);
-                B(vice,1.262f,.766f,.698f,.114f,.204f,enamel,Metal);
+                Shaft(vice,1.127f,.764f,.101f,.23f,.185f,0x4f5052,Gloss,24);
+                B(vice,1.262f,.766f,.698f,.114f,.204f,0x4f5052,Metal);
                 for(int s=-1;s<=1;s+=2)
                 {
-                    B(vice+.184f*s,1.36f,.766f,.134f,.151f,.242f,enamel,Gloss);
+                    B(vice+.184f*s,1.36f,.766f,.134f,.151f,.242f,0x4f5052,Gloss);
                     B(vice+.175f*s,1.45f,.766f,.144f,.057f,.281f,steel,Metal);
                 }
                 Bar(vice-.456f,1.271f,vice-.26f,1.271f,.766f,.06f,rail);
                 Bar(vice-.418f,1.078f,vice-.418f,1.462f,.766f,.019f,steel);
                 float drill=t+.723f;
-                B(drill,1.18f,.826f,.724f,.106f,.579f,enamel,Metal);
+                B(drill,1.18f,.826f,.724f,.106f,.579f,0x4f5052,Metal);
                 Shaft(drill-.237f,1.22f,1.014f,.841f,.059f,.059f,steel,Metal,20);
                 B(drill,1.47f,.841f,.597f,.056f,.512f,rail,Metal);
-                Shaft(drill+.138f,1.793f,.76f,.26f,.111f,.142f,enamel,Metal,22);
+                Shaft(drill+.138f,1.793f,.76f,.26f,.111f,.142f,0x4f5052,Metal,22);
                 Shaft(drill+.138f,1.708f,.76f,.116f,.043f,.077f,steel,Metal,18);
                 Shaft(drill+.138f,1.54f,.76f,.17f,.012f,.015f,rail);
-                B(drill-.096f,2.036f,.846f,.787f,.192f,.423f,enamel,Gloss);
+                B(drill-.096f,2.036f,.846f,.787f,.192f,.423f,0x4f5052,Gloss);
                 for(int s=-1;s<=1;s+=2)
-                    Shaft(drill-.096f+s*.39f,1.94f,.846f,.192f,.2115f,.2115f,enamel,Gloss,22);
+                    Shaft(drill-.096f+s*.39f,1.94f,.846f,.192f,.2115f,.2115f,0x4f5052,Gloss,22);
                 B(drill-.218f,2.025f,.626f,.134f,.122f,.039f,rail,Metal);
-                B(drill-.218f,2.031f,.598f,.082f,.071f,.025f,red,Gloss);
+                B(drill-.218f,2.031f,.598f,.082f,.071f,.025f,0x742c29,Gloss);
                 for(int k=0;k<3;k++)
                 {
                     float a=2*PI*k/3-.26f;

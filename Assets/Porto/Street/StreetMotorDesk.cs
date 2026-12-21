@@ -119,9 +119,9 @@ namespace Porto
 
             void KeyRack()
             {
-                // Panneau mural en noyer, crochets en acier et clefs à télécommande.
+                // Panneau mural en acier mat, crochets en acier et clefs à télécommande.
                 B(0,1.954f,9.094f,2.294f,1.147f,.104f,carbon,Metal);
-                B(0,1.945f,9.033f,2.217f,1.048f,.034f,walnut,Display);
+                B(0,1.945f,9.033f,2.217f,1.048f,.034f,0x555657,Display);
                 B(0,2.528f,9.024f,2.36f,.058f,.244f,carbon,Metal);
                 B(0,2.49f,8.944f,2.23f,.019f,.051f,gold,Display);
                 for(int row=0;row<2;row++)

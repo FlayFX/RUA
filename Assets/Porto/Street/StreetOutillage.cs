@@ -22,8 +22,8 @@ namespace Porto
 
             // Dalle et plafond nervuré. Les allées ont un marquage commun aux établis.
             Block(0,0,lot.d/2,lot.w,2*floor,lot.d,0x97968c);
-            Block(0,3.516f,lot.d/2,lot.w,.168f,lot.d,0xbbb9ac);
-            Block(0,1.73f,lot.d-.12f,lot.w,3.46f,.24f,0x928f7f);
+            ShopWall(0,3.516f,lot.d/2,lot.w,.168f,lot.d,0xbbb9ac,0xcacac9,Vector3.down);
+            ShopWall(0,1.73f,lot.d-.12f,lot.w,3.46f,.24f,0x928f7f,0x878888,Vector3.back);
             for(int j=1;j<5;j++)B(0,.041f,2*j,lot.w,.003f,.014f,0x746f65);
             for(int j=-3;j<=3;j++)B(2*j,.041f,5,.014f,.002f,10,0x746f65);
             B(0,.047f,.774f,2.49f,.014f,1.418f,graphite);
@@ -44,7 +44,7 @@ namespace Porto
             owner.Lights.Lantern(group.TransformPoint(V(0,2.977f,2.71f)));
 
             // Portique d'entrée et vitrages. L'enseigne est une clé mixte émaillée.
-            Block(0,3.12f,.049f,lot.w,.96f,.38f,graphite);
+            ShopWall(0,3.12f,.049f,lot.w,.96f,.38f,graphite,0x393a3b,Vector3.forward);
             B(0,3.427f,-.169f,lot.w,.066f,.083f,orange,Metal);
             B(0,2.702f,-.173f,lot.w,.075f,.104f,orange,Metal);
             B(0,2.579f,-.252f,3.42f,.123f,.97f,slate,Metal);
@@ -59,7 +59,7 @@ namespace Porto
                 var elbow=jaw+V(.092f,s*.131f,0);
                 Tube(jaw,elbow,.062f,.049f,orange,Display,12);
                 Tube(elbow,elbow+V(.179f,.026f,0),.049f,.04f,orange,Display,12);
-                Block(s*(half-.12f),1.73f,5,.24f,3.46f,10,0xc2bca6);
+                ShopWall(s*(half-.12f),1.73f,5,.24f,3.46f,10,0xc2bca6,0xb3b4b4,Vector3.left*s);
                 B(s*7.564f,1.335f,.04f,.872f,2.67f,.34f,slate,Metal);
                 B(s*1.411f,1.334f,.012f,.162f,2.668f,.291f,orange,Metal);
                 B(s*4.636f,.168f,.002f,6.434f,.336f,.196f,graphite,Metal);
@@ -175,22 +175,23 @@ namespace Porto
             }
 
             // Touret double, carters arrondis, deux grains de meule, pare-étincelles.
+            const int casing=0x4f5052,shroud=0x252627,button=0x742c29;
             void Grinder(float x)
             {
                 B(x,deck+.051f,mid,.81f,.102f,.597f,graphite,Metal);
-                B(x,deck+.224f,mid,.47f,.273f,.417f,blue,Metal);
-                B(x,deck+.18f,mid-.249f,.185f,.176f,.116f,yellow);
-                B(x,deck+.188f,mid-.313f,.127f,.108f,.052f,red,Gloss);
+                B(x,deck+.224f,mid,.47f,.273f,.417f,casing,Metal);
+                B(x,deck+.18f,mid-.249f,.185f,.176f,.116f,steel);
+                B(x,deck+.188f,mid-.313f,.127f,.108f,.052f,button,Gloss);
                 var motor=V(x,deck+.439f,mid);
-                Tube(motor-Vector3.right*.329f,motor+Vector3.right*.329f,.211f,.211f,blue,Metal,28);
+                Tube(motor-Vector3.right*.329f,motor+Vector3.right*.329f,.211f,.211f,casing,Metal,28);
                 for(int h=-2;h<=2;h++)
-                    Tube(motor+V(.093f*h-.019f,0,0),motor+V(.093f*h+.019f,0,0),.229f,.229f,blue,Metal,26);
+                    Tube(motor+V(.093f*h-.019f,0,0),motor+V(.093f*h+.019f,0,0),.229f,.229f,casing,Metal,26);
                 foreach(int s in new[]{-1,1})
                 {
                     Vector3 P(float f)=>motor+Vector3.right*s*f;
                     Tube(P(.311f),P(.412f),.148f,.088f,zinc,Metal,22);
-                    Tube(P(.401f),P(.458f),.309f,.309f,orange,Metal,32);
-                    Tube(P(.457f),P(.567f),.273f,.273f,s<0?0x6b6a66:0x9d9081,Clay,36);
+                    Tube(P(.401f),P(.458f),.309f,.309f,shroud,Metal,32);
+                    Tube(P(.457f),P(.567f),.273f,.273f,s<0?0x6b6b6b:0x969697,Clay,36);
                     Tube(P(.567f),P(.585f),.118f,.118f,steel,Metal,22);
                     Tube(P(.585f),P(.617f),.069f,.069f,graphite,Metal,6);
                     float u=x+s*.516f;
@@ -202,8 +203,8 @@ namespace Porto
                         Vector3 Hood(float offset,float angle)=>P(offset)+V(0,.312f*Sin(angle),.312f*Cos(angle));
                         var p=Hood(.409f,a);var q=Hood(.617f,a);
                         var r=Hood(.617f,b);var t=Hood(.409f,b);
-                        Quad(p,q,r,t,orange,Metal);
-                        Quad(t,r,q,p,red,Metal);
+                        Quad(p,q,r,t,shroud,Metal);
+                        Quad(t,r,q,p,casing,Metal);
                     }
                 }
             }
@@ -214,10 +215,10 @@ namespace Porto
             void Compressor(float x)
             {
                 float y=deck+.349f;
-                Tube(V(x-.543f,y,mid),V(x+.543f,y,mid),.269f,.269f,teal,Gloss,34);
+                Tube(V(x-.543f,y,mid),V(x+.543f,y,mid),.269f,.269f,shroud,Gloss,34);
                 foreach(int s in new[]{-1,1})
                 {
-                    Oval(V(x+.543f*s,y,mid),V(.182f,.269f,.269f),teal,Gloss,22);
+                    Oval(V(x+.543f*s,y,mid),V(.182f,.269f,.269f),shroud,Gloss,22);
                     float z=mid+s*.221f;
                     Tube(V(x+.394f,deck+.136f,z-.076f),V(x+.394f,deck+.136f,z+.076f),
                         .136f,.136f,graphite,Clay,24);
@@ -231,11 +232,11 @@ namespace Porto
                 B(x+.11f,y+.424f,mid,.514f,.221f,.308f,graphite);
                 for(int j=-3;j<=3;j++)
                     B(x+.11f+j*.061f,y+.417f,mid-.164f,.023f,.174f,.031f,zinc,Metal);
-                Shaft(x-.278f,y+.321f,mid,.143f,.037f,.037f,yellow,Metal);
+                Shaft(x-.278f,y+.321f,mid,.143f,.037f,.037f,zinc,Metal);
                 var gauge=V(x-.278f,y+.501f,mid);
                 Tube(gauge,gauge+V(0,0,-.092f),.102f,.102f,graphite,Metal,22);
                 Tube(gauge+V(0,0,-.092f),gauge+V(0,0,-.099f),.083f,.083f,white,Display,22);
-                Tube(gauge+V(0,0,-.104f),gauge+V(.038f,.052f,-.104f),.008f,.005f,red);
+                Tube(gauge+V(0,0,-.104f),gauge+V(.038f,.052f,-.104f),.008f,.005f,button);
             }
             Compressor(3.426f);
             Case(4.716f,deck,mid,teal);
@@ -262,7 +263,7 @@ namespace Porto
                 float x=s*5.093f;
                 int hue=s<0?orange:teal;
                 B(x,1.583f,7.041f,5.306f,3.086f,.133f,graphite);
-                B(x,1.558f,6.967f,5.115f,2.777f,.042f,slate);
+                B(x,1.558f,6.967f,5.115f,2.777f,.042f,0x393a3b);
                 B(x,2.873f,6.927f,5.182f,.279f,.097f,hue);
                 B(x,2.676f,6.814f,5.186f,.106f,.436f,graphite,Metal);
                 B(x,2.61f,6.693f,4.955f,.03f,.073f,white,Glow);
@@ -273,7 +274,7 @@ namespace Porto
                 for(int k=-2;k<=2;k++)
                 {
                     float u=x+k*.953f;
-                    if(s<0)Driver(u,1.593f,6.741f,k%2==0?yellow:red);
+                    if(s<0)Driver(u,1.593f,6.741f,k%2==0?0xb7b8b8:casing);
                     else
                     {
                         // Couronnes de câble sur des broches horizontales.
@@ -306,7 +307,7 @@ namespace Porto
             B(-.692f,1.21f,6.857f,.181f,.115f,.261f,graphite);
             B(-.692f,1.271f,6.817f,.144f,.012f,.145f,0x89bdb5,Display);
             Case(-1.87f,1.153f,7.15f,orange);
-            B(0,1.72f,9.668f,4.79f,3.352f,.258f,slate);
+            B(0,1.72f,9.668f,4.79f,3.352f,.258f,0x393a3b);
             for(int row=0;row<4;row++)
             {
                 float y=.223f+.697f*row;

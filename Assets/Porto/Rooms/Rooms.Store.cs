@@ -16,6 +16,29 @@ namespace Porto
             t.GetComponent<BoxCollider>().enabled = false;
         }
 
+        // D113. Les murs de rue gardent leur teinte extérieure. Le joint et
+        // chaque carreau sont de simples faces du même maillage intérieur.
+        const int MarketPlaster = Limewash | 0xD7D7D7;
+        static void MarketTiles(Shape s)
+        {
+            const float left=-4.8f, right=4.8f, start=.164f, span=.4f, rise=.208f;
+            const float gap=.003f, z=7.793f;
+            s.Panel(0x909090,V(left,start,7.797f),V(left,3.29f,7.797f),
+                V(right,3.29f,7.797f),V(right,start,7.797f));
+            for(int row=0;row<15;row++)
+            {
+                float bottom=start+row*rise+gap,top=bottom+rise-2*gap;
+                int half=row&1;
+                for(int col=0;col<24+half;col++)
+                {
+                    float x=left+(col-.5f*half)*span;
+                    float a=Mathf.Max(left,x)+gap,b=Mathf.Min(right,x+span)-gap;
+                    int glaze=(col*13+row*3)%7<2?0xCECECE:0xD6D6D6;
+                    s.Panel(glaze,V(a,bottom,z),V(a,top,z),V(b,top,z),V(b,bottom,z));
+                }
+            }
+        }
+
         static void Store(Transform shop)
         {
             var architecture = Child(shop, "Finitions");
@@ -24,12 +47,12 @@ namespace Porto
             for (int side = -1; side <= 1; side += 2)
             {
                 float x = 6 + side * 4.343f;
-                s.Box(Milk, x, 3.22f, 10, .917f, .384f, 7.60f);
-                s.Box(Brass, x, 3.05f, 10, .933f, .052f, 7.6f);
+                s.Box(MarketPlaster, x, 3.22f, 10, .917f, .384f, 7.60f);
+                s.Box(Charcoal, x, 3.05f, 10, .933f, .052f, 7.6f);
                 s.Box(Glow | 0xFFF1BB, x - side * .472f, 3.085f, 10, .045f, .054f, 7.57f);
-                s.Box(Oak, 6 + side * 1.726f, 3.354f, 10, .114f, .12f, 7.60f);
-                s.Box(Pine, 6 + side * 4.775f, .521f, 10, .055f, .837f, 7.6f);
-                s.Box(Brass, 6 + side * 4.753f, .936f, 10, .065f, .042f, 7.6f);
+                s.Box(Zinc, 6 + side * 1.726f, 3.354f, 10, .114f, .12f, 7.60f);
+                s.Box(IronCast, 6 + side * 4.775f, .521f, 10, .055f, .837f, 7.6f);
+                s.Box(Tin, 6 + side * 4.753f, .936f, 10, .065f, .042f, 7.6f);
                 for (int i = 0; i < 5; i++)
                 {
                     float z = 6.89f + i * 1.477f;
@@ -38,16 +61,16 @@ namespace Porto
                 }
             }
             MarketFixtures(shop,s);
-            // La traverse masque la fixation du caisson, les joues relient le bois des meubles.
-            s.Box(Undercoat,6,2.368f,13.748f,3.86f,.804f,.104f);
+            // La traverse masque la fixation du caisson. Deux joues en métal nervuré encadrent le logo.
+            s.Box(Charcoal,6,2.368f,13.748f,3.86f,.804f,.104f);
             for(int side=-1;side<=1;side+=2)
             for(int j=0;j<5;j++)
-                s.Box(j%2==0?Oak:Rosewood,6+side*(2.113f+j*.126f),1.686f,13.738f,.104f,3.285f,.124f,.007f);
-            s.Box(Gold, 6, 2.368f, 13.628f, 4.047f, .939f, .171f, .068f);
-            s.Box(Pine, 6, 2.368f, 13.538f, 3.956f, .85f, .092f, .043f);
+                s.Box(j%2==0?IronCast:Charcoal,6+side*(2.113f+j*.126f),1.686f,13.738f,.104f,3.285f,.124f,.007f);
+            s.Box(Tin, 6, 2.368f, 13.628f, 4.047f, .939f, .171f, .068f);
+            s.Box(Charcoal, 6, 2.368f, 13.538f, 3.956f, .85f, .092f, .043f);
             Lettering(shop, "F-Market", 6.422f, 2.368f, 13.477f, 2.819f, .712f, Pearl);
             ShopIdentity.Stamp(shop,V(4.673f,2.368f,13.477f),.801f);
-            s.Box(Pine, 6, .439f, 13.264f, 4.803f, .877f, .703f, .027f);
+            s.Box(Charcoal, 6, .439f, 13.264f, 4.803f, .877f, .703f, .027f);
             s.Box(Ash, 6, .896f, 13.247f, 4.918f, .083f, .75f, .021f);
             Solid(architecture, V(6, .474f, 13.26f), V(4.92f, .94f, .75f));
             for (int k = -1; k <= 1; k += 2)
@@ -55,7 +78,7 @@ namespace Porto
                 Plant(s, 6 + 1.943f * k, .939f, 13.16f, .867f, Milk);
                 for (int j = -1; j <= 1; j++)
                 {
-                    s.Box(Jade, 6 + 1.164f * k + j * .766f, .475f, 12.902f, .744f, .726f, .034f, .013f);
+                    s.Box(IronCast, 6 + 1.164f * k + j * .766f, .475f, 12.902f, .744f, .726f, .034f, .013f);
                     s.Box(Brass, 6 + 1.164f * k + j * .766f, .688f, 12.871f, .183f, .034f, .052f, .012f);
                 }
             }
@@ -184,9 +207,9 @@ namespace Porto
             float width = yaw == 0 ? 1.636f : 1.143f;
             float height = yaw == 0 ? .304f : .23f;
             var facing = R(0, yaw, 0) * Vector3.back;
-            s.Box(Brass, x, y, z, width, height, .038f, .014f, yaw: yaw);
+            s.Box(Tin, x, y, z, width, height, .038f, .014f, yaw: yaw);
             Vector3 t = V(x, y, z) + facing * .019f;
-            s.Box(Pine, t.x, y, t.z, width - .032f, height - .032f, .013f, .005f, yaw: yaw);
+            s.Box(Charcoal, t.x, y, t.z, width - .032f, height - .032f, .013f, .005f, yaw: yaw);
             t += facing * .014f;
             Lettering(parent, $"{World.Names[type]}   {World.Cost[type]} $", t.x, y, t.z, width * .9f, height * .73f, Milk, yaw);
         }

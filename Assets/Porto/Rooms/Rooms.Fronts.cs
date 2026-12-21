@@ -186,6 +186,8 @@ namespace Porto
         {
             var s = new Shape();
             s.Box(Milk, 0, 3.084f, .1f, 10, 1.032f, .2f);
+            // Revers du linteau et des allèges, sans modifier l’enseigne côté rue.
+            s.Box(MarketPlaster, 0, 2.991f, .201f, 9.6f, .846f, .006f);
             s.Box(Bone, 0, 3.5f, -.007f, 10, .188f, .127f);
             s.Box(Pine, 0, 3.076f, -.064f, 9.92f, .837f, .19f, .028f);
             s.Box(Jade, 0, 3.113f, -.161f, 9.73f, .68f, .035f, .012f);
@@ -210,6 +212,7 @@ namespace Porto
                 float x = side * 3.064f;
                 s.Box(Bone, side * 4.841f, 1.294f, .088f, .318f, 2.59f, .245f);
                 s.Box(Jade, x, .192f, .1f, 3.304f, .384f, .20f);
+                s.Box(Charcoal, x, .192f, .201f, 3.304f, .384f, .006f);
                 s.Box(Ink, x, .405f, .095f, 3.33f, .078f, .252f);
                 s.Box(Ink, x, 2.169f, .1f, 3.29f, .071f, .086f);
                 for (int j = -1; j <= 1; j++)

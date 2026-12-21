@@ -73,7 +73,7 @@ namespace Porto
                 float x=3.48f*s;
                 Beam(shop,V(x,2.378f,.311f),V(x,.959f,.988f),s<0?0xb7eee3:0xffd3c8,4.53f);
                 LightAt(lights,V(s*3.37f,2.628f,3.417f),0xffebc6,6.42f,4.128f);
-                Beam(lights,V(s*3.92f,2.617f,6.324f),V(s*3.92f,.84f,7.25f),s<0?0xb7fbef:0xffc8c3,4.32f);
+                Beam(lights,V(s*3.92f,2.617f,6.324f),V(s*3.92f,.84f,7.25f),0xfffcf7,4.32f);
             }
             LightAt(lights,V(0,2.31f,4.864f),0xffe7c8,5.89f,4.513f);
         }

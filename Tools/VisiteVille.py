@@ -96,6 +96,7 @@ chapters = [
         ("bains-lavabo","Céramique"), ("bains-douche","Douche"), ("bains-colonne","Colonne"),
         ("bains-sanitaire","Sanitaires"), ("bains-linge","Linge"), ("bains-renoves","Après rénovation"),
         ("bains-radar","Sortie sur le radar"), ("bains-carte","Sortie sur le plan"), ("86-bureau","Bureau"), ("87-nuit-studio","De nuit"), ("80-travaux","Rénovation"),
+        ("studio-pose-ouest","Angle près du lit"), ("studio-pose-nord","Angle près du radiateur"),
         ("ville-avant-lampes","Avant la pose"), ("ville-lampe","Lampadaire industriel"), ("ville-neon","Tube néon"),
         ("ville-apres-lampes","Lumières combinées"),
         ("ville-studio","Éclairage après reprise"), ("ville-studio-sans-lampadaire","Sans le lampadaire"),
@@ -173,7 +174,9 @@ if len(sizes)!=1:
     raise RuntimeError(f"Résolutions incohérentes {sizes}")
 # L’ancienne prise de vue est facultative. Un autre format ne se superpose pas.
 compare={}
-for view,previous in (("85-cuisine","cuisine-avant.png"),("bains-vasque","bains-avant.png")):
+for view,previous in (("85-cuisine","cuisine-avant.png"),("bains-vasque","bains-avant.png"),
+                      ("ville-epicerie","market-avant.png"),("ville-deco","deco-avant.png"),
+                      ("ville-horticulture","serres-avant.png")):
     old=source/previous
     if old.is_file() and old.stat().st_size>30000:
         with old.open("rb") as f:

@@ -25,7 +25,7 @@ namespace Porto
             {
                 float center = 3.48f * side;
                 int neon = side < 0 ? Mint : Guava;
-                int backdrop = side < 0 ? 0x164346 : 0x53253E;
+                int backdrop = side < 0 ? 0x444547 : 0x38393a;
                 B((edge + .22f) * side, 1.8f, 1.08f, .44f, 3.6f, 2.2f, plaster);
                 B((edge + .22f) * side, .261f, -.033f, .45f, .522f, .112f, Cream);
                 B(center, 1.386f, 2.15f, 4.16f, 2.54f, .128f, NightInk);
@@ -103,7 +103,7 @@ namespace Porto
             {
                 int timber = i % 3 == 0 ? 0x795040 : 0x63372A;
                 B(i * .094f, .508f, .025f, .075f, .673f, .074f, timber);
-                B(i * .094f, 1.402f, 2.13f, .079f, 2.47f, .154f, timber);
+                B(i * .094f, 1.402f, 2.13f, .079f, 2.47f, .154f, i % 3 == 0 ? 0x535455 : 0x595a5b);
             }
             B(0, .53f, -.015f, 1.67f, .482f, .036f, Copper, Metal);
             B(0, .53f, -.031f, 1.64f, .454f, .019f, NightInk);

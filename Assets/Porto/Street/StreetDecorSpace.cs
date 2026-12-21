@@ -11,20 +11,15 @@ namespace Porto
         {
             const int frame=0x253234, clay=0xbca98d, oak=0x9c724d, warm=0xffdfae;
             float half=width*.5f;
-            void Wall(float x,float y,float z,float w,float h,float d,int paint)
-            {
-                B(x,y,z,w,h,d,paint);
-                Solid(x,y,z,w,h,d);
-            }
             // Le dallage continu ne crée aucune marche entre trottoir et entrée.
             CityTile(-half,half,.013f,7.99f,.021f,FinishType.Limestone);
             CityTile(-1.235f,1.235f,.036f,5.19f,.026f,FinishType.Porcelain);
             foreach(int s in new[]{-1,1})B(1.249f*s,.027f,2.615f,.036f,.008f,5.15f,Copper,Metal);
             B(0,.032f,.675f,2.184f,.014f,1.047f,frame);
             B(0,.041f,.674f,2.097f,.009f,.953f,NightInk);
-            Wall(0,3.421f,4,width,.352f,8,0xc8bfae);
-            Wall(0,1.632f,7.879f,width,3.264f,.242f,frame);
-            Wall(0,2.962f,.153f,width,.724f,.313f,plaster);
+            ShopWall(0,3.421f,4,width,.352f,8,0xc8bfae,0xdededd,Vector3.down);
+            ShopWall(0,1.632f,7.879f,width,3.264f,.242f,frame,0x525354,Vector3.back);
+            ShopWall(0,2.962f,.153f,width,.724f,.313f,plaster,0xcacac9,Vector3.forward);
             B(0,2.586f,.154f,width,.107f,.502f,frame,Metal);
             B(0,2.532f,-.108f,width-.48f,.033f,.059f,warm,Glow);
             B(0,2.716f,.318f,2.77f,.244f,.194f,frame);
@@ -32,9 +27,9 @@ namespace Porto
             DecorSign(width-.44f);
             for(int s=-1;s<=1;s+=2)
             {
-                Wall((half-.127f)*s,1.633f,3.91f,.254f,3.266f,7.82f,clay);
+                ShopWall((half-.127f)*s,1.633f,3.91f,.254f,3.266f,7.82f,clay,0xcacac9,Vector3.left*s);
                 B(s*5.73f,.089f,3.91f,.057f,.167f,7.793f,frame);
-                B(s*5.732f,2.94f,3.94f,.065f,.324f,7.72f,Petrol);
+                B(s*5.732f,2.94f,3.94f,.065f,.324f,7.72f,0x515254);
                 B(s*5.69f,2.769f,3.94f,.051f,.045f,7.716f,Copper,Metal);
                 // Verre des deux côtés, montants sur les intervalles des socles.
                 float c=3.48f*s;
@@ -100,7 +95,7 @@ namespace Porto
         // Un îlot bas que l'on peut contourner, une bibliothèque de vente et une alcôve.
         void DecorShowcase(int side)
         {
-            const int oak=0xa67b53, frame=0x303e3a, warm=0xffe4b6, paper=0xceaa7a;
+            const int oak=0xa67b53, frame=0x363739, warm=0xffe4b6, paper=0xceaa7a;
             bool games=side>0;
             float table=side*2.834f;
             int accent=games?0x994b45:0x447269;
@@ -155,8 +150,8 @@ namespace Porto
             B(bay,.24f,7.005f,2.91f,.066f,1.352f,oak);
             B(bay,.154f,6.327f,2.809f,.038f,.032f,Copper,Metal);
             Solid(bay,.137f,7.005f,2.91f,.274f,1.352f);
-            B(bay,1.56f,7.682f,2.974f,2.888f,.098f,accent);
-            B(bay,1.502f,7.614f,2.8f,2.734f,.083f,NightInk);
+            B(bay,1.56f,7.682f,2.974f,2.888f,.098f,0x727375);
+            B(bay,1.502f,7.614f,2.8f,2.734f,.083f,0x222325);
             B(bay,2.814f,7.083f,2.955f,.195f,1.293f,frame);
             B(bay,2.703f,6.571f,2.831f,.042f,.084f,warm,Glow);
             for(int k=-1;k<=1;k+=2)
@@ -170,10 +165,10 @@ namespace Porto
         void DecorCheckout()
         {
             const int timber=0x805338,grain=0xa87551,stone=0xb9ac93;
-            // Habillage du fond et étagère d'emballage à portée du vendeur.
-            B(0,1.62f,7.678f,4.515f,3.161f,.132f,Petrol);
+            // Lames en gris graphite au fond et étagère d'emballage à portée du vendeur.
+            B(0,1.62f,7.678f,4.515f,3.161f,.132f,0x27282a);
             for(int j=-19;j<=19;j++)
-                B(j*.113f,1.623f,7.602f,.071f,3.129f,.045f,j%3==0?timber:grain);
+                B(j*.113f,1.623f,7.602f,.071f,3.129f,.045f,j%3==0?0x535455:0x595a5b);
             B(0,2.425f,7.539f,3.177f,.483f,.122f,NightInk);
             B(0,2.181f,7.501f,3.166f,.024f,.067f,Copper,Metal);
             B(0,.476f,7.364f,3.862f,.914f,.419f,Petrol);

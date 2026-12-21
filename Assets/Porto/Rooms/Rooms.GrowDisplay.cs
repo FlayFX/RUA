@@ -29,7 +29,10 @@ namespace Porto
             const int Petrol=0x143E42,Teal=0x217975,Cream=0xE8E2D6,Chrome=0xB6B8B5,
                 Violet=0xAD91EC,Amber=0xEDA54A,Mint=0x51C7B0,Coral=0xCB3E2B,
                 Leaf=0x519660,Tip=0xA0C360,Plum=0x754C8E,LightStrip=Glow|0xFFFADE;
+            // Les couleurs des emballages restent indépendantes de la tôle des trois machines.
             static readonly int[] Series={Amber,Violet,Mint};
+            const int BlackSteel=Rock|0x303030, Gunmetal=Limewash|0x555555, Oxblood=0x642F30;
+            static readonly int[] Housings={BlackSteel,Gunmetal,IronCast};
             static readonly float[] PlantX={-1.1f,-.18f,.865f,2.029f};
 
             // Un seul modèle de desserte, partagé par les deux baies.
@@ -107,10 +110,10 @@ namespace Porto
                     s.Box(Series[i],x,Shelf+.245f,-.277f,1.49f,.079f,.012f);
                     if(!machines)continue;
                     s.Box(Carbon,x,Deck+.186f,0,1.45f,.372f,.63f);
-                    s.Box(Series[i],x,Deck+.239f,-.319f,1.391f,.312f,.068f);
-                    s.Box(Petrol,x-.156f,Deck+.241f,-.354f,.64f,.123f,.012f);
-                    s.Box(Teal,x,Deck+.68f,.015f,1.011f,.642f,.34f);
-                    s.Box(Series[i],x,Deck+1.016f,.015f,1.043f,.071f,.368f);
+                    s.Box(Housings[i],x,Deck+.239f,-.319f,1.391f,.312f,.068f);
+                    s.Box(Soot,x-.156f,Deck+.241f,-.354f,.64f,.123f,.012f);
+                    s.Box(Zinc,x,Deck+.68f,.015f,1.011f,.642f,.34f);
+                    s.Box(Housings[i],x,Deck+1.016f,.015f,1.043f,.071f,.368f);
                 }
                 if(!machines)
                 {
@@ -140,7 +143,7 @@ namespace Porto
                 {
                     float x=(k-1)*1.897f;
                     var m=new Shape();
-                    Enclosure(m,Series[k],k+2);
+                    Enclosure(m,Housings[k],k+2);
                     glass.At(x,Deck,0);
                     if(k==0)Extractor(m,glass);
                     else if(k==1)Synth(m,glass);
@@ -162,18 +165,18 @@ namespace Porto
                 for(int side=-1;side<=1;side+=2)
                 {
                     s.Box(Soot,side*.499f,.045f,0,.208f,.09f,.493f,.012f);
-                    // Câble cintré, gaine et embout en laiton.
+                    // Câble cintré et manchons en acier.
                     Vector3 Arch(int j)
                     {
                         float a=j*PI/20;
                         return V(side*(.486f+.231f*Cos(a)),.344f+.729f*Sin(a),.266f-.052f*Cos(a));
                     }
-                    s.Disc(Brass,side*.717f,.317f,.214f,.041f,.091f);
+                    s.Disc(Chrome,side*.717f,.317f,.214f,.041f,.091f);
                     s.Disc(Zinc,side*.255f,.339f,.318f,.046f,.076f);
                     for(int j=0;j<20;j++)
                     {
                         Vector3 a=Arch(j),b=Arch(j+1),d=(b-a).normalized*.002f;
-                        s.Rod(j==2||j==13?Brass:Zinc,a-d,b+d,.023f);
+                        s.Rod(j==2||j==13?Chrome:Zinc,a-d,b+d,.023f);
                     }
                 }
                 s.Box(Carbon,0,.226f,0,1.45f,.312f,.631f,.049f);
@@ -181,18 +184,30 @@ namespace Porto
                 s.Box(Chrome,0,.384f,0,1.213f,.036f,.556f,.009f);
                 s.Box(Soot,-.238f,.243f,-.35f,.585f,.138f,.032f,.013f);
                 for(int j=0;j<5;j++)
-                    s.Box(j<count?Lagoon:Zinc,-.456f+j*.108f,.243f,-.37f,.072f,.085f,.012f);
+                    s.Box(j<count?MarketPlaster:Zinc,-.456f+j*.108f,.243f,-.37f,.072f,.085f,.012f);
                 for(int j=0;j<4;j++)
-                    s.Box(Steel,.131f+j*.042f,.242f,-.35f,.019f,.094f,.012f,roll:-16);
+                    s.Box(Soot,.131f+j*.042f,.242f,-.35f,.019f,.094f,.012f,roll:-16);
                 s.Rod(Carbon,V(.45f,.242f,-.341f),V(.45f,.242f,-.367f),.097f);
-                s.Rod(Coral,V(.45f,.242f,-.366f),V(.45f,.242f,-.387f),.071f,.068f,28);
-                s.Oval(Clay,.45f,.243f,-.384f,.061f,.062f,.011f);
+                s.Rod(Oxblood,V(.45f,.242f,-.366f),V(.45f,.242f,-.387f),.071f,.068f,28);
+                s.Oval(Oxblood,.45f,.243f,-.384f,.061f,.062f,.011f);
                 for(int i=-1;i<=1;i+=2)
                 {
                     for(int j=-1;j<=1;j+=2)
-                        s.Rod(Tin,V(.613f*i,.237f+.09f*j,-.35f),V(.613f*i,.237f+.09f*j,-.36f),.012f);
-                    WearMark(s,Undercoat,i*.524f,.144f,-.351f,.081f,.013f,-.004f);
-                    WearMark(s,Chrome,i*.533f,.148f,-.352f,.048f,.007f,-.002f);
+                    {
+                        float y=.237f+.09f*j;
+                        s.Rod(Tin,V(.613f*i,y,-.348f),V(.613f*i,y,-.36f),.014f);
+                        s.Box(Soot,.613f*i,y,-.36f,.017f,.003f,.002f,roll:i*j*29);
+                    }
+                    // Peinture écaillée aux prises du châssis, métal à nu juste sur les crêtes.
+                    float x=i*(.511f+.019f*Sin(count+i));
+                    WearMark(s,Soot,x,.144f,-.351f,.095f,.014f,-.004f);
+                    WearMark(s,Chrome,x+.009f,.146f,-.352f,.049f,.008f,-.002f);
+                    for(int j=0;j<4;j++)
+                    {
+                        float u=.19f*Cos(j*3+count+i);
+                        WearMark(s,j==2?Tin:Zinc,i*.312f+u,.342f-j*.005f,-.3505f,
+                            .041f+.021f*Sin(j+count),.002f,.002f*Cos(i+j));
+                    }
                 }
             }
 
@@ -204,7 +219,7 @@ namespace Porto
                 s.Disc(color,x,.998f,0,r+.018f,.079f,sides:40);
                 s.Disc(Zinc,x,1.047f,0,r+.028f,.042f,sides:40);
                 s.Disc(Tin,x,1.076f,0,r*.8f,.025f,r*.71f,32);
-                for(int i=-1;i<=1;i+=2)s.Rod(Petrol,V(x+i*r,.462f,0),V(x+i*r,.98f,0),.013f);
+                for(int i=-1;i<=1;i+=2)s.Rod(BlackSteel,V(x+i*r,.462f,0),V(x+i*r,.98f,0),.013f);
                 s.Rod(Chrome,V(x-r*.68f,.652f,-r*.746f),V(x-r*.68f,.917f,-r*.746f),.005f,sides:6);
                 for(int i=0;i<5;i++)
                     s.Rod(Cream,V(x+r*.62f,.527f+.06f*i,-r*.808f),
@@ -213,31 +228,31 @@ namespace Porto
 
             static void Extractor(Shape s,Shape glass)
             {
-                Dome(s,glass,-.164f,.268f,Amber);
-                s.Disc(Teal,-.164f,.517f,0,.188f,.084f,.13f);
+                Dome(s,glass,-.164f,.268f,Housings[0]);
+                s.Disc(Gunmetal,-.164f,.517f,0,.188f,.084f,.13f);
                 for(int j=0;j<23;j++)
                 {
                     float r=.142f*Sin(.42f+j*.109f);
-                    s.Oval(j%3==0?Tip:j%2==0?Mint:Leaf,-.164f+r*Sin(j*2.4f),.589f+j*.013f,
+                    s.Oval(j%3==0?Bottle:j%2==0?Enamel:Petrol,-.164f+r*Sin(j*2.4f),.589f+j*.013f,
                         r*Cos(j*2.4f),.052f,.059f,.052f,steps:10);
                 }
-                s.Box(Amber,.346f,.59f,-.021f,.342f,.398f,.355f,.02f);
+                s.Box(Housings[0],.346f,.59f,-.021f,.342f,.398f,.355f,.02f);
                 s.Rod(Steel,V(.346f,.655f,-.19f),V(.346f,.655f,-.224f),.118f,sides:32);
-                s.Rod(Milk,V(.346f,.655f,-.224f),V(.346f,.655f,-.23f),.101f,sides:32);
+                s.Rod(MarketPlaster,V(.346f,.655f,-.224f),V(.346f,.655f,-.23f),.101f,sides:32);
                 for(int j=-2;j<=2;j++)
                     s.Rod(Soot,V(.346f+.083f*Sin(j*.65f),.655f+.083f*Cos(j*.65f),-.23f),
                         V(.346f+.071f*Sin(j*.65f),.655f+.071f*Cos(j*.65f),-.23f),.004f,sides:6);
-                s.Rod(Coral,V(.346f,.655f,-.236f),V(.296f,.699f,-.236f),.006f);
+                s.Rod(Oxblood,V(.346f,.655f,-.236f),V(.296f,.699f,-.236f),.006f);
                 for(int j=0;j<3;j++)s.Box(Zinc,.346f,.443f+.034f*j,-.199f,.178f,.013f,.008f);
             }
 
             static void Synth(Shape s,Shape glass)
             {
-                s.Box(Petrol,0,.703f,.212f,1.137f,.605f,.081f,.024f);
+                s.Box(BlackSteel,0,.703f,.212f,1.137f,.605f,.081f,.024f);
                 for(int i=-1;i<=1;i++)
                 {
                     float x=.413f*i;
-                    Dome(s,glass,x,.159f,Violet);
+                    Dome(s,glass,x,.159f,Housings[1]);
                     Vector3 Coil(int j,int side)
                     {
                         float a=.56f*j+i;
@@ -249,8 +264,8 @@ namespace Porto
                         for(int side=-1;side<=1;side+=2)
                         {
                             var p=Coil(j,side);
-                            if(j>0)s.Rod(side>0?Violet:Mint,Coil(j-1,side),p,.014f,sides:8);
-                            s.Oval(side>0?Violet:Lagoon,p.x,p.y,p.z,.018f,.018f,.018f,steps:8);
+                            if(j>0)s.Rod(side>0?Chrome:Zinc,Coil(j-1,side),p,.014f,sides:8);
+                            s.Oval(side>0?MarketPlaster:Tin,p.x,p.y,p.z,.018f,.018f,.018f,steps:8);
                         }
                     }
                 }
@@ -261,14 +276,14 @@ namespace Porto
                 for(int i=-1;i<=1;i+=2)
                 {
                     float x=.316f*i;
-                    Dome(s,glass,x,.212f,Mint);
-                    s.Rod(Brass,V(x,.443f,0),V(x,.607f,0),.019f);
-                    s.Oval(i==-1?0x8ACAFF:0xF99689,x,.714f,0,.086f,.168f,.093f,roll:i*28,steps:24);
+                    Dome(s,glass,x,.212f,Housings[2]);
+                    s.Rod(Zinc,V(x,.443f,0),V(x,.607f,0),.019f);
+                    s.Oval(i==-1?Tin:IronCast,x,.714f,0,.086f,.168f,.093f,roll:i*28,steps:24);
                     s.Oval(Cream,x-.021f,.765f,-.082f,.012f,.036f,.009f,roll:i*28);
                 }
-                s.Box(Petrol,0,.711f,0,.241f,.206f,.126f,.018f);
-                s.Box(Mint,0,.711f,-.061f,.133f,.031f,.024f);
-                s.Box(Mint,0,.711f,-.061f,.031f,.133f,.025f);
+                s.Box(BlackSteel,0,.711f,0,.241f,.206f,.126f,.018f);
+                s.Box(Chrome,0,.711f,-.061f,.133f,.031f,.024f);
+                s.Box(Chrome,0,.711f,-.061f,.031f,.133f,.025f);
             }
 
             internal static void Specimens(Transform stand)

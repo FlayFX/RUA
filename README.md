@@ -4,6 +4,12 @@
 
 Base jouable locale du Projet Unity Steam de Tiago. RUA et Cais do Sol sont des noms de travail. Les prix, la dotation de 100 $ et le choix du rendu restent à éprouver en jeu.
 
+## Aménagement et boutiques dans Atelier
+
+Dans le studio 12, vise le sol jusque dans les angles. **G** change la grille et **R** tourne le meuble. La pose préserve l’entrée, la zone des colis et le passage vers les équipements. [Angle du lit](Builds/RUA%20-%20Visite.html#studio-pose-ouest) · [Caisse près du radiateur](Builds/RUA%20-%20Visite.html#studio-pose-nord).
+
+Glisse le curseur des vues [F-Market](Builds/RUA%20-%20Visite.html#ville-epicerie), [Décorative](Builds/RUA%20-%20Visite.html#ville-deco) et [Serres](Builds/RUA%20-%20Visite.html#ville-horticulture) pour voir les murs avant et après.
+
 ## Les Serres · choix des modèles
 
 [Ouvrir les 70 vues](Builds/RUA%20-%20Les%20Serres.html) ou [voir toute la planche](Builds/Serres/Ensemble.png). Clique sur une image pour l’agrandir. Compare les têtes à leurs plantes par le même code V, les supports avec ou sans le pot P01 et les fûts à trois niveaux. Coche une plante, un pot, cinq supports et un fût. **Copier mes choix** permet de partager ces codes. Les choix restent dans le navigateur.

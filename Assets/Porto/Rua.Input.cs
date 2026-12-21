@@ -81,15 +81,18 @@ namespace Porto
                     yaw=rack.yaw;shelf=id;
                 }
             }
+            if(world.loft && shelf==0)point=StudioFloor.AgainstWall(point,i.kind,yaw);
             ghost.transform.SetPositionAndRotation(point,Quaternion.Euler(0,yaw,0));
             turnForPlacement=yaw;
             bool far=Distance(player.position,point)>4.25f || movingRack&&Distance(player.position,i.pos)>4.25f;
             bool blocked=OverlapsPlayer(point,yaw,i.kind);
             bool fits=!far && Home(player.position) && !blocked && world.Fits(i.kind,point,yaw,shelf,movingRack?i.id:0);
-            legal=fits && CanSeePlacement(player.position,crouched,point,i.kind,shelf,movingRack?i.id:0)
+            bool clear=fits && world.KeepsAccess(i.kind,point,yaw,shelf,movingRack?i.id:0,active);
+            legal=clear && CanSeePlacement(player.position,crouched,point,i.kind,shelf,movingRack?i.id:0)
                 && (!movingRack||CanSeePlacement(player.position,crouched,i.pos,0,0,i.id));
             placeTip=far?"Rapproche-toi du meuble":blocked?"Un joueur se trouve ici":
-                !fits?(shelf!=0?"Case occupée":"Vise un espace libre dans le cadre vert"):
+                !fits?(shelf!=0?"Case occupée":"Vise un espace libre"):
+                !clear?"Laisse un passage libre":
                 !legal?"La vue est bloquée • change d’angle":
                 shelf!=0?"Ranger sur l’étagère":"Placer ici";
             if(respond && !automated && (Input.GetMouseButtonDown(0)||Key(KeyCode.F))) ConfirmPlacement();

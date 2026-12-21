@@ -138,3 +138,11 @@ python Tools/ChoixSerres.py
 ```
 
 Contrôler `RUA_SERRES_OK`, 40 entrées `RUA_MODEL` dont dix gros plans, puis 70 vues carrées de 1 080 pixels dans `Logs/Captures/Serres`. Ouvrir `Builds/RUA - Les Serres.html` hors ligne. Une tête et sa plante partagent le même choix. Vérifier le remplacement d’un choix, le sixième support refusé, la conservation des codes après actualisation si le navigateur permet le stockage et la copie. Les liens `?planche=tout`, `?planche=V`, `?planche=T`, `?planche=P`, `?planche=S`, `?planche=F` montrent les grilles à capturer en largeur 1 800. Les valeurs du stock des planches sont des poses de comparaison.
+
+## D113 et D114 · boutiques et angles du studio
+
+Lancer `ruaStation` sur Atelier. Comparer les mêmes cotes de la pièce en 16/9 et 4/3. Après le contrôle de la cuisine et des sanitaires, relever `RUA_PLACEMENT_GRID`. L’échantillon couvre les dix types de meubles, quatre orientations et un pas de 25 cm. Accepter toutes les poses de l’ancien rectangle, vérifier chaque volume admis contre les collisions réelles de la scène vide et exiger zéro collision. Le total est un nombre de configurations géométriques, pas une surface. La circulation se vérifie ensuite à la pose.
+
+Exiger `RUA_ANGLES_OK` puis `RUA_STATION_OK`. Vérifier que les trois caisses posées successivement depuis la caméra se relisent au même endroit, grille active et inactive. La porte de la salle d’eau reste praticable et un invité placé dans un angle conserve sa sortie, sans confondre le quai avec le studio. Les essais d’enfermement utilisent un invité simulé. Refaire séparément le duo local de transfert et de pose des lampes.
+
+Pour les comparaisons de la visite, les prises facultatives de même résolution `market-avant.png`, `deco-avant.png` et `serres-avant.png` dans `Logs/Captures` correspondent respectivement à `ville-epicerie`, `ville-deco` et `ville-horticulture`. Contrôler les deux positions extrêmes et la superposition à mi-course. Le fond des magasins est neutre, les articles et les façades conservent leurs couleurs.

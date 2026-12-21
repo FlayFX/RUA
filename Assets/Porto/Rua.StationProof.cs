@@ -409,6 +409,7 @@ namespace Porto
             var corner=V(-10.50f,Station.Height,-30);
             Confirm(world.Fits(0,corner,0,0)&&!world.Fits(0,corner+Vector3.right,0,0),
                 "Nouvelle surface aménageable et refus face au mur est");
+            yield return StudioPlacementProof();
             yield return AimPlacement(0,shelfPoint);
             Confirm(legal,"Placement à l’étage");
             notice=0;

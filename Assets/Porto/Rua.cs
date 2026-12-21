@@ -477,11 +477,11 @@ namespace Porto
                     if(r.c!=item.change)return "L’étagère a changé, réessaie";
                     if(!CanSeePlacement(m.pos,status.crouched,item.pos,0,0,item.id) ||
                        !CanSeePlacement(m.pos,status.crouched,r.point,0,0,item.id))return "La vue est bloquée";
-                    error=world.MoveRack(m,item,r.point,r.angle);break;
+                    error=world.MoveRack(m,item,r.point,r.angle,active);break;
                 case "place":
                     if(item==null||!Home(m.pos)||Distance(m.pos,r.point)>4.25f||OverlapsPlayer(r.point,r.angle,item.kind))return denied;
                     if(!CanSeePlacement(m.pos,status.crouched,r.point,item.kind,r.b))return "La vue est bloquée";
-                    error=world.Place(m,item,r.point,r.angle,r.b);break;
+                    error=world.Place(m,item,r.point,r.angle,r.b,active);break;
                 case "take":
                     if(item==null||!Home(m.pos)||Distance(m.pos,InteractionPoint(item))>3.2f) return denied;
                     if(item.support!=0 && !CanSeePlacement(m.pos,status.crouched,InteractionPoint(item),0,0,item.support))return denied;

@@ -139,9 +139,9 @@ namespace Porto
 
             const float desk=6.70f;
             Wall(0,0,lot.d*.5f,lot.w,.08f,lot.d,0xbb926d);
-            Wall(0,3.52f,lot.d*.5f,lot.w,.16f,lot.d,0xe4d9bd);
-            Wall(0,1.74f,lot.d-.10f,lot.w,3.45f,.2f,ink);
-            Wall(0,3.1f,.10f,lot.w,1,.20f,ink);
+            ShopWall(0,3.52f,lot.d*.5f,lot.w,.16f,lot.d,0xe4d9bd,0xe5e5e4,Vector3.down);
+            ShopWall(0,1.74f,lot.d-.10f,lot.w,3.45f,.2f,ink,0xa8a9a9,Vector3.back);
+            ShopWall(0,3.1f,.10f,lot.w,1,.20f,ink,0x353637,Vector3.forward);
 
             // Plancher et tapis cousu en retrait de la grille.
             for(int j=-11;j<=11;j++)
@@ -169,7 +169,7 @@ namespace Porto
             for(int s=-1;s<=1;s+=2)
             {
                 float bx=s*4.2f;
-                Wall(s*6.9f,1.73f,5,.2f,3.46f,10,ink);
+                ShopWall(s*6.9f,1.73f,5,.2f,3.46f,10,ink,0xa8a9a9,Vector3.left*s);
                 Solid(bx,1.31f,.1f,5.6f,2.62f,.2f);
                 B(bx,.122f,.09f,5.60f,.246f,.183f,slate);
                 B(bx,.266f,.075f,5.6f,.051f,.221f,timber);
@@ -218,14 +218,14 @@ namespace Porto
                 // Les deux retours accueillent les mannequins puis les rayons latéraux.
                 Solid(s*6.1f,1.72f,3.45f,1.8f,3.44f,6.50f);
                 B(s*6,.15f,.951f,1.6f,.22f,1.51f,timber);
-                B(s*6,1.812f,1.62f,1.6f,3.26f,.14f,slate);
+                B(s*6,1.812f,1.62f,1.6f,3.26f,.14f,0x9a9b9c);
                 B(s*6,2.525f,.97f,1.6f,.086f,1.284f,ink,Metal);
                 B(s*6,2.478f,.713f,1.326f,.017f,.258f,light,Glow);
                 Bust(s*6,s<0?ink:canvas,s<0?orange:0xbb4138);
                 owner.Lights.Showcase(group.TransformPoint(V(s*6,2.368f,.352f)),group.forward*.49f,false);
 
                 var axis=Vector3.back*s;
-                B(s*6.189f,1.735f,4.18f,.16f,3.408f,5.00f,slate);
+                B(s*6.189f,1.735f,4.18f,.16f,3.408f,5.00f,0x575959);
                 B(s*5.666f,.165f,4.18f,.904f,.246f,5.0f,ink);
                 B(s*5.646f,2.978f,4.18f,.913f,.273f,5.0f,timber);
                 for(int i=0;i<4;i++)
@@ -281,8 +281,8 @@ namespace Porto
             {
                 float x=s*4.044f;
                 B(x,1.748f,9.06f,3.19f,3.416f,.297f,timber);
-                B(x,1.815f,8.9f,2.817f,2.53f,.045f,ink);
-                B(s*5.9f,1.712f,7.86f,1.413f,3.411f,2.30f,slate);
+                B(x,1.815f,8.9f,2.817f,2.53f,.045f,0x303132);
+                B(s*5.9f,1.712f,7.86f,1.413f,3.411f,2.30f,0x575959);
                 for(int j=0;j<2;j++)
                 {
                     float y=.774f+j*1.111f;
@@ -295,7 +295,7 @@ namespace Porto
                 Shaft(s*1.868f,2.487f,6.945f,.035f,.237f,.237f,light,Glow,22);
                 owner.Lights.Lantern(group.TransformPoint(V(s*1.868f,2.371f,6.945f)));
             }
-            B(0,1.732f,9.122f,4.95f,3.422f,.186f,slate);
+            B(0,1.732f,9.122f,4.95f,3.422f,.186f,0x484a4b);
             for(int j=0;j<3;j++)
                 B(0,3.315f-j*.069f,9.014f,4.795f,.019f,.041f,orange,Metal);
             Emblem(0,2.228f,9.003f,1.814f);

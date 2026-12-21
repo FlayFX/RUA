@@ -60,10 +60,10 @@ namespace Porto
         static void Shell(Transform root, bool shop)
         {
             var s = new Shape();
-            int walls = shop ? Limewash|0xCBC6B6 : Soot;
-            int trim = shop ? 0x195658 : Steel;
+            int walls = shop ? MarketPlaster : Soot;
+            int trim = shop ? Charcoal : Steel;
             int accent = shop ? 0x316B63 : Soot;
-            int cornice = shop ? Bone : Steel;
+            int cornice = shop ? MarketPlaster : Steel;
 
             void Wall(int color, float x, float y, float z, float w, float h, float d)
             {
@@ -73,8 +73,9 @@ namespace Porto
 
             s.Box(shop ? 0xB5AC98 : Soot, 0, -.063f, 4, 10, .106f, 8);
             Solid(root, V(0, -.06f, 4), V(10, .12f, 8));
-            Wall(shop ? Milk : Soot, 0, 3.507f, 4, 10, .186f, 8);
+            Wall(shop ? MarketPlaster : Soot, 0, 3.507f, 4, 10, .186f, 8);
             Wall(accent, 0, 1.71f, 7.9f, 10, 3.42f, .2f);
+            if (shop) MarketTiles(s);
             float gap = shop ? 1.4f : .8f;
             for (int side = -1; side <= 1; side += 2)
             {

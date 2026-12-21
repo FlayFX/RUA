@@ -76,10 +76,10 @@ namespace Porto
         public bool loft;
         public int Capacity => loft ? 18 : 36;
         public float FloorY => loft ? Station.Height : 0;
-        public float West => loft ? Station.Offset.x-4.75f : Left;
-        public float East => loft ? Station.Offset.x+Station.East-.18f : Right;
-        public float South => loft ? Station.Offset.z+Station.South+.18f : Bottom;
-        public float North => loft ? Station.Offset.z+Station.North-.94f : Top;
+        public float West => loft ? Station.Offset.x+Station.West+StudioFloor.Trim : Left;
+        public float East => loft ? Station.Offset.x+Station.East-StudioFloor.Trim : Right;
+        public float South => loft ? Station.Offset.z+Station.South+StudioFloor.Trim : Bottom;
+        public float North => loft ? Station.Offset.z+Station.North-StudioFloor.Trim : Top;
         public bool unlocked, visited, slept, deposited, arranged, bought;
         public float minute = 8 * 60;
         public List<Member> people = new List<Member>();
@@ -239,22 +239,29 @@ namespace Porto
             i.slot=dest;
             return null;
         }
-        public string Place(Member m,Furnishing i,Vector3 pos,float yaw,int support)
+        [NonSerialized] StudioFloor.Routes studioRoutes;
+
+        internal bool KeepsAccess(int kind,Vector3 pos,float yaw,int support,int skip=0,List<Presence> online=null) =>
+            !loft || support!=0 || (studioRoutes??=new StudioFloor.Routes()).Reachable(this,kind,pos,yaw,skip,online);
+
+        public string Place(Member m,Furnishing i,Vector3 pos,float yaw,int support,List<Presence> online=null)
         {
             if(i==null || i.slot<0 || i.holder!=m.id) return "Objet indisponible";
             if(!m.Allows(Member.Furniture)) return "Placement désactivé par le patron";
             if(!Fits(i.kind,pos,yaw,support)) return "Emplacement occupé ou hors zone";
+            if(!KeepsAccess(i.kind,pos,yaw,support,0,online))return "Laisse un passage libre";
             if(support!=0)items.Find(parent=>parent.id==support).change++;
             i.pos=pos; i.yaw=yaw; i.slot=-1; i.support=support;i.change++;
             arranged=true;
             return null;
         }
-        public string MoveRack(Member m,Furnishing rack,Vector3 pos,float yaw)
+        public string MoveRack(Member m,Furnishing rack,Vector3 pos,float yaw,List<Presence> online=null)
         {
             if(rack==null || rack.kind!=0 || rack.slot!=Furnishing.Placed || !items.Contains(rack))
                 return "Étagère indisponible";
             if(!m.Allows(Member.Furniture))return "Aménagement désactivé";
             if(!Fits(0,pos,yaw,0,rack.id))return "Emplacement occupé ou hors zone";
+            if(!KeepsAccess(0,pos,yaw,0,rack.id,online))return "Laisse un passage libre";
             // Les huit attaches sont entièrement dans l’empreinte du meuble.
             // Recalculer depuis la grille locale évite la dérive à chaque rotation.
             var from=Quaternion.Euler(0,-rack.yaw,0);
@@ -291,6 +298,8 @@ namespace Porto
             float dx=Mathf.Abs(right.x)*size.x+Mathf.Abs(front.x)*size.z;
             float dz=Mathf.Abs(right.z)*size.x+Mathf.Abs(front.z)*size.z;
             if (pos.x-dx<West || pos.x+dx>East || pos.z-dz<South || pos.z+dz>North) return false;
+            // Le support est déjà vérifié, sans réévaluer les trajets au chargement.
+            if(loft && support==0 && !StudioFloor.Clear(pos,right,front,size,dx,dz))return false;
             foreach(var b in items)
             {
                 if (b.slot!=-1 || b.id==skip || b.id==support || (skip!=0 && b.support==skip)) continue;

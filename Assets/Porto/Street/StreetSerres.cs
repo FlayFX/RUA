@@ -17,15 +17,18 @@ namespace Porto
             }
 
             Bloc(0,0,5,lot.w,.08f,lot.d,0x978e7b);
-            Bloc(0,3.527f,5,lot.w,.138f,lot.d,0xc5c7b2);
-            Bloc(0,1.73f,9.88f,lot.w,3.46f,.24f,sauge);
+            ShopWall(0,3.527f,5,lot.w,.138f,lot.d,0xc5c7b2,0xe4e4e2,Vector3.down);
+            ShopWall(0,1.73f,9.88f,lot.w,3.46f,.24f,sauge,0xd9dad9,Vector3.back);
+            // Grès mural à joints fins derrière les dessertes. Aucun relief de collision.
+            for(int i=1;i<6;i++)B(0,.04f+i*.56f,9.756f,15.56f,.009f,.008f,0xb6b7b7);
+            for(int j=-6;j<=6;j++)B(j*1.12f,1.743f,9.757f,.009f,3.406f,.004f,0xb6b7b7);
             for(int i=1;i<10;i++)B(0,.041f,i,15.68f,.003f,.01f,0x7f7566);
             for(int j=-7;j<=7;j++)B(j,.041f,5,.012f,.002f,9.82f,0x7f7566);
             B(0,.049f,.79f,2.53f,.014f,1.5f,sapin);
             for(int i=0;i<15;i++)B(0,.056f,.122f+i*.095f,2.36f,.006f,.026f,gris);
 
             // Verrière d'imposte, consoles du petit auvent et médaillon à deux feuilles.
-            Bloc(0,3.05f,0,2.84f,1.01f,.33f,sapin);
+            ShopWall(0,3.05f,0,2.84f,1.01f,.33f,sapin,0xa2a4a5,Vector3.forward);
             B(0,2.53f,-.42f,3.37f,.1f,1.03f,sauge,Metal);
             B(0,2.474f,-.69f,2.71f,.026f,.072f,os,Glow);
             Tube(V(0,3.048f,-.144f),V(0,3.048f,-.204f),.424f,.424f,0x14372e,Metal,40);
@@ -39,9 +42,9 @@ namespace Porto
                 Quad(origin,mid-edge*s,tip,mid+edge*s,s<0?soleil:os,Display);
                 Tube(V(1.47f*s,3.23f,-.11f),V(1.47f*s,2.56f,-.92f),.023f,.023f,sapin,Metal);
                 float bay=s*4.68f;
-                Bloc(s*7.89f,1.73f,5,.22f,3.46f,10,0xd6ccb1);
-                B(s*7.76f,.46f,5,.09f,.92f,9.6f,sauge);
-                B(s*7.76f,2.43f,5,.114f,.12f,9.61f,pin);
+                ShopWall(s*7.89f,1.73f,5,.22f,3.46f,10,0xd6ccb1,0xd9dad9,Vector3.left*s);
+                B(s*7.76f,.46f,5,.09f,.92f,9.6f,0x858788);
+                B(s*7.76f,2.43f,5,.114f,.12f,9.61f,0x969899);
                 Solid(s*4.672f,1.767f,.011f,6.657f,3.52f,.22f);
                 B(bay,.165f,0,6.62f,.33f,.29f,sapin);
                 B(bay,.341f,-.04f,6.62f,.084f,.334f,sauge);
@@ -105,17 +108,17 @@ namespace Porto
                 Rayon(s);
             }
 
-            // Plafond opalin sur profils d'acier vert. Deux suspensions partagent
+            // Plafond opalin sur profils d’acier mat. Deux suspensions partagent
             // les sources déjà allouées à l'ensemble des éclairages de la rue.
             for(int i=0;i<5;i++)
             {
                 float z=1.21f+1.926f*i;
-                B(0,3.335f,z,15.65f,.209f,.091f,sapin,Metal);
-                B(0,3.212f,z,15.65f,.045f,.174f,sauge,Metal);
+                B(0,3.335f,z,15.65f,.209f,.091f,0x353738,Metal);
+                B(0,3.212f,z,15.65f,.045f,.174f,0x828587,Metal);
                 for(int j=-3;j<=3;j++)
                 {
                     float x=2.21f*j;
-                    B(x,3.446f,z,2.151f,.048f,1.774f,0xb7cdc3,Display);
+                    B(x,3.446f,z,2.151f,.048f,1.774f,0xd0d1d0,Display);
                     B(x+1.103f,3.393f,z,.051f,.084f,1.926f,gris,Metal);
                 }
                 if(i!=1&&i!=3)continue;
@@ -279,7 +282,7 @@ namespace Porto
             {
                 float x=s*7.393f;
                 Solid(x,1.13f,5.23f,.739f,2.26f,6.92f);
-                B(s*7.688f,1.185f,5.23f,.082f,2.27f,6.92f,sapin);
+                B(s*7.688f,1.185f,5.23f,.082f,2.27f,6.92f,0x3d3e3f);
                 for(int i=0;i<=4;i++)
                     B(s*7.652f,1.16f,1.818f+i*1.705f,.142f,2.24f,.069f,acier,Metal);
                 B(x,2.271f,5.23f,.728f,.076f,6.92f,sauge,Metal);

@@ -14,8 +14,8 @@ namespace Porto
             Solid(aisle,V(0,1.169f,-.391f),V(3.73f,2.338f,.782f));
             s.Box(Charcoal,0,1.142f,-.078f,3.622f,2.284f,.154f);
             s.Box(Undercoat,0,.092f,-.414f,3.618f,.184f,.639f);
-            s.Box(Pine,0,2.281f,-.406f,3.72f,.211f,.749f,.018f);
-            s.Box(Brass,0,2.18f,-.746f,3.69f,.023f,.053f);
+            s.Box(Charcoal,0,2.281f,-.406f,3.72f,.211f,.749f,.018f);
+            s.Box(Tin,0,2.18f,-.746f,3.69f,.023f,.053f);
             s.Box(Glow|Milk,0,2.166f,-.651f,3.61f,.026f,.041f);
             for(int i=-2;i<=2;i++)
             {

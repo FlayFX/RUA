@@ -9,7 +9,7 @@ namespace Porto
         // Atelier de personnalisation. Repère du seuil, la rue est vers -Z.
         void GarageOuvert(CityPlan.Lot lot)
         {
-            const int navy=0x233746, petrol=0x226570, lacquer=0xab3028, red=0xcd4930,
+            const int navy=0x233746, petrol=0x226570, lacquer=0x3c3d3f, red=0xcd4930,
                 yellow=0xedb844, zinc=0x869598, eggshell=0xd8d5bf, coal=0x27292c, white=0xf4f5e8;
             const float axle=Lift.Axle, bay=Lift.Bay;
             float half=lot.w*.5f;
@@ -28,10 +28,10 @@ namespace Porto
             }
 
             Wall(0,0,6,lot.w,.08f,12,0x777a78);
-            Wall(0,3.51f,6,lot.w,.168f,12,0xd1d1c1);
-            Wall(0,1.73f,11.88f,lot.w,3.46f,.24f,eggshell);
-            B(0,.61f,11.741f,lot.w,1.22f,.042f,navy);
-            B(0,1.26f,11.739f,lot.w,.095f,.046f,red);
+            ShopWall(0,3.51f,6,lot.w,.168f,12,0xd1d1c1,0xd9dad9,Vector3.down);
+            ShopWall(0,1.73f,11.88f,lot.w,3.46f,.24f,eggshell,0xd2d3d3,Vector3.back);
+            B(0,.61f,11.741f,lot.w,1.22f,.042f,0x48494a);
+            B(0,1.26f,11.739f,lot.w,.095f,.046f,0x2b2c2d);
             for(int j=1;j<=5;j++)B(0,.041f,2*j,lot.w,.003f,.013f,0x545656);
             for(int j=-4;j<=4;j++)B(j*2,.041f,6,.013f,.003f,12,0x545656);
             for(int j=0;j<4;j++)
@@ -51,16 +51,16 @@ namespace Porto
             owner.Lights.Lantern(group.TransformPoint(V(0,2.97f,7.49f)));
 
             // Une baie vitrée basse côté visiteurs et une porte sectionnelle côté atelier.
-            Wall(0,3.203f,.054f,lot.w,.792f,.35f,navy);
+            ShopWall(0,3.203f,.054f,lot.w,.792f,.35f,navy,0x424344,Vector3.forward);
             B(0,3.472f,-.139f,lot.w,.094f,.071f,red,Metal);
             B(0,2.84f,-.181f,lot.w,.074f,.158f,zinc,Metal);
             B(0,2.737f,-.23f,3.83f,.134f,1.13f,petrol,Metal);
             B(0,2.645f,-.706f,3.21f,.053f,.096f,white,Glow);
             for(int s=-1;s<=1;s+=2)
             {
-                Wall(s*(half-.117f),1.73f,6,.234f,3.46f,12,eggshell);
-                B(s*(half-.254f),.612f,6,.048f,1.224f,12,navy);
-                B(s*(half-.256f),1.26f,6,.052f,.095f,12,red);
+                ShopWall(s*(half-.117f),1.73f,6,.234f,3.46f,12,eggshell,0xd2d3d3,Vector3.left*s);
+                B(s*(half-.254f),.612f,6,.048f,1.224f,12,0x48494a);
+                B(s*(half-.256f),1.26f,6,.052f,.095f,12,0x2b2c2d);
                 B(s*8.91f,1.42f,.075f,1.18f,2.84f,.353f,petrol);
                 B(s*1.8f,1.42f,.056f,.56f,2.84f,.394f,petrol);
                 B(s*1.545f,1.385f,-.164f,.064f,2.77f,.104f,red,Metal);
@@ -97,9 +97,9 @@ namespace Porto
 
             // Cabine vitrée et comptoir. La partie arrière est réservée au personnel.
             Solid(-6.075f,1.7f,6.2f,6.85f,3.4f,3);
-            B(-6.02f,1.72f,7.61f,6.66f,3.44f,.18f,petrol);
-            B(-2.747f,1.72f,6.23f,.182f,3.44f,2.93f,navy);
-            B(-5.965f,2.915f,4.803f,6.6f,1.025f,.179f,petrol);
+            B(-6.02f,1.72f,7.61f,6.66f,3.44f,.18f,0xb1b2b2);
+            B(-2.747f,1.72f,6.23f,.182f,3.44f,2.93f,0x545556);
+            B(-5.965f,2.915f,4.803f,6.6f,1.025f,.179f,0x4e4f50);
             B(-5.965f,2.416f,4.725f,6.6f,.081f,.132f,zinc,Metal);
             B(-5.965f,.509f,5.07f,6.6f,.942f,.663f,navy);
             B(-5.965f,.964f,5.07f,6.6f,.102f,.74f,0xab7348);
@@ -117,7 +117,7 @@ namespace Porto
             for(int j=0;j<3;j++)
                 B(-5.86f+j*.021f,1.03f+j*.031f,5.07f,.384f,.031f,.276f,j==1?red:eggshell);
             // Panneau d'échantillons de carrosserie et clés de dépôt.
-            B(-6.08f,1.608f,7.442f,5.207f,1.49f,.14f,navy);
+            B(-6.08f,1.608f,7.442f,5.207f,1.49f,.14f,0x303132);
             int[] paints={0x8f181f,0xdb6935,0xe6b322,0x147466,0x1f5692,0x64447a,0x6b7367,0x4e5054};
             for(int j=0;j<8;j++)
             {
@@ -159,7 +159,7 @@ namespace Porto
                 Solid(x,1.488f,bay,Lift.PostW,2.903f,Lift.PostD);
                 B(x,.099f,bay,.553f,.12f,.695f,coal,Metal);
                 B(x,1.505f,bay,.331f,2.699f,.411f,lacquer,Metal);
-                B(x,2.888f,bay,.39f,.101f,.49f,red,Metal);
+                B(x,2.888f,bay,.39f,.101f,.49f,zinc,Metal);
                 B(x-.173f*s,1.501f,bay,.043f,2.681f,.293f,coal,Metal);
                 Shaft(x-.206f*s,.162f,bay,2.685f,.058f,.058f,Chrome,Metal,16);
                 B(x-.28f*s,1.345f,bay,.319f,.561f,.425f,lacquer,Metal);
@@ -167,15 +167,15 @@ namespace Porto
                 for(int i=0;i<3;i++)
                 {
                     float y=1.432f+i*.115f;
-                    Tube(V(x,y,bay-.31f),V(x,y,bay-.35f),.039f,.039f,i==2?red:i==1?yellow:petrol,Display,16);
+                    Tube(V(x,y,bay-.31f),V(x,y,bay-.35f),.039f,.039f,i==2?0x752e2a:i==1?eggshell:0x304d47,Display,16);
                 }
                 for(int t=-1;t<=1;t+=2)
                 {
                     var pivot=V(x-s*.315f,1.096f,bay+t*.137f);
                     var pad=V(axle+s*.652f,1.096f,bay+t*.811f);
-                    Tube(pivot,pad,.085f,.085f,yellow,Metal,12);
-                    Tube(pivot,Vector3.Lerp(pivot,pad,.617f),.123f,.123f,0xc18423,Metal,12);
-                    Shaft(pivot.x,.964f,pivot.z,.293f,.11f,.11f,red,Metal,16);
+                    Tube(pivot,pad,.085f,.085f,zinc,Metal,12);
+                    Tube(pivot,Vector3.Lerp(pivot,pad,.617f),.123f,.123f,0x555658,Metal,12);
+                    Shaft(pivot.x,.964f,pivot.z,.293f,.11f,.11f,coal,Metal,16);
                     Shaft(pad.x,1.104f,pad.z,.152f,.07f,.07f,Chrome,Metal,16);
                     Shaft(pad.x,1.251f,pad.z,.067f,.103f,.103f,Tyre,Clay,18);
                     foreach(float u in new[]{-.202f,.202f})
@@ -183,13 +183,13 @@ namespace Porto
                 }
             }
             // Passerelle de câbles au-dessus des colonnes, sous le plancher de l'étage.
-            B(axle,3.018f,bay,3.56f,.182f,.279f,red,Metal);
+            B(axle,3.018f,bay,3.56f,.182f,.279f,lacquer,Metal);
             Tube(V(axle-1.583f,2.85f,bay),V(axle+1.583f,2.85f,bay),.035f,.035f,coal,Metal,12);
             for(int i=0;i<2;i++)
             {
                 float y=1.87f+i*.179f;
                 B(9.182f,y,5.95f,.118f,.086f,11.42f,zinc,Metal);
-                B(9.119f,y,5.95f,.011f,.041f,11.42f,i==0?petrol:red);
+                B(9.119f,y,5.95f,.011f,.041f,11.42f,i==0?coal:0x575859);
                 for(int j=0;j<7;j++)
                     B(9.195f,y,.652f+j*1.745f,.167f,.138f,.062f,navy,Metal);
             }
@@ -217,7 +217,7 @@ namespace Porto
                 Shaft(x,.966f,11.277f,.295f,.153f,.153f,paints[i],Gloss,20);
                 Shaft(x,1.32f,11.277f,.039f,.165f,.165f,coal,Metal,20);
             }
-            B(-5.941f,1.724f,7.73f,5.87f,1.864f,.114f,navy);
+            B(-5.941f,1.724f,7.73f,5.87f,1.864f,.114f,0x404142);
             for(int i=0;i<5;i++)
             {
                 float x=-8.165f+i*1.112f;
