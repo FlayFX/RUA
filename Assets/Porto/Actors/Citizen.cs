@@ -25,7 +25,11 @@ namespace Porto
         float cycle, pace, offset, reach, headroom, reachTime = -1;
         public int Look { get; private set; }
 
-        public static Citizen Create(Transform parent, int variant)
+        public static Citizen Create(Transform parent, int variant) => Create(parent, variant, Uniform.None);
+
+        // Le tablier reste un costume de scène, hors du vestiaire et des sauvegardes.
+        internal enum Uniform { None, Bakery, Brasserie }
+        internal static Citizen Create(Transform parent, int variant, Uniform uniform)
         {
             if (variant != 1 && !Wardrobe.IsValid(variant)) variant = 0;
             var actor = new GameObject(variant == 1 ? "Vendeur" : "Habitant").AddComponent<Citizen>();
@@ -33,14 +37,14 @@ namespace Porto
             actor.Look = variant;
             actor.cycle = Mathf.Repeat((variant % 997) * .618034f, 1);
             actor.offset = actor.cycle * 17;
-            actor.Dress();
+            actor.Dress(uniform);
             actor.Pose(0, false);
             return actor;
         }
 
-        void Dress()
+        void Dress(Uniform uniform)
         {
-            var m = new CitizenModel(Look);
+            var m = new CitizenModel(Look, uniform);
             hips = m.Joint(transform, "Bassin", 0, 940, 0);
             chest = m.Joint(hips, "Buste", 0, 1030, 0);
             head = m.Joint(chest, "Tête", 0, 1544, 16);

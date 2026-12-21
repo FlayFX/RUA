@@ -19,7 +19,7 @@ namespace Porto
 
         void BuildScenery()
         {
-            dealerExit=taxiExit=decorExit=decorTill=marketAisles=null;
+            dealerExit=taxiExit=decorExit=decorTill=marketAisles=almaExit=rotondeExit=null;
             scenery=new GameObject("Décor · "+ArtPass.Names[ArtPass.Level]).transform;
             scenery.SetParent(map,false);
             Rooms.SelectHome(world?.loft??true);
@@ -28,6 +28,18 @@ namespace Porto
             Rooms.Build(scenery);
             if(Rooms.IsLoft)Rooms.DistrictSigns(scenery);
             Street.DressDecorShop(scenery);
+            baker=waiter=null;
+            foreach(var lot in CityPlan.Lots)
+            {
+                if(!lot.Cafe)continue;
+                bool bakery=lot.name=="Chez Alma";
+                var staff=Citizen.Create(scenery,bakery?2:3,bakery?Citizen.Uniform.Bakery:Citizen.Uniform.Brasserie);
+                staff.name=bakery?"Boulanger · Alma":"Serveur · La Rotonde";
+                var at=Quaternion.Euler(0,lot.yaw,0);
+                staff.transform.SetPositionAndRotation(lot.Front+at*(bakery?V(-.44f,.04f,6.53f):V(1,.055f,7.73f)),
+                    at*Quaternion.Euler(0,180,0));
+                if(bakery)baker=staff;else waiter=staff;
+            }
             vendor=Citizen.Create(scenery,1);
             vendor.transform.position=Rooms.Vendor;
             vendor.transform.rotation=Quaternion.Euler(0,180,0);

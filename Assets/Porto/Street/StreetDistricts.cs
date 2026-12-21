@@ -214,8 +214,14 @@ namespace Porto
                 for(int side=-1;side<=1;side+=2)
                 {
                     float x=side*(edge+1.03f)*.5f;
-                    Awning(x,edge-1.22f,cafe?0x864335:archives?0x435b57:0x354254,cafe||archives);
-                    if(archives || cafe)
+                    bool alma=lot.name=="Chez Alma";
+                    Awning(x,edge-1.22f,alma?0x24694f:cafe?0x984034:archives?0x435b57:0x354254,cafe||archives);
+                    if(alma)
+                    {
+                        Gueridon(x,-.74f,side);
+                        Pot(side*(edge-.48f),-.47f,.81f);
+                    }
+                    else if(archives || cafe)
                     {
                         B(x,.56f,-.405f,edge-1.47f,.097f,.53f,0xa67f59);
                         B(x,.746f,-.458f,edge-1.56f,.31f,.345f,0x694939);

@@ -16,7 +16,7 @@ namespace Porto
         float pitch, velocityY, stride, lastWalk;
         Vector3 wish;
         bool crouched;
-        Citizen vendor, avatar;
+        Citizen vendor, avatar, baker, waiter;
         readonly Citizen[] walkers=new Citizen[Walks.Length];
         readonly Dictionary<string,Citizen> guests=new Dictionary<string,Citizen>();
         readonly Dictionary<int,GameObject> decor=new Dictionary<int,GameObject>();
@@ -85,7 +85,8 @@ namespace Porto
             if(kind==2)
             {
                 bool indoor=Home(player.position)||Shop(player.position)||Access.InDecor(player.position)||
-                    (world!=null&&world.loft&&UnderHall(player.position,MotorsId));
+                    (world!=null&&world.loft&&(UnderHall(player.position,MotorsId)||
+                        UnderHall(player.position,AlmaId)||UnderHall(player.position,RotondeId)));
                 sound.Play(indoor?Cue.IndoorStep:Cue.OutdoorStep,crouched?.6f:1f);
             }
             else sound.Play(kind==1?Cue.Denied:kind==3?Cue.Object:Cue.Click);
@@ -191,6 +192,14 @@ namespace Porto
             RenderSettings.fogColor=Color.Lerp(new Color(.1f,.18f,.31f),new Color(.59f,.66f,.73f),day);
             if(ArtPass.Level!=0) LightStyle(day);
         }
+        void CafeStaff(Citizen actor)
+        {
+            if(!actor)return;
+            bool open=!Running||world.ShopOpen;
+            if(actor.gameObject.activeSelf!=open)actor.gameObject.SetActive(open);
+            if(open&&(!Running||(actor.transform.position-player.position).sqrMagnitude<400))
+                actor.Pose(0,false);
+        }
         void View(float dt)
         {
             Daylight();
@@ -200,6 +209,8 @@ namespace Porto
                 Access.UpdateDecor(closed,world.ShopOpen||page==Page.Shop&&shopIndex==1,player.position);
             }
             if(vendor.gameObject.activeSelf)vendor.Pose(0,false);
+            CafeStaff(baker);
+            CafeStaff(waiter);
             MoveWalkers(dt);
             if(!Rooms.IsLoft)for(int i=0;i<CentrePhases.Length;i++)
             {

@@ -21,6 +21,12 @@ namespace Porto
             internal Vector3 Center => Front+Quaternion.Euler(0,yaw,0)*Vector3.forward*(d/2);
             internal float Width => yaw%180==0?w:d;
             internal float Depth => yaw%180==0?d:w;
+            internal bool Cafe => name=="Chez Alma" || name=="La Rotonde";
+            internal bool Contains(Vector3 p)
+            {
+                var diff=p-Center;
+                return Mathf.Abs(diff.x)<=Width*.5f && Mathf.Abs(diff.z)<=Depth*.5f;
+            }
         }
         // Chaque adresse possède son volume, son obstacle et son emplacement sur le plan.
         internal static readonly Lot[] Lots={
@@ -73,6 +79,12 @@ namespace Porto
             new("Entrepôts",Kind.Atelier,-77,-52,18,11,2,180)
         };
         // x ou z constant, début et fin de la chaussée, largeur.
+        // Véhicules le long des rues, utilisés aussi pour le raccord au guidage.
+        internal static readonly Vector2[] Parked={
+            new(-77,2.2f),new(-56,-2.2f),new(-39,2.2f),new(24,-2.2f),
+                new(46,2.2f),new(69,-2.2f),new(-58,-22.37f),new(4,-19.36f),
+                new(-20,43),new(60,43),new(72,-48),new(-49,-48)};
+
         internal static readonly Vector4[] EastWest={
             new(0,-89.4f,-24,6.4f),new(0,1,85,6.4f),
             new(45,-89.4f,85,6.4f),new(-46,-89.4f,85,6.4f),
@@ -109,6 +121,18 @@ namespace Porto
             foreach(var lot in Lots)
             {
                 if(lot.kind==Kind.Entresol||lot.name=="Halle des taxis")continue;
+                if(lot.Cafe)
+                {
+                    if(!lot.Contains(p))continue;
+                    // Seules les salles publiques sont libres. Les réserves et le
+                    // dos des comptoirs ne sont pas des positions de visiteur.
+                    bool alma=lot.yaw==180;
+                    float lateral=alma?Mathf.Abs(p.x-lot.x):Mathf.Abs(p.z-lot.z);
+                    float depth=alma?lot.z-p.z:lot.x-p.x;
+                    if(lateral>lot.w/2-.22f || depth>(alma?5.06f:6.36f) ||
+                        (depth<.20f && lateral>(alma?1.19f:1.1f)))return false;
+                    continue;
+                }
                 if(lot.kind==Kind.Hall)
                 {
                     float lateral=Mathf.Abs(p.x-lot.x),depth=p.z-lot.z;

@@ -32,10 +32,17 @@ chapters = [
         ("ville-auto-nuit","Concession de nuit"), ("ville-guide-auto","Guide des ateliers"),
         ("ville-sorties","Sortie du soir"), ("ville-nuit","Nuit au parc"), ("ville-plan","Guidage vers le marché"),
         ("ville-plan-loin","Plan du quartier"), ("ville-carte","Grande carte"), ("ville-zoom","Carte agrandie"),
+        ("ville-repere","Repère sur une rue"), ("ville-repere-mobile","Repère sur le mobile"),
         ("ville-alizes","Les Alizés"), ("ville-azulejos","Le Clairon"), ("ville-forges","Forges et zinc"), ("ville-maisons","Les Pins"),
         ("ville-taxis","Halle des taxis"), ("ville-station-taxi","Sous la verrière"), ("ville-abri","Bancs abrités"),
         ("ville-taxis-nuit","Station de nuit"), ("ville-poste","Guichets"), ("ville-tri","Salle de tri"),
-        ("ville-police","Commissariat"), ("ville-veille","Poste de veille")
+        ("ville-police","Commissariat"), ("ville-veille","Poste de veille"),
+        ("ville-jardin-marche","Jardin du marché"), ("ville-agapanthes","Agapanthes"),
+        ("ville-stipas","Graminées"), ("ville-poste-fleurs","Jardin de la poste"),
+        ("ville-alma","Chez Alma"), ("ville-terrasse","Guéridons"), ("ville-pain","Boulangerie"),
+        ("ville-gateaux","Pâtisseries"), ("ville-salon-the","Salon de thé"), ("ville-rotonde","La Rotonde"),
+        ("ville-bistrot","Brasserie"), ("ville-zinc","Comptoir"), ("ville-banquettes","Banquettes"),
+        ("ville-alma-nuit","Alma de nuit"), ("ville-bistrot-nuit","La Rotonde de nuit")
     ]),
     ("Studio 12", [
         ("76-escalier","Escalier extérieur"), ("75-porte","Palier"), ("77-studio","Sous les combles"),

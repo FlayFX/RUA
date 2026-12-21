@@ -39,17 +39,20 @@ namespace Porto
             return result;
         }
 
-        Vector3 MapGoal(int id)=>id switch{1=>HomeTarget,2=>marketDoor,3=>GuideToTill?decorCounter:decorStop,_=>forecourts[id]};
+        // Le repère libre est une destination locale, sans entrée dans les sept pages du mobile.
+        static int PinId=>guideNames.Length;
+        Vector3 MapGoal(int id)=>id==PinId?streets.Pin:
+            id switch{1=>HomeTarget,2=>marketDoor,3=>GuideToTill?decorCounter:decorStop,_=>forecourts[id]};
 
         // Les trajets vers les adresses sont précalculés à la construction du réseau.
-        sealed class StreetRoutes
+        sealed partial class StreetRoutes
         {
             sealed class Junction
             {
                 internal Vector3 at;
                 internal readonly List<Junction> links=new(4);
-                internal readonly Junction[] next=new Junction[guideNames.Length];
-                internal readonly float[] cost=new float[guideNames.Length];
+                internal readonly Junction[] next=new Junction[guideNames.Length+1];
+                internal readonly float[] cost=new float[guideNames.Length+1];
                 internal Junction()=>System.Array.Fill(cost,float.PositiveInfinity);
             }
             readonly List<Junction> nodes=new();
@@ -76,6 +79,13 @@ namespace Porto
                 walls.Add(new Rect(-13.7f,6.1f,4.7f,4.7f)); // fontaine
                 walls.Add(new Rect(-21,11.3f,4.7f,4.7f));   // kiosque
 
+                // Carrosserie plus la largeur d’un demi-piéton.
+                foreach(var car in CityPlan.Parked)
+                    walls.Add(new Rect(car.x-2.5f,car.y-1.2f,5,2.4f));
+                // Éviter les quatre bornes dans les raccords obliques au jardin.
+                foreach(float x in new[]{-24f,1f})foreach(float z in new[]{-2.43f,2.43f})
+                    walls.Add(new Rect(x-.39f,z-.39f,.78f,.78f));
+
                 // Prolongements piétons aux extrémités des rues, allées du jardin et passage.
                 var t=Station.Trail;
                 var ew=new List<Vector4>(CityPlan.EastWest){
@@ -85,9 +95,9 @@ namespace Porto
                 var ns=new List<Vector4>(CityPlan.NorthSouth){
                     new(t[1].x,-18,t[1].z,0),new(t[0].x,t[0].z,21.6f,0),
                     new(Station.Foot.x,Station.Foot.z,-18,0),new(decorStop.x,21.6f,decorStop.z,0),
-                    new(6,0,4,0),new(-24,0,4,0),new(85,-69,-46,0),
-                    new(-34,-69,-46,0),new(10,-69,-46,0),new(-66,-69,-46,0),
-                    new(-89.4f,45,69,0),new(-33,45,69,0),new(15,45,69,0),new(85,45,69,0)};
+                    new(6,0,4,0),new(-24.62f,0,4,0),new(85,-69,-46,0),
+                    new(-34.48f,-69,-46,0),new(11.45f,-69,-46,0),new(-66,-69,-46,0),
+                    new(-89.4f,45,69,0),new(-33,45,69,0),new(15,45,69,0),new(82.7f,45,69,0)};
                 // Relier chaque trottoir à l'axe existant le plus proche qui ne
                 // traverse pas de bâtiment. Ne pas utiliser une autre entrée comme axe.
                 int horizontal=ew.Count,vertical=ns.Count;
@@ -144,10 +154,16 @@ namespace Porto
 
             void Prepare(int id,Vector3 goal)
             {
-                var open=new Queue<Junction>();
                 var start=Point(goal);
                 start.cost[id]=0;
-                open.Enqueue(start);
+                Flood(id,start,null);
+            }
+
+            static void Flood(int id,Junction first,Junction second)
+            {
+                var open=new Queue<Junction>();
+                open.Enqueue(first);
+                if(second!=null)open.Enqueue(second);
                 while(open.Count!=0)
                 {
                     var node=open.Dequeue();
@@ -179,6 +195,40 @@ namespace Porto
                 return true;
             }
 
+            Junction pinA,pinB;
+            internal Vector3 Pin {get;private set;}
+
+            static Vector3 Nearest(Vector3 p,Junction a,Junction b)=>
+                V(Mathf.Clamp(p.x,a.at.x,b.at.x),0,Mathf.Clamp(p.z,a.at.z,b.at.z));
+
+            // Recalcul seulement au clic, jamais pendant le déplacement. Le point
+            // rejoint une voie accessible, sans créer de nœud permanent sur le plan.
+            internal bool SetPin(Vector3 pick)
+            {
+                float best=float.PositiveInfinity;
+                Junction first=null,second=null;
+                foreach(var (a,b) in spans)
+                {
+                    if(float.IsInfinity(a.cost[1]))continue;
+                    var q=Nearest(pick,a,b);
+                    float d=(q-pick).sqrMagnitude;
+                    if(d>=best || Physics.CheckCapsule(q+V(0,.41f,0),q+V(0,1.41f,0),.31f,~4,
+                        QueryTriggerInteraction.Ignore))continue;
+                    first=a;second=b;Pin=q;best=d;
+                }
+                if(first==null)return false;
+                pinA=first;pinB=second;
+                foreach(var node in nodes)
+                {
+                    node.cost[PinId]=float.PositiveInfinity;
+                    node.next[PinId]=null;
+                }
+                pinA.cost[PinId]=Vector3.Distance(pinA.at,Pin);
+                pinB.cost[PinId]=Vector3.Distance(pinB.at,Pin);
+                Flood(PinId,pinA,pinB);
+                return true;
+            }
+
             internal void Follow(List<Vector3> points,int id)
             {
                 var p=points[points.Count-1];
@@ -187,7 +237,15 @@ namespace Porto
                 Vector3 join=p;
                 foreach(var (a,b) in spans)
                 {
-                    var q=V(Mathf.Clamp(p.x,a.at.x,b.at.x),0,Mathf.Clamp(p.z,a.at.z,b.at.z));
+                    var q=Nearest(p,a,b);
+                    if(id==PinId && a==pinA && b==pinB)
+                    {
+                        // Si le joueur est sur le même tronçon, ne pas l’envoyer
+                        // faire demi-tour à l’intersection.
+                        float direct=Vector3.Distance(p,q)*2+Vector3.Distance(q,Pin);
+                        if(direct<best && Clear(p,q)){join=q;best=direct;next=null;}
+                        continue;
+                    }
                     float toA=a.cost[id]+Vector3.Distance(q,a.at),toB=b.cost[id]+Vector3.Distance(q,b.at);
                     // Favoriser le réseau, mais ne pas imposer un détour par une impasse voisine.
                     float score=Vector3.Distance(p,q)*2+Mathf.Min(toA,toB);
@@ -197,6 +255,7 @@ namespace Porto
                 if(p!=join)points.Add(join);
                 for(var n=next;n!=null;n=n.next[id])
                     if(points[points.Count-1]!=n.at)points.Add(n.at);
+                if(id==PinId && !float.IsInfinity(best) && points[points.Count-1]!=Pin)points.Add(Pin);
             }
         }
 
@@ -256,7 +315,8 @@ namespace Porto
                 return;
             }
 
-            if(VisitStart(p,id,MotorsId)||VisitStart(p,id,TaxiId))return;
+            if(VisitStart(p,id,MotorsId)||VisitStart(p,id,TaxiId)||
+               VisitStart(p,id,RotondeId)||VisitStart(p,id,AlmaId))return;
             var foot=Station.Foot;
             float baseZ=Station.Offset.z+Station.StreetZ;
             var bottom=V(foot.x,0,baseZ);

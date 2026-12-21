@@ -5,6 +5,29 @@ namespace Porto
 {
     public sealed partial class Rua
     {
+        sealed partial class StreetRoutes
+        {
+            // L’itinéraire est calculé hors de la physique. Vérifier ici la place
+            // réelle pour un joueur sur chaque liaison, même dans les impasses.
+            internal int AuditSpans()
+            {
+                int blocks=0;
+                foreach(var (a,b) in spans)
+                {
+                    var step=b.at-a.at;
+                    Vector3 feet=a.at+Vector3.up*.43f, head=a.at+Vector3.up*1.4f;
+                    if(Physics.CheckCapsule(feet,head,.28f,~4,QueryTriggerInteraction.Ignore)||
+                        Physics.CapsuleCast(feet,head,.28f,step.normalized,step.magnitude,~4,QueryTriggerInteraction.Ignore))
+                    {
+                        blocks++;
+                        Debug.Log("RUA_LANE_BLOCKED "+a.at+" -> "+b.at);
+                    }
+                }
+                Debug.Log("RUA_LANES "+spans.Count+" / obstacles "+blocks);
+                return blocks;
+            }
+        }
+
         // Parcourir les artères au sol avec la capsule du joueur et ses vrais contrôles,
         // y compris les limites de sécurité. Un obstacle ou un retour de secours fait échouer le test.
         void DistrictCircuit()
@@ -56,6 +79,27 @@ namespace Porto
             Warp(V(15,.025f,-18),180);wish=Vector3.zero;
             Leg(15,-34.1f);Leg(15,-31.5f);
             LeaveHall(TaxiId,MotorsId,-18);
+            void CheckCafe(int venue,int next,Vector3 inside)
+            {
+                BuildRoute(player.position,venue);
+                Confirm(route.Count==1 && SafePoint(player.position) && Distance(player.position,inside)<.3f,
+                    "Visite de "+guideNames[venue]);
+                BuildRoute(player.position,next);
+                var points=route.ToArray();
+                var exit=MapGoal(venue);
+                int last=System.Array.FindIndex(points,v=>Distance(v,exit)<.02f);
+                Confirm(last>0 && Distance(points[points.Length-1],MapGoal(next))<.035f,
+                    "Guidage au départ de "+guideNames[venue]);
+                for(int i=1;i<=last;i++)Leg(points[i].x,points[i].z);
+            }
+            Warp(V(11,.03f,0),180);wish=Vector3.zero;
+            Leg(11,-9.82f);Leg(9.31f,-9.82f);
+            CheckCafe(AlmaId,RotondeId,V(9.31f,0,-9.82f));
+            Warp(V(-29.95f,.03f,24),270);wish=Vector3.zero;
+            Leg(-38.65f,24);Leg(-38.65f,25.86f);
+            CheckCafe(RotondeId,AlmaId,V(-38.65f,0,25.86f));
+            Confirm(!SafePoint(V(11,0,-13.4f))&&!SafePoint(V(-42,0,24)),"Réserves et comptoirs hors parcours");
+            Debug.Log("RUA_CAFES_OK");
             Debug.Log("RUA_HALLS_OK");
             Warp(Station.Park,180);
             for(int i=4;i<guideNames.Length;i++)
@@ -85,6 +129,7 @@ namespace Porto
             uiStyle=0;
             Begin(0);
             Confirm(Running&&world.loft&&world.Capacity==18,"Ville · nouveau monde de 18 emplacements");
+            Confirm((streets??=new StreetRoutes()).AuditSpans()==0,"Carte · gabarit des liaisons piétonnes");
             var away=world.Join("ville-invite");
             away.pos=V(CityPlan.X+.01f,0,0);
             Confirm(!world.Valid(),"Ville · rejet d’un visiteur au-delà de la carte");
@@ -145,6 +190,16 @@ namespace Porto
             yield return Scene("coupe",-81,-33.02f,134,7);
             yield return Scene("hall",-80.1f,-35.03f,180,4);
             yield return Scene("fourgon",-79.77f,-33.59f,237,6);
+            yield return Scene("alma",9.2f,1.1f,165,-6);
+            Confirm(baker.gameObject.activeSelf&&waiter.gameObject.activeSelf,"Personnel des cafés en journée");
+            yield return Scene("terrasse",11.46f,-3.46f,126,14);
+            yield return Scene("pain",11,-6.57f,180,5);
+            yield return Scene("gateaux",11,-9.56f,145,12);
+            yield return Scene("salon-the",11,-9.56f,250,8);
+            yield return Scene("rotonde",-27.26f,21.87f,286,-4);
+            yield return Scene("bistrot",-34.63f,24,270,5);
+            yield return Scene("zinc",-38.52f,25.67f,238,6);
+            yield return Scene("banquettes",-36.83f,24.31f,352,8);
             yield return Scene("epicerie",6,6.55f,0,7);
             yield return Scene("frais",5.2f,8.25f,285,12);
             yield return Scene("maison",6.8f,8.25f,75,12);
@@ -159,6 +214,10 @@ namespace Porto
             yield return Scene("tri",26.97f,22.95f,355,6);
             yield return Scene("police",20,2.96f,4,7);
             yield return Scene("veille",27.65f,3.03f,352,5);
+            yield return Scene("jardin-marche",10.98f,21.48f,207,18);
+            yield return Scene("agapanthes",-11.62f,34.24f,32,20);
+            yield return Scene("stipas",6.42f,-42.14f,334,19);
+            yield return Scene("poste-fleurs",22.92f,34.66f,319,23);
             yield return Scene("mail",-12.9f,36.6f,93,3);
             yield return Scene("prairie",3.25f,-37.2f,80,0);
             yield return Scene("tournant",-89.37f,-39.5f,152,4);
@@ -175,6 +234,9 @@ namespace Porto
             world.minute=1050;
             yield return Scene("quai-nord",0,39.75f,64,-4);
             world.minute=1368;
+            yield return Scene("alma-nuit",13.24f,1.1f,201,-3);
+            yield return Scene("bistrot-nuit",-35.63f,23.1f,280,6);
+            Confirm(!baker.gameObject.activeSelf&&!waiter.gameObject.activeSelf,"Fin du service des cafés");
             yield return Scene("taxis-nuit",19.55f,-13.9f,204,-3);
             yield return Scene("auto-nuit",-75.19f,-18.31f,200,-5);
             yield return Scene("sorties",39,1,72,-4);
@@ -199,6 +261,22 @@ namespace Porto
             yield return Tap(X+54,Y-275);
             Confirm(page==Page.Overview,"Carte · agrandir depuis le téléphone");
             yield return Shot("ville-carte");
+            var chosen=MapPoint(58.5f,-46);
+            yield return Tap(chosen.x,chosen.y);
+            Confirm(destination==PinId && Distance(streets.Pin,V(58.5f,0,-46))<.45f,"Carte · cliquer sur une rue");
+            BuildRoute(player.position,PinId);
+            Confirm(route.Count>=2 && Distance(route[route.Count-1],streets.Pin)<.01f &&
+                MapGuide(PinId,false)<17.2f,"Carte · pas de détour sur une même rue");
+            chosen=MapPoint(-52,45);
+            yield return Tap(chosen.x,chosen.y);
+            Confirm(destination==PinId && Distance(streets.Pin,V(-52,0,45))<.45f &&
+                MapGuide(PinId,false)>200 && Distance(route[route.Count-1],streets.Pin)<.01f,"Carte · replacer le repère de l’autre côté de la ville");
+            yield return Shot("ville-repere");
+            Back();yield return null;
+            Confirm(OtherGuide && GuideTitle(destination)=="Repère libre","Mobile · guidage vers un repère libre");
+            yield return Shot("ville-repere-mobile");
+            OpenOverview();yield return null;yield return null;
+            Debug.Log("RUA_PIN_OK");
             var taxiPin=MapPoint(MapGoal(TaxiId));
             yield return Tap(taxiPin.x,taxiPin.y);
             Confirm(destination==TaxiId,"Carte · itinéraire par clic sur un repère");

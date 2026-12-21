@@ -79,8 +79,16 @@ namespace Porto
             }
             if(overviewDrag&&e.type==EventType.MouseUp)
             {
-                if(hovered>0 && hovered==overviewPin && (cursor-overviewDown).sqrMagnitude<25)
-                {destination=hovered;Sound(0);}
+                if(over && hovered==overviewPin && (cursor-overviewDown).sqrMagnitude<25)
+                {
+                    var pick=(cursor-mapOrigin)/mapScale;
+                    if(hovered>0){destination=hovered;Sound(0);}
+                    else if(Mathf.Abs(pick.x)<=CityPlan.X && Mathf.Abs(pick.y)<=CityPlan.Z)
+                    {
+                        streets??=new StreetRoutes();
+                        if(streets.SetPin(V(pick.x,0,-pick.y))){destination=PinId;Sound(0);}
+                    }
+                }
                 overviewDrag=false;e.Use();
             }
             int meters=0;
@@ -95,6 +103,11 @@ namespace Porto
                     if(!visible.Contains(p))continue;
                     if(i==hovered)Dot(p.x,p.y,15,A(MapPurple,.52f));
                     MapSymbol(i,p,i==destination);
+                }
+                if(destination==PinId)
+                {
+                    var point=MapPoint(streets.Pin);
+                    if(visible.Contains(point))MapSymbol(PinId,point,true);
                 }
                 foreach(var member in active)
                 {
@@ -141,7 +154,7 @@ namespace Porto
                 if(draw)Right(GuideTitle(destination)+"  /  "+meters+" m",panel-313,by,292,36,15,MapPurple,2);
                 if(Button("Arrêter le guidage",panel,by,302,36))destination=0;
             }
-            else Mid("Choisis un repère sur le plan",panel,by,302,36,14,muted,1);
+            else Mid("Clique sur un lieu ou une rue",panel,by,302,36,14,muted,1);
         }
     }
 }

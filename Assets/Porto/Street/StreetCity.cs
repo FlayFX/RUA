@@ -94,6 +94,7 @@ namespace Porto
             CityEdges();
             CityFurniture();
             PocketGardens();
+            JardinsFleuris();
             // Les arceaux restent sur les places et les trottoirs, en retrait des parcours.
             BikeStand(-24.83f,-23.6f,0,1);
             BikeStand(-38f,17.5f,0,2);
@@ -209,7 +210,9 @@ namespace Porto
                 (id%5) switch{0=>FinishType.Moss,1=>FinishType.Brick,2=>FinishType.Lime,3=>FinishType.Ochre,_=>FinishType.Lime};
             if(living){trim=house.paint;stone=house.stone;}
             Group(lot.name,lot.x,lot.z,lot.yaw);
-            if(!upper)
+            if(lot.name=="Chez Alma")Alma(lot);
+            else if(lot.name=="La Rotonde")Rotonde(lot);
+            else if(!upper)
             {
                 if(!hall)Solid(0,1.8f,d/2,w,3.6f,d);
                 if(hall)DecorShop(w,0xa89079);
@@ -491,12 +494,13 @@ namespace Porto
                     if(road.x==0 && (x< -34 && x> -44||Abs(x-40.27f)<1.45f||Abs(x-80.73f)<1.45f))continue;
                     if(road.x==-21&&x< -72)continue;
                     if(road.x==-24&&Abs(x-36)<5)continue;
+                    // F-Market éclaire déjà son seuil. Laisser libres les deux
+                    // files de passants et le guidage vers l’entrée.
+                    if(road.x==0&&x==7)continue;
                     Lamp(x);
                 }
             }
-            foreach(var pos in new[]{new Vector2(-77,2.2f),new Vector2(-56,-2.2f),new Vector2(-39,2.2f),new Vector2(24,-2.2f),
-                new Vector2(49,2.2f),new Vector2(69,-2.2f),new Vector2(-58,-22.37f),new Vector2(4,-19.14f),
-                new Vector2(-20,43),new Vector2(60,43),new Vector2(72,-48),new Vector2(-49,-48)})
+            foreach(var pos in CityPlan.Parked)
                 Coupe(pos.x,pos.y,pos.x>22?0x723c37:0x3c585b,pos.y>0);
         }
     }

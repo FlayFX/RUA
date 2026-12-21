@@ -7,8 +7,9 @@ namespace Porto
     {
         // Les deux parvis reçoivent des voitures. Le bord le plus proche d'un
         // bâtiment n'est donc pas forcément une sortie praticable.
-        const int MotorsId=5, TaxiId=18;
-        VisitExit dealerExit, taxiExit, decorExit, decorTill, marketAisles;
+        const int MotorsId=5, TaxiId=18, RotondeId=19, AlmaId=20;
+        static bool VisitAddress(int id)=>id==MotorsId||id==TaxiId||id==RotondeId||id==AlmaId;
+        VisitExit dealerExit, taxiExit, decorExit, decorTill, marketAisles, almaExit, rotondeExit;
 
         sealed class VisitExit
         {
@@ -31,15 +32,16 @@ namespace Porto
             internal VisitExit(Vector3 door,int building)
             {
                 bool store=building==2||building==3;
-                Vector3 front=store?(building==3?Street.DecorFront:marketDoor):door-Vector3.forward*1.72f;
+                bool cafe=building==RotondeId||building==AlmaId;
+                Vector3 front=store?(building==3?Street.DecorFront:marketDoor):guideLots[building].Front;
                 anchors.Add(door);
                 void Node(float across,float depth)
                 {
-                    var q=front+V(across,0,-depth);
+                    var q=front+(building==RotondeId?V(-depth,0,across):V(across,0,-depth));
                     if(!Physics.CheckCapsule(q+Vector3.up*.426f,q+Vector3.up*1.399f,.306f,~4,QueryTriggerInteraction.Ignore))
                         anchors.Add(q);
                 }
-                if(!store){Node(0,.6f);Node(0,4.95f);}
+                if(!store){Node(0,.64f);Node(0,cafe?4.37f:4.95f);}
                 foreach(int s in new[]{-1,1})
                 {
                     if(store)
@@ -59,6 +61,13 @@ namespace Porto
                             {
                                 Node(x*s,-1.63f);Node(x*s,-4.68f);
                             }
+                        }
+                    }
+                    else if(cafe)
+                    {
+                        foreach(float x in new[]{1.25f,2.45f,3.45f,4.61f})
+                        {
+                            Node(x*s,.68f);Node(x*s,2.34f);Node(x*s,4.54f);
                         }
                     }
                     else if(building==MotorsId)
@@ -126,8 +135,7 @@ namespace Porto
 
         static bool UnderHall(Vector3 p,int building)
         {
-            var lot=guideLots[building];
-            return p.z<=lot.z && p.z>=lot.z-lot.d && Mathf.Abs(p.x-lot.x)<=lot.w*.5f;
+            return guideLots[building].Contains(p);
         }
 
         bool VisitStart(Vector3 p,int id,int building)
@@ -136,8 +144,14 @@ namespace Porto
             if(id==building)return true;
             bool car=building==MotorsId;
             Vector3 stop=forecourts[building];
-            var exit=car?(dealerExit??=new VisitExit(stop,MotorsId)):(taxiExit??=new VisitExit(stop,TaxiId));
+            var exit=building switch {
+                RotondeId=>rotondeExit??=new VisitExit(stop,building),
+                AlmaId=>almaExit??=new VisitExit(stop,building),
+                MotorsId=>dealerExit??=new VisitExit(stop,building),
+                _=>taxiExit??=new VisitExit(stop,building)
+            };
             exit.Leave(route);
+            if(guideLots[building].Cafe)return false;
             // Garder l'axe central jusqu'à la chaussée pour éviter un raccourci
             // à travers les places de stationnement.
             route.Add(V(stop.x,0,car?-21:-18));

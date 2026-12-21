@@ -49,7 +49,7 @@ namespace Porto
         readonly string[] pageLabels=new string[guidePages.Length];
         int FirstGuide=>1+guidePage*3;
         bool OtherGuide=>destination>0&&(destination<FirstGuide||destination>=FirstGuide+3);
-        string GuideTitle(int id)=>id==1&&!world.loft?"Appartement 12":guideNames[id];
+        string GuideTitle(int id)=>id==PinId?"Repère libre":id==1&&!world.loft?"Appartement 12":guideNames[id];
 
         void MapApp(float x,float y)
         {
@@ -100,7 +100,7 @@ namespace Porto
                 {
                     MapSymbol(id,new Vector2(x+13,top+24),selected);
                     Text(GuideTitle(id),x+30,top+3,177,21,15,milk,2);
-                    string tag=id==1?"Logement":id==MotorsId||id==TaxiId?"Entrée libre":id>3?"Vue de rue":
+                    string tag=id==1?"Logement":VisitAddress(id)?"Entrée libre":id>3?"Vue de rue":
                         world.ShopOpen?"Ouvert jusqu’à 22 h":"Ouvre à 7 h";
                     Text(tag,x+30,top+25,126,19,12,id>3?muted:id==1||world.ShopOpen?mint:coral);
                     Right(tripLabels[id],x+156,top+25,49,19,13,selected?amber:muted);

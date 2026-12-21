@@ -133,7 +133,12 @@ namespace Porto
                 Dot(x,y,10,MapPurple);
             }
             else Dot(x,y,9.5f,MapBlack);
-            ChartGlyph(id,icon,13,guiding?MapBlack:Color.white);
+            if(id==PinId)
+            {
+                Dot(x,y,5.5f,MapBlack);
+                Dot(x,y,2.5f,Color.white);
+            }
+            else ChartGlyph(id,icon,13,guiding?MapBlack:Color.white);
         }
 
         readonly Vector2[] mapIcons=new Vector2[5];

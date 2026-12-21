@@ -515,7 +515,7 @@ namespace Porto
             }
             if(Running && ((destination==1 && Home(player.position)) || (destination==2 && Shop(player.position)) || (destination==3 && AtCounter(player.position,1))
                 || (!world.ShopOpen && (destination==2||destination==3) && Distance(player.position,MapGoal(destination))<.71f)
-                || ((destination==MotorsId || destination==TaxiId) && UnderHall(player.position,destination))
+                || (VisitAddress(destination) && UnderHall(player.position,destination))
                 || (destination>3 && Distance(player.position,MapGoal(destination))<1.4f)))
                 destination=0;
             if(Running && page==Page.Rack && !CanBrowseRack())To(Page.None);
