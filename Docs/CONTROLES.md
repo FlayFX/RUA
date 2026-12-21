@@ -81,6 +81,14 @@ Examiner `ville-lucarnes.png`, `ville-arcades.png`, `ville-arcades-nuit.png`, `v
 
 Après la passe 1080p puis `Tools/VisiteVille.py`, sélectionner Les Arcades dans le plan modifiable. Le lien vers la visite ouvre la façade de jour. Flèche droite montre la même maison de nuit, flèche gauche revient au jour. Même enchaînement pour La Verrière.
 
+## Quai de la Traverse et boulevard sud
+
+Dans le parcours `ruaVille`, attendre `RUA_CROSSINGS 18`, `RUA_DOCKS_OK bâtiments=3 portes=6 traversées=2` et `RUA_VILLE_OK`. Chaque livraison est contrôlée depuis la chaussée au centre et sur les deux bords, puis à pied jusqu’aux butoirs et retour. Le passage le long des trois façades et le guidage depuis les passages piétons du boulevard vers le quai sont parcourus avec le personnage. Les sites industriels restent fermés.
+
+Comparer les vues `ville-docks`, `ville-sheds` et `ville-regie` avec leurs versions `-nuit` dans `Logs/Captures`. La fourgonnette rouge ne doit masquer ni le portail bleu ni le passage piéton. Vérifier le raccord des bandes d’enrobé sur `ville-portillon.png`, le trajet entre les Ateliers et les Entrepôts sur `ville-radar-docks.png` et l’autre accès sur `ville-plan-docks.png`.
+
+Sur le plan modifiable, sélectionner les Entrepôts et faire pivoter leur façade. Les trois aires grises et leurs traits jaunes doivent tourner avec le bâtiment. Déplacer une autre parcelle sur une aire doit déclencher une alerte. Vérifier aussi les deux accès du dépôt, le portail de l’atelier, les liens vers les façades et la présence des six aires dans l’export SVG.
+
 ## Jardin, vitrines et rénovation
 
 Le parcours en PlayMode traverse le jardin entre le 12 et le comptoir de Décorative. Le contrôle de pose inclut les dix objets. En EditMode, RenovationTests parcourt les 3 125 combinaisons de finitions et contrôle aussi les droits et les modifications concurrentes. La passe Windows doit retrouver RUA_DECOR_OK dans chaque journal visuel.

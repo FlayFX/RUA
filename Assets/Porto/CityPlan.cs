@@ -118,23 +118,30 @@ namespace Porto
             new("Les Ateliers",Kind.Atelier,-51,-52,22,12,2,180),
             new("Entrepôts",Kind.Atelier,-77,-52,18,11,2,180)
         };
-        // x ou z constant, début et fin de la chaussée, largeur.
+        // Décalage local et largeur des portes de livraison côté boulevard.
+        // Les locaux sont fermés. Le parvis s'arrête au bord de la chaussée.
+        internal static readonly (string building,float x,float width)[] LoadingBays={
+            ("Entrepôts",-5.7f,3.4f),("Entrepôts",0,3.4f),("Entrepôts",5.7f,3.4f),
+            ("Les Ateliers",0,6.5f),("Dépôt municipal",3,3.8f),("Dépôt municipal",7.5f,3.8f)
+        };
+
         // Véhicules le long des rues, utilisés aussi pour le raccord au guidage.
         internal static readonly Vector2[] Parked={
             new(-77,2.2f),new(-56,-2.2f),new(-39,2.2f),new(24,-2.2f),
                 new(46,2.2f),new(69,-2.2f),new(-58,-22.37f),new(4,-19.36f),
-                new(-20,43),new(60,43),new(72,-48),new(-49,-48)};
+                new(-20,43),new(60,43),new(72,-48),new(-43.4f,-48)};
 
         // Traversées de quartier sur les axes est-ouest. La petite rue de la
         // gare a son propre pavage et son passage face à la venelle du jardin.
         internal static readonly Vector2[] Crossings={
             new(-62.4f,0),new(-51.1f,0),new(-25.68f,0),new(18.27f,0),new(40.27f,0),new(80.73f,0),
             new(-80.1f,-21),new(-63,-21),new(15,-18),new(-62.8f,23),new(24,22),new(55,25),new(55.6f,-24),
-            new(-10.6f,45),new(18.3f,45),new(39.4f,-46)};
+            new(-10.6f,45),new(18.3f,45),new(39.4f,-46),new(-66,-46),new(-34.48f,-46)};
         internal static int BandCount(float width)=>Mathf.RoundToInt(width/.89f);
         internal static float BandHeight(float width,int index)=>
             (width-.74f)*((float)index/(BandCount(width)-1)-.5f);
 
+        // x ou z constant, début et fin de la chaussée, largeur.
         internal static readonly Vector4[] EastWest={
             new(0,-89.4f,-24,6.4f),new(0,1,85,6.4f),
             new(45,-89.4f,85,6.4f),new(-46,-89.4f,85,6.4f),

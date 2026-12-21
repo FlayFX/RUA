@@ -134,6 +134,50 @@ namespace Porto
                 porches++;
             }
             Debug.Log("RUA_RIVES_OK entrées="+porches+" murs="+facades);
+            int doors=0,buildings=0;
+            foreach(var site in CityPlan.Lots)
+            {
+                bool seen=false;
+                foreach(var bay in CityPlan.LoadingBays)
+                {
+                    if(bay.building!=site.name)continue;
+                    if(!seen)
+                    {
+                        var shell=GameObject.Find(site.name);
+                        var mesh=shell?shell.GetComponent<MeshFilter>():null;
+                        Confirm(mesh&&mesh.sharedMesh.bounds.size.y>6 && mesh.sharedMesh.bounds.size.x>=site.w-.01f,
+                            "Traverse · volume de "+site.name);
+                        seen=true;buildings++;
+                    }
+                    float x=site.x-bay.x;
+                    // Le milieu et les deux bords doivent rester libres depuis la route,
+                    // même si une place ou un réverbère a changé de côté.
+                    float side=bay.width*.5f-.37f;
+                    foreach(float off in new[]{-side,0,side})
+                    {
+                        Vector3 p=V(x+off,0,-46);
+                        Confirm(!Physics.CapsuleCast(p+Vector3.up*.42f,p+Vector3.up*1.5f,.313f,Vector3.back,
+                            -46-site.z-.75f,~4,QueryTriggerInteraction.Ignore),"Traverse · livraison "+site.name+" à "+(x+off));
+                    }
+                    Warp(V(x,.04f,-46),180);wish=Vector3.zero;
+                    Leg(x,site.z+.81f);Leg(x,-46);doors++;
+                }
+            }
+            Confirm(doors==6 && buildings==3,"Traverse · six portes dégagées");
+            Warp(V(-85,.04f,-50.97f),90);wish=Vector3.zero;
+            Leg(-11,-50.97f);Leg(-85,-50.97f);
+            foreach(float x in new[]{-66f,-34.48f})
+            {
+                Warp(V(x,.04f,-41.9f),180);wish=Vector3.zero;
+                Confirm(streets.SetPin(V(x,0,-68)),"Traverse · repère sur le quai");
+                BuildRoute(player.position,PinId);
+                var steps=route.ToArray();
+                Confirm(steps.Length>1&&Distance(steps[steps.Length-1],V(x,0,-68))<.1f,
+                    "Traverse · guidage jusqu’au canal");
+                for(int j=1;j<steps.Length;j++)Leg(steps[j].x,steps[j].z);
+                Leg(x,-41.9f);
+            }
+            Debug.Log("RUA_DOCKS_OK bâtiments="+buildings+" portes="+doors+" traversées=2");
             // Contourner le 4×4 côté garage et revenir à la porte derrière la
             // rangée. Les deux accès coexistent avec la traversée axiale.
             Warp(V(-80.1f,.02f,-21),180);wish=Vector3.zero;
@@ -558,6 +602,16 @@ namespace Porto
             yield return Scene("passage",-6,-2.4f,213,-5);
             yield return Scene("gare",-18.4f,-14.87f,196,-12);
             yield return Scene("villas",-38,44,62,-4);
+            yield return Scene("docks",-84.5f,-42.3f,145,-13);
+            yield return Scene("quai-colis",-79.42f,-46.71f,153,-6);
+            yield return Scene("sheds",-60.53f,-40.83f,143,-15);
+            yield return Scene("portillon",-47.68f,-45.78f,208,-5);
+            yield return Scene("regie",-13.47f,-40f,211,-11);
+            yield return Scene("sectionnelles",-32.17f,-46.32f,139,-9);
+            yield return Scene("traverse-ouest",-66f,-41.75f,180,-4);
+            yield return Scene("traverse-est",-34.48f,-42.5f,180,-3);
+            yield return Scene("arriere-docks",-66f,-66.31f,301,-12);
+            yield return Scene("arriere-sheds",-35.78f,-67.36f,300,-14);
             yield return Scene("verriere",-43f,45f,329,-11);
             yield return Scene("roches",4.3f,43.55f,337,-13);
             yield return Scene("belvedere",-28.54f,42.73f,30,-15);
@@ -571,6 +625,9 @@ namespace Porto
             yield return Scene("sauges",-33f,50.7f,300,13);
             yield return Scene("graminees",-18f,41.2f,198,19);
             world.minute=1275;
+            yield return Scene("docks-nuit",-84.5f,-42.3f,145,-13);
+            yield return Scene("sheds-nuit",-60.53f,-40.83f,143,-15);
+            yield return Scene("regie-nuit",-13.47f,-40f,211,-11);
             yield return Scene("arcades-nuit",55.3f,-42.4f,158,-13);
             yield return Scene("rives-nuit",-43f,44f,326,-10);
             world.minute=858;
@@ -824,6 +881,11 @@ namespace Porto
             destination=PinId;
             yield return Shot("ville-radar-quais");
             Confirm(symbolIds[1]==PinId&&MapGuide(PinId,false)<48,"Radar · trajet direct par le chemin de halage");
+            Warp(V(-66,.035f,-41.9f),180);pitch=1;
+            Confirm(streets.SetPin(V(-66,0,-68)),"Traverse · repère au sud");
+            destination=PinId;
+            yield return Shot("ville-radar-docks");
+            Confirm(symbolIds[1]==PinId&&MapGuide(PinId,false)<27,"Traverse · radar vers la rive");
             Warp(V(-73.04f,.035f,-31.20f),278);pitch=2;
             destination=GarageId;
             yield return Shot("ville-radar-vela");
@@ -935,6 +997,10 @@ namespace Porto
             Confirm(route.Exists(p=>Distance(p,V(15,0,45))<.05f)&&Distance(route[route.Count-1],streets.Pin)<.02f,
                 "Plan · rejoindre le canal par le chemin piéton");
             yield return Shot("ville-plan-quais");
+            var delivery=MapPoint(-34.48f,-66);
+            yield return Tap(delivery.x,delivery.y);
+            Confirm(destination==PinId&&Distance(streets.Pin,V(-34.48f,0,-66))<.48f,"Traverse · carte vers le quai sud");
+            yield return Shot("ville-plan-docks");
             var chosen=MapPoint(58.5f,-46);
             yield return Tap(chosen.x,chosen.y);
             Confirm(destination==PinId && Distance(streets.Pin,V(58.5f,0,-46))<.45f,"Carte · cliquer sur une rue");

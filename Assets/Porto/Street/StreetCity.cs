@@ -217,9 +217,42 @@ namespace Porto
             }
         }
 
+        // Surbaissement du trottoir, caniveau en fonte et repères de recul.
+        // Le seuil affleure la voirie, sans marche devant le joueur.
+        void LoadingApron(float centre,float width)
+        {
+            float half=width*.5f+.19f, left=centre-half,right=centre+half;
+            CityTile(left,right,-2.864f,0,.009f,FinishType.Asphalt);
+            Stripe(centre,-.49f,width+.08f,.214f,0x595953,.011f);
+            int teeth=RoundToInt(width/.088f);
+            for(int j=0;j<teeth;j++)
+                Stripe(centre+((j+.5f)/teeth-.5f)*width,-.49f,.048f,.161f,0x23262a,.015f);
+            for(int sign=-1;sign<=1;sign+=2)
+            {
+                float x=centre+sign*(half-.39f);
+                Stripe(centre+sign*(half-.06f),-1.4f,.118f,2.8f,0x999990,.012f);
+                Stripe(x,-1.493f,.085f,1.55f,0xe1b154,.011f);
+                Stripe(x-sign*.245f,-2.22f,.414f,.094f,0xdab254,.011f);
+                Stripe(x,-2.55f,.084f,.211f,0xdcb456,.011f);
+            }
+        }
+
         int cityWindowIndex;
         void BuildLot(Lot lot)
         {
+            if(lot.name is "Les Ateliers" or "Dépôt municipal" or "Entrepôts")
+            {
+                Group(lot.name,lot.x,lot.z,lot.yaw);
+                // Inclure les butoirs et le vitrage en relief pour protéger la caméra de près.
+                Solid(0,3.5f,lot.d*.5f-.09f,lot.w+.14f,7,lot.d+.30f);
+                Contact(lot.Center.x,lot.Center.z,lot.Width+1.55f,lot.Depth+1.54f);
+                foreach(var bay in CityPlan.LoadingBays)
+                    if(bay.building==lot.name)LoadingApron(bay.x,bay.width);
+                if(lot.name=="Les Ateliers")HalleBrique(lot);
+                else if(lot.name=="Dépôt municipal")DepotTechnique(lot);
+                else PortDocks(lot);
+                return;
+            }
             if(lot.name=="Concessionnaire"){MotorHall(lot);return;}
             if(lot.name=="Halle des taxis"){TaxiRank(lot);return;}
             float w=lot.w,d=lot.d,eave=3.6f+(lot.floors-1)*3.09f;
@@ -524,7 +557,10 @@ namespace Porto
                     // F-Market éclaire déjà son seuil. Laisser libres les deux
                     // files de passants et le guidage vers l’entrée.
                     if(road.x==0&&x==7)continue;
-                    Lamp(x);
+                    // Les mâts se placent entre les portes de livraison.
+                    if(road.x==-46 && x==-69.5f)Lamp(-68.37f);
+                    else if(road.x==-46 && x==-53)Lamp(-55.65f);
+                    else Lamp(x);
                 }
             }
             foreach(var pos in CityPlan.Parked)

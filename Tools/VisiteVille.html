@@ -113,7 +113,7 @@ function init(n) {
  if(!group)chapters[0][1].forEach(([key,name],i)=>make($("options"),name,()=>{screen=i;go(places[0])}));
  else {
   const links=[[],
-   [["ville-jardin","Jardin"],["ville-gare","Gare"],["ville-platelage","Canal"],["ville-auto","Voitures"],["ville-carte","Carte"],["ville-carte-seuil","Seuil"],["ville-arcades","Maisons"],["ville-graminees","Jardins"],["ville-veille","Police"],["ville-lecture","Archives"],["ville-alma","Cafés"],["ville-marine","Port"],["ville-piste","Silo"],["ville-atrium","Bellevue"],["ville-foyer","Velours"]],
+   [["ville-jardin","Jardin"],["ville-gare","Gare"],["ville-platelage","Canal"],["ville-auto","Voitures"],["ville-carte","Carte"],["ville-carte-seuil","Seuil"],["ville-arcades","Maisons"],["ville-graminees","Jardins"],["ville-docks","Entrepôts"],["ville-sheds","Ateliers"],["ville-regie","Dépôt"],["ville-veille","Police"],["ville-lecture","Archives"],["ville-alma","Cafés"],["ville-marine","Port"],["ville-piste","Silo"],["ville-atrium","Bellevue"],["ville-foyer","Velours"]],
    [["76-escalier","Accès"],["77-studio","Studio"],["79-table","Table"],["80-travaux","Travaux"],["ville-apres-lampes","Éclairage"]],
    [["ville-epicerie","F-Market"],["ville-deco","Décorative"],["ville-tout-terrain","4×4"],["ville-cabine-break","Habitacles"],["ville-entree-garage","Garage"],["ville-outils","Outils"],["ville-agence","Agences"],["ville-horticulture","Serres"],["ville-blason","Armurerie"],["ville-bagagerie","Le Casse"],["ville-main-0","En main"]]];
   for(const [id,name] of links[n]){
@@ -146,6 +146,10 @@ function go(i) {
   key==="ville-cabine-break"?"Le break de la concession reçoit une banquette arrière, une sellerie claire et des garnitures assorties.":
   /^ville-(cabine-sport|cockpit|coupe-nuit)$/.test(key)?"Sièges baquets et coutures couleur carrosserie. Les coupés du hall et du parvis sont des modèles d’exposition.":
   key==="ville-cabine-fourgon"?"Trois places à l’avant de la camionnette. La cloison sépare la cabine du volume de chargement.":
+  /^ville-(docks|docks-nuit|quai-colis|arriere-docks)$/.test(key)?"Sous la voûte bleue, trois quais numérotés longent le boulevard. Les portes restent fermées. Le passage à côté du quai 1 rejoint le canal.":
+  /^ville-(sheds|sheds-nuit|portillon|arriere-sheds)$/.test(key)?"Les Ateliers se reconnaissent à leurs trois verrières en dents de scie. Les portes restent fermées. Les deux allées mènent à la promenade.":
+  /^ville-(regie|regie-nuit|sectionnelles)$/.test(key)?"La façade en bois abrite les bureaux du dépôt municipal. Deux accès sont réservés aux véhicules. Les portes restent fermées.":
+  /^ville-(traverse-ouest|traverse-est|radar-docks|plan-docks)$/.test(key)?"Deux passages piétons prolongent les allées du quai de la Traverse. Pose un repère sur la carte avec P pour suivre le trajet sur le radar.":
   /^ville-(soleils|sauges|graminees)$/.test(key)?"Sauges, agapanthes et graminées au pied des platanes. Les allées du canal restent dégagées.":
   /^ville-(verriere|belvedere|roches|passerelle|porte-pins|rives-nuit)$/.test(key)?"Côté nord du canal, chaque villa a son propre porche. Les logements privés restent fermés.":
   /^ville-(azulejos|alizes|moulin|arcades|lucarnes|entree-marees|arcades-nuit)$/.test(key)?"Les entrées, baies et toitures distinguent les maisons du quartier. Les logements privés restent fermés.":

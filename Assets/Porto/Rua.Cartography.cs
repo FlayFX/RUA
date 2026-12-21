@@ -110,6 +110,9 @@ namespace Porto
                 foreach(var lot in CityPlan.Lots)
                 {
                     var p=lot.Center;
+                    foreach(var bay in CityPlan.LoadingBays)
+                        if(bay.building==lot.name)
+                            Area(lot.x-bay.x-bay.width*.5f,lot.x-bay.x+bay.width*.5f,lot.z,lot.z+2.8f,path);
                     if(lot.name=="Concessionnaire")
                     {
                         // Les deux bandes libres attestent le passage entre

@@ -74,7 +74,12 @@ chapters = [
         ("ville-belvedere","Balcons du Belvédère"), ("ville-roches","Les Roches"), ("ville-passerelle","La Passerelle"),
         ("ville-moulin","Briques du Moulin"), ("ville-entree-marees","La porte des Marées"),
         ("ville-arcades","Les Arcades"), ("ville-arcades-nuit","Les Arcades de nuit"), ("ville-lucarnes","Les Toits rouges"),
-        ("ville-soleils","Sous les platanes"), ("ville-sauges","Massif du canal"), ("ville-graminees","Graminées du mail")
+        ("ville-soleils","Sous les platanes"), ("ville-sauges","Massif du canal"), ("ville-graminees","Graminées du mail"),
+        ("ville-docks","Entrepôts du port"), ("ville-docks-nuit","Entrepôts de nuit"), ("ville-quai-colis","Portes de livraison"),
+        ("ville-sheds","Les Ateliers"), ("ville-sheds-nuit","Les Ateliers de nuit"), ("ville-portillon","Portail coulissant"),
+        ("ville-regie","Dépôt municipal"), ("ville-regie-nuit","Dépôt municipal de nuit"), ("ville-sectionnelles","Portes du dépôt"),
+        ("ville-traverse-ouest","Passage des Entrepôts"), ("ville-traverse-est","Passage du dépôt"), ("ville-arriere-docks","Côté quai"), ("ville-arriere-sheds","Verrière sur le canal"),
+        ("ville-radar-docks","Radar vers les quais"), ("ville-plan-docks","Traversée sur la carte")
     ]),
     ("Studio 12", [
         ("76-escalier","Escalier extérieur"), ("75-porte","Palier"), ("77-studio","Sous les combles"),

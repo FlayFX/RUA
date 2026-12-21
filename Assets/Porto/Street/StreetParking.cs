@@ -24,7 +24,7 @@ namespace Porto
                 -20 => (Carrosserie.Cabriolet,0xae3228,0xdab67b,1043),
                  60 => (Carrosserie.Berline,0x23384d,0x263038,6752),
                  72 => (Carrosserie.Cabriolet,0x428591,0x7e4534,4187),
-                -49 => (Carrosserie.Service,0x7d3027,0xc8c3b6,9562),
+                -43 => (Carrosserie.Service,0x7d3027,0xc8c3b6,9562),
                 _ => (Carrosserie.Familiale,0x567464,0x567464,2148)
             };
             Coupe(place.x,place.y,teinte,place.y>0,modele,toit,numero);
