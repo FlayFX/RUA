@@ -113,7 +113,7 @@ function init(n) {
  if(!group)chapters[0][1].forEach(([key,name],i)=>make($("options"),name,()=>{screen=i;go(places[0])}));
  else {
   const links=[[],
-   [["ville-jardin","Jardin"],["ville-gare","Gare"],["ville-platelage","Canal"],["ville-auto","Voitures"],["ville-carte","Carte"],["ville-veille","Police"],["ville-lecture","Archives"],["ville-alma","Cafés"],["ville-marine","Port"],["ville-piste","Silo"]],
+   [["ville-jardin","Jardin"],["ville-gare","Gare"],["ville-platelage","Canal"],["ville-auto","Voitures"],["ville-carte","Carte"],["ville-veille","Police"],["ville-lecture","Archives"],["ville-alma","Cafés"],["ville-marine","Port"],["ville-piste","Silo"],["ville-atrium","Bellevue"],["ville-foyer","Velours"]],
    [["76-escalier","Accès"],["77-studio","Studio"],["79-table","Table"],["80-travaux","Travaux"],["ville-apres-lampes","Éclairage"]],
    [["ville-epicerie","F-Market"],["ville-deco","Décorative"],["ville-entree-garage","Garage"],["ville-outils","Outils"],["ville-agence","Agences"],["ville-horticulture","Serres"],["ville-main-0","En main"]]];
   for(const [id,name] of links[n]){
@@ -142,6 +142,8 @@ function go(i) {
  const note=!group?themes[i][2]+" En jeu, F9 change d’interface.":
   group===2?"La clé reçue au parc ouvre le studio de 96 m². Les finitions se règlent depuis la table des affaires.":
   /^ville-(carte|repere|radar|zoom|plan|guide)/.test(key)?"En jeu, P ouvre la carte. Clique sur un bâtiment pour rejoindre son entrée ou sur une rue pour poser un repère.":
+  /^ville-(fronton|bellevue|atrium|concierge|salon-or)$/.test(key)?"Le hall du Bellevue ouvre de 23 h à 5 h. Les salons se visitent, les jeux sont fermés.":
+  /^ville-(theatre|velours|foyer|guichet|tentures)$/.test(key)?"Le foyer du Velours ouvre de 23 h à 5 h. La billetterie et le vestiaire sont décoratifs.":
   /^ville-(grille|silo|vestiaire|piste|danse|platines)/.test(key)?"Le Silo ouvre de 23 h à 5 h. Après la fermeture, tu peux encore ressortir. Le DJ est en place, la piste se visite librement.":
   /^ville-rive-(ne|no|se|so)$/.test(key)?"Depuis les quais, repère le pont, l’écluse, la grue et l’embarcadère. Ils délimitent la partie de la ville accessible à pied.":
   /^ville-(marine|port$|hublots|cotre)/.test(key)?"Le Bar du Port se visite librement. Le comptoir et les tables sont décoratifs.":

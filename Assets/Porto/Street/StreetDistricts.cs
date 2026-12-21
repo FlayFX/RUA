@@ -118,11 +118,10 @@ namespace Porto
                 WingAerial(-edge*.59f,height+.15f,lot.d*.54f);
                 return;
             }
-            if(lot.name=="Bar du Port")return;
-            if(lot.kind==Kind.Nuit)
+            if(lot.kind==Kind.Nuit&&lot.name!="Le Silo")return;
+            if(lot.name=="Le Silo")
             {
-                int color=lot.name=="Casino Bellevue"?0xffb958:lot.name=="Velours"?0xff658a:
-                    lot.name=="Le Silo"?0x68d9cd:0xf38c4a;
+                const int color=0x68d9cd;
                 for(int side=-1;side<=1;side+=2)
                 {
                     float x=side*(edge-.65f);

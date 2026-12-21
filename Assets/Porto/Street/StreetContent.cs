@@ -8,7 +8,8 @@ namespace Porto
     {
         readonly List<Object> assets = new();
         internal readonly StreetLights Lights = new();
-        internal GameObject DecorShutter, SiloGate;
+        internal GameObject DecorShutter;
+        internal readonly GameObject[] NightGates=new GameObject[CityPlan.NightRooms.Length];
         internal Citizen DecorClerk;
         internal Material River;
         // Chaque paire est ordonnée heures puis minutes.

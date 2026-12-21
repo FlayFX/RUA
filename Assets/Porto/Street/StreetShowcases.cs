@@ -8,6 +8,8 @@ namespace Porto
             else if(lot.name=="La Rotonde")Rotonde(lot);
             else if(lot.name=="Bar du Port")PortBistro(lot);
             else if(lot.name=="Le Silo")SiloClub(lot);
+            else if(lot.name=="Velours")Velours(lot);
+            else if(lot.name=="Casino Bellevue")Bellevue(lot);
             else if(lot.Agency)Agency(lot);
             else if(lot.name=="Poste")Poste(lot);
             else if(lot.name=="Outillage")Outillage(lot);

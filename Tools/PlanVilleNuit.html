@@ -392,8 +392,10 @@ const halls=new Map([
  ["lot09","veille"],["lot10","courrier"],["lot11","pain"],["lot13","horticulture"],
  ["lot14","quincaillerie"],["lot17","entree-garage"],["lot18","hall"],["lot26","marine"],["lot36","station-taxi"]
 ]);
-const previews=new Map([...halls,["lot23","piste"],["market","epicerie"],["decor","deco"],["hangar","gare"],["start","jardin"]]);
+const previews=new Map([...halls,["lot23","piste"],["lot24","atrium"],["lot25","foyer"],["market","epicerie"],["decor","deco"],["hangar","gare"],["start","jardin"]]);
 const notes={
+  lot24:"Le hall du Bellevue ouvre de 23 h à 5 h. Les jeux restent fermés.",
+  lot25:"Le foyer du Velours ouvre de 23 h à 5 h. Le guichet et le vestiaire se visitent. La salle reste fermée.",
   lot23:"Le Silo se visite entre 23 h et 5 h. La sortie reste libre après la fermeture.",
   lot26:"Le Bar du Port est ouvert à la visite. Comptoir sans ventes.",
   market:"Entrée au sud sur le boulevard, à l’est du jardin.",
@@ -527,7 +529,7 @@ function building(a,forExport=false){
      const [u,v,ang]={n:[0,cy,0],s:[0,d/2,180],e:[w/2,0,90],o:[cx,0,-90]}[door];
      const facing='translate('+u+' '+v+') rotate('+ang+')';
      const open=halls.has(id)&&known&&ref.kind===kind;
-     const doorIcon=id==="lot23"&&known&&ref.kind===kind
+     const doorIcon=["lot23","lot24","lot25"].includes(id)&&known&&ref.kind===kind
        ?circ(0,-.73,1.08,"#573a84",'class="night-door" stroke="white" stroke-width=".18"')+polygon("-.56,-1.11 .56,-1.11 0,-.18","white")
        :open
        ?circ(0,-.73,1.08,"#106453",'class="public-door" stroke="white" stroke-width=".18"')+polygon("-.56,-1.11 .56,-1.11 0,-.18","white")
@@ -967,7 +969,7 @@ function plate(){
  if($("access").checked){
     svg+=polygon("219,124 223.5,124 221.25,128",ink)+left(227.2,126,"Façade principale",3.21,"lot");
     svg+=circ(221.25,139.2,2.13,"#106453")+polygon("220,138.4 222.5,138.4 221.25,140.6","white")+left(227.2,139.2,"Entrée en visite libre",3.21,"lot");
-    svg+=circ(221.25,144.8,2.13,"#573a84")+polygon("220,144 222.5,144 221.25,146.2","white")+left(227.2,144.8,"Le Silo · 23 h à 5 h",3.21,"lot");
+    svg+=circ(221.25,144.8,2.13,"#573a84")+polygon("220,144 222.5,144 221.25,146.2","white")+left(227.2,144.8,"Sorties · 23 h à 5 h",3.21,"lot");
  }
  if($("route").checked&&item("hangar")?.door==="n"&&item("start"))
     svg+=line("M218 133h6.6",red,.68,'stroke-dasharray="1.4 1"')+left(227.2,133,"Jardin et studio 12",3.21,"lot");
@@ -1044,7 +1046,7 @@ $("reset").onclick=()=>{
  };
 };
 $("help").onclick=()=>{
- modal("Mode d’emploi",`<p><strong>Ce plan est un document de conception.</strong> Les modifications ne changent ni la ville en jeu ni les sauvegardes. Il montre les 47 adresses de CityPlan, le jardin et la gare. Les triangles repèrent les façades principales. Les cercles verts signalent les entrées en visite libre. Le cercle violet repère le Silo, ouvert de 23 h à 5 h. Les deux boutiques en jaune acceptent les achats. Les chemins clairs relient les boulevards aux deux promenades le long des canaux.</p>
+ modal("Mode d’emploi",`<p><strong>Ce plan est un document de conception.</strong> Les modifications ne changent ni la ville en jeu ni les sauvegardes. Il montre les 47 adresses de CityPlan, le jardin et la gare. Les triangles repèrent les façades principales. Les cercles verts signalent les entrées en visite libre. Les trois cercles violets repèrent le Silo et les halls du Bellevue et du Velours, ouverts de 23 h à 5 h. Les deux boutiques en jaune acceptent les achats. Les chemins clairs relient les boulevards aux deux promenades le long des canaux.</p>
  <p><b>Éditer</b> · Touche un bâtiment puis fais-le glisser. La poignée rouge règle sa taille. Sur téléphone, ouvre <b>Modifier</b> en bas de l’écran pour saisir ses mesures. Le centre est exprimé en mètres, X vers l’est et Z vers le nord.</p>
  <p><b>Vue</b> · Pince avec deux doigts ou utilise la molette. Fais glisser un espace libre pour déplacer le plan. Le bouton de cadrage montre toute la ville.</p>
  <p><b>Ajouter</b> · Trace un rectangle ou touche une parcelle. Choisis l’usage « Texte » pour poser un nom libre. Les hachures signalent tes propositions. Le panneau prévient des chevauchements entre les bâtiments et les rues. « Origine » permet de comparer.</p>
@@ -1055,7 +1057,7 @@ $("help").onclick=()=>{
  <details><summary>Sources et polices</summary><p>${esc(source)}</p><p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc($("license").textContent)}</p></details>`);
 };
 $("legend").innerHTML=legend.map(([name,color])=>`<div class="line"><i class="key" style="background:${color.startsWith("url")?"repeating-linear-gradient(125deg,#fff 0 4px,#b9361a 4px 5px)":color}"></i>${name}</div>`).join("")+
- '<div class="line"><b style="width:23px;text-align:center">▼</b>Façade principale</div><div class="line"><b style="width:18px;margin:0 2.5px;border-radius:50%;background:#106453;color:white;text-align:center">▼</b>Entrée en visite libre</div><div class="line"><b style="width:18px;margin:0 2.5px;border-radius:50%;background:#573a84;color:white;text-align:center">▼</b>Le Silo · 23 h à 5 h</div><div class="line"><i style="width:23px;border-top:2px dashed #b9361a"></i>Du jardin au studio 12</div>';
+ '<div class="line"><b style="width:23px;text-align:center">▼</b>Façade principale</div><div class="line"><b style="width:18px;margin:0 2.5px;border-radius:50%;background:#106453;color:white;text-align:center">▼</b>Entrée en visite libre</div><div class="line"><b style="width:18px;margin:0 2.5px;border-radius:50%;background:#573a84;color:white;text-align:center">▼</b>Sorties · 23 h à 5 h</div><div class="line"><i style="width:23px;border-top:2px dashed #b9361a"></i>Du jardin au studio 12</div>';
 $("sheet").onclick=()=>{panel.classList.add("open");panel.scrollTop=0};
 $("close").onclick=()=>panel.classList.remove("open");
 $("ref").onclick=toggleOrigin;

@@ -102,7 +102,7 @@ namespace Porto
             BikeStand(10f,38f,0,7);
             BikeStand(-43.6f,-17.13f,0,8);
             CanalVistas();
-            SiloGrille();
+            for(int i=0;i<CityPlan.NightRooms.Length;i++)NightGrille(i);
         }
 
         void Boulevard(Vector4 lane,bool upright)
@@ -231,7 +231,8 @@ namespace Porto
             var cladding=living?HouseFinish(house):null;
             int trim=lot.name=="Bar du Port"?0x334a45:night?0x27232c:industrial?0x425051:id%3==0?0x474338:id%3==1?0x425553:0x503a39;
             int stone=lot.kind==Kind.Public?0xdbd1bc:0xbba990;
-            FinishType skin=lot.name=="Bar du Port"?FinishType.Ochre:night?FinishType.Graphite:industrial?FinishType.Brick:lot.kind==Kind.Villa?FinishType.Lime:
+            FinishType skin=lot.name=="Casino Bellevue"?FinishType.Lime:lot.name=="Velours"?FinishType.Brick:
+                lot.name=="Bar du Port"?FinishType.Ochre:night?FinishType.Graphite:industrial?FinishType.Brick:lot.kind==Kind.Villa?FinishType.Lime:
                 (id%5) switch{0=>FinishType.Moss,1=>FinishType.Brick,2=>FinishType.Lime,3=>FinishType.Ochre,_=>FinishType.Lime};
             if(living){trim=house.paint;stone=house.stone;}
             Group(lot.name,lot.x,lot.z,lot.yaw);
@@ -270,6 +271,8 @@ namespace Porto
                 var pos=lot.Front+turn*(face switch{0=>Vector3.zero,1=>V(-w*.5f,0,d*.5f),2=>V(0,0,d),_=>V(w*.5f,0,d*.5f)});
                 Group(lot.name+" · façade",pos.x,pos.z,lot.yaw+90*face);
                 if(living){HouseWall(lot,house,cladding,face,span,eave,id);continue;}
+                if(face==0&&lot.name=="Casino Bellevue"){BellevueEtages(eave);continue;}
+                if(face==0&&lot.name=="Velours"){VeloursEtage(eave);continue;}
                 if(upper && face!=0)MarcheJardin(face,span);
                 float y0=upper || face==0 ? 3.69f : 0;
                 float edge=span*.5f;
@@ -567,9 +570,18 @@ namespace Porto
                     Lettering(root,"SILO",lot.x,3.011f,lot.z-1.523f,2.24f,.398f,0xb6f6e7,lot.yaw);
                     continue;
                 }
+                if(lot.name=="Casino Bellevue")
+                {
+                    Lettering(root,"BELLEVUE",lot.x,3.04f,lot.z-1.675f,3.45f,.44f,0xffebc3,lot.yaw);
+                    continue;
+                }
+                if(lot.name=="Velours")
+                {
+                    Lettering(root,"VELOURS",lot.x,3.025f,lot.z+1.898f,4.4f,.48f,0xffebc3,lot.yaw);
+                    continue;
+                }
                 string label=lot.name switch {
-                    "Chez Alma"=>"Chez Alma", "La Rotonde"=>"La Rotonde", "Casino Bellevue"=>"BELLEVUE",
-                    "Velours"=>"Velours", "Bar du Port"=>"Le Port", _=>null };
+                    "Chez Alma"=>"Chez Alma", "La Rotonde"=>"La Rotonde", "Bar du Port"=>"Le Port", _=>null };
                 if(label==null)continue;
                 bool night=lot.kind==Kind.Nuit;
                 var sign=lot.Front+Quaternion.Euler(0,lot.yaw,0)*new Vector3(0,3.05f,-.245f);

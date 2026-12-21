@@ -41,19 +41,27 @@ namespace Porto
             if (open) clerk.Pose(0, false);
         }
 
-        internal static bool SiloClosed=>current&&current.SiloGate&&current.SiloGate.activeSelf;
-
-        internal static void UpdateSilo(bool open,Vector3 player)
+        internal static bool NightClosed(int id)
         {
-            if(!current||!current.SiloGate)return;
-            var lot=CityPlan.Silo;
-            var gate=current.SiloGate;
-            // La fermeture est locale comme au marché. Laisser passer le dernier
-            // visiteur et attendre que sa capsule libère entièrement le seuil.
-            bool crossing=!gate.activeSelf && Mathf.Abs(player.x-lot.x)<1.72f &&
-                player.z>=lot.z-.4f && player.z<lot.z;
-            bool shut=!open && !lot.Contains(player) && !crossing;
-            if(gate.activeSelf!=shut)gate.SetActive(shut);
+            if(!current||!CityPlan.Evening(id))return false;
+            var gate=current.NightGates[id-CityPlan.Bellevue];
+            return gate&&gate.activeSelf;
+        }
+
+        internal static void UpdateNightGates(bool open,Vector3 player,int leaving=0)
+        {
+            if(!current)return;
+            for(int i=0;i<current.NightGates.Length;i++)
+            {
+                var gate=current.NightGates[i];
+                if(!gate)continue;
+                var lot=CityPlan.NightRooms[i];
+                // Un client sur le départ ne rouvre pas les autres lieux
+                // ni la même porte pour le joueur qui attend dehors.
+                bool crossing=(!gate.activeSelf||leaving==CityPlan.Bellevue+i) && CityPlan.OnThreshold(lot,player);
+                bool shut=!open && !lot.Contains(player) && !crossing;
+                if(gate.activeSelf!=shut)gate.SetActive(shut);
+            }
         }
 
         public static void Build(Transform parent)

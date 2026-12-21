@@ -204,7 +204,7 @@ namespace Porto
             }
             Offer(1);Offer(2);Offer(3);
             if(world.loft)foreach(int id in PublicAddresses)
-                if(id!=SiloId||world.SiloOpen)Offer(id);
+                if(!CityPlan.Evening(id)||world.VenuesOpen)Offer(id);
             return n;
         }
         void MapMarkers(bool phone)
