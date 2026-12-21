@@ -27,10 +27,10 @@ namespace Porto
         static class Drum
         {
             const float Wall=.293f;
-            const int BluePaint=0x326D79, Lid=0x447C85, Shade=0x193F4B;
+            const int Paint=Limewash|0x26292B, Shade=0x181A1E;
             const int Chrome=0xC0C8C5, Satin=0x939E9D, Dull=0x465B5F;
 
-            // Profil continu de la semelle au centre du couvercle. L'angle de la
+            // Profil continu de la semelle au fond de la cuve ouverte. L'angle de la
             // normale à chaque pli conserve les reflets sur les deux bourrelets.
             internal static void Shell(Shape paint,Shape metal)
             {
@@ -65,19 +65,19 @@ namespace Porto
 
                 void Rib(float h)
                 {
-                    Ring(paint,BluePaint,Wall,h-.030f,0);
+                    Ring(paint,Paint,Wall,h-.030f,0);
                     Ring(paint,Shade,Wall,h-.021f,-19);
                     Ring(paint,Shade,.302f,h-.015f,-48);
-                    Ring(paint,BluePaint,.306f,h-.009f,-16);
-                    Ring(paint,BluePaint,.307f,h-.002f,0);
+                    Ring(paint,Paint,.306f,h-.009f,-16);
+                    Ring(paint,Paint,.307f,h-.002f,0);
                     Ring(metal,Satin,.307f,h+.003f,5);
-                    Ring(paint,BluePaint,.305f,h+.011f,30);
-                    Ring(paint,BluePaint,.296f,h+.018f,43);
-                    Ring(paint,BluePaint,Wall,h+.023f,0);
+                    Ring(paint,Paint,.305f,h+.011f,30);
+                    Ring(paint,Paint,.296f,h+.018f,43);
+                    Ring(paint,Paint,Wall,h+.023f,0);
                 }
                 Rib(.263f);
                 Rib(.588f);
-                Ring(paint,BluePaint,Wall,.792f,0);
+                Ring(paint,Paint,Wall,.792f,0);
                 Ring(paint,Shade,Wall,.804f,-23);
                 Ring(metal,Dull,.305f,.810f,-58);
                 Ring(metal,Satin,.310f,.815f,0);
@@ -90,13 +90,9 @@ namespace Porto
                 Ring(metal,Satin,.291f,.860f,100);
                 Ring(metal,Dull,.286f,.856f,158);
                 Ring(paint,Shade,.284f,.845f,158);
-                Ring(paint,Lid,.278f,.843f,90);
-                Ring(paint,Lid,.244f,.843f,90);
-                Ring(paint,Lid,.238f,.848f,62);
-                Ring(paint,Lid,.233f,.849f,100);
-                Ring(paint,Shade,.228f,.845f,132);
-                Ring(paint,Lid,.223f,.844f,90);
-                paint.Disc(Lid,0,.84f,0,r,.008f,sides:count);
+                Ring(paint,0x404345,.284f,.785f,180);
+                Ring(paint,Shade,.284f,.04f,180);
+                paint.Disc(0x3D4243,0,.037f,0,.284f,.012f,sides:count);
             }
 
             // L'abscisse est la longueur déroulée sur la tôle. Les impressions
@@ -168,10 +164,6 @@ namespace Porto
                 Chip(.653f,.069f,.073f,.016f,.007f,Rust);
                 Chip(-.781f,.551f,.049f,.008f,.005f,WornSteel);
                 Chip(.894f,.329f,.036f,.008f,.013f,Satin);
-                s.Panel(WornSteel,V(-.186f,.8447f,.019f),V(-.159f,.8447f,.027f),
-                    V(-.115f,.8447f,.042f),V(-.149f,.8447f,.019f));
-                s.Panel(Satin,V(-.102f,.8447f,.113f),V(-.098f,.8447f,.121f),
-                    V(-.045f,.8447f,.117f),V(-.081f,.8447f,.114f));
             }
 
             internal static void Hardware(Shape s)

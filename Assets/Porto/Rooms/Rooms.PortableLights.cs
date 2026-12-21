@@ -7,7 +7,7 @@ namespace Porto
     {
         // Même couche de rendu pour les meubles et le studio. L'éclairage du joueur
         // reste au-dessus de la dalle sans six passes d'ombres par source ponctuelle.
-        const uint InteriorLightMask = 1u << 3;
+        internal const uint InteriorLightMask = 1u << 3;
         internal const string FurnishingLightName = "Éclairage du mobilier";
         const int FixtureLimit = 6;
         static readonly (Furnishing item, float distance)[] fixtures = new (Furnishing, float)[FixtureLimit];

@@ -222,6 +222,7 @@ namespace Porto
             bool show=Running&&world.DrumTrial;
             Rooms.ShowVilla(show?world.InVilla(player.position):0);
             if(Rooms.DrumProp && Rooms.DrumProp.activeSelf!=show)Rooms.DrumProp.SetActive(show);
+            if(show) Rooms.TrialDrum.Level((float)DrumUnits/World.SampleUnits);
             if(Rooms.RoofProp && Rooms.RoofProp.activeSelf!=show)Rooms.RoofProp.SetActive(show);
         }
         void View(float dt)
@@ -296,20 +297,29 @@ namespace Porto
             Vector3 anchor=player.position+Vector3.up*(sitting?1.26f:scale*1.64f);
             var rot=Quaternion.Euler(pitch,player.eulerAngles.y,0);
             bool first=screenView==0;
+            var held=HandItem(me,EquippedPocket-1);
             if(!first)
             {
                 Vector3 center=anchor-Vector3.up*.25f;
                 Quaternion orbit=screenView==2?Quaternion.Euler(pitch,player.eulerAngles.y+180,0):rot;
                 Vector3 ray=orbit*Vector3.back;
                 float length=Physics.SphereCast(center,.17f,ray,out var hit,3.1f,~4)?Mathf.Max(.06f,hit.distance-.05f):3.1f;
-                if(length<.82f)first=true;
+                float minimum=.82f;
+                if(screenView==2 && held!=null)
+                {
+                    // En face, le bras tendu est plus près de l’objectif que le torse.
+                    // Garder le volume de la main et de l’objet dans les deux axes.
+                    float halfSpan=Mathf.Max(.58f/cam.aspect,.30f);
+                    float tangent=Mathf.Tan((fov-10)*.5f*Mathf.Deg2Rad);
+                    minimum=Mathf.Max(minimum,.52f+halfSpan/tangent);
+                }
+                if(length<minimum)first=true;
                 else
                 {
                     cam.fieldOfView=fov-10;
                     cam.transform.SetPositionAndRotation(center+length*ray,orbit);
                 }
             }
-            var held=HandItem(me,EquippedPocket-1);
             avatar.Carrying=held!=null;
             avatar.Pose(lastWalk,first,sitting,cam,crouched);
             ShowHeld(myHand,avatar,held,first?0:screenView,proportions);

@@ -4,6 +4,12 @@
 
 Base jouable locale du Projet Unity Steam de Tiago. RUA et Cais do Sol sont des noms de travail. Les prix, la dotation de 100 $ et le choix du rendu restent à éprouver en jeu.
 
+## Les Serres · choix des modèles
+
+[Ouvrir les 70 vues](Builds/RUA%20-%20Les%20Serres.html) ou [voir toute la planche](Builds/Serres/Ensemble.png). Clique sur une image pour l’agrandir. Compare les têtes à leurs plantes par le même code V, les supports avec ou sans le pot P01 et les fûts à trois niveaux. Coche une plante, un pot, cinq supports et un fût. **Copier mes choix** permet de partager ces codes. Les choix restent dans le navigateur.
+
+Les variantes sont des propositions en 3D. Pour essayer le fût F01 dans Atelier, rejoins le comptoir des Serres du Canal dans l’essai ci-dessous. Chez F-Market et Décorative, fais glisser le grand aperçu du catalogue pour tourner l’objet.
+
 ## Toit et fût · essai local dans Atelier
 
 Ouvre **RUA - Toit et fût** à la racine du projet, ou lance `./Builds/Atelier/RUA.exe -ruaVrac`. Crée une partie dans cet espace séparé (`Mondes-Essai-Vrac`). Sur le [plan des deux maisons](Builds/Plan%20de%20RUA%20-%20Ville.html#maisons-t2), les emplacements restent des propositions.

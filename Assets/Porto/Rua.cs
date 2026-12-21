@@ -46,7 +46,7 @@ namespace Porto
             Application.targetFrameRate=90;
             QualitySettings.vSyncCount=0;
             Application.runInBackground=true;
-            automated=Arg("-ruaFut") || Arg("-ruaVille") || Arg("-ruaStation") || Arg("-ruaArt") || Arg("-ruaCheck") || Arg("-ruaHost") || Arg("-ruaClient") || Arg("-ruaBench") || Arg("-ruaCycle");
+            automated=Arg("-ruaSerres") || Arg("-ruaFut") || Arg("-ruaVille") || Arg("-ruaStation") || Arg("-ruaArt") || Arg("-ruaCheck") || Arg("-ruaHost") || Arg("-ruaClient") || Arg("-ruaBench") || Arg("-ruaCycle");
             if(automated)
             {
                 party=new LocalParty(Arg("-ruaCycle")?43874:43873);
@@ -186,7 +186,7 @@ namespace Porto
         void SetWindowFocus(bool focus)
         {
             away=!focus;
-            if(!focus) {wish=Vector3.zero;lastWalk=0;return;}
+            if(!focus) {turning=false;wish=Vector3.zero;lastWalk=0;return;}
             resumeFrame=Time.frameCount+1;
             if(InWorld&&!automated)
             {

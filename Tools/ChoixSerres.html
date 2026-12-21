@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RUA — Les Serres</title>
+<style>
+@font-face{font-family:Prime;src:url(data:font/ttf;base64,__ROMAN__)}
+@font-face{font-family:Prime;font-weight:bold;src:url(data:font/ttf;base64,__GRAS__)}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f1f0e8;--dim:#bdc0bb;--line:#404541;--acid:#c0ec88;--black:#101310}
+body{margin:0;padding:clamp(15px,2.55vw,48px);background:var(--black);color:var(--ink);font:16px/1.3 Prime,monospace}
+header,main,nav,.inner{max-width:1900px;margin:0 auto}
+header,nav,.toolbar,.row,.inner,.caption,.zoomhead,.band{display:flex;gap:14px;align-items:center;justify-content:space-between}
+header{border-bottom:1px solid var(--line);padding-bottom:16px}
+.brand{display:flex;align-items:center;gap:18px}
+.logo{font:bold 28px/1 Prime;background:var(--ink);color:var(--black);padding:8px 11px 5px;letter-spacing:-1px;transform:skew(-7deg)}
+h1,h2,p{margin:0}
+h1{font-size:clamp(25px,2.8vw,48px);letter-spacing:-.04em;line-height:1}
+small,.ref,.eyebrow,.label{font:bold 13px/1.3 Prime;text-transform:uppercase;letter-spacing:.08em;color:var(--dim)}
+.ref{color:var(--acid)}
+button{background:none;font:inherit;color:inherit;padding:0;border:0;cursor:pointer}
+button:focus-visible{outline:2px solid var(--acid);outline-offset:3px}
+button:hover{color:var(--acid)}
+nav{justify-content:flex-start;gap:clamp(16px,3vw,60px);margin:18px auto;flex-wrap:wrap}
+nav button{font-size:clamp(16px,1.45vw,25px);color:var(--dim);padding:4px 0 8px;font-weight:bold;border-bottom:3px solid transparent}
+nav button[aria-pressed=true]{border-color:var(--acid);color:var(--ink)}
+nav button small{margin-left:8px;vertical-align:top;font-size:11px}
+.toolbar{min-height:42px;margin:0 0 16px;color:var(--dim);flex-wrap:wrap}
+.track{display:flex;flex-wrap:wrap;gap:4px}
+.track button,.copy,.confirm,.close,.prev,.next{font-weight:bold;border:1px solid var(--line);padding:9px 14px 7px;line-height:1.15}
+button[aria-pressed=true]:not(.pick):not(nav button){background:var(--ink);color:var(--black)}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1vw,20px)}
+article{background:#191d1a;box-shadow:inset 0 0 0 1px #303631;position:relative}
+.plate{background:radial-gradient(ellipse at 52% 36%,#70766f 0%,#50564f 37%,#303530 80%,#252925 100%);display:block;width:100%;position:relative;isolation:isolate}
+.plate{overflow:hidden}
+.plate img{filter:drop-shadow(0 6px 6px #080d085c)}
+.plate img{display:block;width:100%;height:auto;aspect-ratio:1}
+.plate:after{content:"+";font:24px/1 Prime;position:absolute;right:10px;bottom:6px;color:#ffffff94}
+.plate:hover:after{color:#fff}
+.caption{padding:13px;gap:6px}
+.name{font-size:clamp(16px,1.3vw,24px);letter-spacing:-.025em;font-weight:bold;display:block}
+.pick{flex:none;width:34px;height:34px;border:1px solid #747b72;display:grid;place-items:center;font:22px/1 Prime}
+.pick[aria-pressed=true],.copy,.confirm{background:var(--acid);border-color:var(--acid);color:var(--black)}
+.pick[aria-pressed=true]:before{content:"✓";font:700 19px Arial}
+article:has(.pick[aria-pressed=true]){outline:2px solid var(--acid)}
+.copy:hover,.confirm:hover{color:var(--black);background:#e0ffc3}
+footer{position:fixed;left:0;right:0;bottom:0;z-index:1;border-top:1px solid var(--line);background:#101310f7;padding:14px clamp(15px,2.55vw,48px) max(14px,env(safe-area-inset-bottom))}
+.inner>div:first-child{min-width:0}
+#choices{display:block;font-weight:bold;user-select:all;overflow-wrap:anywhere}
+#notice{font-size:14px;color:var(--dim)}
+.copy{white-space:nowrap}
+main{padding-bottom:106px}
+article{scroll-margin-bottom:110px}
+dialog{background:var(--black);border:1px solid var(--line);color:var(--ink);width:min(95vw,calc(100dvh - 60px),1140px);padding:14px;max-height:97dvh;max-width:98vw}
+dialog::backdrop{background:#020402ec}
+body:has(dialog[open]){overflow:hidden}
+.zoomhead{margin-bottom:10px;justify-content:start}
+.zoomhead h2{font-size:clamp(19px,3vw,26px)}
+.close{margin-left:auto}
+#large{width:100%;max-width:calc(100dvh - 231px);margin:auto}
+#large:after{display:none}
+#caption{margin:13px 0;color:var(--dim)}
+.row{justify-content:start;gap:8px;flex-wrap:wrap}
+.confirm{margin-left:auto}
+.band{margin:20px 0 12px}
+.band h2{line-height:1.15}
+.label{font-size:16px}
+.sheet main{padding:0}
+.sheet :is(.toolbar,nav,footer,.plate:after,.pick){display:none}
+.sheet .caption{padding:11px 13px 9px;justify-content:flex-start;gap:.7em}
+.sheet .caption>div{display:contents}
+.sheet .ref{font-size:19px}
+.sheet .name{font-size:22px}
+.sheet .plate:after{content:none}
+.sheet .grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.sheet .brand h1{text-transform:uppercase}
+.sheet .eyebrow{font-size:17px}
+@media(max-width:1190px){
+  body:not(.sheet) .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .caption{padding:10px}
+}
+@media(max-width:750px){
+  body:not(.sheet) .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .brand{gap:12px}
+  header{flex-wrap:wrap;gap:10px}
+  .eyebrow{font-size:11px}
+  nav{justify-content:space-between;gap:6px;margin:13px 0}
+  nav button{font-size:clamp(13px,3.65vw,17px);padding-bottom:6px}
+  nav small{display:none}
+  .toolbar{font-size:14px;gap:9px}
+  .track button,.confirm,.close,.prev,.next,.copy{font-size:14px;padding:10px 8px 8px}
+  #choices,.name{font-size:15px}
+  #notice{font-size:12px;line-height:1.15;margin-top:3px}
+  .inner{gap:9px}
+  .caption{gap:2px;padding:9px 7px}
+  .pick{width:30px;height:32px}
+  .name{font-size:clamp(12px,3.58vw,18px);overflow-wrap:anywhere}
+  main{padding-bottom:calc(140px + env(safe-area-inset-bottom))}
+  article{scroll-margin-bottom:155px}
+  #caption{font-size:15px}
+  #more{width:100%;margin-bottom:3px}
+  #large{max-width:calc(100dvh - 283px)}
+}
+@media(max-width:480px){
+  .inner{display:grid;grid-template-columns:1fr auto}
+  .inner>div:first-child{display:contents}
+  #choices{grid-column:1 / -1;line-height:1.15}
+  #notice{margin:0}
+  .copy{font-size:13px}
+  footer{padding-top:9px}
+}
+</style>
+<header><div class="brand"><div class="logo">RUA</div><h1>Les Serres</h1></div><span class="eyebrow">Études 3D &nbsp;/&nbsp; 30 modèles &nbsp;·&nbsp; 70 vues</span></header>
+<nav aria-label="Collections"></nav>
+<main><div class="toolbar"><p id="hint"></p><div class="track" id="states"></div></div><div id="cards"></div></main>
+<footer><div class="inner"><div><span id="choices"></span><div role="status" id="notice"></div></div><button class="copy">Copier mes choix</button></div></footer>
+<dialog aria-labelledby="title">
+  <div class="zoomhead"><span class="ref" id="code"></span><h2 id="title"></h2><button class="close" aria-label="Fermer">Fermer ×</button></div>
+  <div id="large" class="plate"><img alt=""></div><p id="caption"></p>
+  <div class="row"><div id="more" class="track"></div><button class="prev" aria-label="Modèle précédent">←</button><button class="next" aria-label="Modèle suivant">→</button><button class="confirm">Retenir</button></div>
+</dialog>
+<script>
+const assets=__ASSETS__;
+const $=s=>document.querySelector(s);
+const groups={
+  V:['Plantes','La première variété verte. Ouvre une image pour voir sa tête.',['Face','Vue haute','Tête'],[
+    ['Flèche','Silhouette conique et longues branches basses.'],
+    ['Coussin','Port bas, rond et compact.'],
+    ['Chandelle','Une cime étroite domine les étages de feuilles.'],
+    ['Éventail','Branches ouvertes sur les côtés, profil large.'],
+    ['Saule','Longues feuilles courbées vers le bas.'],
+    ['Couronne','Plusieurs cimes forment un plateau.'],
+    ['Émeraude','Feuillage dense étagé, vert profond.'],
+    ['Spirale','Branches décalées autour de la tige.'],
+    ['Fourche','Deux cimes dessinent un V.'],
+    ['Étoile','Feuillage léger, pointes fines et dentelées.']]],
+  P:['Pots','Cinq matières sombres pour les pots.',['Seul'],[
+    ['Silex','Grès noir cannelé, lèvre épaisse.'],
+    ['Fonderie','Seau riveté, anses et acier écaillé.'],
+    ['Schiste','Béton carré aux flancs inclinés.'],
+    ['Éclipse','Coupe graphite avec une fine réparation dorée.'],
+    ['Dépôt','Toile sombre et poignées cousues.']]],
+  S:['Supports','Choisis cinq supports optionnels pour la boutique.',['Seuls','Avec P01'],[
+    ['Palette','Lattes de récupération.'],
+    ['Roulante','Plateau en acier sur roulettes.'],
+    ['Trépied','Pierre sombre et trois pieds épingle.'],
+    ['Touret','Bobine en bois cerclée de câble.'],
+    ['Sablier','Pierre sombre cintrée.'],
+    ['Crémaillère','Pied en fonte et volant de réglage.'],
+    ['Treillis','Corbeille de fils métalliques croisés.'],
+    ['Traverse','Bois et croisillons de tréteau.'],
+    ['Voûte','Arches en béton.'],
+    ['Tambour','Lames de bois brûlé.']]],
+  F:['Fûts','Compare les cinq fûts au même niveau de remplissage.',['Plein','À moitié','Vide'],[
+    ['Atelier 04','Acier noir usé et numéro peint.'],
+    ['Bassine','Cuve basse et large, bords nervurés.'],
+    ['Douves','Bois brûlé et cerclage en laiton.'],
+    ['Châssis','Structure en métal sur patins.'],
+    ['Rouleur','Tôle nervurée sur roulettes.']]]
+};
+const sections=['V','T','P','S','F'], labels=['Plantes','Têtes','Pots','Supports','Fûts'];
+const query=new URLSearchParams(location.search);
+const sheet=query.get('planche');
+const tab=sections.includes(location.hash.slice(1))?location.hash.slice(1):'V';
+let group='V',view=0,item=0,picks=[],timer;
+const key='rua-serres-01';
+const dialog=$('dialog');
+const id=(g,i)=>g+('0'+(i+1)).slice(-2);
+const valid=Object.entries(groups).flatMap(([g,t])=>t[3].map((_,i)=>id(g,i)));
+if(!sheet)try{const saved=JSON.parse(localStorage.getItem(key));if(Array.isArray(saved))picks=valid.filter(v=>saved.includes(v))}catch{}
+function source(g,i,v){return g==='V'&&v===2?assets[id('T',i)+'-0']:assets[id(g,i)+'-'+v]}
+function buttons(dest,names,active,change){
+  const slot=$(dest);slot.replaceChildren();
+  names.forEach((name,i)=>{
+    const b=document.createElement('button');b.innerHTML=name;b.setAttribute('aria-pressed',i===active);
+    b.onclick=()=>change(i);slot.append(b)
+  })
+}
+function feedback(msg){
+  clearTimeout(timer);
+  const count=picks.filter(k=>k[0]==='S').length;
+  $('#choices').textContent=picks.length?picks.join(' · '):'Coche tes modèles favoris';
+  $('#notice').textContent=msg||('Supports '+count+'/5  ·  '+(picks.length===8?'Sélection complète':'Une plante, un pot et un fût'));
+  if(msg)timer=setTimeout(()=>feedback(),3900)
+}
+function update(){
+  for(const b of document.querySelectorAll('.pick')){
+    const chosen=picks.includes(b.dataset.key);
+    b.setAttribute('aria-pressed',chosen);
+    b.setAttribute('aria-label',(chosen?'Retirer ':'Retenir ')+b.dataset.key)
+  }
+  const k=id(group,item);
+  $('.confirm').textContent=(picks.includes(k)?'Retirer ':'Retenir ')+k;
+  feedback()
+}
+function toggle(k){
+  if(picks.includes(k))picks=picks.filter(x=>x!==k);
+  else{
+    if(k[0]==='S'&&picks.filter(x=>x[0]==='S').length>=5){
+      const msg='Déjà cinq supports. Décoche un support pour le remplacer.';
+      if(dialog.open)$('#caption').textContent=msg;else feedback(msg);
+      return
+    }
+    if(k[0]!=='S')picks=picks.filter(x=>x[0]!==k[0]);
+    picks.push(k);picks=valid.filter(x=>picks.includes(x))
+  }
+  try{localStorage.setItem(key,JSON.stringify(picks))}catch{}
+  update();
+  if(dialog.open)$('#caption').textContent=groups[group][3][item][1]
+}
+function inspect(i,v){
+  const [, ,modes,models]=groups[group];
+  item=(i+models.length)%models.length;
+  const [name,desc]=models[item];
+  $('#large img').src=source(group,item,v);
+  $('#large img').alt=name+' · '+modes[v];
+  $('#large').classList.toggle('macro',group==='V'&&v===2);
+  $('#title').textContent=name;
+  $('#code').textContent=id(group,item);
+  $('#caption').textContent=desc;
+  buttons('#more',modes.length===1?[]:modes,v,j=>inspect(item,j));
+  $('.prev').onclick=()=>inspect(item-1,v);
+  $('.next').onclick=()=>inspect(item+1,v);
+  $('.confirm').onclick=()=>toggle(id(group,item));
+  if(!dialog.open)dialog.showModal();
+  update()
+}
+$('.close').onclick=()=>dialog.close();
+document.onkeydown=e=>{if(!dialog.open)return;if(e.key==='ArrowLeft')$('.prev').click();if(e.key==='ArrowRight')$('.next').click()};
+function grid(g,v){
+  const cards=document.createElement('div');cards.className='grid';
+  const modes=groups[g][2];
+  groups[g][3].forEach(([name],i)=>{
+    const k=id(g,i),art=document.createElement('article');
+    art.innerHTML='<button class="plate'+(g==='V'&&v===2?' macro':'')+'"><img alt="'+k+' '+name+' · '+modes[v]+'"></button>'+
+      '<div class="caption"><div><span class="ref">'+k+'</span><span class="name">'+name+'</span></div><button class="pick" data-key="'+k+'"></button></div>';
+    art.querySelector('img').src=source(g,i,v);
+    art.querySelector('.plate').onclick=()=>inspect(i,v);
+    art.querySelector('.pick').onclick=()=>toggle(k);
+    cards.append(art)
+  });
+  $('#cards').append(cards)
+}
+function show(g,v=0){
+  group=g==='T'?'V':g;view=g==='T'?2:v;
+  const [,hint,modes]=groups[group],active=group==='V'&&view===2?'T':group;
+  buttons('nav',labels.map((s,i)=>s+'<small>'+('0'+groups[sections[i]==='T'?'V':sections[i]][3].length).slice(-2)+'</small>'),sections.indexOf(active),i=>show(sections[i]));
+  $('#hint').textContent=active==='T'?'Chaque tête porte le code de sa plante.':hint;
+  buttons('#states',modes.length===1?[]:modes,view,i=>show(group,i));
+  $('#cards').replaceChildren();grid(group,view);update()
+}
+$('.copy').onclick=async()=>{
+  if(!picks.length)return feedback('Coche un modèle avant de copier.');
+  try{await navigator.clipboard.writeText($('#choices').textContent);feedback('Codes copiés. Tu peux les coller dans le chat.')}
+  catch{const r=document.createRange();r.selectNodeContents($('#choices'));getSelection().removeAllRanges();getSelection().addRange(r);feedback('Sélectionne « Copier » pour récupérer les codes.')}
+};
+if(!sheet)show(tab);
+else{
+  document.body.className='sheet';
+  $('.eyebrow').textContent=sheet==='tout'?'30 propositions  /  vues Unity':'Vues Unity  /  '+labels[sections.indexOf(sheet)];
+  function band(label,note,g,v=0){
+    $('#cards').insertAdjacentHTML('beforeend','<div class="band"><h2>'+label+'</h2><span class="label">'+note+'</span></div>');grid(g,v)
+  }
+  if(sheet==='tout'||sheet==='V')band('01   /   Plantes','Première variété  ·  10 silhouettes','V');
+  if(sheet==='tout'||sheet==='T')band('02   /   Têtes','Même code que la plante','V',2);
+  if(sheet==='tout'||sheet==='P')band('03   /   Pots','5 matières sombres','P');
+  if(sheet==='tout'||sheet==='S')band('04   /   Supports','5 à retenir sur 10','S');
+  if(sheet==='S')band('Supports avec pot','Avec Silex  ·  P01','S',1);
+  if(sheet==='tout'||sheet==='F')band('05   /   Fûts ouverts','Pleins','F');
+  if(sheet==='F'){band('Niveau intermédiaire','50 %','F',1);band('Fûts vides','0 %','F',2)}
+}
+</script>
+<!-- __LICENSE__ -->
+</html>

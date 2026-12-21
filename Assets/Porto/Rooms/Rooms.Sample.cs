@@ -4,6 +4,7 @@ namespace Porto
 {
     public static partial class Rooms
     {
+        internal static DrumView TrialDrum {get; private set;}
         internal static Vector3 DrumBase {get; private set;}
         internal static GameObject DrumProp {get; private set;}
         internal static GameObject RoofProp {get; private set;}
@@ -14,24 +15,11 @@ namespace Porto
             var prop=Child(shop,"Fût 04",V(1.39f,.04f,6.44f));
             DrumProp=prop.gameObject;
             DrumBase=prop.position;
-            BuildDrum(prop);
+            TrialDrum=OpenStudy(prop,0);
             Solid(prop,V(0,.43f,0),V(.6f,.86f,.6f));
             DrumProp.SetActive(false);
 
-            // Petite grappe fictive. La même géométrie est cadrée en main et en vignette.
-            var s=new Shape();
-            for(int b=0;b<4;b++)
-            {
-                var p=b==3?V(0,.033f,0):R(0,120*b,0)*V(0,.019f,.027f);
-                for(int j=0;j<13;j++)
-                {
-                    var v=p+R(0,137.5f*j+b*45,0)*V(0,j*.0024f,.018f-j*.00093f);
-                    s.Oval(j%4==0?0xB2CE77:j%3==0?0x54844D:0x7BA554,v.x,v.y,v.z,
-                        .0105f,.016f,.011f,16,j*36,steps:12);
-                    if(j%3==1)s.Oval(0xC99156,v.x,v.y+.014f,v.z,.003f,.005f,.003f,steps:8);
-                }
-            }
-            assets.loose=s.Bake("Vrac · T2");
+            assets.loose=LooseSample();
 
             var roof=Child(root,"La Passerelle · toit en visite",RoofOrigin);
             RoofProp=roof.gameObject;
@@ -78,6 +66,79 @@ namespace Porto
             BuildRooftop(roof);
             BuildVilla(root,1);
             BuildVilla(root,2);
+        }
+
+        // Même maillage pour la paume, le sac et la vignette. Les volumes se
+        // recouvrent au centre et les pointes s'écartent selon cinq axes.
+        static Mesh LooseSample()
+        {
+            var s=new Shape();
+            const int deep=0x315D3D, leaf=0x54844D, sage=0x89AD58, light=0xB2CE77;
+            void Cluster(Vector3 origin,float yaw,float pitch,float size,int phase)
+            {
+                s.At(origin.x,origin.y,origin.z,yaw,pitch);
+                s.Oval(deep,0,.018f*size,0,.012f*size,.021f*size,.013f*size,steps:12);
+                for(int i=0;i<25;i++)
+                {
+                    float f=i/24f, wave=Mathf.Sin(i*8.3f+phase);
+                    var turn=R(0,137.51f*i+31*phase+wave*11,0);
+                    var radial=turn*Vector3.forward;
+                    var across=turn*Vector3.right;
+                    float taper=1-.59f*f*f;
+                    float r=(.0178f+.0024f*wave)*size*taper;
+                    float w=(.0074f+.0011f*Mathf.Cos(3*i+phase))*size*taper;
+                    float h=(.020f-.005f*f+.0025f*wave)*size;
+                    var root=Vector3.up*((.029f*f+.001f)*size)+radial*(r*.34f);
+                    var baseFold=root+radial*(.48f*r)+Vector3.up*(.3f*h);
+                    var ridge=root+radial*(.72f*r)+Vector3.up*(.7f*h);
+                    var tip=root+radial*((.81f+.11f*wave)*r)+Vector3.up*h+across*(w*.42f*wave);
+                    int color=(i+phase)%4==0?0x519660:f>.78f || (i+phase)%3==0?sage:leaf;
+
+                    // Écaille nervurée, bombée au centre, plus sombre au revers.
+                    for(int sign=-1;sign<=1;sign+=2)
+                    {
+                        var side=across*sign;
+                        var edge=(radial+side*.86f).normalized;
+                        void Strip(Vector3 a,Vector3 b,float wa,float wb)
+                        {
+                            var l=a+(side-radial*.38f)*wa;
+                            var u=b+(side-radial*.38f)*wb;
+                            if(sign<0)
+                            {
+                                s.SmoothPanel(color,l,a,b,u,edge,radial,radial,edge);
+                                s.SmoothPanel(deep,u,b,a,l,-edge,-radial,-radial,-edge);
+                            }
+                            else
+                            {
+                                s.SmoothPanel(color,a,l,u,b,radial,edge,edge,radial);
+                                s.SmoothPanel(deep,b,u,l,a,-radial,-edge,-edge,-radial);
+                            }
+                        }
+                        Strip(root,baseFold,.36f*w,w);
+                        Strip(baseFold,ridge,w,.78f*w);
+                        Strip(ridge,tip,.78f*w,.045f*w);
+                    }
+                    if(i%2==0)
+                    {
+                        s.Rod(sage,baseFold,ridge,.00049f*size,.00037f*size,5);
+                        s.Rod(light,ridge,tip,.00037f*size,.00009f*size,5);
+                    }
+                    if((i+phase)%3==0)
+                    {
+                        var curl=ridge+size*(radial*.0036f+Vector3.up*.0038f);
+                        var end=curl+size*(across*(.0035f*wave)+Vector3.up*.0032f-radial*.001f);
+                        s.Rod(0xEDA54A,ridge,curl,.00071f*size,.00050f*size,5);
+                        s.Rod(0xEDA54A,curl,end,.00050f*size,.00013f*size,5);
+                    }
+                }
+            }
+            Cluster(V(-.009f,.014f,.002f),-101,66,.93f,1);
+            Cluster(V(.012f,.012f,.004f),76,55,.85f,2);
+            Cluster(V(.009f,.011f,.012f),-27,62,.78f,3);
+            Cluster(V(-.007f,.014f,-.009f),161,70,.82f,4);
+            Cluster(V(-.004f,.016f,.001f),38,17,1.06f,5);
+            s.FitFootprint(V(.102f,.064f,.087f));
+            return s.Bake("Vrac · T2");
         }
 
         internal static GameObject LooseModel(Transform parent)

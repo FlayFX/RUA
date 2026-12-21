@@ -479,7 +479,8 @@ namespace Porto
                     && world.Person("local-2").Allows(Member.Branding),"Droits indépendants");
                 Confirm(Act("rights",Member.Funds,text:"local-2") && Act("rights",text:"local-2"),"Restriction activée");
                 yield return WaitUntilProof(()=>guestHands.TryGetValue("local-2",out var hand)&&hand.body&&hand.body.enabled&&
-                    hand.mesh.sharedMesh==heldAssets.items[1]&&hand.mesh.transform.parent==guests["local-2"].RightWrist,
+                    hand.mesh.sharedMesh==heldAssets.items[1]&&hand.mesh.transform.parent==guests["local-2"].RightWrist&&
+                    hand.body.renderingLayerMask==1u,
                     "La caisse de P2 est visible depuis l’hôte");
                 yield return WaitUntilProof(()=>!guestHands["local-2"].body.enabled,"P2 change de poche et libère sa main");
                 Debug.Log("RUA_HAND_COOP_OK");
@@ -624,6 +625,7 @@ namespace Porto
             Directory.CreateDirectory(proofDir);
             yield return new WaitForSecondsRealtime(2.5f);
             if(Arg("-ruaVrac") && (Arg("-ruaHost")||Arg("-ruaClient"))){yield return DrumPair();Application.Quit();yield break;}
+            if(Arg("-ruaSerres")){yield return CollectionProof();Application.Quit();yield break;}
             if(Arg("-ruaFut")){yield return DrumProof();Application.Quit();yield break;}
             if(Arg("-ruaVille")){yield return CityProof();Application.Quit();yield break;}
             if(Arg("-ruaArt")){yield return ArtReview();yield break;}

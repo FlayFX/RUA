@@ -108,7 +108,7 @@ Pour un essai manuel, lancer `./Builds/Atelier/RUA.exe -ruaVrac`, créer une par
 & ./Tools/Verify.ps1 -Player Atelier -Mode Drum -Players 2 -Graphics Auto
 ```
 
-Exiger `RUA_ROCHES_OK`, `RUA_PASSERELLE_OK`, `RUA_ROOF_OK` et `RUA_DRUM_OK` dans `ruaFut.log`, puis `RUA_DRUM_PAIR_OK` pour chaque profil du duo. L’essai contrôle le guidage du jardin jusqu’au porche, les deux butées de porte, le saut en descente, l’enregistrement en hauteur et le retour au parc. Dans les deux séjours, vérifier que le guidage reste actif entre la table basse et le canapé. Vérifier les 30 images `fut-*`, `maison-*` et `toit-*`. Conserver la même résolution que les autres images de la visite.
+Exiger `RUA_ROCHES_OK`, `RUA_PASSERELLE_OK`, `RUA_ROOF_OK` et `RUA_DRUM_OK` dans `ruaFut.log`, puis `RUA_DRUM_PAIR_OK` pour chaque profil du duo. L’essai contrôle le guidage du jardin jusqu’au porche, les deux butées de porte, le saut en descente, l’enregistrement en hauteur et le retour au parc. Dans les deux séjours, vérifier que le guidage reste actif entre la table basse et le canapé. Vérifier les 39 images `fut-*`, `maison-*`, `toit-*` et `objet-*`. Relever `RUA_PRODUCTS_OK` et les trois `RUA_INSPECT_OK` (chaise, lampadaire et borne). Examiner les aperçus tournés, les poignets et les bords aux deux champs de vision. Dans la coopération à deux, contrôler la caisse au comptoir puis le lampadaire à l’étage après transfert. Conserver la même résolution que les autres images de la visite.
 
 ## Maquette du fût
 
@@ -127,3 +127,14 @@ Pour la visite, conserver si disponible une ancienne prise du même point de vue
 Le parcours en PlayMode traverse le jardin entre le 12 et le comptoir de Décorative. Le contrôle de pose inclut les dix objets. En EditMode, RenovationTests parcourt les 3 125 combinaisons de finitions et contrôle aussi les droits et les modifications concurrentes. La passe Windows doit retrouver RUA_DECOR_OK dans chaque journal visuel.
 
 Le comparatif ajoute **Visite du centre** quand le dossier de contrôle contient les scènes du jardin. Sur **Devant le 12** et **La rénovation**, déplace le curseur de comparaison. Pour les dix maquettes et le symbole F-Market, sélectionne **Interface**. Les flèches parcourent les vues. Les contrôles d’avant le jardin gardent uniquement la revue d’interface.
+
+## Galerie des Serres
+
+Sur la copie Atelier libre, procéder dans cet ordre.
+
+```powershell
+& ./Tools/Surface.ps1 -Player Atelier -Role ruaSerres -Size '1280 720' -Graphics D3D12 -Timeout 180
+python Tools/ChoixSerres.py
+```
+
+Contrôler `RUA_SERRES_OK`, 40 entrées `RUA_MODEL` dont dix gros plans, puis 70 vues carrées de 1 080 pixels dans `Logs/Captures/Serres`. Ouvrir `Builds/RUA - Les Serres.html` hors ligne. Une tête et sa plante partagent le même choix. Vérifier le remplacement d’un choix, le sixième support refusé, la conservation des codes après actualisation si le navigateur permet le stockage et la copie. Les liens `?planche=tout`, `?planche=V`, `?planche=T`, `?planche=P`, `?planche=S`, `?planche=F` montrent les grilles à capturer en largeur 1 800. Les valeurs du stock des planches sont des poses de comparaison.

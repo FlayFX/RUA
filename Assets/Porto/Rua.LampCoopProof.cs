@@ -42,6 +42,7 @@ namespace Porto
             {
                 yield return Purchase(0,lamp,0,V(6,.04f,9.43f));
                 yield return Purchase(1,tube,1,V(-5,.04f,30.43f));
+                selection=0;
             }
             yield return WaitUntilProof(()=>Balances()&&world.At(patron,0)?.kind==lamp&&world.At(patron,1)?.kind==tube,
                 "Duo · deux articles et sommes personnelles synchronisés");
@@ -93,6 +94,12 @@ namespace Porto
                 if(!floorLamp.HasValue&&!floorTube.HasValue)
                     Confirm(world.At(patron,0)?.id==lampId&&world.At(patron,1)?.id==tubeId,
                         "Duo · mêmes appareils dans les deux poches de P1");
+                // À cet instant P1 est revenu dans le studio, les deux luminaires rangés.
+                if(!buyer&&!floorLamp.HasValue&&!floorTube.HasValue)
+                    yield return WaitUntilProof(()=>guestHands.TryGetValue(patron,out var hand)&&hand.body&&
+                        hand.body.enabled&&hand.mesh.sharedMesh==heldAssets.items[lamp]&&
+                        (hand.body.renderingLayerMask&Rooms.InteriorLightMask)!=0,
+                        "Duo · objet du visiteur éclairé au studio");
                 if(buyer)yield return WaitUntilProof(()=>File.Exists(marker),"Duo · constat de P2 à l’étape "+stage);
                 else File.WriteAllText(marker,"1");
             }

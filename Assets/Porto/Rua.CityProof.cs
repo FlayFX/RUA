@@ -1140,6 +1140,7 @@ namespace Porto
                 if(i!=1)yield return Shot("ville-main-"+i);
                 if(i>=9)Confirm(world.Move(me,item,i)==null&&world.Move(me,displaced,8)==null,"Ville · restaurer la réserve");
             }
+            CheckProductAtlas();
             Debug.Log("RUA_HELD_FOV_OK");
             selection=4;
             for(screenView=1;screenView<=2;screenView++)yield return Shot("ville-vue-"+screenView);

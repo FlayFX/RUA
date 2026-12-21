@@ -15,14 +15,26 @@ namespace Porto
         Camera productCamera;
         RenderTexture productAtlas;
         Transform productSource;
+        readonly MeshFilter[] productModels=new MeshFilter[World.Names.Length+1];
+        RenderTexture turntable;
+        int turnedKind=-1,renderedKind=-1;
+        float turnAngle,renderedAngle,turnLastX;
+        bool turning;
 
-        void ProductLamp(Vector3 position,Color tint,float power)
+        void EndTurn()
+        {
+            turning=false;
+            turnAngle=0;
+            turnedKind=-1;
+        }
+
+        void ProductLamp(Vector3 position,Color tint,float power,float range=44)
         {
             var lamp=new GameObject("Éclairage du catalogue").AddComponent<Light>();
             lamp.transform.SetParent(productStudio.transform,false);
             lamp.transform.localPosition=position;
             lamp.type=LightType.Point;
-            lamp.range=44;
+            lamp.range=range;
             lamp.color=tint;
             lamp.intensity=power;
             lamp.shadows=LightShadows.None;
@@ -41,25 +53,89 @@ namespace Porto
             body.shadowCastingMode=ShadowCastingMode.Off;
             body.receiveShadows=false;
 
-            // La face avant regarde vers -Z. Montrer davantage le dessus de la caisse
-            // et de l'assise, garder les tubes et les deux orbites bien séparés.
+            productModels[kind]=item.GetComponent<MeshFilter>();
+            PoseProduct(kind,0);
+        }
+
+        Vector3 TileCenter(int kind) =>
+            V(2*(kind%ProductColumns)+1-ProductColumns,2*(kind/ProductColumns)+1-ProductRows,0);
+
+        void PoseProduct(int kind,float angle)
+        {
+            var model=productModels[kind];
+            // Le même cadrage garde la taille du meuble stable sur 360°.
             float pitch=kind switch {1=>26,2=>21,6=>10,_=>15};
             float yaw=kind switch {1=>32,2=>31,5=>16,6=>15,8=>12,_=>24};
-            var turn=Quaternion.Euler(-pitch,0,0)*Quaternion.Euler(0,yaw,0);
-            // Projection des huit coins dans le plan de la caméra. Chaque case fait
-            // deux unités de côté, avec une marge transparente même au format panier.
-            var box=body.localBounds;
-            var projected=new Bounds(Vector3.zero,Vector3.zero);
-            for(int n=0;n<8;n++)
+            var turn=Quaternion.Euler(-pitch,0,0)*Quaternion.Euler(0,yaw+angle,0);
+            var box=model.sharedMesh.bounds;
+            var e=box.extents;
+            float radius=Mathf.Sqrt(e.x*e.x+e.z*e.z);
+            float top=e.y*Mathf.Cos(pitch*Mathf.Deg2Rad)+radius*Mathf.Sin(pitch*Mathf.Deg2Rad);
+            float scale=.93f/Mathf.Max(radius,top);
+            var t=model.transform;
+            t.localScale=Vector3.one*scale;
+            t.localRotation=turn;
+            t.localPosition=TileCenter(kind)-turn*(box.center*scale);
+        }
+
+        // Réutiliser la caméra du catalogue. Une seule case est filmée pendant
+        // le glisser. Les miniatures de la grille et du panier restent fixes.
+        void CaptureProduct(int kind)
+        {
+            if(renderedKind>=0 && renderedKind!=kind)PoseProduct(renderedKind,0);
+            renderedKind=kind;
+            renderedAngle=turnAngle;
+            bool single=kind>=0;
+            if(single)
             {
-                var signs=V((n&1)==0?-1:1,(n&2)==0?-1:1,(n&4)==0?-1:1);
-                projected.Encapsulate(turn*Vector3.Scale(box.extents,signs));
+                if(!turntable)turntable=new RenderTexture(384,384,24,RenderTextureFormat.ARGB32)
+                {
+                    name="Aperçu pivotant",wrapMode=TextureWrapMode.Clamp,
+                    useMipMap=true,autoGenerateMips=true,filterMode=FilterMode.Trilinear
+                };
+                PoseProduct(kind,turnAngle);
             }
-            float scale=.91f/Mathf.Max(projected.extents.x,projected.extents.y);
-            item.transform.localScale=Vector3.one*scale;
-            item.transform.localRotation=turn;
-            int column=kind%ProductColumns,row=kind/ProductColumns;
-            item.transform.localPosition=V(2*column+1-ProductColumns,2*row+1-ProductRows,0)-turn*(box.center*scale);
+            productCamera.targetTexture=single?turntable:productAtlas;
+            productCamera.orthographicSize=single?1:ProductRows;
+            productCamera.aspect=single?1:(float)ProductColumns/ProductRows;
+            productCamera.transform.localPosition=(single?TileCenter(kind):Vector3.zero)+V(0,0,-2.5f);
+            productStudio.SetActive(true);
+        }
+
+        void ShopPreview(int kind,float x,float y)
+        {
+            const float size=167;
+            if(turnedKind!=kind)EndTurn();
+            var e=Event.current;
+            bool over=R(x,y,size,size).Contains(e.mousePosition);
+            if(over && e.type==EventType.MouseDown && e.button==0 && !CheckoutBusy)
+            {
+                GUI.FocusControl(null);
+                turning=true;
+                turnedKind=kind;
+                turnLastX=e.mousePosition.x;
+                e.Use();
+            }
+            if(turning && e.type==EventType.MouseDrag && e.button==0)
+            {
+                turnAngle=Mathf.Repeat(turnAngle-(e.mousePosition.x-turnLastX)*1.4f,360);
+                turnLastX=e.mousePosition.x;
+                e.Use();
+            }
+            if(e.rawType==EventType.MouseUp && e.button==0 && turning)
+            {
+                turning=false;
+                if(e.type==EventType.MouseUp)e.Use();
+            }
+            if(e.type!=EventType.Repaint)return;
+            if(turnedKind==kind && renderedKind==kind && turntable && turntable.IsCreated())
+                GUI.DrawTexture(R(x,y,size,size),turntable);
+            else ProductImage(kind,x,y,size,size);
+            if(over || turning)
+            {
+                Mid("‹",x-13,y,20,size,22,shopWhite);
+                Mid("›",x+size-7,y,20,size,22,shopWhite);
+            }
         }
 
         void UpdateProducts()
@@ -73,8 +149,11 @@ namespace Porto
             {
                 // Une seule prise pour les deux boutiques, les poches et le sac.
                 // La refaire si le pilote perd la texture ou si le décor change.
-                bool capture=!productAtlas.IsCreated();
-                if(productStudio.activeSelf!=capture)productStudio.SetActive(capture);
+                if(page!=Page.Shop)EndTurn();
+                if(!productAtlas.IsCreated())CaptureProduct(-1);
+                else if(turnedKind>=0 && (turnedKind!=renderedKind || renderedAngle!=turnAngle ||
+                    !turntable || !turntable.IsCreated()))CaptureProduct(turnedKind);
+                else if(productStudio.activeSelf)productStudio.SetActive(false);
                 return;
             }
             ReleaseProducts();
@@ -91,11 +170,7 @@ namespace Porto
             };
             var eye=productCamera=new GameObject("Caméra du catalogue").AddComponent<Camera>();
             eye.transform.SetParent(productStudio.transform,false);
-            eye.transform.localPosition=V(0,0,-2.5f);
-            eye.targetTexture=productAtlas;
             eye.orthographic=true;
-            eye.orthographicSize=ProductRows;
-            eye.aspect=(float)ProductColumns/ProductRows;
             eye.nearClipPlane=.1f;
             eye.farClipPlane=5;
             eye.cullingMask=1<<ProductLayer;
@@ -110,9 +185,12 @@ namespace Porto
             ProductLamp(V(-9,12,-16),new Color(1,.95f,.88f),640);
             ProductLamp(V(16,4,-10),new Color(.78f,.87f,1),235);
             ProductLamp(V(2,8,10),new Color(.86f,.94f,1),110);
+            // Un reflet sur le métal aide à lire la fine tige du lampadaire
+            // dans la petite case du panier. La portée reste dans sa tuile.
+            ProductLamp(TileCenter(3)+V(-.43f,0,-.6f),new Color(.92f,.98f,1),3.3f,1.25f);
             for(int kind=0;kind<World.Names.Length;kind++)StageProduct(kind);
             if(stagedDrum)StageProduct(World.Names.Length);
-            productStudio.SetActive(true);
+            CaptureProduct(-1);
         }
 
         void ItemIcon(int kind,float x,float y,float side) => ProductImage(kind,x,y,side,side);
@@ -136,6 +214,10 @@ namespace Porto
             if(productCamera)productCamera.targetTexture=null;
             if(productStudio)Destroy(productStudio);
             if(productAtlas){productAtlas.Release();Destroy(productAtlas);}
+            EndTurn();
+            renderedKind=-1;
+            if(turntable){turntable.Release();Destroy(turntable);turntable=null;}
+            System.Array.Clear(productModels,0,productModels.Length);
             productStudio=null;
             productCamera=null;
             productAtlas=null;

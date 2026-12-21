@@ -131,6 +131,7 @@ namespace Porto
             yield return null;
             Confirm(SafePoint(me.pos)&&NearDrum(me.pos),"Accès au fût des Serres");
             yield return Shot("fut-04");
+            float fullTop=Rooms.TrialDrum.top.localPosition.y;
             FindFocus();
             clean=false;
             Confirm(focus=="drum","Action associée au fût");
@@ -150,6 +151,8 @@ namespace Porto
             Confirm(DrumUnits==28 && LooseGrams==8 && me.loosePocket==1 && world.Valid(),"Reliquat 2,8 g et pile en poche");
             Confirm(Apply(me,new Request{verb="withdraw",a=1,b=108})!=null && DrumUnits==28,"Rejeu rejeté");
             yield return Shot("fut-solde");
+            float partialTop=Rooms.TrialDrum.top.localPosition.y;
+            Confirm(partialTop<fullTop-.3f,"Fût ouvert · baisse après retrait");
             Back();notice=0;tip="";
             Warp(Rooms.DrumBase+V(-.3f,.01f,2.65f),178);pitch=12;
             yield return Shot("fut-main");
@@ -175,16 +178,23 @@ namespace Porto
             yield return Tap(width-270,Y+101);
             Confirm(DrumUnits==8 && LooseGrams==10 && !unwritten,"Blocage sous le gramme");
             yield return Shot("fut-reste");
+            Confirm(Rooms.TrialDrum.top.localPosition.y<partialTop &&
+                Mathf.Abs(Rooms.TrialDrum.gauge.localScale.y-8f/108)<.001f,"Fût ouvert · témoin et reliquat");
             Back();notice=0;
             Warp(Rooms.Vendor+V(0,.04f,-1.6f),0);pitch=0;
             FindFocus();Use();yield return null;
             Confirm(page==Page.Shop && productAtlas && productAtlas.IsCreated(),"F-Market · vignettes de la caméra 3D");
             yield return Shot("fut-market");
+            CheckProductAtlas();
+            yield return InspectProduct(2);
+            yield return InspectProduct(3);
             Back();
             Warp(V(-5,.04f,30.4f),0);
             FindFocus();Use();yield return null;
             Confirm(page==Page.Shop && shopIndex==1 && productAtlas.IsCreated(),"Décorative · vignettes de la caméra 3D");
             yield return Shot("fut-decorative");
+            yield return InspectProduct(9);
+            yield return ProductProof();
             Debug.Log("RUA_DRUM_OK");
         }
     }

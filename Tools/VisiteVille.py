@@ -148,6 +148,7 @@ chapters = [
         ("fut-04","Fût 04 en 3D"), ("fut-action","Interaction"), ("fut-curseur","Retrait"),
         ("fut-solde","Solde"), ("fut-main","Vrac en main"), ("fut-sac","Vrac dans le sac"),
         ("fut-reste","Après reprise"), ("fut-market","Rayons de F-Market"), ("fut-decorative","Rayons de Décorative"),
+        ("objet-tour-2","Chaise en rotation"), ("objet-tour-3","Lampadaire en rotation"), ("objet-tour-9","Borne en rotation"),
         ("ville-main-0","Armoire en main"), ("ville-main-2","Étagère en main"), ("ville-main-3","Caisse en main"),
         ("ville-main-4","Chaise en main"), ("ville-main-5","Lampadaire en main"), ("ville-main-6","Cactus en main"),
         ("ville-main-7","Néon en main"), ("ville-main-8","Enceinte en main"),

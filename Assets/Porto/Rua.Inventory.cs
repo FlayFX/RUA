@@ -28,45 +28,6 @@ namespace Porto
             float y=Y+(EquipmentRail?-54:8)+(row-(world.Capacity/9-2)*.5f)*79;
             return new Vector2(x+index%9*76,y);
         }
-        static void GearIcon(float cx,float cy,int kind,Color c)
-        {
-            if(Event.current.type!=EventType.Repaint)return;
-            void Stroke(float x,float y,float a,float b,float t=1.6f)
-            {
-                float w=a-x,h=b-y;
-                Tilt(Mathf.Atan2(h,w)*Mathf.Rad2Deg,new Vector2(cx+x,cy+y),()=>
-                    Block(cx+x-.45f,cy+y-t/2,Mathf.Sqrt(w*w+h*h)+.9f,t,c,t*.5f));
-            }
-            if(kind==0)
-            {
-                for(int k=-1;k<=1;k+=2)
-                {
-                    Stroke(0,-11,5*k,-15);Stroke(5*k,-15,6*k,-20);
-                    Stroke(6*k,-20,14*k,-18);Stroke(14*k,-18,14*k,-9);
-                    Stroke(14*k,-9,18*k,-4);Stroke(18*k,-4,16*k,18);
-                    Stroke(16*k,18,0,20);Stroke(10*k,4,10*k,13);
-                }
-                Block(cx-10,cy-6,20,5,c,1);
-                Stroke(-16,3,16,3);Stroke(-16,13,16,13);Stroke(0,4,0,12);
-            }
-            else if(kind==1)
-            {
-                Stroke(-32,0,-22,-4,5);Stroke(-32,-2,-32,6,3);
-                Border(cx-20,cy-8,41,10,c,1,2);
-                Stroke(21,-4,33,-4,2);Stroke(-12,-11,3,-11,2);
-                Stroke(-16,3,-19,12,5);Stroke(3,3,7,12,7);
-                Stroke(-10,7,-4,7);Stroke(-4,7,-2,3);
-                for(int i=0;i<4;i++)Stroke(7+i*3,-5,7+i*3,-2,1);
-            }
-            else
-            {
-                Border(cx-21,cy-11,43,9,c,1,2);
-                Stroke(-16,-1,-20,15,3);Stroke(-20,15,-9,15,2);Stroke(-9,15,-4,-1,2);
-                Stroke(-5,6,3,6);Stroke(3,6,6,-1);Stroke(-1,-1,0,2);
-                Stroke(-17,-14,-13,-14,2);Stroke(17,-13,19,-13,2);
-                for(int k=0;k<3;k++)Stroke(-16+3*k,-8,-17+3*k,-5,1);
-            }
-        }
         void GearSpace(float x,float y,float w,int kind)
         {
             Block(x,y,w,74,A(Color.black,.32f),UiRadius);
@@ -74,7 +35,10 @@ namespace Porto
             else if(uiStyle==2)Block(x,y+72,w,2,A(amber,.54f));
             else if(uiStyle==4)Slant(x+5,y+5,8,13,amber,4);
             else Border(x,y,w,74,A(milk,.14f),UiRadius);
-            GearIcon(x+w/2,y+37,kind,A(milk,.45f));
+            // Une case réservée ne doit pas suggérer que le joueur possède déjà une arme.
+            string slot=kind==0?"Gilet":kind==1?(w<100?"Longue":"Arme longue"):(w<100?"Courte":"Arme de poing");
+            Mid(slot,x,y+13,w,26,14,A(milk,.74f),1);
+            Mid("Vide",x,y+36,w,22,12,muted);
         }
 
         // Les variantes Acier et Transit groupent l’équipement sur le côté.

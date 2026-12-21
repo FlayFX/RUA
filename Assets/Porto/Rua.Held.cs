@@ -52,6 +52,10 @@ namespace Porto
             var grip=hand.mesh.transform;
             var mesh=item==looseHand?heldAssets.loose:heldAssets.items[item.kind];
             if(!hand.body.enabled)hand.body.enabled=true;
+            // Un objet dans le studio reçoit les mêmes sources que le meuble posé.
+            // Revoir ce masque au changement d’étage, même si l’objet n’a pas changé.
+            uint lighting=Rooms.IsLoft && Station.Upstairs(person.transform.position)?1u|Rooms.InteriorLightMask:1u;
+            if(hand.body.renderingLayerMask!=lighting)hand.body.renderingLayerMask=lighting;
             if(grip.parent==wrist && hand.mesh.sharedMesh==mesh && hand.view==view)return;
 
             hand.view=view;
@@ -65,20 +69,25 @@ namespace Porto
             // ses proportions et poser le dessous du modèle sur les doigts.
             var box=mesh.bounds;
             var size=box.size;
-            float length=item==looseHand?.104f:first?(item.kind==1?.148f:.17f):.245f;
+            float length=item==looseHand?.104f:first ? item.kind switch
+            {
+                1=>.148f,2=>.144f,4=>.153f,_=>.17f
+            } : item.kind==2?.218f:.245f;
             float scale=length/Mathf.Max(size.x,Mathf.Max(size.y,size.z));
             // Tourner dans le plan de la paume pour que le socle suive son
             // inclinaison. Les pieds de la chaise longent les doigts, les
             // petits socles reposent plus près du poignet.
             var support=V(-.023f,-.081f,0);
-            float yaw=view==2?206:26;
+            // F5 déplace la caméra autour de l’avatar. La pose vue par les
+            // autres joueurs et par les deux caméras externes reste identique.
+            float yaw=item.kind==2?6:26;
             if(first)
             {
                 yaw=34;
                 if(item.kind==2)
                 {
-                    support=V(-.015f,-.083f,0);
-                    yaw=14;
+                    support=V(-.013f,-.076f,-.002f);
+                    yaw=6;
                 }
                 else if(item.kind is 3 or 5 or 6 or 8)
                 {

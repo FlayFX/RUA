@@ -137,7 +137,7 @@ namespace Porto
             Block(x,y,770,191,shopCard,7);
             Border(x,y,770,191,shopLine,7);
             ShopRemove(k,R(x,y,770,191));
-            ProductImage(k,x+14,y+12,167,167);
+            ShopPreview(k,x+14,y+12);
             float tx=x+200;
             Kicker(shopSections[shopIndex][shopGroups[k]],tx,y+20,480,shopGrey);
             Text(World.Names[k],tx,y+37,535,38,29,shopWhite,2);
@@ -246,7 +246,7 @@ namespace Porto
             if(count>0)
             {
                 if(!visible)shopFeature=shopResults[0];
-                for(int i=0;i<count;i++)
+                for(int i=0;!turning&&i<count;i++)
                     if(R(x+186+156*i,y+345,146,299).Contains(e.mousePosition))shopFeature=shopResults[i];
                 ShopFeature(shopFeature,x+186,y+104);
                 Kicker(shopSection==0?"Tout le rayon":shopSections[shopIndex][shopSection],x+186,y+314,480,shopGrey);
@@ -255,11 +255,13 @@ namespace Porto
             }
             else
             {
+                EndTurn();
                 Mid("Aucun article trouvé",x+186,y+299,770,43,20,shopWhite);
                 if(ShopButton("Voir tout le rayon",R(x+467,y+360,208,38))){shopQuery="";shopSection=0;}
             }
             ShopBasket(x+992,y,first);
-            float left=X-266;
+            float left=X-(count>0?342:266);
+            Block(left-12,y+679,count>0?700:548,33,A(Color.black,.70f),5);
             void Hint(string key,string label,float span)
             {
                 Border(left,y+684,span,23,A(Color.white,.31f),4);
@@ -267,6 +269,7 @@ namespace Porto
                 Text(label,left+span+7,y+684,78,23,13,muted);
                 left+=span+85;
             }
+            if(count>0)Hint("Glisser","tourner",66);
             Hint("Clic","ajouter",43);
             Hint("Clic droit","retirer",89);
             Hint("Tab","rayon",36);
