@@ -110,9 +110,14 @@ function init(n) {
  });
  if(!group)chapters[0][1].forEach(([key,name],i)=>make($("options"),name,()=>{screen=i;go(places[0])}));
  else {
-  let help=document.createElement("span");
-  help.textContent=["","Le parc sert de point de départ. Le passage mène à la rue de la Gare.","Le studio de 96 m² est accessible par l’escalier à droite du quai.","Les modèles en main reprennent les formes des objets du sac."][n];
-  $("options").append(help);
+  const links=[[],
+   [["ville-jardin","Jardin"],["ville-gare","Gare"],["ville-auto","Voitures"],["ville-carte","Carte"],["ville-veille","Police"],["ville-lecture","Archives"],["ville-alma","Cafés"]],
+   [["76-escalier","Accès"],["77-studio","Studio"],["79-table","Table"],["80-travaux","Travaux"],["ville-apres-lampes","Éclairage"]],
+   [["ville-epicerie","F-Market"],["ville-deco","Décorative"],["ville-entree-garage","Garage"],["ville-outils","Outils"],["ville-agence","Agences"],["ville-horticulture","Serres"],["ville-main-0","En main"]]];
+  for(const [id,name] of links[n]){
+   const to=entries.findIndex(e=>e[0]===id);
+   if(to>=0)make($("options"),name,()=>go(to)).dataset.view=id;
+  }
  }
  go(places[group])
 }
@@ -132,13 +137,18 @@ function go(i) {
  const top=active.getBoundingClientRect().top-list.getBoundingClientRect().top;
  if(top<0)list.scrollTop+=top;
  else if(top+active.offsetHeight>list.clientHeight)list.scrollTop+=top+active.offsetHeight-list.clientHeight;
- const note=group===1?"F-Market et Décorative sont ouverts à l’achat. Les autres adresses présentent les futurs lieux du jeu.":
-  group===2?"La clé reçue au parc ouvre le studio. Les finitions se règlent depuis la table des affaires.":
-  group===3?(i<3?"Vitrines de démonstration des Serres du Canal. Les machines et les plantes sont exposées sans interaction.":"Les gros meubles tiennent en miniature dans la paume et retrouvent leur taille en mode placement."):
-  themes[i][2]+" En jeu, F9 change d’interface.";
+ const note=!group?themes[i][2]+" En jeu, F9 change d’interface.":
+  group===2?"La clé reçue au parc ouvre le studio de 96 m². Les finitions se règlent depuis la table des affaires.":
+  /^ville-(carte|repere|radar|zoom|plan|guide)/.test(key)?"En jeu, P ouvre la carte. Clique sur un bâtiment pour rejoindre son entrée ou sur une rue pour poser un repère.":
+  /^ville-(police|veille|brigade|coques|borne$|beffroi|archives|lecture|fonds|registres|classeurs)/.test(key)?"Les deux halls publics se visitent librement. Le personnel est présent de 7 h à 22 h. Les guichets restent décoratifs.":
+  /^ville-(main-|vue-)/.test(key)?"Les objets tiennent en miniature dans la paume et retrouvent leur taille en mode placement.":
+  /^ville-(serres|horticulture|fleurs|baie-fleurie|tablier|vitrine|semoirs|atelier$)/.test(key)?"Les Serres du Canal exposent les machines et les plantes. La culture reste à développer.":
+  group===1?"Départ au Grand Jardin. Le passage mène à la rue de la Gare et à l’escalier extérieur du studio.":
+  "F-Market et Décorative acceptent les achats. Les autres adresses se visitent ou se découvrent depuis la rue.";
  $("info").textContent=note;
  if(!group)select($("options"),screen);
- history.replaceState(null,"","#"+[group,i,screen].join("/"))
+ else for(const button of $("options").children)button.setAttribute("aria-pressed",button.dataset.view===key);
+ history.replaceState(null,"","#"+(group?key:[group,i,screen].join("/")))
 }
 chapters.forEach(([name],i)=>make(nav,name,()=>init(i)));
 function flip(d){go(places[group]+d)}
@@ -163,11 +173,21 @@ document.addEventListener("keydown",e=>{
  else return;
  e.preventDefault();
 });
-let [g,k,s]=location.hash.slice(1).split("/").map(Number);
-if(Number.isInteger(g)&&chapters[g]){
- if(Number.isInteger(k)&&(g?chapters[g][1]:themes)[k])places[g]=k;
- if(Number.isInteger(s)&&chapters[0][1][s])screen=s;
- init(g)
-}else init(0)
+function restore(){
+ const target=location.hash.slice(1);
+ // Conserver les anciens liens numériques et les liens nommés entre les mises à jour.
+ for(let g=1;g<chapters.length;g++){
+  const k=chapters[g][1].findIndex(entry=>entry[0]===target);
+  if(k!==-1){places[g]=k;init(g);return}
+ }
+ const [g,k,s]=target.split("/").map(Number);
+ if(Number.isInteger(g)&&chapters[g]){
+  if(Number.isInteger(k)&&(g?chapters[g][1]:themes)[k])places[g]=k;
+  if(Number.isInteger(s)&&chapters[0][1][s])screen=s;
+  init(g)
+ }else init(0)
+}
+window.addEventListener("hashchange",restore);
+restore()
 </script>
 </html>

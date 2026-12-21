@@ -6,6 +6,12 @@ namespace Porto
     internal static class CityPlan
     {
         internal const float X=92, Z=72;
+        // Particularités du centre communes au radar, au plan et au cadastre des Archives.
+        internal static readonly Vector4 StationLane=new(-18,-26,1,4.86f);
+        internal static readonly Rect GrandJardin=Rect.MinMaxRect(-23,-3.35f,-1,20.6f);
+        internal static readonly Rect Annex=new(-8.8f,-30,9.8f,8);
+        internal static Rect Hangar => new(Station.Offset.x-6-Station.HallWidth*.5f,
+            Station.Offset.z+Station.StreetZ-10.8f,Station.HallWidth,10.8f);
         // Le plan de circulation et les volumes physiques partagent la même emprise.
         // Aux quatre coins du pont, on passe bien entre le poteau et le pare-chocs.
         internal static class Garage
@@ -38,12 +44,13 @@ namespace Porto
             internal bool Cafe => name=="Chez Alma" || name=="La Rotonde";
             internal bool Agency => name=="Agence immobilière" || name=="Centre d’emploi";
             internal bool PublicRoom => Cafe || Agency || name=="Poste" || name=="Outillage" ||
-                name=="Garage" || name=="Serres du Canal";
+                name=="Garage" || name=="Serres du Canal" || name=="Commissariat" || name=="Les Archives";
             internal float VisitorDepth => name switch
             {
                 "Chez Alma"=>5.06f, "La Rotonde"=>6.36f, "Agence immobilière"=>5.49f,
                 "Centre d’emploi"=>5.62f, "Poste"=>5.34f, "Outillage"=>6.65f,
                 "Garage"=>11.7f, "Serres du Canal"=>8.76f,
+                "Commissariat"=>7.4f, "Les Archives"=>5.95f,
                 _=>0
             };
             internal bool Contains(Vector3 p)

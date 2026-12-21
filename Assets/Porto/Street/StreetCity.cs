@@ -232,19 +232,12 @@ namespace Porto
                 (id%5) switch{0=>FinishType.Moss,1=>FinishType.Brick,2=>FinishType.Lime,3=>FinishType.Ochre,_=>FinishType.Lime};
             if(living){trim=house.paint;stone=house.stone;}
             Group(lot.name,lot.x,lot.z,lot.yaw);
-            if(lot.name=="Chez Alma")Alma(lot);
-            else if(lot.name=="La Rotonde")Rotonde(lot);
-            else if(lot.Agency)Agency(lot);
-            else if(lot.name=="Poste")Poste(lot);
-            else if(lot.name=="Outillage")Outillage(lot);
-            else if(lot.name=="Garage")GarageOuvert(lot);
-            else if(lot.name=="Serres du Canal")SerresOuvertes(lot);
+            if(lot.PublicRoom)PublicInterior(lot);
             else if(!upper)
             {
                 if(!hall)Solid(0,1.8f,d/2,w,3.6f,d);
                 if(hall)DecorShop(w,0xa89079);
                 else if(living)HouseDoor(lot,house);
-                else if(lot.name=="Commissariat")PoliceShowroom(lot,stone);
                 else Arcade(lot,trim,stone,night,industrial);
             }
             B(0,(eave+3.6f)*.5f,d/2,w,eave-3.6f,d,stone);
@@ -262,7 +255,8 @@ namespace Porto
                 for(int j=0;j<6;j++)B(w*.21f,eave+.39f+.138f*j,d*.61f-1.11f,3.08f,.068f,.051f,Ink);
             }
             CityThreshold(lot,id,trim,stone,eave);
-            if(lot.name=="Centre d’emploi")OfficeClock();
+            if(lot.name=="Centre d’emploi")OfficeClock(StreetContent.Employment);
+            if(lot.name=="Commissariat")OfficeClock(StreetContent.Police);
             var c=lot.Center;
             Contact(c.x,c.z,lot.Width+1.55f,lot.Depth+1.54f);
             // Les quatre façades existent réellement, y compris les pignons vus depuis les venelles.
@@ -545,6 +539,11 @@ namespace Porto
                 }
                 // L’activité se lit dans la devanture. Seuls les commerces avec
                 // un nom propre et les services d’accueil portent un lettrage.
+                if(lot.name=="Commissariat")
+                {
+                    Lettering(root,"POLICE",lot.x-4.33f,3.05f,lot.z-.245f,3.42f,.42f,0xffefd5,0);
+                    continue;
+                }
                 if(lot.name=="Poste")
                 {
                     Lettering(root,"POSTE",lot.x-3.06f,3.04f,lot.z-.25f,1.8f,.41f,0xffefd5,0);
@@ -559,7 +558,6 @@ namespace Porto
                     continue;
                 }
                 string label=lot.name switch {
-                    "Commissariat"=>"POLICE",
                     "Chez Alma"=>"Chez Alma", "La Rotonde"=>"La Rotonde", "Casino Bellevue"=>"BELLEVUE",
                     "Velours"=>"Velours", "Le Silo"=>"SILO", "Bar du Port"=>"Le Port", _=>null };
                 if(label==null)continue;

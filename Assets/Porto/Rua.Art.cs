@@ -48,6 +48,8 @@ namespace Porto
                 AtDesk(ToolsId,4,V(0,.04f,7.99f),Citizen.Uniform.Workshop);
                 AtDesk(GarageId,5,V(-5.1f,.04f,6.18f),Citizen.Uniform.Mechanic);
                 AtDesk(NurseryId,6,V(0,.04f,7.33f),Citizen.Uniform.Gardener);
+                AtDesk(PoliceId,7,V(-.42f,.04f,8.65f),Citizen.Uniform.Reception);
+                AtDesk(ArchivesId,8,V(0,.04f,6.96f),Citizen.Uniform.Archivist);
             }
             vendor=Citizen.Create(scenery,1);
             vendor.transform.position=Rooms.Vendor;

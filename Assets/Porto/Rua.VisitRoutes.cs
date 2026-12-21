@@ -7,8 +7,8 @@ namespace Porto
     {
         // Les deux parvis reçoivent des voitures. Le bord le plus proche d'un
         // bâtiment n'est donc pas forcément une sortie praticable.
-        const int GarageId=4, MotorsId=5, ToolsId=6, RealtyId=7, EmploymentId=8, PostId=9, NurseryId=10, TaxiId=18, RotondeId=19, AlmaId=20;
-        static readonly int[] PublicAddresses={GarageId,MotorsId,ToolsId,RealtyId,EmploymentId,PostId,NurseryId,TaxiId,RotondeId,AlmaId};
+        const int GarageId=4, MotorsId=5, ToolsId=6, RealtyId=7, EmploymentId=8, PostId=9, NurseryId=10, PoliceId=16, ArchivesId=17, TaxiId=18, RotondeId=19, AlmaId=20;
+        static readonly int[] PublicAddresses={GarageId,MotorsId,ToolsId,RealtyId,EmploymentId,PostId,NurseryId,PoliceId,ArchivesId,TaxiId,RotondeId,AlmaId};
         static bool VisitAddress(int id)=>System.Array.IndexOf(PublicAddresses,id)>=0;
         readonly VisitExit[] venueExits=new VisitExit[guideNames.Length];
         VisitExit decorExit, decorTill, marketAisles;
@@ -65,6 +65,21 @@ namespace Porto
                                 Node(x*s,-1.63f);Node(x*s,-4.68f);
                             }
                         }
+                    }
+                    else if(building==ArchivesId)
+                    {
+                        foreach(float x in new[]{1.35f,5.68f})
+                        {
+                            Node(x*s,1.11f);Node(x*s,5.23f);
+                        }
+                    }
+                    else if(building==PoliceId)
+                    {
+                        foreach(float x in new[]{1.5f,4.3f})
+                        {
+                            Node(x*s,1.5f);Node(x*s,4.44f);Node(x*s,6.6f);
+                        }
+                        if(s<0){Node(-6.15f,2);Node(-6.15f,6.6f);}
                     }
                     else if(building==NurseryId)
                     {

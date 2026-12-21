@@ -191,6 +191,16 @@ namespace Porto
                 !SafePoint(V(-68.2f,0,-31.6f)),"Ateliers · comptoirs et pont réservés au personnel");
             AuditOffice(GarageId);AuditOffice(NurseryId);
             Debug.Log("RUA_WORKSHOPS_OK");
+            Warp(V(24,.035f,3.55f),0);wish=Vector3.zero;
+            Leg(24,12.6f);Leg(19.8f,12.6f);
+            CheckRoom(PoliceId,ArchivesId,V(19.8f,0,12.6f));
+            Warp(V(-18.85f,.04f,-3.86f),180);wish=Vector3.zero;
+            Leg(-18.85f,-7.11f);Leg(-24.53f,-7.11f);Leg(-24.53f,-11.23f);Leg(-13.17f,-11.23f);
+            CheckRoom(ArchivesId,PoliceId,V(-13.17f,0,-11.23f));
+            Confirm(!SafePoint(dayStaff[ArchivesId].transform.position)&&!SafePoint(dayStaff[PoliceId].transform.position),
+                "Accueils publics · comptoirs réservés");
+            AuditOffice(PoliceId);AuditOffice(ArchivesId);
+            Debug.Log("RUA_CIVIC_OK");
             Debug.Log("RUA_HALLS_OK");
             Warp(Station.Park,180);
             for(int i=4;i<guideNames.Length;i++)
@@ -253,8 +263,10 @@ namespace Porto
                 Distance(me.pos,Station.Park)<.5f,"Ville · invité hors ligne conservé et départ au parc");
             DistrictCircuit();
             world.minute=858;clean=true;notice=0;
+            var scenes=new System.Collections.Generic.HashSet<string>();
             IEnumerator Scene(string name,float x,float z,float angle,float look)
             {
+                if(!scenes.Add(name))throw new System.InvalidOperationException("Capture en double "+name);
                 Warp(V(x,.04f,z),angle);pitch=look;
                 Confirm(SafePoint(player.position),"Ville · position "+name);
                 yield return Shot("ville-"+name);
@@ -325,8 +337,19 @@ namespace Porto
             yield return Scene("automate",22.31f,26.71f,323,11);
             yield return Scene("paquets",25.36f,27.16f,57,16);
             yield return Scene("tri",24,29.55f,16,5);
-            yield return Scene("police",20,2.96f,4,7);
-            yield return Scene("veille",27.65f,3.03f,352,5);
+            yield return Scene("police",20,-1.98f,19,-5);
+            yield return Scene("veille",24,7.45f,0,4);
+            yield return Scene("brigade",24,11.16f,352,5);
+            yield return Scene("coques",23,7.7f,315,13);
+            yield return Scene("borne",25.75f,7.25f,28,9);
+            yield return Scene("beffroi",-14,12,194,-27);
+            yield return Scene("archives",-17,1.7f,192,-9);
+            yield return Scene("lecture",-18.85f,-7.09f,180,3);
+            yield return Scene("registres",-20.18f,-8.8f,258,15);
+            yield return Scene("fonds",-18.85f,-10.46f,180,3);
+            yield return Scene("classeurs",-23.09f,-7.18f,232,4);
+            Confirm(dayStaff[PoliceId].gameObject.activeSelf&&dayStaff[ArchivesId].gameObject.activeSelf,
+                "Les deux accueils sont tenus en journée");
             yield return Scene("jardin-marche",10.98f,21.48f,207,14);
             yield return Scene("treille",-2.08f,12.89f,131,1);
             yield return Scene("livraisons",14.26f,15.4f,226,1);
@@ -361,6 +384,19 @@ namespace Porto
             var district=scenery.GetComponentInChildren<StreetContent>();
             Confirm(district.Hands[0]&&district.Hands[1]&&Distance(district.Hands[0].position,V(-41.81f,0,11.75f))<.04f,
                 "Centre d’emploi · aiguilles rattachées à la nouvelle horloge");
+            void Cadrans()
+            {
+                for(int h=0;h<2;h++)
+                {
+                    Confirm(Quaternion.Angle(district.Hands[StreetContent.Police+h].localRotation,district.Hands[h].localRotation)<.1f,
+                        "L’horloge du commissariat suit les horaires du centre d’emploi");
+                    var needle=Quaternion.Euler(0,90,0)*district.Hands[h].localRotation;
+                    Confirm(Quaternion.Angle(district.Hands[StreetContent.ArchivesFront+h].localRotation,Quaternion.Euler(0,180,0)*needle)<.1f&&
+                        Quaternion.Angle(district.Hands[StreetContent.ArchivesBack+h].localRotation,needle)<.1f,
+                        "Les deux faces du beffroi indiquent la même heure que le centre d’emploi");
+                }
+            }
+            Cadrans();
             var hourHand=district.Hands[0].localRotation;
             yield return Scene("velos",-23.12f,-20.86f,211,17);
             yield return Scene("canal",9,70.74f,27,4);
@@ -373,6 +409,12 @@ namespace Porto
             yield return Scene("serres-nuit",-43,-7.56f,159,3);
             Confirm(!dayStaff[GarageId].gameObject.activeSelf&&!dayStaff[NurseryId].gameObject.activeSelf,
                 "Ateliers · départ du personnel le soir");
+            yield return Scene("archives-nuit",-18.85f,-7.09f,180,3);
+            yield return Scene("police-nuit",24,7.45f,0,4);
+            Confirm(!dayStaff[PoliceId].gameObject.activeSelf&&!dayStaff[ArchivesId].gameObject.activeSelf,
+                "Départ du personnel des deux accueils le soir");
+            Cadrans();
+            Debug.Log("RUA_CLOCKS_OK");
             yield return Scene("poste-nuit",24.67f,24.22f,344,2);
             yield return Scene("bricolage-nuit",-62,-9.18f,180,3);
             Confirm(!dayStaff[ToolsId].gameObject.activeSelf&&!dayStaff[PostId].gameObject.activeSelf,
@@ -412,6 +454,13 @@ namespace Porto
             yield return Tap(X+54,Y-275);
             Confirm(page==Page.Overview,"Carte · agrandir depuis le téléphone");
             yield return Shot("ville-carte");
+            foreach(int id in new[]{PoliceId,ArchivesId})
+            {
+                var hall=MapPoint(guideLots[id].Center);
+                yield return Tap(hall.x,hall.y);
+                Confirm(destination==id&&GuideStatus(destination)=="Entrée libre","Carte · accès à "+guideNames[id]);
+            }
+            yield return Shot("ville-carte-archives");
             var building=MapPoint(guideLots[PostId].Center);
             yield return Tap(building.x,building.y);
             Confirm(destination==PostId&&GuideStatus(destination)=="Entrée libre","Carte · sélectionner le bâtiment de la poste");
@@ -457,14 +506,29 @@ namespace Porto
             Confirm(world.Checkout(me,0,"1,1,1,1,1,0,0,0,0,0",false)==null &&
                 world.Checkout(me,1,"0,0,0,0,0,1,1,1,1,1",false)==null,"Ville · panier des dix objets");
             Confirm(world.Valid() && world.At(identity,0)==world.At(identity,1),"Ville · armoire sur deux emplacements");
-            for(int i=0;i<9;i++)
+            // Les deux derniers achats sont en réserve. Libérer une case
+            // pendant la preuve puis rétablir le panier avant de tester le sac.
+            var savedFov=fov;
+            for(int i=0;i<11;i++)
             {
-                selection=i;
-                yield return null;yield return null;
-                Confirm(myHand.body&&myHand.body.enabled&&myHand.mesh.transform.parent==avatar.RightWrist&&
-                    myHand.mesh.sharedMesh==heldAssets.items[world.At(identity,i).kind],"Ville · main "+i);
-                if(i==0||i==4||i==6)yield return Shot("ville-main-"+i);
+                var item=world.At(identity,i);
+                selection=i<9?i:8;
+                var displaced=world.At(identity,8);
+                if(i>=9)Confirm(world.Move(me,displaced,11)==null&&world.Move(me,item,8)==null,"Ville · équiper la réserve");
+                foreach(float angle in new[]{MinFov,MaxFov,savedFov})
+                {
+                    fov=angle;
+                    yield return null;yield return null;
+                    Confirm(myHand.body&&myHand.body.enabled&&myHand.mesh.transform.parent==avatar.RightWrist&&
+                        myHand.mesh.sharedMesh==heldAssets.items[item.kind],"Ville · main "+i);
+                    var p=cam.WorldToViewportPoint(myHand.body.bounds.center);
+                    Confirm(p.x>0&&p.x<1&&p.y>0&&p.y<1&&p.z>cam.nearClipPlane&&Mathf.Abs(cam.fieldOfView-angle)<.01f,
+                        "Objet en main "+i+" à "+angle+"° "+p);
+                }
+                if(i!=1)yield return Shot("ville-main-"+i);
+                if(i>=9)Confirm(world.Move(me,item,i)==null&&world.Move(me,displaced,8)==null,"Ville · restaurer la réserve");
             }
+            Debug.Log("RUA_HELD_FOV_OK");
             selection=4;
             for(screenView=1;screenView<=2;screenView++)yield return Shot("ville-vue-"+screenView);
             screenView=0;

@@ -15,7 +15,7 @@ namespace Porto
         readonly Grip left = new(), right = new();
         // Repère du modèle au repos : la paume droite regarde vers -X et les doigts vers -Y.
         internal static readonly Quaternion PalmUp = Quaternion.LookRotation(Vector3.right, Vector3.back);
-        internal static readonly Quaternion CarryPose = Quaternion.Euler(-16, -32, 0) * PalmUp;
+        static readonly Quaternion CarryPose = Quaternion.Euler(-5, -32, 0) * PalmUp;
         internal Transform RightWrist => right.wrist;
         readonly Transform neutral, root;
         readonly Material cloth;
@@ -75,13 +75,16 @@ namespace Porto
                     float span = tan * cam.aspect;
                     float inset = Mathf.Clamp(1.28f / span, .65f, 1);
                     float across = Mathf.Min(.70f * span, 1.80f) + .014f * swing;
-                    float level = -.82f + .012f * pulse + .026f * swing;
+                    float level = -.785f + .012f * pulse + .026f * swing;
                     hand.wrist.localPosition = new Vector3(across, level * tan, 1) * (.112f * inset / scale);
                     hand.wrist.localScale = Vector3.one * inset;
-                    hand.wrist.localRotation = CarryPose;
-                    hand.thumb.localRotation = Quaternion.Euler(11, 0, -4);
-                    hand.knuckles.localRotation = Quaternion.Euler(0, 0, -3);
-                    hand.tips.localRotation = Quaternion.Euler(0, 0, -9);
+                    // Le poignet amortit le pas avec l'objet. Le pouce reste sur
+                    // le côté du socle et les dernières phalanges le soutiennent.
+                    float sway = swing * (.65f + .45f * run);
+                    hand.wrist.localRotation = CarryPose * Quaternion.Euler(0, sway, .65f * sway);
+                    hand.thumb.localRotation = Quaternion.Euler(-11, 0, 5);
+                    hand.knuckles.localRotation = Quaternion.Euler(0, 0, -5);
+                    hand.tips.localRotation = Quaternion.Euler(0, 0, -12);
                     return;
                 }
                 if (sign > 0) hand.wrist.localScale = Vector3.one;

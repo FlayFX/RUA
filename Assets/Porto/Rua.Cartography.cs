@@ -90,7 +90,7 @@ namespace Porto
                 {
                     foreach(var h in CityPlan.EastWest)Road(h,false,pass==0);
                     foreach(var v in CityPlan.NorthSouth)Road(v,true,pass==0);
-                    Road(new Vector4(-18,-26,1,4.86f),false,pass==0);
+                    Road(CityPlan.StationLane,false,pass==0);
                 }
                 // Garder les traversées plus discrètes que le tracé du guidage.
                 foreach(var crossing in CityPlan.Crossings)
@@ -110,9 +110,11 @@ namespace Porto
                     Roof(p.x,p.z,lot.Width,lot.Depth,lot.kind==CityPlan.Kind.Entresol||lot.kind==CityPlan.Kind.Hall||
                         lot.PublicRoom||lot.name=="Concessionnaire"||lot.name=="Halle des taxis");
                 }
-                Roof(-3.9f,-26,9.8f,8);
+                var annex=CityPlan.Annex;
+                Roof(annex.center.x,annex.center.y,annex.width,annex.height);
+                var hangar=CityPlan.Hangar;
                 float stair=Station.Foot.x,front=Station.Offset.z+Station.StreetZ;
-                Roof(Station.Offset.x-6,front-5.4f,Station.HallWidth,10.8f,true);
+                Roof(hangar.center.x,hangar.center.y,hangar.width,hangar.height,true);
                 Area(stair-.91f,stair+.91f,front-7.5f,front,avenue);
                 for(float z=front-.9f;z>front-Station.StairRun;z-=1.2f)
                     Area(stair-.91f,stair+.91f,z-.45f,z,roof);
@@ -137,7 +139,8 @@ namespace Porto
                 Roof(-5,30,12,8,true);
             }
 
-            Area(-23,-1,-3.35f,20.6f,turf,2.2f);
+            var park=CityPlan.GrandJardin;
+            Area(park.xMin,park.xMax,park.yMin,park.yMax,turf,2.2f);
             Area(-6.9f,-5.1f,-4.35f,21.6f,path);
             Area(-23.5f,-.5f,3.1f,4.9f,path);
             Area(-13.7f,-9.02f,6.12f,10.8f,path,2.34f);

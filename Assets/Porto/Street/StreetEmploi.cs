@@ -109,7 +109,7 @@ namespace Porto
             Tube(V(clockX,clockY,7.851f),V(clockX,clockY,7.835f),.348f,.348f,pale,Display,40);
             for(int j=0;j<12;j++)
                 B(clockX+.302f*Cos(j*PI/6),clockY+.302f*Sin(j*PI/6),7.829f,.026f,.026f,.012f,dark);
-            owner.Clock=group.TransformPoint(V(clockX,clockY,7.811f));
+            clockPivot=group.TransformPoint(V(clockX,clockY,7.811f));
             Tube(V(clockX,clockY,7.835f),V(clockX,clockY,7.766f),.032f,.032f,amber,Metal,14);
             // Mallette en relief sur le mur du fond, répétée sur les écrans.
             B(-.68f,2.192f,7.895f,1.22f,.752f,.10f,pale,Display);

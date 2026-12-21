@@ -178,33 +178,11 @@ namespace Porto
                     B(pillar,.21f,-.535f,.34f,.42f,.37f,0x6a655c);
                     B(pillar,2.433f,-.533f,.34f,.19f,.37f,0xc4c1af);
                     Solid(pillar,1.29f,-.535f,.25f,2.58f,.282f);
-                    if(police)
-                    {
-                        for(int j=0;j<5;j++)
-                            B(s*(2+j*(edge-2.6f)/4),1.354f,-.288f,.042f,1.52f,.039f,Ink,Metal);
-                        B(s*(edge*.5f+.72f),1.18f,-.298f,edge-2.59f,.046f,.049f,Ink,Metal);
-                    }
-                    else if(lot.name!="Poste")Pot(s*(edge-1.54f),-.642f,.94f);
+                    if(!police&&lot.name!="Poste")Pot(s*(edge-1.54f),-.642f,.94f);
                 }
                 B(0,2.59f,-.89f,4.26f,.17f,1.8f,stone);
                 B(0,2.484f,-1.348f,.78f,.055f,.16f,police?0x6a9bff:0xffecb7,Glow);
-                if(lot.name=="Les Archives")
-                {
-                    B(0,height+1.6f,lot.d*.5f,3.62f,5.02f,3.41f,0xb3a68a);
-                    B(0,height+3.96f,lot.d*.5f,4.01f,.211f,3.79f,stone);
-                    Shaft(0,height+4,lot.d*.5f,3.68f,2.627f,.29f,Ink,Metal,8);
-                    Shaft(0,height+7.56f,lot.d*.5f,1.16f,.064f,.046f,Brass,Metal);
-                    Oval(V(0,height+7.7f,lot.d*.5f),Vector3.one*.21f,Brass,Metal,16);
-                    foreach(int k in new[]{-1,1})
-                    {
-                        float z=lot.d*.5f+1.72f*k,mid=height+2.48f;
-                        Tube(V(0,mid,z),V(0,mid,z+.081f*k),1.25f,1.25f,Ink,Metal,40);
-                        Tube(V(0,mid,z+.08f*k),V(0,mid,z+.096f*k),1.11f,1.11f,0xd6c493,Display,40);
-                        for(int h=0;h<12;h++)Oval(V(.96f*Cos(h*PI/6),mid+.96f*Sin(h*PI/6),z+.11f*k),Vector3.one*.059f,Ink,Metal,10);
-                        Tube(V(0,mid,z+.119f*k),V(.32f*k,mid+.49f,z+.119f*k),.065f,.034f,Ink,Metal);
-                        Tube(V(0,mid,z+.119f*k),V(-.58f*k,mid+.54f,z+.119f*k),.056f,.032f,Ink,Metal);
-                    }
-                }
+                if(lot.name=="Les Archives")ArchiveClock(lot,height,stone);
                 return;
             }
             if(lot.kind==Kind.Boutique && lot.name!="Serres du Canal" && lot.name!="Agence immobilière")

@@ -34,14 +34,18 @@ chapters = [
         ("ville-auto-nuit","Concession de nuit"), ("ville-guide-auto","Guide des ateliers"),
         ("ville-sorties","Sortie du soir"), ("ville-nuit","Nuit au parc"), ("ville-plan","Guidage vers le marché"),
         ("ville-plan-loin","Plan du quartier"), ("ville-carte","Grande carte"),
-        ("ville-carte-poste","Choisir un bâtiment"), ("ville-radar-poste","Services proches"), ("ville-zoom","Carte agrandie"),
+        ("ville-carte-archives","Trajet vers les Archives"), ("ville-carte-poste","Choisir un bâtiment"), ("ville-radar-poste","Services proches"), ("ville-zoom","Carte agrandie"),
         ("ville-repere","Repère sur une rue"), ("ville-repere-mobile","Repère sur le mobile"),
         ("ville-alizes","Les Alizés"), ("ville-azulejos","Le Clairon"), ("ville-forges","Forges et zinc"), ("ville-maisons","Les Pins"),
         ("ville-taxis","Halle des taxis"), ("ville-station-taxi","Sous la verrière"), ("ville-abri","Bancs abrités"),
         ("ville-taxis-nuit","Station de nuit"), ("ville-poste","Bureau de poste"),
         ("ville-courrier","Accueil postal"), ("ville-automate","Affranchissement"),
         ("ville-paquets","Colis"), ("ville-tri","Salle de tri"), ("ville-poste-nuit","Poste de nuit"),
-        ("ville-police","Commissariat"), ("ville-veille","Poste de veille"),
+        ("ville-police","Commissariat"), ("ville-veille","Accueil du commissariat"),
+        ("ville-brigade","Guichet"), ("ville-coques","Salle d’attente"), ("ville-borne","Borne de tickets"),
+        ("ville-police-nuit","Accueil de nuit"), ("ville-beffroi","Beffroi"), ("ville-archives","Les Archives"),
+        ("ville-lecture","Salle de lecture"), ("ville-fonds","Plan cadastral"), ("ville-registres","Registres"),
+        ("ville-classeurs","Rayonnages des Archives"), ("ville-archives-nuit","Archives de nuit"),
         ("ville-jardin-marche","Jardin du marché"), ("ville-treille","Treille de F-Market"),
         ("ville-livraisons","Rue de service"), ("ville-ateliers-cour","Cour des ateliers"),
         ("ville-ateliers-velos","Ateliers et vélos"), ("ville-agapanthes","Agapanthes"),
@@ -81,13 +85,18 @@ chapters = [
         ("ville-horticulture","Allée des Serres"), ("ville-fleurs","Table fleurie"), ("ville-baie-fleurie","Vitrine sur rue"),
         ("ville-tablier","Accueil des Serres"), ("ville-serres-nuit","Jardinerie de nuit"),
         ("ville-vitrine","Pépinière"), ("ville-semoirs","Rayon des outils"), ("ville-atelier","Machines de l’atelier"),
-        ("ville-main-0","Armoire en main"), ("ville-main-4","Chaise en main"), ("ville-main-6","Cactus en main"),
+        ("ville-main-0","Armoire en main"), ("ville-main-2","Étagère en main"), ("ville-main-3","Caisse en main"),
+        ("ville-main-4","Chaise en main"), ("ville-main-5","Lampadaire en main"), ("ville-main-6","Cactus en main"),
+        ("ville-main-7","Néon en main"), ("ville-main-8","Enceinte en main"),
+        ("ville-main-9","Sculpture en main"), ("ville-main-10","Borne d’arcade en main"),
         ("ville-vue-1","Caméra arrière"), ("ville-vue-2","Caméra avant"), ("88-armoire","Armoire installée"),
         ("89-etageres","Étagères"), ("90-caisse","Caisse")
     ])
 ]
 images = [f"ville-{key}-{n}" for n in range(len(themes)) for key, _ in screens]
 images += [key for _, views in chapters[1:] for key, _ in views]
+if len(images)!=len(set(images)):
+    raise ValueError("Une capture figure deux fois dans la visite")
 sizes=set()
 for key in images:
     png=source/(key+".png")

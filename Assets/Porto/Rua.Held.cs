@@ -64,13 +64,30 @@ namespace Porto
             var size=box.size;
             float length=first?(item.kind==1?.148f:.17f):.245f;
             float scale=length/Mathf.Max(size.x,Mathf.Max(size.y,size.z));
-            var pose=first?CitizenHands.CarryPose:CitizenHands.PalmUp;
-            var facing=first?Quaternion.Euler(-4,14,0):Quaternion.Euler(0,view==2?206:26,0);
-            grip.localRotation=Quaternion.Inverse(pose)*facing;
+            // Tourner dans le plan de la paume pour que le socle suive son
+            // inclinaison. Les pieds de la chaise longent les doigts, les
+            // petits socles reposent plus près du poignet.
+            var support=V(-.023f,-.081f,0);
+            float yaw=view==2?206:26;
+            if(first)
+            {
+                yaw=34;
+                if(item.kind==2)
+                {
+                    support=V(-.015f,-.083f,0);
+                    yaw=14;
+                }
+                else if(item.kind is 3 or 5 or 6 or 8)
+                {
+                    support=V(-.021f,-.062f,-.005f);
+                    yaw=44;
+                }
+            }
+            grip.localRotation=Quaternion.Inverse(CitizenHands.PalmUp)*Quaternion.Euler(0,yaw,0);
             // Le repère FPS compense déjà les proportions propres à chaque tenue.
             grip.localScale=first?Vector3.one*scale:V(scale/sizeOfRig.x,scale/sizeOfRig.y,scale/sizeOfRig.z);
             var bottom=V(box.center.x,box.min.y,box.center.z);
-            grip.localPosition=V(-.023f,-.081f,0)-grip.localRotation*Vector3.Scale(bottom,grip.localScale);
+            grip.localPosition=support-grip.localRotation*Vector3.Scale(bottom,grip.localScale);
         }
     }
 }
