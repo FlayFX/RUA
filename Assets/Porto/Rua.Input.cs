@@ -115,6 +115,8 @@ namespace Porto
             {tip="Décorative fermé   •   7 h – 22 h";return;}
             if(AtCounter(pos,1)){if(world.ShopOpen)focus="deco";tip=world.ShopOpen?"Décorative · Voir les objets":"Décorative fermé   •   7 h – 22 h";return;}
             if(Shop(pos)&&Distance(pos,Rooms.Vendor)<2.9f && world.ShopOpen){focus="shop";tip="Parler au vendeur";return;}
+            if(world.DrumTrial && world.ShopOpen && NearDrum(pos))
+            {focus="drum";tip=DrumHint;return;}
             if(!Home(pos))return;
             int id=HitItem(out _);
             aimed=world.items.Find(x=>x.id==id && Distance(pos,InteractionPoint(x))<3.1f);
@@ -138,6 +140,7 @@ namespace Porto
             switch(focus)
             {
                 case "open": if(Act("open")) Notice(world.loft?"Studio 12 débloqué   ·   Monte l’escalier":"Appartement débloqué");break;
+                case "drum": BeginDrum();To(Page.Drum);break;
                 case "rack": rackId=aimed.id;To(Page.Rack);break;
                 case "take": Act("take",aimed.id);break;
                 case "delivery": Act("take",Delivered.id);break;

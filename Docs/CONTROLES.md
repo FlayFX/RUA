@@ -99,6 +99,17 @@ Sur la carte P, vérifier le clic sur la Maison et la dernière ligne de la list
 
 Dans `ruaStation`, vérifier `RUA_VASQUE_OK`, `RUA_STUDIO_SORTIES départs=1623 bloqués=0` et les deux `RUA_BAINS_OK` avant et après rénovation. Depuis la douche, suivre F-Market sur le radar et sur la carte. Le joueur doit contourner la vasque, traverser la porte et rejoindre le palier. Les prises `bains-*` montrent les équipements et les itinéraires. Comparer la vue de la vasque dans la visite. Les sanitaires sont décoratifs.
 
+## Fût 3D et barre rapide dans Atelier
+
+Pour un essai manuel, lancer `./Builds/Atelier/RUA.exe -ruaVrac`, créer une partie dans cette copie isolée et rejoindre les Serres du Canal de jour. À droite de la caisse, appuyer sur E près du fût. Déplacer le curseur, retirer 8 g puis rouvrir le monde. Vérifier les 8 g en poche, les 2,8 g restants et le blocage après un dernier retrait de 2 g. La terrasse de palier 2 est une étude à voir dans la visite.
+
+```powershell
+& ./Tools/Surface.ps1 -Player Atelier -Role ruaFut -Size '1920 1080' -Graphics Auto
+& ./Tools/Verify.ps1 -Player Atelier -Mode Drum -Players 2 -Graphics Auto
+```
+
+Exiger `RUA_DRUM_OK` et `RUA_DRUM_PAIR_OK` pour chaque profil du duo. Vérifier les 12 images `fut-*` et `toit-*`. Conserver la même résolution que les autres images de la visite.
+
 ## Maquette du fût
 
 Ouvrir [Retrait](Retrait.html). Prendre 8 g sur 10,8 g. Vérifier 8 g dans la première case et 2,8 g dans le fût. Prendre les 2 g restants autorisés, contrôler le blocage à 0,8 g et la case à 10 g. Recommencer et comparer avec un retrait maximal direct.

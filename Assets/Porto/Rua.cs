@@ -7,7 +7,7 @@ namespace Porto
 {
     public sealed partial class Rua : MonoBehaviour
     {
-        enum Page { Home, Worlds, Pause, Options, Inventory, Shop, Desk, Org, Phone, Invite, Sleep, None, Guide, Style, Members, Disk, ArchiveConfirm, Archives, Rack, Renovation, Credits, Overview }
+        enum Page { Home, Worlds, Pause, Options, Inventory, Shop, Desk, Org, Phone, Invite, Sleep, None, Guide, Style, Members, Disk, ArchiveConfirm, Archives, Rack, Renovation, Credits, Overview, Drum }
         Page page=Page.Home, back=Page.Home;
         World world;
         Member me;
@@ -46,14 +46,14 @@ namespace Porto
             Application.targetFrameRate=90;
             QualitySettings.vSyncCount=0;
             Application.runInBackground=true;
-            automated=Arg("-ruaVille") || Arg("-ruaStation") || Arg("-ruaArt") || Arg("-ruaCheck") || Arg("-ruaHost") || Arg("-ruaClient") || Arg("-ruaBench") || Arg("-ruaCycle");
+            automated=Arg("-ruaFut") || Arg("-ruaVille") || Arg("-ruaStation") || Arg("-ruaArt") || Arg("-ruaCheck") || Arg("-ruaHost") || Arg("-ruaClient") || Arg("-ruaBench") || Arg("-ruaCycle");
             if(automated)
             {
                 party=new LocalParty(Arg("-ruaCycle")?43874:43873);
                 AudioListener.volume=0;
             }
             var dir=automated ? Path.Combine(Application.temporaryCachePath,"RuaChecks",Guid.NewGuid().ToString("N")) :
-                Path.Combine(Application.persistentDataPath,"Mondes-Ville");
+                Path.Combine(Application.persistentDataPath,Arg("-ruaVrac")?"Mondes-Essai-Vrac":"Mondes-Ville");
             storage=new Storage(dir);
             LoadOptions();
             SetUpView();
@@ -119,6 +119,7 @@ namespace Porto
             if(!Acquire(n,fresh)) return;
             bool rescued=false;
             world=fresh ? new World{version=classicFixture?1:2,loft=!classicFixture,title=string.IsNullOrWhiteSpace(titleDraft)?"Les quais":titleDraft.Trim()} : storage.Load(n,out rescued);
+            if(fresh && world.loft && (Arg("-ruaFut") || Arg("-ruaVrac")))world.drumUnits=World.SampleUnits;
             if(world==null) { lease.Dispose();lease=null;Notice("Sauvegarde indisponible",true);return;}
             identity="local-"+profile;
             slot=n;
@@ -311,6 +312,7 @@ namespace Porto
                     case "look":
                         if(page==Page.Style){To(Page.None); Notice("Tenue enregistrée");}
                         break;
+                    case "withdraw": DrumFeedback(accepted.a);break;
                     case "basket": Paid(accepted.a,accepted.b==1);break;
                     case "buy":
                         PurchaseFeedback(accepted.a,accepted.b==1);
@@ -364,7 +366,7 @@ namespace Porto
             {
                 if(verb=="basket" && CheckoutBusy)return false;
                 if(verb=="buy" && Buying(a,b))return false;
-                if((verb=="shop" || verb=="renovate" || verb=="org" || verb=="place" || verb=="relocate" || verb=="sit" || verb=="look") && Waiting(verb))return false;
+                if((verb=="withdraw" || verb=="shop" || verb=="renovate" || verb=="org" || verb=="place" || verb=="relocate" || verb=="sit" || verb=="look") && Waiting(verb))return false;
                 // Même flux TCP. La position de l'action doit arriver avant l'action elle-même.
                 if(Running && !Self.seated && !Self.asleep && !Act("walk",point:player.position,angle:player.eulerAngles.y)) return false;
             }
@@ -402,7 +404,7 @@ namespace Porto
                 {
                     m.pos=r.point;m.yaw=r.angle;status.crouched=r.a==1;
                     // Le joueur ne peut désigner qu’une poche de son propre inventaire.
-                    status.pocket=r.b>=1 && r.b<=9 && world.At(m.id,r.b-1)!=null?r.b:0;
+                    status.pocket=r.b>=1 && r.b<=9 && world.Occupied(m,r.b-1)?r.b:0;
                 }
                 return null;
             }
@@ -455,7 +457,10 @@ namespace Porto
                     error=world.Buy(m,r.a,r.b==1);
                     if(error==null&&!world.ShopOpen) shopping.Remove(m.id);
                     break;
-                case "move": error=world.Move(m,item,r.b);break;
+                case "withdraw":
+                    if(status.seated || status.asleep || !NearDrum(m.pos))return denied;
+                    error=world.WithdrawLoose(m,r.a,r.b);break;
+                case "move": error=r.a==0?world.MoveLoose(m,r.b):world.Move(m,item,r.b);break;
                 case "relocate":
                     if(item==null || item.kind!=0 || !Home(m.pos) || Distance(m.pos,item.pos)>4.25f ||
                         Distance(m.pos,r.point)>4.25f || OverlapsPlayer(r.point,r.angle,0))return denied;
@@ -529,6 +534,7 @@ namespace Porto
                 || (VisitAddress(destination) && UnderHall(player.position,destination))
                 || (destination>3 && Distance(player.position,MapGoal(destination))<1.4f)))
                 destination=0;
+            if(Running && page==Page.Drum && (!world.DrumTrial||!NearDrum(player.position)||!world.ShopOpen))To(Page.None);
             if(Running && page==Page.Rack && !CanBrowseRack())To(Page.None);
             if(queuedStyle>=0){SelectStyle(queuedStyle);queuedStyle=-1;}
             else if(!automated && !away && Time.frameCount>resumeFrame)

@@ -217,6 +217,8 @@ namespace Porto
         }
         void View(float dt)
         {
+            if(Rooms.IsLoft && Rooms.DrumProp && Rooms.DrumProp.activeSelf!=(Running&&world.DrumTrial))
+                Rooms.DrumProp.SetActive(Running&&world.DrumTrial);
             Daylight();
             if(Running)
             {
@@ -299,7 +301,7 @@ namespace Porto
                     cam.transform.SetPositionAndRotation(center+length*ray,orbit);
                 }
             }
-            var held=world.At(identity,EquippedPocket-1);
+            var held=HandItem(me,EquippedPocket-1);
             avatar.Carrying=held!=null;
             avatar.Pose(lastWalk,first,sitting,cam,crouched);
             ShowHeld(myHand,avatar,held,first?0:screenView,proportions);

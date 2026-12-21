@@ -82,7 +82,7 @@ namespace Porto
 
         void Bag()
         {
-            if(Picked==null)moving=-1;
+            if(moving==0?me.looseGrams==0:Picked==null)moving=-1;
             var a=BagCell(9);
             float x=a.x,top=a.y-195, head=a.y-49;
             float end=BagCell(0).y+94;
@@ -127,14 +127,18 @@ namespace Porto
             }
             Text("INVENTAIRE",x,head,190,29,19,amber,2);
             var hover=Picked;
+            bool bulk=moving==0;
             for(int i=0;i<world.Capacity;i++)
             {
                 var cell=BagCell(i);
-                if(hover==null&&R(cell.x,cell.y,68,68).Contains(Event.current.mousePosition))
+                if(!bulk&&hover==null&&R(cell.x,cell.y,68,68).Contains(Event.current.mousePosition))
+                {
+                    bulk=me.HoldsLoose(i);
                     hover=world.At(identity,i);
+                }
                 Slot(i,cell.x,cell.y,68,true);
             }
-            if(hover!=null)Right(World.Names[hover.kind],x+213,head,EquipmentRail?414:463,29,15,milk);
+            if(bulk||hover!=null)Right(bulk?"Vrac T2 · "+LooseLabel:World.Names[hover.kind],x+213,head,EquipmentRail?414:463,29,15,milk);
         }
         void PocketInput()
         {
@@ -142,7 +146,7 @@ namespace Porto
             {
                 if(!Key((KeyCode)((int)KeyCode.Alpha1+i)))continue;
                 var item=Picked;
-                if(item!=null && !Act("move",item.id,i))return;
+                if((moving==0||item!=null) && !Act("move",moving,i))return;
                 moving=-1;selection=i;
                 return;
             }

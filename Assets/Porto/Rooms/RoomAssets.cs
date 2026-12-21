@@ -7,6 +7,7 @@ namespace Porto
     internal sealed class RoomAssets : MonoBehaviour
     {
         public Material surface, glass;
+        internal Mesh loose;
         internal MarketBrand market;
         readonly Dictionary<int, Material> lettering = new();
         Shader signShader;

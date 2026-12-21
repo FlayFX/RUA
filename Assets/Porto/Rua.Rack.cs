@@ -62,7 +62,7 @@ namespace Porto
             Bag();
             if(page!=Page.Rack)return;
             bool edit=me.Allows(Member.Furniture);
-            var crate=Picked??world.items.Find(i=>i.holder==identity&&i.kind==1&&i.slot>=0);
+            var crate=moving==0?null:Picked??world.items.Find(i=>i.holder==identity&&i.kind==1&&i.slot>=0);
             if(crate!=null&&crate.kind!=1)crate=null;
             int count=0;
             float x=X+198,y=Y-284;

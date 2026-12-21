@@ -76,12 +76,24 @@ namespace Porto
             else InteractionHud();
             Minimap();
             Objectives();
+            Hotbar();
+        }
+        void Hotbar()
+        {
+            if(Event.current.type!=EventType.Repaint)return;
             float step=uiStyle switch {1=>54,2=>58,3=>61,4=>56,_=>59};
             float left=X-4*step-25;
             if(uiStyle==1||uiStyle==3)
                 Block(left-7,height-77,step*8+64,64,A(UiBase,.58f),UiRadius+2);
             if(uiStyle==4)
                 Slant(left-19,height-76,step*8+88,64,A(UiBase,.53f),14);
+            if(me.loosePocket>9)
+            {
+                float x=left+step*9+11;
+                Block(x,height-61,72,30,A(UiBase,.76f),2);
+                ItemIcon(World.Names.Length,x+2,height-59,26);
+                Mid(LooseLabel,x+29,height-61,41,30,13,drumPaper,2);
+            }
             for(int i=0;i<9;i++)
                 Slot(i,left+i*step,height-70-(uiStyle==2&&i==selection?6:0),50,false);
         }
@@ -168,15 +180,24 @@ namespace Porto
             var item=world.At(identity,index);
             var rect=R(x,y,sz,sz);
             bool hover=bag&&rect.Contains(Event.current.mousePosition);
-            bool chosen=bag?item!=null&&moving==item.id:
+            bool loose=me.HoldsLoose(index);
+            int heldId=loose?0:item?.id??-index-1;
+            bool chosen=bag?heldId>=0&&moving==heldId:
                 ghost?item!=null&&item.id==placing:index==selection;
-            SlotSurface(x,y,sz,bag,chosen,hover,bag&&index==selection,item!=null);
+            SlotSurface(x,y,sz,bag,chosen,hover,bag&&index==selection,item!=null||loose);
             if(!bag)
             {
                 Mid(SlotKeys[index],x+.7f,y+sz-8,sz,19,14,A(Color.black,.78f),2);
                 Mid(SlotKeys[index],x,y+sz-9.5f,sz,19,14,chosen?milk:A(milk,.91f),2);
             }
-            if(item!=null)
+            if(loose)
+            {
+                float side=sz-14;
+                ItemIcon(World.Names.Length,x+(sz-side)/2,y-1,side);
+                Block(x+3,y+sz-20,sz-6,15,A(Color.black,.73f),1);
+                Mid(LooseLabel,x,y+sz-21,sz,17,14,drumPaper,2);
+            }
+            else if(item!=null)
             {
                 if(item.slot==index)
                 {
@@ -193,83 +214,14 @@ namespace Porto
                 }
             }
             if(bag&&index<9)Text(SlotKeys[index],x+6,y+3,18,14,10,chosen?milk:muted,chosen?1:0);
-            if(bag&&Hit(rect,item!=null?item.id:-index-1))
+            if(bag&&Hit(rect,heldId))
             {
                 if(moving>=0)
                 {
-                    if(item!=null&&moving==item.id) moving=-1;
+                    if(moving==heldId) moving=-1;
                     else if(Act("move",moving,index)) moving=-1;
                 }
-                else if(item!=null){moving=item.id;if(index<9)selection=index;}
-            }
-        }
-        // Conserve les silhouettes si le pilote doit recréer l'atlas.
-        void OutlineIcon(int type,float x,float y,float s)
-        {
-            if(Event.current.type!=EventType.Repaint)return;
-            float k=s/24;
-            Color ink=type==0?C(0xa1c7c2):type==1?C(0xead09c):type==2?C(0xd9ac88):
-                type==3?C(0xf5d989):C(0xc7b5a4);
-            void Line(float ax,float ay,float bx,float by)
-            {
-                float dx=bx-ax,dy=by-ay;
-                var old=GUI.matrix;
-                GUI.matrix=old*Matrix4x4.TRS(V(x+ax*k,y+ay*k,0),
-                    Quaternion.Euler(0,0,Mathf.Atan2(dy,dx)*Mathf.Rad2Deg),Vector3.one);
-                Block(-k,-k,(Mathf.Sqrt(dx*dx+dy*dy)+2)*k,2*k,ink,k);
-                GUI.matrix=old;
-            }
-            switch(type)
-            {
-                case 0:
-                    Line(5,1.5f,5,22.5f);Line(19,1.5f,19,22.5f);
-                    for(int j=5;j<=19;j+=7)Line(5,j,19,j);
-                    break;
-                case 1:
-                    Line(12,1.5f,1.5f,7);Line(12,1.5f,22.5f,7);
-                    Line(1.5f,7,12,12.5f);Line(22.5f,7,12,12.5f);
-                    Line(1.5f,7,1.5f,17);Line(22.5f,7,22.5f,17);
-                    Line(12,12.5f,12,22.5f);
-                    Line(1.5f,17,12,22.5f);Line(22.5f,17,12,22.5f);
-                    break;
-                case 2:
-                    Line(5,2,5,22);Line(19,2,19,22);
-                    Line(5,3,19,3);Line(5,8,19,8);Line(3,14,21,14);
-                    break;
-                case 3:
-                    Line(7,2,17,2);Line(7,2,4,11);Line(17,2,20,11);
-                    Line(4,11,20,11);Line(12,11,12,22);Line(7,22,17,22);
-                    break;
-                case 5:
-                    ink=C(0x73dba1);
-                    Line(12,2,12,16);Line(5,6,5,11);Line(5,11,12,11);
-                    Line(19,5,19,9);Line(19,9,12,9);Line(6,17,18,17);
-                    Line(7,17,9,22);Line(9,22,15,22);Line(15,22,17,17);
-                    break;
-                case 6:
-                    ink=C(0xf992d1);
-                    Border(x+10*k,y+k,4*k,19*k,ink,2*k,1.5f*k);Line(6,22,18,22);
-                    break;
-                case 7:
-                    ink=C(0xd2c9fc);
-                    Border(x+4*k,y+k,16*k,22*k,ink,2*k,1.6f*k);
-                    Dot(x+12*k,y+6*k,2*k,ink);Border(x+7*k,y+10*k,10*k,10*k,ink,5*k,1.6f*k);
-                    break;
-                case 8:
-                    ink=C(0xeac78d);
-                    Line(12,1,4,10);Line(12,1,20,10);Line(4,10,12,19);Line(20,10,12,19);
-                    Line(12,1,12,19);Line(6,22,18,22);
-                    break;
-                case 9:
-                    ink=C(0x7cdadf);
-                    Border(x+4*k,y+k,16*k,22*k,ink,2*k,1.5f*k);
-                    Border(x+7*k,y+4*k,10*k,8*k,ink,1*k,1.5f*k);
-                    Line(5,17,19,17);Dot(x+9*k,y+15*k,k,ink);Dot(x+15*k,y+15*k,k,ink);
-                    break;
-                case 4:
-                    Border(x+3*k,y+k,18*k,22*k,ink,2*k,2*k);Line(12,2,12,22);
-                    Dot(x+9*k,y+12*k,k,ink);Dot(x+15*k,y+12*k,k,ink);
-                    break;
+                else if(heldId>=0){moving=heldId;if(index<9)selection=index;}
             }
         }
     }

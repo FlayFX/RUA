@@ -84,7 +84,7 @@ namespace Porto
                 Right(n.ToString(),x+143,top,12,40,13,ink);
                 if(Hit(r)){shopSection=i;Sound(0);}
             }
-            int used=0;
+            int used=me.looseGrams>0?1:0;
             foreach(var item in world.items)
                 if(item.holder==identity&&item.slot>=0)used+=item.Width;
             Kicker("Inventaire",x+38,y+298,118,shopGrey);

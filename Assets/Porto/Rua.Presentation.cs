@@ -104,6 +104,7 @@ namespace Porto
                     case Page.Guide: Guide();break;
                     case Page.Inventory: Bag();break;
                     case Page.Rack: RackPanel();break;
+                    case Page.Drum: Hotbar();DrumPanel();break;
                     case Page.Shop: Market();break;
                     case Page.Desk: Desk();break;
                 case Page.Renovation: RenovationPanel();break;

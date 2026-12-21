@@ -20,6 +20,7 @@ namespace Porto
             Canal.Supplies(workshop,nursery);
             Canal.DistanceModel(workshop,true);
             Canal.DistanceModel(nursery,false);
+            TrialProps(root,shop);
         }
 
         static class Canal

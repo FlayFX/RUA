@@ -1,5 +1,5 @@
 param(
-    [ValidateSet("Visual","Coop","Bench","Cycle")][string]$Mode="Visual",
+    [ValidateSet("Visual","Coop","Bench","Cycle","Drum")][string]$Mode="Visual",
     [ValidateRange(1,4)][int]$Players=2,
     [ValidateSet("Windows","Preview","Atelier")][string]$Player="Windows",
     [ValidatePattern('^\d{3,4} \d{3,4}$')][string]$Size="1440 810",
@@ -36,8 +36,10 @@ if ($Mode -eq "Visual" -or $Mode -eq "Bench") {
 }
 if ($Mode -eq "Coop" -and $Players -lt 2) {throw "Deux profils au minimum"}
 $cycle=$Mode -eq "Cycle"
+$drum=$Mode -eq "Drum"
+if($drum -and ($Players -ne 2 -or $Player -ne "Atelier")){throw "Le test du fût exige deux joueurs sous Atelier."}
 $group=if($Players -eq 4){"-four"}elseif($Players -eq 3){"-three"}elseif($Players -eq 1){"-solo"}else{""}
-$prefix=if($cycle){"cycle-$Players"}else{"coop-$Players"}
+$prefix=if($drum){"drum-2"}elseif($cycle){"cycle-$Players"}else{"coop-$Players"}
 $extra=if($cycle){"-ruaCycle -days $Days"}else{""}
 $api=if($Graphics -eq "Auto"){""}else{"-force-"+$Graphics.ToLowerInvariant()}
 function Start-RuaTest([int]$id) {
@@ -48,7 +50,7 @@ function Start-RuaTest([int]$id) {
     [pscustomobject]@{Process=$app; Log=$log; Role=$role;Id=$id}
 }
 if($Accelerate){$extra+=" -accelerate"}
-if(!$cycle){$extra+=" -transfer "+[Guid]::NewGuid().ToString("N")}
+if($drum){$extra="-ruaVrac"}elseif(!$cycle){$extra+=" -transfer "+[Guid]::NewGuid().ToString("N")}
 $jobs=@()
 $failed=$false
 try {
@@ -63,7 +65,7 @@ try {
     for($i=2;$i -le $Players;$i++) { $jobs+=Start-RuaTest $i }
     $limit=(Get-Date).AddSeconds(100)
     if($cycle){$limit=(Get-Date).AddSeconds(1500*$Days+110)}
-    $ok=if($cycle){"RUA_CYCLE_OK"}else{"RUA_NET_OK"}
+    $ok=if($drum){"RUA_DRUM_PAIR_OK"}elseif($cycle){"RUA_CYCLE_OK"}else{"RUA_NET_OK"}
     foreach ($job in $jobs){
         $app=$job.Process
         $ms=[int][Math]::Max(1000,($limit-(Get-Date)).TotalMilliseconds)
@@ -72,8 +74,8 @@ try {
         }
         Write-Host "Profil $($job.Id)"
         Get-Content $job.Log | Select-String 'RUA_|Exception|Error|FAILED' | Select-Object -Last 6
-        if(!$cycle -and $Player -eq "Atelier" -and $job.Id -eq 1 -and !(Select-String -Path $job.Log -SimpleMatch "RUA_HAND_COOP_OK" -Quiet)){ $failed=$true }
-        if(!$cycle -and !(Select-String -Path $job.Log -SimpleMatch "RUA_ASCENT_OK players=$Players profil=$($job.Id)" -Quiet)){ $failed=$true }
+        if(!$cycle -and !$drum -and $Player -eq "Atelier" -and $job.Id -eq 1 -and !(Select-String -Path $job.Log -SimpleMatch "RUA_HAND_COOP_OK" -Quiet)){ $failed=$true }
+        if(!$cycle -and !$drum -and !(Select-String -Path $job.Log -SimpleMatch "RUA_ASCENT_OK players=$Players profil=$($job.Id)" -Quiet)){ $failed=$true }
         if($cycle -and $Players -gt 1 -and $job.Id -le 2 -and !(Select-String -Path $job.Log -Pattern "RUA_SHARED_RACK_OK" -Quiet)){ $failed=$true }
         if($app.ExitCode -ne 0 -or !(Select-String -Path $job.Log -Pattern $ok -Quiet) -or
            (Select-String -Path $job.Log -Pattern $invalid -Quiet)){ $failed=$true }

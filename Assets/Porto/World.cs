@@ -9,6 +9,9 @@ namespace Porto
     {
         public string id;
         public int cash;
+        // 0 = aucune pile. Les poches sont numérotées de 1 à Capacity sur disque.
+        public int looseGrams, loosePocket;
+        public bool HoldsLoose(int index) => looseGrams>0 && index==loosePocket-1;
         public bool canManage = true;
         // The master switch preserves the meaning of early saves; individual toggles are additive.
         public const int Funds=1, Furniture=2, Branding=4, All=7;
@@ -37,7 +40,7 @@ namespace Porto
         public int Width => kind == 4 ? 2 : 1;
     }
 
-    [Serializable] public sealed class World
+    [Serializable] public sealed partial class World
     {
         public const int MaxDay=1000000,MaxFunds=10000000,MaxSequence=1000000;
         public const float Left=-5.25f,Right=-1.35f,Bottom=-13.65f,Top=-6.4f;
@@ -141,7 +144,7 @@ namespace Porto
         public int Space(string who, int width)
         {
             for (int s=0;s<Capacity;s++)
-                if (At(who,s)==null && (width==1 || (s%9<8 && At(who,s+1)==null))) return s;
+                if (Available(who,s) && (width==1 || (s%9<8 && Available(who,s+1)))) return s;
             return -1;
         }
         public bool CanMove(Furnishing i) => i!=null && !items.Exists(x=>x.support==i.id);
@@ -155,7 +158,7 @@ namespace Porto
             int cost=0;
             var order=new List<Furnishing>();
             var used=new bool[Capacity];
-            if(!delivery)for(int j=0;j<used.Length;j++)used[j]=At(m.id,j)!=null;
+            if(!delivery)for(int j=0;j<used.Length;j++)used[j]=!Available(m.id,j);
             // Les armoires ont besoin de deux cases contiguës. Les placer avant les petits objets.
             for(int pass=0;pass<Names.Length;pass++)
             {
@@ -231,7 +234,7 @@ namespace Porto
             for(int s=dest;s<dest+i.Width;s++)
             {
                 var other=At(m.id,s);
-                if(other!=null && other!=i) return "Choisis une case libre";
+                if(m.HoldsLoose(s) || other!=null && other!=i) return "Choisis une case libre";
             }
             i.slot=dest;
             return null;
@@ -315,6 +318,7 @@ namespace Porto
                     m.denied<0 || m.denied>Member.All || m.cash>MaxFunds || !Finite(m.pos) || (loft ? !CityPlan.InBounds(m.pos) : m.pos.sqrMagnitude>2500) || !Finite(m.yaw) || !Wardrobe.IsValid(m.look)) return false;
             if(!ids.Contains(owner)) return false;
             var seen=new HashSet<int>(); var used=new HashSet<string>();
+            if(!ValidDrum(used))return false;
             foreach(var i in items)
             {
                 if(i==null || i.kind<0 || i.kind>=Names.Length || i.id<=0 || i.id>=next || !seen.Add(i.id) || !ids.Contains(i.holder) ||

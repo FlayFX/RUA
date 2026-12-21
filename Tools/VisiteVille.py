@@ -100,7 +100,8 @@ chapters = [
         ("ville-apres-lampes","Lumières combinées"),
         ("ville-studio","Éclairage après reprise"), ("ville-studio-sans-lampadaire","Sans le lampadaire"),
         ("ville-studio-sans-neon","Sans le néon"),
-        ("81-choix-1","Finition 02"), ("81-choix-2","Finition 03"), ("81-choix-3","Finition 04"), ("81-choix-4","Finition 05")
+        ("81-choix-1","Finition 02"), ("81-choix-2","Finition 03"), ("81-choix-3","Finition 04"), ("81-choix-4","Finition 05"),
+        ("toit-terrasse","Projet de toit-terrasse"), ("toit-plan","Six emplacements"), ("toit-palier","Vue du palier")
     ]),
     ("Objets", [
         ("ville-epicerie","F-Market"), ("ville-frais","Épicerie"), ("ville-maison","Entretien et maison"),
@@ -137,6 +138,9 @@ chapters = [
         ("ville-tablier","Accueil des Serres"), ("ville-serres-nuit","Jardinerie de nuit"),
         ("ville-vitrine","Pépinière"), ("ville-semoirs","Rayon des outils"), ("ville-atelier","Machines de l’atelier"),
         ("ville-fermeture-serres","Grille des Serres"),
+        ("fut-04","Fût 04 en 3D"), ("fut-action","Interaction"), ("fut-curseur","Retrait"),
+        ("fut-solde","Solde"), ("fut-main","Vrac en main"), ("fut-sac","Vrac dans le sac"),
+        ("fut-reste","Après reprise"), ("fut-market","Rayons de F-Market"), ("fut-decorative","Rayons de Décorative"),
         ("ville-main-0","Armoire en main"), ("ville-main-2","Étagère en main"), ("ville-main-3","Caisse en main"),
         ("ville-main-4","Chaise en main"), ("ville-main-5","Lampadaire en main"), ("ville-main-6","Cactus en main"),
         ("ville-main-7","Néon en main"), ("ville-main-8","Enceinte en main"),

@@ -6,8 +6,10 @@ namespace Porto
 {
     public sealed partial class Rua
     {
-        const int ProductLayer=29, ProductColumns=World.DecorStart;
-        static readonly int ProductRows=(World.Names.Length+ProductColumns-1)/ProductColumns;
+        const int ProductLayer=29;
+        int ProductColumns=>World.DecorStart+(world.DrumTrial?1:0);
+        const int ProductRows=2;
+        bool stagedDrum;
         const uint ProductLightMask=1u<<2;
         GameObject productStudio;
         Camera productCamera;
@@ -30,8 +32,9 @@ namespace Porto
 
         void StageProduct(int kind)
         {
-            var item=Rooms.Furniture(kind,productStudio.transform);
-            item.GetComponent<BoxCollider>().enabled=false;
+            bool loose=kind==World.Names.Length;
+            var item=loose?Rooms.LooseModel(productStudio.transform):Rooms.Furniture(kind,productStudio.transform);
+            if(!loose)item.GetComponent<BoxCollider>().enabled=false;
             item.layer=ProductLayer;
             var body=item.GetComponent<MeshRenderer>();
             body.renderingLayerMask=ProductLightMask;
@@ -66,7 +69,7 @@ namespace Porto
                 if(productStudio)ReleaseProducts();
                 return;
             }
-            if(productStudio && productSource==scenery)
+            if(productStudio && productSource==scenery && stagedDrum==world.DrumTrial)
             {
                 // Une seule prise pour les deux boutiques, les poches et le sac.
                 // La refaire si le pilote perd la texture ou si le décor change.
@@ -76,6 +79,7 @@ namespace Porto
             }
             ReleaseProducts();
             productSource=scenery;
+            stagedDrum=world.DrumTrial;
             productStudio=new GameObject("Vitrine du catalogue");
             productStudio.SetActive(false);
             productStudio.transform.position=V(0,400,0);
@@ -107,6 +111,7 @@ namespace Porto
             ProductLamp(V(16,4,-10),new Color(.78f,.87f,1),235);
             ProductLamp(V(2,8,10),new Color(.86f,.94f,1),110);
             for(int kind=0;kind<World.Names.Length;kind++)StageProduct(kind);
+            if(stagedDrum)StageProduct(World.Names.Length);
             productStudio.SetActive(true);
         }
 
@@ -114,15 +119,12 @@ namespace Porto
 
         void ProductImage(int kind,float x,float y,float w,float h)
         {
-            if(Event.current.type!=EventType.Repaint || (uint)kind>=World.Names.Length)return;
+            if(Event.current.type!=EventType.Repaint || (uint)kind>=World.Names.Length+(stagedDrum?1:0))return;
             float side=Mathf.Min(w,h);
             x+=(w-side)*.5f;
             y+=(h-side)*.5f;
-            if(!productAtlas || !productAtlas.IsCreated())
-            {
-                OutlineIcon(kind,x,y,side);
-                return;
-            }
+            // Attendre la prise de vue 3D même pendant une recréation de la texture.
+            if(!productAtlas || !productAtlas.IsCreated())return;
             float u=1f/ProductColumns,v=1f/ProductRows;
             GUI.DrawTextureWithTexCoords(R(x,y,side,side),productAtlas,
                 R(kind%ProductColumns*u,kind/ProductColumns*v,u,v),true);

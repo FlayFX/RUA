@@ -623,6 +623,8 @@ namespace Porto
         {
             Directory.CreateDirectory(proofDir);
             yield return new WaitForSecondsRealtime(2.5f);
+            if(Arg("-ruaVrac") && (Arg("-ruaHost")||Arg("-ruaClient"))){yield return DrumPair();Application.Quit();yield break;}
+            if(Arg("-ruaFut")){yield return DrumProof();Application.Quit();yield break;}
             if(Arg("-ruaVille")){yield return CityProof();Application.Quit();yield break;}
             if(Arg("-ruaArt")){yield return ArtReview();yield break;}
             if(Arg("-ruaStation"))

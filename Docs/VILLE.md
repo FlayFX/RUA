@@ -1,6 +1,6 @@
 # RUA · Refonte du 21 décembre 2026
 
-Depuis le 21 décembre à 2 h 27 en Suisse, poursuivre jusqu’au signal d’arrêt de Tiago, par lots en équipe. Un bilan distinct est programmé toutes les deux heures. Voir D94–109 dans Obsidian. Préserver les versions Windows et Preview. Le nouveau lecteur est dans `Builds/Atelier/RUA.exe`, répertoire de données `Mondes-Ville`. Format 2 pour la nouvelle gare, 1 pour la fixture historique sans gare. Pas de migration silencieuse. Tests en profil temporaire. L’éditeur Unity attend toujours une licence active. Le code est compilé avec Roslyn dans une copie du lecteur Windows déjà construit.
+Depuis le 21 décembre à 2 h 27 en Suisse, poursuivre jusqu’au signal d’arrêt de Tiago, par lots en équipe. Un bilan distinct est programmé toutes les deux heures. Voir D94–110 dans Obsidian. Préserver les versions Windows et Preview. Le nouveau lecteur est dans `Builds/Atelier/RUA.exe`, répertoire de données `Mondes-Ville`. Format 2 pour la nouvelle gare, 1 pour la fixture historique sans gare. Pas de migration silencieuse. Tests en profil temporaire. L’éditeur Unity attend toujours une licence active. Le code est compilé avec Roslyn dans une copie du lecteur Windows déjà construit.
 
 ## Nouveau monde
 
@@ -30,6 +30,7 @@ Vérifier les processus RUA sur le bureau avant de compiler et d’essayer. Lais
 & ./Tools/Qualify.ps1 -Player Atelier -ReusePlayer -ScreenMatrix -Graphics Auto
 & ./Tools/Surface.ps1 -Player Atelier -Role ruaVille -Size '1920 1080' -Graphics Auto
 & ./Tools/Surface.ps1 -Player Atelier -Role ruaStation -Size '1920 1080' -Graphics Auto
+& ./Tools/Surface.ps1 -Player Atelier -Role ruaFut -Size '1920 1080' -Graphics Auto
 & 'C:/Users/tiago/AppData/Local/Programs/Python/Python312/python.exe' Tools/VisiteVille.py
 node Logs/VisiteNuit.cjs
 ```
@@ -285,6 +286,20 @@ Tiago fixe le prix de référence à 10 $/g pour la variété T2. La masse total
 
 [Essayer le retrait](Retrait.html). Fût métallique avec numéro et poignée, réserve décimale, retrait entier, reliquat, quantité portée dans la première case. Maquette locale sans sauvegarde. Les dix retraits possibles sur 10,8 g, le bouton Max, les touches et le blocage sous 1 g sont vérifiés à 375 et 1160 px. Captures et script dans `Preuves/Plan`. Pour la silhouette, comparaison du [fût cerclé](https://www.hfstore.fr/pdf/FT_03109757_FR.pdf#page=1), du [bac ouvert](https://www.kruizinga.fr/bac-a-bec-acier-gerbable-avec-poignee/1063v_14) et du [bac mobile](https://www.hyginox.com/bac-inox-mobile-450l-avec-vidange.html). Le fût se distingue des caisses du magasin. Pour la commande, [sélecteur de quantité en jeu](https://forums.beamdog.com/discussion/28673/v1-2-minor-ui-bug-amounts-gt-99-may-display-incorrectly-on-the-item-stack-split-screen).
 
+## 21 décembre · 08 h 38 en Suisse · Fût, objets 3D et toit du palier 2
+
+**D110.** Tiago réserve toutes les illustrations d’objets aux vrais modèles 3D. [F-Market](../Builds/RUA%20-%20Visite.html#fut-market), [Décorative](../Builds/RUA%20-%20Visite.html#fut-decorative), panier, téléphone, sac et barre rapide partagent la caméra du catalogue. Plus de dessin de remplacement en cas de recréation de la texture. Le dessin du fût de la maquette web reste hors des ressources du jeu.
+
+**D109 dans Atelier.** Lancer `./Builds/Atelier/RUA.exe -ruaVrac` et créer un monde d’essai. Au fond des Serres du Canal, le [fût 04](../Builds/RUA%20-%20Visite.html#fut-curseur) se trouve à droite de la caisse. Les mondes ordinaires ne reçoivent ni meuble ni quantité gratuite. Le profil d’essai utilise `Mondes-Essai-Vrac`. Capture du [vrac en main](../Builds/RUA%20-%20Visite.html#fut-main) et de [la pile dans le sac](../Builds/RUA%20-%20Visite.html#fut-sac). Le fût n’est pas encore vendu, il contient un échantillon prédéfini de 10,8 g pour tester les retraits. Le dépôt, les autres variétés et la production restent à intégrer. L’accès par permission de mobilier est une proposition pour ce test.
+
+- Contrôlé en 1280 × 720, 2560 × 1080 et 1920 × 1080. Minimum et maximum, 8 g puis 2 g, reste de 0,8 g, case occupée, sac plein, pile déplaçable, armoire de deux cases, refus à distance et sans permission. Relecture d’un ancien schéma de monde synthétique et refus d’un enregistrement partiel.
+- Deux lecteurs sur ce PC. L’hôte confirme 8 g pour l’invité, refuse une seconde requête fondée sur l’ancien stock et voit le modèle dans la main de l’invité. Après les 2 g de l’hôte et la déconnexion de P2, les deux piles et le reste de 0,8 g sont présents à la réouverture. Autre partie à deux, contrôle du transfert, des luminaires et du studio. Aucun essai Steam.
+- Revue et corrections du déplacement sur étagère, de la sélection en cas de stock actualisé et de la réservation des cases. Parcours ville à 1080p, 141 points de voirie sans obstacle, éclairage, guidage et objets portés vérifiés. Les 345 vues en 1080p, le comparatif du studio, les liens mobiles et les exports de la carte sont vérifiés dans Edge. Pas de nouvelle mesure de cadence sur ce lot.
+
+**D108.** [Toit vu du canal](../Builds/RUA%20-%20Visite.html#toit-terrasse), [vue verticale](../Builds/RUA%20-%20Visite.html#toit-plan), [arrivée de l’escalier](../Builds/RUA%20-%20Visite.html#toit-palier). Étude 3D visible dans la visite et le test `ruaFut`, sans collision ni adresse définitive. Six bacs décoratifs, plateau de 6 × 5 m et passage de 1,20 m. L’essai de superposition à La Passerelle ne vaut pas attribution de la maison. Correction des transformations des deux côtés du plancher et des garde-corps. Formes étudiées chez [Studio Mortazavi](https://www.studiomortazavi.com/) et [Hudson Street Townhouse](https://architizer.com/projects/hudson-street-townhouse/). Fût d’après les références métalliques du lot précédent et [Manutan](https://www.manutan-collectivites.fr/product/fut-217l-renove-a-ouverture-totale-interieur-brut-ou-vernis-manutan-itg302526.html).
+
+Preuves sous `Logs/Vrac-20261221-0813/Preuves`. Dans `Avant`, lecteur précédent, plan et index de la visite. Compilation Roslyn sur la copie Atelier, sans reconstruction Windows ni changement des mondes de Tiago.
+
 ## Suite du chantier
 
-D106–109. Reprendre en équipe le fût dans Atelier sur un profil de démonstration isolé. Partager modèle 3D, transfert de quantité, barre rapide et revue. Vérifier le maintien du reliquat, les inventaires pleins, le double retrait, les droits de l’hôte et la reprise. Ne pas figer les prix, capacités ou adresses. Étudier sur le plan deux maisons de palier 2 distinctes avec accès au toit pour la seconde. Maintenir les contrôles des itinéraires, des commerces et de la lumière. Aucun test pendant une partie de Tiago.
+Priorité aux deux maisons de palier 2 et à un accès jouable au toit dans une zone d’étude isolée. Prévoir une vraie arrivée depuis le logement, une façade cohérente, le déplacement de deux capsules et le guidage sur les deux cartes. Respecter les limites actuelles de hauteur de CityPlan.InBounds, SafePoint et de la sauvegarde, ne pas les ouvrir globalement. Aucun prix ou achat à figer. Préserver la règle D110 et étendre le test des ressources sur les profils séparés. Inclure `ruaFut` en 1080p avant de régénérer la visite. Aucun essai pendant une partie de Tiago.

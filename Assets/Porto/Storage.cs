@@ -90,10 +90,14 @@ namespace Porto
                 !Flag(root,"arranged") || !Flag(root,"bought")) return "champs du monde invalides";
             if(!legacy && (!Flag(root,"loft") || !root.GetProperty("loft").GetBoolean() ||
                 !Integer(root,"interior") || !root.TryGetProperty("decals",out _))) return "monde de la ville incomplet";
+            bool hasDrum=root.TryGetProperty("drumUnits",out _);
+            if(hasDrum && !Integer(root,"drumUnits"))return "réserve invalide";
             if(!root.TryGetProperty("people",out var people) || people.ValueKind!=JsonValueKind.Array)
                 return "champ people absent ou invalide";
             foreach(var m in people.EnumerateArray())
                 if(!Record(m) || !Text(m,"id") || !Integer(m,"cash") || !Flag(m,"canManage") ||
+                    m.TryGetProperty("looseGrams",out _)!=hasDrum || m.TryGetProperty("loosePocket",out _)!=hasDrum ||
+                    hasDrum&&(!Integer(m,"looseGrams")||!Integer(m,"loosePocket")) ||
                     !Integer(m,"look") || !Integer(m,"denied",optional:legacy) || !Position(m)) return "membre incomplet ou invalide";
             if(!root.TryGetProperty("items",out var items) || items.ValueKind!=JsonValueKind.Array)
                 return "champ items absent ou invalide";
