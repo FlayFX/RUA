@@ -7,8 +7,8 @@ namespace Porto
     {
         // Les deux parvis reçoivent des voitures. Le bord le plus proche d'un
         // bâtiment n'est donc pas forcément une sortie praticable.
-        const int MotorsId=5, ToolsId=6, RealtyId=7, EmploymentId=8, PostId=9, TaxiId=18, RotondeId=19, AlmaId=20;
-        static readonly int[] PublicAddresses={MotorsId,ToolsId,RealtyId,EmploymentId,PostId,TaxiId,RotondeId,AlmaId};
+        const int GarageId=4, MotorsId=5, ToolsId=6, RealtyId=7, EmploymentId=8, PostId=9, NurseryId=10, TaxiId=18, RotondeId=19, AlmaId=20;
+        static readonly int[] PublicAddresses={GarageId,MotorsId,ToolsId,RealtyId,EmploymentId,PostId,NurseryId,TaxiId,RotondeId,AlmaId};
         static bool VisitAddress(int id)=>System.Array.IndexOf(PublicAddresses,id)>=0;
         readonly VisitExit[] venueExits=new VisitExit[guideNames.Length];
         VisitExit decorExit, decorTill, marketAisles;
@@ -66,6 +66,25 @@ namespace Porto
                             }
                         }
                     }
+                    else if(building==NurseryId)
+                    {
+                        foreach(float x in new[]{1.5f,4.34f,6.32f})
+                        {
+                            Node(x*s,2.76f);Node(x*s,6.23f);Node(x*s,7.87f);
+                        }
+                        Node(1.5f*s,4.8f);
+                        Node(6.32f*s,4.8f);
+                    }
+                    else if(building==GarageId)
+                    {
+                        foreach(float x in new[]{2.04f,5.14f,7.98f})
+                        {
+                            Node(x*s,1.39f);Node(x*s,2.77f);
+                            Node(x*s,8.72f);
+                            if(s<0)Node(x*s,10.16f);
+                        }
+                        Node(1.78f*s,5.49f);Node(7.98f*s,5.52f);
+                    }
                     else if(building==ToolsId)
                     {
                         foreach(float x in new[]{1.7f,3.8f,5.98f})
@@ -109,6 +128,8 @@ namespace Porto
                     }
                 }
                 if(building==ToolsId)Node(0,3.19f);
+                if(building==GarageId){Node(0,8.72f);Node(0,10.16f);}
+                if(building==NurseryId)Node(0,2.76f);
                 if(building==RealtyId)
                 {
                     // La maquette laisse une venelle étroite le long du mur de droite.

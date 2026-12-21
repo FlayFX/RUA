@@ -6,12 +6,12 @@ namespace Porto
 {
     public static partial class Rooms
     {
-        // Collection de modèles de vitrine. Les articles n'ont ni état de jeu ni prix.
+        // Collection en fond de jardinerie. Les articles n'ont ni état de jeu ni prix.
         internal static void GrowDisplay(Transform root)
         {
             var address=System.Array.Find(CityPlan.Lots,lot=>lot.name=="Serres du Canal");
             if(address.name==null)return;
-            var shop=Child(root,address.name+" · vitrines",address.Front,address.yaw);
+            var shop=Child(root,address.name+" · collections",address.Front,address.yaw);
             var bench=Canal.Bench();
             var workshop=Canal.Stand(shop,bench,-1,"ATELIER");
             var nursery=Canal.Stand(shop,bench,1,"PÉPINIÈRE");
@@ -85,7 +85,7 @@ namespace Porto
 
             internal static Transform Stand(Transform shop,Mesh bench,int side,string label)
             {
-                var stand=Child(shop,label,V(side*4.34f,0,-.79f));
+                var stand=Child(shop,label,V(side*4.34f,.04f,9.28f));
                 Render(stand,bench);
                 Solid(stand,V(0,1.19f,0),V(5.85f,2.38f,.84f));
                 Lettering(stand,label,0,2.258f,-.443f,1.69f,.121f,Cream);

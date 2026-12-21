@@ -23,6 +23,25 @@ namespace Porto
                         Debug.Log("RUA_LANE_BLOCKED "+a.at+" -> "+b.at);
                     }
                 }
+                foreach(var crossing in CityPlan.Crossings)
+                {
+                    var road=System.Array.Find(CityPlan.EastWest,l=>crossing.y==l.x&&crossing.x-1>=l.y&&crossing.x+1<=l.z);
+                    var start=V(crossing.x,0,crossing.y-road.w/2-.72f);
+                    var width=road.w+1.44f;
+                    bool clear=road.w>0;
+                    foreach(float flank in new[]{-.54f,0,.54f})
+                    {
+                        var foot=start+Vector3.right*flank;
+                        var low=foot+Vector3.up*.43f;
+                        var high=foot+Vector3.up*1.4f;
+                        if(Physics.CheckCapsule(low,high,.28f,~4,QueryTriggerInteraction.Ignore)||
+                            Physics.CapsuleCast(low,high,.28f,Vector3.forward,width,~4,QueryTriggerInteraction.Ignore))clear=false;
+                    }
+                    if(clear)continue;
+                    Debug.Log("RUA_CROSSING_BLOCKED "+crossing);
+                    blocks++;
+                }
+                Debug.Log("RUA_CROSSINGS "+CityPlan.Crossings.Length);
                 Debug.Log("RUA_LANES "+spans.Count+" / obstacles "+blocks);
                 return blocks;
             }
@@ -125,7 +144,16 @@ namespace Porto
                     route.Clear();route.Add(at);
                     venueExits[id].Leave(route);
                     checkedCount++;
-                    if(route.Count>1&&Distance(route[route.Count-1],forecourts[id])<.02f)continue;
+                    // Une sortie visible doit aussi être acceptée par les limites du monde.
+                    bool reachable=route.Count>1 && Distance(route[route.Count-1],forecourts[id])<.02f;
+                    for(int j=1;j<route.Count && reachable;j++)
+                    {
+                        Vector3 a=route[j-1],b=route[j];
+                        int steps=Mathf.CeilToInt(Distance(a,b)/.17f);
+                        for(int k=0;k<=steps;k++)
+                            if(!SafePoint(Vector3.Lerp(a,b,(float)k/Mathf.Max(steps,1)))){reachable=false;break;}
+                    }
+                    if(reachable)continue;
                     if(++blocked<=8)Debug.Log("RUA_OFFICE_GAP "+id+" "+x+" / "+z);
                 }
                 Debug.Log("RUA_OFFICE_AUDIT "+id+" tests "+checkedCount+" / bloqués "+blocked);
@@ -146,6 +174,23 @@ namespace Porto
                 "Services · espaces du personnel hors de la zone de visite");
             AuditOffice(PostId);AuditOffice(ToolsId);
             Debug.Log("RUA_SERVICES_OK");
+            // Parcourir les deux côtés de la jardinerie jusqu’aux collections,
+            // puis contourner le pont du garage et repartir depuis l’accueil.
+            Warp(V(-43,.035f,0),180);wish=Vector3.zero;
+            Leg(-43,-8.76f);Leg(-49.3f,-8.76f);Leg(-49.3f,-13.87f);
+            Leg(-44.5f,-13.87f);Leg(-44.5f,-8.76f);Leg(-36.7f,-8.76f);
+            Leg(-36.7f,-13.87f);Leg(-38.66f,-13.87f);
+            CheckRoom(NurseryId,GarageId,V(-38.66f,0,-13.87f));
+            Warp(V(-63,.035f,-21),180);wish=Vector3.zero;
+            Leg(-63,-28.19f);Leg(-70.98f,-28.19f);Leg(-70.98f,-34.72f);
+            Leg(-63,-34.72f);Leg(-63,-29.62f);Leg(-57.9f,-29.62f);
+            CheckRoom(GarageId,NurseryId,V(-57.9f,0,-29.62f));
+            Warp(V(-66.8f,.04f,-34.2f),0);wish=Vector3.zero;
+            CheckRoom(GarageId,ToolsId,V(-66.8f,0,-34.2f));
+            Confirm(!SafePoint(dayStaff[GarageId].transform.position)&&!SafePoint(dayStaff[NurseryId].transform.position)&&
+                !SafePoint(V(-68.2f,0,-31.6f)),"Ateliers · comptoirs et pont réservés au personnel");
+            AuditOffice(GarageId);AuditOffice(NurseryId);
+            Debug.Log("RUA_WORKSHOPS_OK");
             Debug.Log("RUA_HALLS_OK");
             Warp(Station.Park,180);
             for(int i=4;i<guideNames.Length;i++)
@@ -226,11 +271,30 @@ namespace Porto
             yield return Scene("maisons",-66,44,340,-9);
             yield return Scene("rue",10,-45.2f,123,-3);
             yield return Scene("commerce",-49,.5f,141,-4);
-            yield return Scene("vitrine",-47.34f,-2.1f,180,9);
-            yield return Scene("atelier",-38.66f,-2.1f,180,9);
+            yield return Scene("passage-serres",-51.87f,4.33f,164,17);
+            yield return Scene("utilitaire",-60.5f,1.4f,129,9);
+            yield return Scene("cabriolet",-24.35f,39.2f,48,10);
+            yield return Scene("break",-43.5f,-1.34f,50,9);
+            yield return Scene("curcuma",-53.9f,-18.6f,228,9);
+            yield return Scene("passage-garage",-62.5f,-17.38f,190,18);
+            yield return Scene("passage-poste",21.86f,18.38f,27,16);
+            yield return Scene("passage-taxis",14.33f,-14.75f,169,18);
+            yield return Scene("horticulture",-43,-7.5f,180,3);
+            yield return Scene("fleurs",-44.4f,-8.68f,232,12);
+            yield return Scene("vitrine",-47.4f,-12.44f,180,9);
+            yield return Scene("atelier",-38.66f,-12.44f,180,9);
+            yield return Scene("semoirs",-41.56f,-12.4f,108,6);
+            yield return Scene("tablier",-43,-10.31f,180,5);
+            yield return Scene("baie-fleurie",-48.8f,-8.65f,0,2);
             yield return Scene("garage",-51,-20,232,-3);
-            yield return Scene("pont",-66.4f,-22.9f,196,5);
-            yield return Scene("roues",-58.4f,-24.08f,168,9);
+            yield return Scene("entree-garage",-63,-18,180,0);
+            yield return Scene("mecanicien",-58.6f,-27.4f,169,5);
+            yield return Scene("pont",-64,-27.33f,225,5);
+            yield return Scene("elevateur",-64.2f,-32.9f,290,4);
+            yield return Scene("roues",-65.6f,-34.26f,192,9);
+            yield return Scene("jantes",-57.3f,-36.3f,0,6);
+            Confirm(dayStaff[NurseryId].gameObject.activeSelf&&dayStaff[GarageId].gameObject.activeSelf,
+                "Ateliers · deux personnes en journée");
             yield return Scene("auto",-85.8f,-18.76f,158,-6);
             yield return Scene("parvis",-73.45f,-21.08f,213,-5);
             yield return Scene("coupe",-81,-33.02f,134,7);
@@ -305,6 +369,10 @@ namespace Porto
             world.minute=1050;
             yield return Scene("quai-nord",0,39.75f,64,-4);
             world.minute=1368;
+            yield return Scene("garage-nuit",-63.05f,-25.65f,211,4);
+            yield return Scene("serres-nuit",-43,-7.56f,159,3);
+            Confirm(!dayStaff[GarageId].gameObject.activeSelf&&!dayStaff[NurseryId].gameObject.activeSelf,
+                "Ateliers · départ du personnel le soir");
             yield return Scene("poste-nuit",24.67f,24.22f,344,2);
             yield return Scene("bricolage-nuit",-62,-9.18f,180,3);
             Confirm(!dayStaff[ToolsId].gameObject.activeSelf&&!dayStaff[PostId].gameObject.activeSelf,

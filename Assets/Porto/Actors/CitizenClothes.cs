@@ -7,7 +7,7 @@ namespace Porto
         const int Ivory = 0xF3EBDD, Ink = 0x232334, Brass = 0xE1A444, Steel = 0xB4B5BC;
         readonly int face, cut, top, pants, hat, bag;
         readonly int skin, hair, iris, coat, rib, denim, accent;
-        readonly bool vendor, apron, advisor;
+        readonly bool vendor, apron, advisor, mechanic;
         internal bool Slim => face is 1 or 4 or 6 or 7;
         internal bool Broad => vendor || face is 2 or 3;
         internal float Shoulder => Slim ? 174 : 203;
@@ -19,16 +19,18 @@ namespace Porto
 
         internal CitizenModel(int look, Citizen.Uniform uniform = Citizen.Uniform.None)
         {
-            apron = uniform is Citizen.Uniform.Bakery or Citizen.Uniform.Brasserie or Citizen.Uniform.Workshop;
+            mechanic = uniform == Citizen.Uniform.Mechanic;
+            bool gardener = uniform == Citizen.Uniform.Gardener;
+            apron = uniform is Citizen.Uniform.Bakery or Citizen.Uniform.Brasserie or Citizen.Uniform.Workshop || gardener;
             advisor = uniform is Citizen.Uniform.Advisor or Citizen.Uniform.Mail;
             vendor = look == 1 || apron;
             face = uniform == Citizen.Uniform.Bakery ? 5 : uniform == Citizen.Uniform.Brasserie ? 3 :
-                uniform == Citizen.Uniform.Workshop ? 2 : vendor ? 8 : Wardrobe.Index(look, 0);
-            cut = uniform == Citizen.Uniform.Brasserie ? 3 : vendor ? 1 : Wardrobe.Index(look, 1);
-            top = vendor ? 8 : Wardrobe.Index(look, 2);
-            pants = vendor ? 4 : Wardrobe.Index(look, 3);
-            hat = uniform == Citizen.Uniform.Brasserie ? 0 : vendor ? 6 : Wardrobe.Index(look, 4);
-            bag = vendor ? 1 : Wardrobe.Index(look, 5);
+                uniform == Citizen.Uniform.Workshop ? 2 : gardener ? 6 : mechanic ? 7 : vendor ? 8 : Wardrobe.Index(look, 0);
+            cut = uniform == Citizen.Uniform.Brasserie ? 3 : gardener ? 4 : mechanic ? 2 : vendor ? 1 : Wardrobe.Index(look, 1);
+            top = mechanic ? 3 : vendor ? 8 : Wardrobe.Index(look, 2);
+            pants = vendor || mechanic ? 4 : Wardrobe.Index(look, 3);
+            hat = uniform == Citizen.Uniform.Brasserie || gardener || mechanic ? 0 : vendor ? 6 : Wardrobe.Index(look, 4);
+            bag = vendor || mechanic ? 1 : Wardrobe.Index(look, 5);
             (skin, hair, iris) = face switch
             {
                 1 => (0xBC7451, 0x33202A, 0x684A35),
@@ -58,7 +60,9 @@ namespace Porto
             if (uniform == Citizen.Uniform.Advisor) (coat, rib) = (0xC3D3D6, 0x27445D);
             if (uniform == Citizen.Uniform.Mail) (coat, rib) = (0x2E4E72, 0xE9B647);
             if (uniform == Citizen.Uniform.Workshop) (coat, rib) = (0x243443, 0xB66A29);
-            denim = pants switch
+            if (gardener) (coat, rib) = (0xD8BF8C, 0x286451);
+            if (mechanic) (coat, rib, accent) = (0x254660, 0x172F46, 0xDE6746);
+            denim = mechanic ? coat : pants switch
             {
                 1 => 0x516075, 2 => 0x826349, 3 => 0x262334, 4 => 0x333542, _ => 0x4D5148
             };
@@ -410,6 +414,17 @@ namespace Porto
             {
                 Polo();
                 Trim(1360, 6, accent);
+                if (mechanic)
+                {
+                    // Deux poches de poitrine à rabat et une pression en inox.
+                    foreach (int side in new[]{-1,1})
+                    {
+                        float x=side*85;
+                        Ribbon(rib, 34, 4, Vector3.up, Surface(x-37,1288,5), Surface(x,1288,5), Surface(x+37,1288,5));
+                        Ribbon(coat, 11, 6, Vector3.up, Surface(x-39,1324,8), Surface(x,1324,8), Surface(x+39,1324,8));
+                        Oval(Steel, Surface(x,1321,14), 4, 4, 3);
+                    }
+                }
             }
             else if (top == 5)
             {

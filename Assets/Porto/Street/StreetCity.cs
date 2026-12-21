@@ -68,10 +68,6 @@ namespace Porto
             foreach(var row in CityPlan.EastWest)Boulevard(row,false);
             foreach(var row in CityPlan.NorthSouth)Boulevard(row,true);
             OpenStreets();
-            foreach(float crossing in new[]{-29.95f,14,36,85})
-            {
-                for(int j=-3;j<=3;j++)Stripe(crossing+(crossing>80?-4.27f:4.27f),j*.86f,1.83f,.41f,0xd0ccc0,.009f);
-            }
             foreach(int side in new[]{-1,1})
             {
                 for(int j=0;j<2;j++)
@@ -117,6 +113,32 @@ namespace Porto
             }
             if(upright)CityTile(at-h,at+h,start,end,.002f,FinishType.Asphalt);
             else CityTile(start,end,at-h,at+h,0,FinishType.Asphalt);
+            if(!upright)foreach(var crossing in CityPlan.Crossings)
+            {
+                if(at!=crossing.y||crossing.x<start||crossing.x>end)continue;
+                // Sur les voies étroites, réduire le nombre de bandes plutôt
+                // que de déborder sur les trottoirs.
+                for(int i=0;i<CityPlan.BandCount(lane.w);i++)
+                    Stripe(crossing.x,at+CityPlan.BandHeight(lane.w,i),1.86f,.435f,i%3==1?0xc7c3b9:0xd4d0c4,.009f);
+                foreach(int sign in new[]{-1,1})
+                {
+                    float z=at+sign*(h+.5f);
+                    for(int i=-1;i<=1;i++)
+                    {
+                        float x=crossing.x+i*.605f;
+                        Stripe(x,z,.596f,.435f,0xc2b69c,.009f);
+                        for(int m=-2;m<=2;m++)
+                        for(int n=-1;n<=1;n++)
+                            Stripe(x+m*.115f+(n==0?.032f:0),z+n*.117f,.047f,.047f,0x978a73,.012f);
+                    }
+                }
+            }
+            bool ThroughCrossing(float x,float radius)
+            {
+                if(!upright)foreach(var c in CityPlan.Crossings)
+                    if(at==c.y&&Abs(c.x-x)<radius+.96f)return true;
+                return false;
+            }
             // Marquage interrompu aux intersections.
             var cross=upright?CityPlan.EastWest:CityPlan.NorthSouth;
             bool Junction(float m,float r)
@@ -138,7 +160,7 @@ namespace Porto
             // Caniveaux en fonte dans le fil d’eau. Les ouvertures suivent le sens du trottoir.
             for(float m=start+7;m<end-1.2f;m+=22.8f)
             {
-                if(Junction(m,1.82f))continue;
+                if(Junction(m,1.82f)||ThroughCrossing(m,.4f))continue;
                 for(int side=-1;side<=1;side+=2)
                 {
                     float rim=at+side*(h-.226f);
@@ -153,7 +175,7 @@ namespace Porto
             }
             if(lane.w>5)
                 for(float i=start+1;i<end-1.6f;i+=4.2f)
-                    if(!Junction(i+.68f,.98f))Strip(at-.046f,at+.046f,i,i+1.34f,0xc5bdad,.007f);
+                    if(!Junction(i+.68f,.98f)&&!ThroughCrossing(i+.68f,.89f))Strip(at-.046f,at+.046f,i,i+1.34f,0xc5bdad,.007f);
         }
 
         void OpenStreets()
@@ -215,12 +237,14 @@ namespace Porto
             else if(lot.Agency)Agency(lot);
             else if(lot.name=="Poste")Poste(lot);
             else if(lot.name=="Outillage")Outillage(lot);
+            else if(lot.name=="Garage")GarageOuvert(lot);
+            else if(lot.name=="Serres du Canal")SerresOuvertes(lot);
             else if(!upper)
             {
                 if(!hall)Solid(0,1.8f,d/2,w,3.6f,d);
                 if(hall)DecorShop(w,0xa89079);
                 else if(living)HouseDoor(lot,house);
-                else if(HasShowroom(lot))Showroom(lot,stone);
+                else if(lot.name=="Commissariat")PoliceShowroom(lot,stone);
                 else Arcade(lot,trim,stone,night,industrial);
             }
             B(0,(eave+3.6f)*.5f,d/2,w,eave-3.6f,d,stone);
@@ -238,7 +262,6 @@ namespace Porto
                 for(int j=0;j<6;j++)B(w*.21f,eave+.39f+.138f*j,d*.61f-1.11f,3.08f,.068f,.051f,Ink);
             }
             CityThreshold(lot,id,trim,stone,eave);
-            if(lot.name=="Garage")LiftCar(lot);
             if(lot.name=="Centre d’emploi")OfficeClock();
             var c=lot.Center;
             Contact(c.x,c.z,lot.Width+1.55f,lot.Depth+1.54f);
@@ -494,7 +517,7 @@ namespace Porto
                 }
             }
             foreach(var pos in CityPlan.Parked)
-                Coupe(pos.x,pos.y,pos.x>22?0x723c37:0x3c585b,pos.y>0);
+                Stationnement(pos);
         }
     }
 

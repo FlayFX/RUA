@@ -96,7 +96,6 @@ namespace Porto
                 Solid(s*6.863f,1.84f,-6.67f,.143f,3.68f,.143f);
                 owner.Lights.Lantern(group.TransformPoint(V(s*6.863f,3.647f,-6.66f)));
             }
-            for(int i=-3;i<=3;i++)Stripe(0,-11.2f+i*.745f,1.987f,.33f,0xe2dfd1,.012f);
             Contact(lot.x,lot.z-4.71f,15,10.74f);
             void Car(float x,float z,float angle,int paint,int type)
             {

@@ -261,6 +261,7 @@ namespace Porto
                 for(int i=0;i<3;i++)
                 {
                     float u=1.65f+i*(edge-2.49f)/2;
+                    if(lot.name=="Garage" && u>2.1f && u<8.2f)continue;
                     Shaft(u,0,-.876f,.73f,.087f,.075f,Iron,Metal,14);
                     Shaft(u,.57f,-.876f,.077f,.088f,.088f,0xe1ad58);
                     Solid(u,.365f,-.876f,.17f,.73f,.17f);

@@ -92,6 +92,18 @@ namespace Porto
                     foreach(var v in CityPlan.NorthSouth)Road(v,true,pass==0);
                     Road(new Vector4(-18,-26,1,4.86f),false,pass==0);
                 }
+                // Garder les traversées plus discrètes que le tracé du guidage.
+                foreach(var crossing in CityPlan.Crossings)
+                foreach(var lane in CityPlan.EastWest)
+                {
+                    if(lane.x!=crossing.y || crossing.x<lane.y || crossing.x>lane.z)continue;
+                    for(int i=0;i<CityPlan.BandCount(lane.w);i++)
+                    {
+                        float z=crossing.y+CityPlan.BandHeight(lane.w,i);
+                        Area(crossing.x-.93f,crossing.x+.93f,z-.215f,z+.215f,0xe2e3dd);
+                    }
+                }
+                for(int i=0;i<6;i++)Area(-10.17f,-8.43f,-16.245f-.77f*i,-15.875f-.77f*i,0xe2e3dd);
                 foreach(var lot in CityPlan.Lots)
                 {
                     var p=lot.Center;

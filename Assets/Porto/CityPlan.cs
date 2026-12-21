@@ -6,6 +6,20 @@ namespace Porto
     internal static class CityPlan
     {
         internal const float X=92, Z=72;
+        // Le plan de circulation et les volumes physiques partagent la même emprise.
+        // Aux quatre coins du pont, on passe bien entre le poteau et le pare-chocs.
+        internal static class Garage
+        {
+            internal const float Axle=5.2f, Bay=5.6f, Offset=1.604f;
+            internal const float CarW=1.962f, CarD=4.566f, PostW=.486f, PostD=.653f;
+            internal static bool Occupied(float x,float z)
+            {
+                if(x< -2.65f && z>4.7f && z<7.7f)return true;
+                float lateral=Mathf.Abs(x-Axle), along=Mathf.Abs(z-Bay);
+                return (lateral<CarW/2 && along<CarD/2) ||
+                       (Mathf.Abs(lateral-Offset)<PostW/2 && along<PostD/2);
+            }
+        }
         internal enum Kind { Maison, Villa, Bloc, Atelier, Boutique, Nuit, Public, Hall, Entresol }
         internal readonly struct Lot
         {
@@ -23,11 +37,13 @@ namespace Porto
             internal float Depth => yaw%180==0?d:w;
             internal bool Cafe => name=="Chez Alma" || name=="La Rotonde";
             internal bool Agency => name=="Agence immobilière" || name=="Centre d’emploi";
-            internal bool PublicRoom => Cafe || Agency || name=="Poste" || name=="Outillage";
+            internal bool PublicRoom => Cafe || Agency || name=="Poste" || name=="Outillage" ||
+                name=="Garage" || name=="Serres du Canal";
             internal float VisitorDepth => name switch
             {
                 "Chez Alma"=>5.06f, "La Rotonde"=>6.36f, "Agence immobilière"=>5.49f,
                 "Centre d’emploi"=>5.62f, "Poste"=>5.34f, "Outillage"=>6.65f,
+                "Garage"=>11.7f, "Serres du Canal"=>8.76f,
                 _=>0
             };
             internal bool Contains(Vector3 p)
@@ -93,6 +109,16 @@ namespace Porto
                 new(46,2.2f),new(69,-2.2f),new(-58,-22.37f),new(4,-19.36f),
                 new(-20,43),new(60,43),new(72,-48),new(-49,-48)};
 
+        // Traversées de quartier sur les axes est-ouest. La petite rue de la
+        // gare a son propre pavage et son passage face à la venelle du jardin.
+        internal static readonly Vector2[] Crossings={
+            new(-62.4f,0),new(-51.1f,0),new(-25.68f,0),new(18.27f,0),new(40.27f,0),new(80.73f,0),
+            new(-80.1f,-21),new(-63,-21),new(15,-18),new(-62.8f,23),new(24,22),new(55,25),new(55.6f,-24),
+            new(-10.6f,45),new(18.3f,45),new(39.4f,-46)};
+        internal static int BandCount(float width)=>Mathf.RoundToInt(width/.89f);
+        internal static float BandHeight(float width,int index)=>
+            (width-.74f)*((float)index/(BandCount(width)-1)-.5f);
+
         internal static readonly Vector4[] EastWest={
             new(0,-89.4f,-24,6.4f),new(0,1,85,6.4f),
             new(45,-89.4f,85,6.4f),new(-46,-89.4f,85,6.4f),
@@ -137,8 +163,12 @@ namespace Porto
                     bool side=lot.yaw==-90;
                     float lateral=side?Mathf.Abs(p.z-lot.z):Mathf.Abs(p.x-lot.x);
                     float depth=side?lot.x-p.x:lot.yaw==180?lot.z-p.z:p.z-lot.z;
+                    // Les deux ateliers ont des allées de part et d’autre des postes de travail.
+                    if(lot.name=="Garage" && Garage.Occupied(lot.x-p.x,depth))return false;
+                    if(lot.name=="Serres du Canal" && depth>5.79f && lateral<.9f)return false;
+                    float doorway=lot.name switch{"Garage"=>1.24f,"Chez Alma"=>1.19f,_=>1.1f};
                     if(lateral>lot.w/2-.22f || depth>lot.VisitorDepth ||
-                        (depth<.20f && lateral>(lot.name=="Chez Alma"?1.19f:1.1f)))return false;
+                        (depth<.20f && lateral>doorway))return false;
                     continue;
                 }
                 if(lot.kind==Kind.Hall)

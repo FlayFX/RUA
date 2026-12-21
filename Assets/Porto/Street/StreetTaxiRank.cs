@@ -32,7 +32,6 @@ namespace Porto
                 owner.Lights.Showcase(group.TransformPoint(V(4.88f*sign,3.343f,1.45f)),group.forward,false);
             }
             for(int k=0;k<22;k++)Stripe(0,.25f+.426f*k,1.8f,.365f,0x8a8981,.007f);
-            for(int k=-3;k<=3;k++)Stripe(0,-5+.671f*k,2.019f,.296f,0xc8c4b8,.012f);
             // Les deux breaks et la berline ont leur propre plaque. Les composants
             // du lumineux sont liés au véhicule pour que le marquage suive le toit.
             void Cab(float x,int plate,bool tall)

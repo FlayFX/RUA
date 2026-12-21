@@ -7,9 +7,11 @@ namespace Porto
     {
         const int Tyre=0x201f22, Chrome=0xb9c5c9, Glass=0x1c3542;
 
-        void Coupe(float x,float z,int paint,bool tall)
+        void Coupe(float x,float z,int paint,bool tall,Carrosserie model=Carrosserie.Serie,int roofPaint=0,int plateNo=0)
         {
-            Group(tall?"Break de ville":"Coupé du quai",x,z,z>0 ? 180 : 0);
+            string label=model==Carrosserie.Serie?(tall?"Break de ville":"Coupé du quai"):"Stationnement · "+model;
+            Group(label,x,z,z>0 ? 180 : 0);
+            // Les contacts physiques gardent les dimensions du plan piéton.
             Solid(0,.48f,0,4.416f,.771f,1.802f);
             Solid(-.181f,1.076f,0,2.278f,tall?.873f:.643f,1.458f);
             const float axle=1.364f;
@@ -17,18 +19,28 @@ namespace Porto
             for(int i=-1;i<=1;i+=2)
             for(int j=-1;j<=1;j+=2)
                 Contact(x+i*axle,z+j*.794f,.732f,.541f);
-            Coachwork(x,paint,tall);
+            Coachwork(x,paint,tall,model,roofPaint,plateNo);
         }
 
         // La carrosserie est commune aux voitures sur rue et aux modèles exposés.
         // En vitrine le volume de la boutique assure déjà la collision.
-        void Coachwork(float x,int paint,bool tall)
+        void Coachwork(float x,int paint,bool tall,Carrosserie model=Carrosserie.Serie,int roofPaint=0,int plateNo=0)
         {
             const float half=2.208f, axle=1.364f;
-            float height=tall?1.516f:1.383f;
-            float rear=tall?-1.72f:-1.495f;
-            float tail=tall?-1.476f:-.762f;
-            float roof=tall?.378f:.263f;
+            if(model==Carrosserie.Serie)roofPaint=paint;
+            else tall=model is Carrosserie.Familiale or Carrosserie.Voyage or Carrosserie.Service or Carrosserie.Citadine or Carrosserie.Berline;
+            bool van=model==Carrosserie.Service, open=model==Carrosserie.Cabriolet;
+            bool racing=model==Carrosserie.Rallye;
+            var (height,rear,tail,roof)=model switch
+            {
+                Carrosserie.Service=>(1.717f,-2.014f,-1.934f,.538f),
+                Carrosserie.Berline=>(1.421f,-1.641f,-1.01f,.299f),
+                Carrosserie.Citadine=>(1.544f,-1.85f,-1.455f,.148f),
+                Carrosserie.Cabriolet=>(1.336f,-1.465f,-.769f,.326f),
+                Carrosserie.Rallye=>(1.347f,-1.768f,-.809f,.198f),
+                Carrosserie.Familiale or Carrosserie.Voyage=>(1.543f,-1.957f,-1.744f,.393f),
+                _=>(tall?1.516f:1.383f,tall?-1.72f:-1.495f,tall?-1.476f:-.762f,tall?.378f:.263f)
+            };
             int dark=Tone(paint,.56f), bright=Tone(paint,1.19f);
             B(0,.231f,0,4.123f,.177f,1.452f,Tyre);
             B(0,.674f,0,3.21f,.189f,1.376f,dark,Metal);
@@ -117,19 +129,33 @@ namespace Porto
                 B(-.413f,.788f,.906f*side,.181f,.032f,.023f,Chrome,Metal);
                 B(-.579f,.55f,.894f*side,.008f,.526f,.01f,dark);
                 B(.813f,.556f,.893f*side,.008f,.541f,.01f,dark);
-                if(tall) B(-.847f,.786f,.913f*side,.146f,.032f,.021f,Chrome,Metal);
+                if(tall&&!van)B(-.847f,.786f,.913f*side,.146f,.032f,.021f,Chrome,Metal);
+                if(racing)
+                {
+                    B(0,.391f,.884f*side,1.903f,.098f,.021f,roofPaint,Gloss);
+                    B(0,.477f,.886f*side,1.905f,.021f,.022f,roofPaint,Gloss);
+                }
                 var a0=V(rear,.903f,.797f*side);
                 var a1=V(tail,height-.036f,.62f*side);
                 var a2=V(roof,height-.043f,.618f*side);
                 var a3=V(1.025f,.867f,.812f*side);
-                if(side<0) Quad(a0,a1,a2,a3,0x122635,Gloss,0x4a7181);
-                else Quad(a3,a2,a1,a0,0x122635,Gloss,0x4a7181);
-                Tube(a0,a1,.064f,.07f,paint,Gloss);
-                Tube(a1,a2,.063f,.063f,paint,Gloss);
+                if(!open)
+                {
+                    if(side<0)Quad(a0,a1,a2,a3,0x122635,Gloss,0x4a7181);
+                    else Quad(a3,a2,a1,a0,0x122635,Gloss,0x4a7181);
+                    Tube(a0,a1,.064f,.07f,paint,Gloss);
+                    Tube(a1,a2,.063f,.063f,roofPaint,Gloss);
+                    Tube(a0,a3,.036f,.035f,Chrome,Metal);
+                    Tube(a0+V(.011f,.028f,0),a3+V(-.034f,.028f,0),.017f,.016f,Tyre);
+                    if(van)VanPanel(a0,a1,a2,a3,side,roofPaint);
+                    else
+                    {
+                        Tube(Vector3.Lerp(a0,a3,.434f),Vector3.Lerp(a1,a2,.357f),.057f,.053f,Tyre,Metal);
+                        if(model is Carrosserie.Familiale or Carrosserie.Voyage)
+                            Tube(Vector3.Lerp(a0,a3,.184f),Vector3.Lerp(a1,a2,.18f),.049f,.046f,paint,Gloss);
+                    }
+                }
                 Tube(a2,a3,.044f,.056f,paint,Gloss);
-                Tube(a0,a3,.036f,.035f,Chrome,Metal);
-                Tube(a0+V(.011f,.028f,0),a3+V(-.034f,.028f,0),.017f,.016f,Tyre);
-                Tube(Vector3.Lerp(a0,a3,.434f),Vector3.Lerp(a1,a2,.357f),.057f,.053f,Tyre,Metal);
                 Tube(V(.622f,.934f,.77f*side),V(.567f,.983f,.957f*side),.028f,.041f,Tyre);
                 Oval(V(.552f,1.016f,.962f*side),V(.102f,.068f,.13f),paint,Gloss);
                 Oval(V(.498f,1.017f,.971f*side),V(.054f,.052f,.099f),Glass,Gloss);
@@ -142,32 +168,68 @@ namespace Porto
                 Tube(cowl,blade,.012f,.011f,Tyre,Clay,7);
 
                 // A pair of lamps with individual lenses in a smoked bezel.
-                Oval(V(2.175f,.548f,.541f*side),V(.085f,.117f,.234f),Tyre,Gloss);
-                for(int j=-1;j<=1;j+=2)
+                if(van||model==Carrosserie.Citadine||model==Carrosserie.Berline)
                 {
-                    var p=V(2.251f,.55f,(.539f+j*.086f)*side);
-                    Oval(p,V(.019f,.066f,.068f),Chrome,Metal);
-                    Oval(p+Vector3.right*.016f,V(.012f,.044f,.047f),0xe4eef7,Display);
-                    Oval(p+Vector3.right*.024f,V(.009f,.027f,.029f),0x91abb6,Gloss,8);
+                    // Optiques rectangulaires et feux de recul distincts.
+                    float z=.542f*side;
+                    B(2.222f,.561f,z,.069f,.167f,.424f,Tyre);
+                    B(2.261f,.57f,z,.018f,.106f,.36f,0xbcd5e0,Gloss);
+                    B(2.271f,.601f,z,.014f,.024f,.345f,Cream,Display);
+                    B(2.274f,.559f,.698f*side,.013f,.084f,.064f,0xcb7329,Gloss);
+                    B(-2.22f,.596f,z,.07f,.161f,.493f,0x8c1d22,Gloss);
+                    B(-2.259f,.642f,z,.024f,.037f,.455f,0xe94524,Display);
+                    B(-2.269f,.564f,.408f*side,.012f,.05f,.147f,Chrome,Gloss);
                 }
-                B(2.246f,.606f,.539f*side,.022f,.018f,.316f,0xc4dee5,Display);
-                Oval(V(2.184f,.552f,.744f*side),V(.048f,.038f,.03f),0xef8a27,Gloss);
-                Oval(V(2.205f,.271f,.558f*side),V(.065f,.047f,.141f),Tyre,Gloss);
-                Oval(V(2.264f,.281f,.578f*side),V(.013f,.018f,.076f),Chrome,Metal);
-                Oval(V(-2.198f,.616f,.551f*side),V(.066f,.109f,.214f),0x7d1014,Gloss);
-                B(-2.253f,.627f,.551f*side,.021f,.032f,.341f,0xde3016,Display);
-                B(-2.245f,.574f,.514f*side,.018f,.025f,.126f,Chrome,Gloss);
+                else
+                {
+                    Oval(V(2.175f,.548f,.541f*side),V(.085f,.117f,.234f),Tyre,Gloss);
+                    for(int j=-1;j<=1;j+=2)
+                    {
+                        var p=V(2.251f,.55f,(.539f+j*.086f)*side);
+                        Oval(p,V(.019f,.066f,.068f),Chrome,Metal);
+                        Oval(p+Vector3.right*.016f,V(.012f,.044f,.047f),0xe4eef7,Display);
+                        Oval(p+Vector3.right*.024f,V(.009f,.027f,.029f),0x91abb6,Gloss,8);
+                    }
+                    B(2.246f,.606f,.539f*side,.022f,.018f,.316f,0xc4dee5,Display);
+                    Oval(V(2.184f,.552f,.744f*side),V(.048f,.038f,.03f),0xef8a27,Gloss);
+                    Oval(V(2.205f,.271f,.558f*side),V(.065f,.047f,.141f),Tyre,Gloss);
+                    Oval(V(2.264f,.281f,.578f*side),V(.013f,.018f,.076f),Chrome,Metal);
+                    Oval(V(-2.198f,.616f,.551f*side),V(.066f,.109f,.214f),0x7d1014,Gloss);
+                    B(-2.253f,.627f,.551f*side,.021f,.032f,.341f,0xde3016,Display);
+                    B(-2.245f,.574f,.514f*side,.018f,.025f,.126f,Chrome,Gloss);
+                }
                 Tube(V(-2.124f,.179f,.511f*side),V(-2.262f,.179f,.511f*side),.064f,.061f,Chrome,Metal);
                 Tube(V(-2.255f,.179f,.511f*side),V(-2.269f,.179f,.511f*side),.05f,.05f,Tyre);
             }
             Quad(V(1.025f,.867f,-.812f),V(roof,height-.043f,-.618f),V(roof,height-.043f,.618f),
                  V(1.025f,.867f,.812f),0x4e7482,Gloss,0x182d39);
-            Quad(V(rear,.903f,.797f),V(tail,height-.036f,.62f),V(tail,height-.036f,-.62f),
-                 V(rear,.903f,-.797f),0x425969,Gloss,0x172531);
-            Tube(V(roof,height-.048f,-.613f),V(roof,height-.048f,.613f),.032f,.032f,paint,Gloss);
-            Tube(V(tail,height-.041f,-.613f),V(tail,height-.041f,.613f),.039f,.039f,paint,Gloss);
-            Oval(V((roof+tail)/2,height-.012f,0),V((roof-tail)/2+.089f,.081f,.679f),paint,Gloss,24);
-            B((roof+tail)/2,height-.035f,0,roof-tail+.023f,.066f,1.244f,paint,Gloss);
+            Tube(V(roof,height-.048f,-.613f),V(roof,height-.048f,.613f),.032f,.032f,open?Chrome:roofPaint,Gloss);
+            if(open)
+            {
+                Quad(V(1.025f,.867f,.812f),V(roof,height-.043f,.618f),V(roof,height-.043f,-.618f),
+                    V(1.025f,.867f,-.812f),0x4e7482,Gloss,0x182d39);
+                Roadster(paint,roofPaint);
+            }
+            else
+            {
+                Quad(V(rear,.903f,.797f),V(tail,height-.036f,.62f),V(tail,height-.036f,-.62f),
+                     V(rear,.903f,-.797f),van?roofPaint:0x425969,Gloss,van?roofPaint:0x172531);
+                Tube(V(tail,height-.041f,-.613f),V(tail,height-.041f,.613f),.039f,.039f,roofPaint,Gloss);
+                Oval(V((roof+tail)/2,height-.012f,0),V((roof-tail)/2+.089f,.081f,.679f),roofPaint,Gloss,24);
+                B((roof+tail)/2,height-.035f,0,roof-tail+.023f,.066f,1.244f,roofPaint,Gloss);
+                if(model is Carrosserie.Familiale or Carrosserie.Voyage)Galerie(height,model==Carrosserie.Voyage);
+                if(rear< -1.82f)
+                {
+                    // La ceinture du coffre ferme le raccord avec le hayon long.
+                    B(rear+.161f,.858f,0,.372f,.114f,1.542f,paint,Gloss);
+                    Tube(V(rear,.897f,-.794f),V(rear,.897f,.794f),.034f,.034f,paint,Gloss,12);
+                }
+                if(van)
+                {
+                    Tube(V(rear-.012f,.908f,0),V(tail-.012f,height-.039f,0),.018f,.018f,Tyre);
+                    B(rear-.009f,.928f,.147f,.035f,.043f,.136f,Tyre);
+                }
+            }
             B(2.214f,.456f,0,.036f,.215f,.62f,Tyre);
             B(2.218f,.592f,0,.034f,.026f,.648f,Chrome,Metal);
             B(2.223f,.347f,0,.024f,.019f,.632f,Ink,Metal);
@@ -175,7 +237,7 @@ namespace Porto
             Oval(V(2.25f,.49f,0),V(.016f,.05f,.047f),Brass,Gloss);
             Oval(V(-2.21f,.683f,0),V(.016f,.039f,.058f),Chrome,Gloss);
             B(-2.211f,.392f,0,.011f,.01f,1.346f,dark);
-            if(!tall)
+            if(!tall&&!open)
             {
                 for(int s=-1;s<=1;s+=2)
                     B(-2.04f,.913f,s*.542f,.093f,.113f,.048f,dark,Gloss);
@@ -189,7 +251,7 @@ namespace Porto
                 float plate=s<0?-2.221f:2.276f;
                 B(plate,y,0,.045f,.135f,.54f,Iron);
                 B(plate+s*.024f,y,0,.011f,.11f,.51f,Cream);
-                Plate(plate+s*.031f,y,s,x>0?(tall?4823:3735):(tall?9506:6218));
+                Plate(plate+s*.031f,y,s,plateNo>0?plateNo:x>0?(tall?4823:3735):(tall?9506:6218));
             }
         }
 

@@ -1,27 +1,18 @@
-using UnityEngine;
-using static UnityEngine.Mathf;
 using Lot=Porto.CityPlan.Lot;
 
 namespace Porto
 {
     internal sealed partial class StreetBuilder
     {
-        static bool HasShowroom(Lot l)=>l.name=="Garage"||
-            l.name=="Commissariat";
-
         // 3,60 m de profondeur réelle derrière le vitrage. Le rez-de-chaussée
         // conserve son volume de collision tant que le commerce n'est pas jouable.
-        void Showroom(Lot l,int stone)
+        void PoliceShowroom(Lot l,int stone)
         {
-            bool garage=l.name=="Garage";
             float w=l.w,edge=w/2,bay=edge-1.52f;
-            int frame=garage?0x5c2a20:0x19304a;
-            int band=garage?0xb3432e:0x6481ae;
-            int lamp=garage?0xcbedea:0xcce5ff;
-            int wall=garage?0xa1a193:0xd2c7ad;
+            const int frame=0x19304a,band=0x6481ae,lamp=0xcce5ff,wall=0xd2c7ad;
             B(0,1.8f,(l.d+3.6f)/2,w,3.6f,l.d-3.6f,wall);
             B(0,3.08f,1.79f,w,1.04f,3.62f,frame);
-            B(0,.05f,1.71f,w,.1f,3.78f,garage?0x746e66:0x8a806f);
+            B(0,.05f,1.71f,w,.1f,3.78f,0x8a806f);
             B(0,3.043f,-.108f,w-.22f,.748f,.25f,frame);
             B(0,3.457f,-.16f,w-.05f,.062f,.37f,stone);
             B(0,2.635f,-.207f,w-.22f,.07f,.472f,Ink,Metal);
@@ -60,50 +51,8 @@ namespace Porto
                     B(x,2.451f,z,bay-.31f,.028f,.089f,lamp,Glow);
                 }
                 owner.Lights.Showcase(group.TransformPoint(V(x,2.343f,.089f)),group.forward,true);
-                if(garage&&s>0)ServiceLift(x);
-                else if(garage)ShopTools(x,bay,true);
-                else PoliceWindow(x,bay);
+                PoliceWindow(x,bay);
             }
-        }
-
-        void ServiceLift(float x)
-        {
-            // Pont ciseaux, deux rails porteurs sous les quatre roues.
-            const int red=0xa03323;
-            foreach(int side in new[]{-1,1})
-            {
-                float z=1.73f+.804f*side;
-                B(x,.169f,z,4.08f,.14f,.455f,Ink,Metal);
-                for(int t=-1;t<=1;t+=2)
-                {
-                    float dz=z+.09f*t;
-                    Tube(V(x-t*1.577f,.248f,dz),V(x+t*1.577f,.693f,dz),.071f,.071f,red,Metal,14);
-                    B(x+t*1.905f,.627f,z,.083f,.195f,.411f,0xe8b554,Metal);
-                }
-                Tube(V(x,.471f,z-.217f),V(x,.471f,z+.217f),.081f,.081f,Iron,Metal,16);
-                B(x,.72f,z,4.463f,.166f,.499f,red,Metal);
-                B(x,.813f,z,4.473f,.033f,.458f,0x3b3a37,Metal);
-                for(int k=0;k<7;k++)B(x+(k-3)*.647f,.738f,z-.255f,.225f,.058f,.012f,0xe2b650);
-            }
-            B(x,2.354f,.042f,7.889f,.349f,.132f,Iron,Metal);
-            for(int i=0;i<4;i++)B(x,2.208f+.081f*i,-.04f,7.852f,.05f,.05f,0x736e69,Metal);
-            foreach(int s in new[]{-1,1})
-            {
-                float u=x+s*2.981f;
-                B(u,1.009f,2.304f,.296f,1.842f,.341f,red,Metal);
-                B(u,.181f,2.304f,.485f,.142f,.585f,Iron,Metal);
-                B(u,1.664f,2.061f,.295f,.337f,.163f,0x413d3d,Metal);
-                for(int j=-1;j<=1;j++)B(u+.072f*j,1.689f,1.971f,.042f,.053f,.04f,j==0?0xef5652:0xdad6b9,Display);
-            }
-        }
-
-        void LiftCar(Lot l)
-        {
-            float offset=1.125f+(l.w*.5f-1.52f)/2;
-            var center=l.Front+Quaternion.Euler(0,l.yaw,0)*V(offset,.83f,1.73f);
-            Group("Pont élévateur",center.x,center.z,l.yaw);
-            group.localPosition+=Vector3.up*center.y;
-            Coachwork(1,0x427580,false);
         }
     }
 }
