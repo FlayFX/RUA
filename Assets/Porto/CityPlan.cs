@@ -44,13 +44,15 @@ namespace Porto
             internal bool Cafe => name=="Chez Alma" || name=="La Rotonde";
             internal bool Agency => name=="Agence immobilière" || name=="Centre d’emploi";
             internal bool PublicRoom => Cafe || Agency || name=="Poste" || name=="Outillage" ||
-                name=="Garage" || name=="Serres du Canal" || name=="Commissariat" || name=="Les Archives";
+                name=="Garage" || name=="Serres du Canal" || name=="Commissariat" || name=="Les Archives" ||
+                name=="Le Silo" || name=="Bar du Port";
             internal float VisitorDepth => name switch
             {
                 "Chez Alma"=>5.06f, "La Rotonde"=>6.36f, "Agence immobilière"=>5.49f,
                 "Centre d’emploi"=>5.62f, "Poste"=>5.34f, "Outillage"=>6.65f,
                 "Garage"=>11.7f, "Serres du Canal"=>8.76f,
                 "Commissariat"=>7.4f, "Les Archives"=>5.95f,
+                "Bar du Port"=>7.70f, "Le Silo"=>10f,
                 _=>0
             };
             internal bool Contains(Vector3 p)
@@ -161,6 +163,8 @@ namespace Porto
         // Les visiteurs déconnectés aussi gardent leur dernière position dans le monde.
         internal static bool InBounds(Vector3 p) => Mathf.Abs(p.x)<=X && Mathf.Abs(p.z)<=Z && p.y>-.45f && p.y<6;
 
+        internal static readonly Lot Silo=System.Array.Find(Lots,lot=>lot.name=="Le Silo");
+
         internal static bool Free(Vector3 p,bool unlocked)
         {
             if(!InBounds(p))return false;
@@ -182,7 +186,9 @@ namespace Porto
                     // Les deux ateliers ont des allées de part et d’autre des postes de travail.
                     if(lot.name=="Garage" && Garage.Occupied(lot.x-p.x,depth))return false;
                     if(lot.name=="Serres du Canal" && depth>5.79f && lateral<.9f)return false;
-                    float doorway=lot.name switch{"Garage"=>1.24f,"Chez Alma"=>1.19f,_=>1.1f};
+                    if(lot.name=="Le Silo" && ((p.x<lot.x-2.408f && depth<1.833f) ||
+                        (lateral>6.353f && depth>2.21f)))return false;
+                    float doorway=lot.name switch{"Garage"=>1.24f,"Chez Alma" or "Bar du Port"=>1.19f,"Le Silo"=>1.39f,_=>1.1f};
                     if(lateral>lot.w/2-.22f || depth>lot.VisitorDepth ||
                         (depth<.20f && lateral>doorway))return false;
                     continue;

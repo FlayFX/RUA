@@ -101,6 +101,8 @@ namespace Porto
             aimed=null;tip="";focus="";
             if(Self.seated){focus="desk";tip="Table des affaires";return;}
             if(!world.unlocked && (world.loft?Station.AtGate(pos):Distance(pos,DoorPoint)<2.85f)){focus="open";tip=world.loft?"Récupérer le studio 12":"Déverrouiller le n° 12";return;}
+            if(world.loft && Street.SiloClosed && Distance(pos,CityPlan.Silo.Front)<2.5f)
+            {tip="Le Silo   •   23 h – 5 h";return;}
             if(!world.ShopOpen && Distance(pos,V(6,0,6))<2.3f && !Shop(pos)){tip="F-Market fermé   •   7 h – 22 h";return;}
             if(!world.ShopOpen && Rooms.IsLoft && Distance(pos,Street.DecorFront)<2.3f && !Access.InDecor(pos))
             {tip="Décorative fermé   •   7 h – 22 h";return;}
@@ -172,8 +174,9 @@ namespace Porto
             var collision=motor.Move((wish+Vector3.up*velocityY)*dt);
             if((collision&CollisionFlags.Above)!=0 && velocityY>0)velocityY=0;
             lastWalk=Distance(player.position,old)/Mathf.Max(.001f,dt);
-            if(!SafePoint(player.position))
+            if(!world.CanCrossSilo(old,player.position)||!SafePoint(player.position))
             {
+                lastWalk=0;
                 if(SafePoint(old))Warp(old,player.eulerAngles.y);
                 else Warp(world.loft?Station.Park:V(-6,.05f,-3.35f),180);
             }

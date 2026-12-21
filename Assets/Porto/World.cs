@@ -81,6 +81,12 @@ namespace Porto
         public float minute = 8 * 60;
         public List<Member> people = new List<Member>();
         public List<Furnishing> items = new List<Furnishing>();
+        // D51. Le service traverse minuit, indépendamment de la nuit du joueur.
+        public bool SiloOpen => minute >= 23*60 || minute < 5*60;
+        // Le battant reste en retrait jusqu'au passage de la capsule. Même dans
+        // cet intervalle, l'hôte et le contrôleur local refusent le demi-tour.
+        internal bool CanCrossSilo(Vector3 from,Vector3 to)=>!loft || SiloOpen ||
+            !CityPlan.Silo.Contains(to) || CityPlan.Silo.Contains(from);
         public bool ShopOpen => minute >= 420 && minute < 1320;
         public bool Night => minute >= 1320 || minute < 420;
         public string Clock => $"{(int)minute / 60:00}:{(int)minute % 60:00}";

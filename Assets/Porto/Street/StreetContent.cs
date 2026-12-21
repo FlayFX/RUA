@@ -8,7 +8,7 @@ namespace Porto
     {
         readonly List<Object> assets = new();
         internal readonly StreetLights Lights = new();
-        internal GameObject DecorShutter;
+        internal GameObject DecorShutter, SiloGate;
         internal Citizen DecorClerk;
         internal Material River;
         // Chaque paire est ordonnée heures puis minutes.

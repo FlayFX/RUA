@@ -7,8 +7,8 @@ namespace Porto
     {
         // Les deux parvis reçoivent des voitures. Le bord le plus proche d'un
         // bâtiment n'est donc pas forcément une sortie praticable.
-        const int GarageId=4, MotorsId=5, ToolsId=6, RealtyId=7, EmploymentId=8, PostId=9, NurseryId=10, PoliceId=16, ArchivesId=17, TaxiId=18, RotondeId=19, AlmaId=20;
-        static readonly int[] PublicAddresses={GarageId,MotorsId,ToolsId,RealtyId,EmploymentId,PostId,NurseryId,PoliceId,ArchivesId,TaxiId,RotondeId,AlmaId};
+        const int GarageId=4, MotorsId=5, ToolsId=6, RealtyId=7, EmploymentId=8, PostId=9, NurseryId=10, SiloId=14, PoliceId=16, ArchivesId=17, TaxiId=18, RotondeId=19, AlmaId=20, PortId=21;
+        static readonly int[] PublicAddresses={GarageId,MotorsId,ToolsId,RealtyId,EmploymentId,PostId,NurseryId,PoliceId,ArchivesId,TaxiId,RotondeId,AlmaId,SiloId,PortId};
         static bool VisitAddress(int id)=>System.Array.IndexOf(PublicAddresses,id)>=0;
         readonly VisitExit[] venueExits=new VisitExit[guideNames.Length];
         VisitExit decorExit, decorTill, marketAisles;
@@ -64,6 +64,17 @@ namespace Porto
                             {
                                 Node(x*s,-1.63f);Node(x*s,-4.68f);
                             }
+                        }
+                    }
+                    else if(building==SiloId||building==PortId)
+                    {
+                        // Pour franchir les potelets de la file, revenir sur l'axe du seuil.
+                        foreach(float x in new[]{1.38f,3.22f,4.93f,6.65f})
+                        {
+                            Node(s*x,.9f);Node(s*x,2.5f);Node(s*x,4.46f);
+                            Node(s*x,6.77f);
+                            if(building==SiloId)Node(s*x,9.1f);
+                            else {Node(s*x,.6f);Node(s*x,6.44f);}
                         }
                     }
                     else if(building==ArchivesId)

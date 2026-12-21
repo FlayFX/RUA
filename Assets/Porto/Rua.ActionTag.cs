@@ -71,6 +71,7 @@ namespace Porto
                 "style"=>Rooms.Wardrobe+(world.loft?V(0,0,.44f):V(.2f,0,0)),
                 "bed"=>Rooms.Bed+V(0,.53f,.48f),
                 "deco"=>Street.DecorVendor+V(0,1.35f,-.48f),
+                _ when Street.SiloClosed && Distance(player.position,CityPlan.Silo.Front)<2.5f=>CityPlan.Silo.Front+V(0,1.4f,-.19f),
                 _=>Distance(player.position,Street.DecorFront)<2.3f?Street.DecorFront+V(0,1.38f,-.22f):
                     AtCounter(player.position,1)?Street.DecorVendor+V(0,1.35f,-.48f):V(6,1.38f,5.76f)
             };

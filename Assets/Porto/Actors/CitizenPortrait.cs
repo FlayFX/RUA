@@ -100,6 +100,22 @@ namespace Porto
             }
             Mouth();
             Hair();
+            if(headphones)
+            {
+                var band=new Vector3[21];
+                for(int i=0;i<band.Length;i++)
+                {
+                    float angle=i*Mathf.PI/20;
+                    band[i]=new Vector3(111*Mathf.Cos(angle),1642+151*Mathf.Sin(angle),0);
+                }
+                Ribbon(0x201e26,16,8,Vector3.forward,band);
+                foreach(int s in new[]{-1,1})
+                {
+                    Oval(0x29272e,new(s*96,1637,0),20,54,48,0,0,20);
+                    Oval(0xc58244,new(s*114,1637,0),14,47,43,0,0,20);
+                    Oval(0x20232a,new(s*122,1637,0),10,40,38,0,0,20);
+                }
+            }
             if (hat is 1 or 5) Glasses();
             if (hat == 4) Bandana();
         }

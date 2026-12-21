@@ -282,6 +282,13 @@ namespace Porto
             {
                 bool changed=old!=null && old.seated!=Self.seated;
                 if(changed) Warp(me.pos,me.yaw);
+                // Si l'entrée prédite côté invité atteint l'hôte juste après 5 h,
+                // ramener sa capsule au parvis et non dans les montants de la grille.
+                else if(!world.CanCrossSilo(me.pos,player.position))
+                {
+                    Warp(forecourts[SiloId],player.eulerAngles.y);
+                    wish=Vector3.zero;
+                }
                 if(page==Page.Sleep && !Self.asleep && ((old!=null && old.asleep) || wasNight&&!world.Night))To(Page.None);
                 if(wasNight&&!world.Night)sound.Play(Cue.Wake);
                 if(lastRevision!=world.revision) RefreshMap();
@@ -389,7 +396,8 @@ namespace Porto
             if(status==null || !World.Finite(r.point) || !World.Finite(r.angle) || Mathf.Abs(r.angle)>100000) return denied;
             if(r.verb=="walk")
             {
-                if(!status.asleep&&!status.seated&&SafePoint(r.point) && (!Home(r.point)||world.unlocked))
+                if(!status.asleep&&!status.seated&&SafePoint(r.point) && (!Home(r.point)||world.unlocked)
+                    && world.CanCrossSilo(m.pos,r.point))
                 {
                     m.pos=r.point;m.yaw=r.angle;status.crouched=r.a==1;
                     // Le joueur ne peut désigner qu’une poche de son propre inventaire.

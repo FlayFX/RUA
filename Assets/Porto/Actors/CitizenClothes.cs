@@ -7,7 +7,7 @@ namespace Porto
         const int Ivory = 0xF3EBDD, Ink = 0x232334, Brass = 0xE1A444, Steel = 0xB4B5BC;
         readonly int face, cut, top, pants, hat, bag;
         readonly int skin, hair, iris, coat, rib, denim, accent;
-        readonly bool vendor, apron, advisor, mechanic;
+        readonly bool vendor, apron, advisor, mechanic, headphones;
         internal bool Slim => face is 1 or 4 or 6 or 7;
         internal bool Broad => vendor || face is 2 or 3;
         internal float Shoulder => Slim ? 174 : 203;
@@ -19,6 +19,7 @@ namespace Porto
 
         internal CitizenModel(int look, Citizen.Uniform uniform = Citizen.Uniform.None)
         {
+            headphones = uniform == Citizen.Uniform.DJ;
             mechanic = uniform == Citizen.Uniform.Mechanic;
             bool gardener = uniform == Citizen.Uniform.Gardener;
             apron = uniform is Citizen.Uniform.Bakery or Citizen.Uniform.Brasserie or Citizen.Uniform.Workshop || gardener;
@@ -33,6 +34,7 @@ namespace Porto
             bag = vendor || mechanic ? 1 : Wardrobe.Index(look, 5);
             if (uniform == Citizen.Uniform.Reception) (face, cut, top, pants, hat, bag) = (2, 2, 3, 3, 0, 1);
             if (uniform == Citizen.Uniform.Archivist) (face, cut, top, pants, hat, bag) = (1, 4, 4, 2, 0, 1);
+            if (headphones) (face, cut, top, pants, hat, bag) = (7, 3, 7, 4, 0, 1);
             (skin, hair, iris) = face switch
             {
                 1 => (0xBC7451, 0x33202A, 0x684A35),

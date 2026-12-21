@@ -30,6 +30,7 @@ namespace Porto
             if(Rooms.IsLoft)Rooms.DistrictSigns(scenery);
             Street.DressDecorShop(scenery);
             System.Array.Clear(dayStaff,0,dayStaff.Length);
+            System.Array.Clear(danceFloor,0,danceFloor.Length);
             void AtDesk(int id,int look,Vector3 position,Citizen.Uniform attire=Citizen.Uniform.None)
             {
                 var lot=guideLots[id];
@@ -49,6 +50,22 @@ namespace Porto
                 AtDesk(GarageId,5,V(-5.1f,.04f,6.18f),Citizen.Uniform.Mechanic);
                 AtDesk(NurseryId,6,V(0,.04f,7.33f),Citizen.Uniform.Gardener);
                 AtDesk(PoliceId,7,V(-.42f,.04f,8.65f),Citizen.Uniform.Reception);
+                AtDesk(SiloId,7,V(0,.676f,11.085f),Citizen.Uniform.DJ);
+                void Dancer(int i,int look,float x,float z,float yaw)
+                {
+                    var dancer=danceFloor[i]=Citizen.Create(scenery,look);
+                    dancer.name="Le Silo · piste";
+                    dancer.Dancing=true;
+                    dancer.transform.SetPositionAndRotation(CityPlan.Silo.Front+V(x,.04f,z),Quaternion.Euler(0,yaw,0));
+                    dancer.gameObject.SetActive(false);
+                }
+                Dancer(0,4,-3.46f,5.79f,56);
+                Dancer(1,7,-2.14f,6.71f,-48);
+                Dancer(2,6,2.48f,4.96f,-14);
+                Dancer(3,9,3.77f,5.94f,-69);
+                Dancer(4,10,3.34f,7.8f,-22);
+                Dancer(5,5,-4.19f,7.77f,45);
+                AtDesk(PortId,105442,V(-1.3f,.04f,9.25f),Citizen.Uniform.Brasserie);
                 AtDesk(ArchivesId,8,V(0,.04f,6.96f),Citizen.Uniform.Archivist);
             }
             vendor=Citizen.Create(scenery,1);

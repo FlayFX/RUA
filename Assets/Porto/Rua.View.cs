@@ -194,10 +194,11 @@ namespace Porto
             RenderSettings.fogColor=Color.Lerp(new Color(.1f,.18f,.31f),new Color(.59f,.66f,.73f),day);
             if(ArtPass.Level!=0) LightStyle(day);
         }
-        void DayStaff(Citizen actor)
+        readonly Citizen[] danceFloor=new Citizen[6];
+        void VenueStaff(Citizen actor,int id)
         {
             if(!actor)return;
-            bool open=!Running||world.ShopOpen;
+            bool open=id==SiloId?Running&&world.SiloOpen:!Running||world.ShopOpen;
             if(actor.gameObject.activeSelf!=open)actor.gameObject.SetActive(open);
             if(open&&(!Running||(actor.transform.position-player.position).sqrMagnitude<400))
                 actor.Pose(0,false);
@@ -209,9 +210,11 @@ namespace Porto
             {
                 vendor.gameObject.SetActive(world.ShopOpen||page==Page.Shop&&shopIndex==0);
                 Access.UpdateDecor(closed,world.ShopOpen||page==Page.Shop&&shopIndex==1,player.position);
+                if(world.loft)Street.UpdateSilo(world.SiloOpen,player.position);
             }
             if(vendor.gameObject.activeSelf)vendor.Pose(0,false);
-            foreach(int id in PublicAddresses)DayStaff(dayStaff[id]);
+            foreach(int id in PublicAddresses)VenueStaff(dayStaff[id],id);
+            if(Rooms.IsLoft)foreach(var dancer in danceFloor)VenueStaff(dancer,SiloId);
             MoveWalkers(dt);
             if(!Rooms.IsLoft)for(int i=0;i<CentrePhases.Length;i++)
             {

@@ -118,6 +118,7 @@ namespace Porto
                 WingAerial(-edge*.59f,height+.15f,lot.d*.54f);
                 return;
             }
+            if(lot.name=="Bar du Port")return;
             if(lot.kind==Kind.Nuit)
             {
                 int color=lot.name=="Casino Bellevue"?0xffb958:lot.name=="Velours"?0xff658a:

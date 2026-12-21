@@ -26,7 +26,7 @@ Pour reproduire le choix du pilote au lancement normal, ajoute `-Graphics Auto`.
 | `./Tools/Build.ps1 -Mode Windows` | RUA_CHECKS_OK et RUA_BUILD_OK dans le journal de compilation |
 | `./Tools/Verify.ps1 -Mode Visual -Size "1920 1080"` | RUA_ROUTE_OK, RUA_DISK_OK, RUA_ARCHIVE_OK, RUA_RACK_OK et RUA_CAPTURE_OK dans Logs/ruaCheck.log |
 | `./Tools/Verify.ps1 -Mode Coop -Players 4` | RUA_NET_OK par processus et RUA_TRANSFER_OK pour les deux premiers profils |
-| `./Tools/Verify.ps1 -Mode Bench -Size "1920 1080"` | Treize scènes sur Atelier (dont les quais et le feuillage) dans Logs/ruaBench.log, valeur médiane et percentiles en millisecondes |
+| `./Tools/Verify.ps1 -Mode Bench -Size "1920 1080"` | Quinze scènes sur Atelier (dont les quais, le feuillage, la piste du Silo et le Bar du Port) dans Logs/ruaBench.log, valeur médiane et percentiles en millisecondes |
 | `./Tools/Verify.ps1 -Mode Cycle -Players 4 -Days 1` | Une journée de jeu en 24 minutes et RUA_CYCLE_OK pour chaque profil |
 | `./Tools/Endurance.ps1 -Players 1,2,3,4 -Days 6 -Accelerate -Graphics Auto` | Quatre sessions successives, six jours accélérés chacune. Journaux par profil et bilan JSON dans un dossier Endurance. |
 | `py -3 Tools/InstallTeam.py --check` | Vérification des entrées de Codex et Claude sans changement |
@@ -50,6 +50,12 @@ Pour reproduire le choix du pilote au lancement normal, ajoute `-Graphics Auto`.
 Pour rejouer les cycles à vitesse réelle, retire `-Accelerate`. Compte environ 24 minutes par jour et par groupe. Évite de lancer une deuxième endurance pendant celle-ci. Le script copie les journaux avant de passer au groupe suivant. Le résumé indique les lectures après transfert, les exports, les déplacements de caisse et les reconnexions de P2.
 
 **Validation humaine.** Le confort des commandes, l’écoute du mixage, le style définitif et le rythme de découverte restent à apprécier sur le parcours du [guide](../README.md). Les tests ne modifient pas les mondes de jeu. Les journaux et les captures restent locaux.
+
+## Atelier · quartier du port
+
+Après avoir vérifié que personne ne joue, lancer `./Tools/Surface.ps1 -Player Atelier -Role ruaVille -Size "1920 1080" -Graphics Auto` sur la copie Atelier mise à jour. Le journal `Logs/ruaVille.log` doit contenir `RUA_SILO_OK` puis `RUA_VILLE_OK`. Les lignes `RUA_OFFICE_AUDIT 14` et `RUA_OFFICE_AUDIT 21` couvrent respectivement le Silo et le Bar du Port. Vérifier que le nombre de départs bloqués vaut zéro.
+
+Le scénario contrôle le seuil fermé avant 23 h, l’ouverture jusqu’à 5 h, la sortie après fermeture et le refus du demi-tour. Les prises de vue de la façade fermée, de la piste et de la régie se trouvent dans `Logs/Captures` sous `ville-grille.png`, `ville-piste.png` et `ville-platines.png`. Les tests de coopération du studio restent distincts du test horaire en solo.
 
 ## Jardin, vitrines et rénovation
 

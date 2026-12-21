@@ -28,7 +28,7 @@ namespace Porto
         public static Citizen Create(Transform parent, int variant) => Create(parent, variant, Uniform.None);
 
         // Le tablier reste un costume de scène, hors du vestiaire et des sauvegardes.
-        internal enum Uniform { None, Bakery, Brasserie, Advisor, Mail, Workshop, Mechanic, Gardener, Reception, Archivist }
+        internal enum Uniform { None, Bakery, Brasserie, Advisor, Mail, Workshop, Mechanic, Gardener, Reception, Archivist, DJ }
         internal static Citizen Create(Transform parent, int variant, Uniform uniform)
         {
             if (variant != 1 && !Wardrobe.IsValid(variant)) variant = 0;
@@ -42,8 +42,11 @@ namespace Porto
             return actor;
         }
 
+        internal bool Dancing { get; set; }
+        bool mixing;
         void Dress(Uniform uniform)
         {
+            mixing=uniform==Uniform.DJ;
             var m = new CitizenModel(Look, uniform);
             hips = m.Joint(transform, "Bassin", 0, 940, 0);
             chest = m.Joint(hips, "Buste", 0, 1030, 0);
@@ -133,11 +136,26 @@ namespace Porto
             // Keep the feet planted as the hips settle behind the ankles.
             // Account for taller hairstyles and hats below the 1.28 m capsule.
             float back = squat ? .218f : 0;
+            // Sur la piste les genoux suivent le rythme sans faire glisser les pieds.
+            float pulse=Dancing?Mathf.Sin(12.36f*Time.time+.14f*offset):0;
+            float rock=Dancing?Mathf.Sin(6.18f*Time.time+.24f*offset):0;
+            if(Dancing)y-=.049f+.032f*pulse;
             if (squat) y = .449f - .021f*stride*stride - headroom;
             hips.localPosition = new Vector3(.011f*sway + idle*.006f + .019f*shift, y, -back);
             chest.localRotation = Quaternion.Euler((squat ? 27 : 2) + .8f*breath + 10*run, 8 * stride + 1.5f*idle + shift*4.5f, -2*sway - idle + shift*2);
             head.localRotation = Quaternion.Euler((squat ? -24 : -1) - 8 * run + Mathf.Sin(t * 1.72f) - breath,
                 2 * idle + glance*11 - shift*4 - 7*stride, 1.8f*sway + .9f*idle - shift*1.4f);
+            if(Dancing)
+            {
+                chest.localRotation=Quaternion.Euler(6+4*pulse,13*idle,7*rock);
+                head.localRotation=Quaternion.Euler(-6+6*pulse,6*glance,-4*rock);
+            }
+            if(mixing)
+            {
+                float beat=Mathf.Sin(t*6.18f);
+                chest.localRotation=Quaternion.Euler(18+1.4f*beat,4*idle,2*shift);
+                head.localRotation=Quaternion.Euler(13+3*beat,-7*glance,1.7f*idle);
+            }
             gaze.localPosition = new Vector3(.0019f*glance + .00055f*Mathf.Sin(2.1f*t), .00047f*breath, 0);
             float blink = Mathf.Abs(Mathf.Repeat(t, 3.85f) - 2);
             eyes.localScale = new Vector3(1, Mathf.SmoothStep(.05f, 1, blink / .093f), 1);
@@ -174,6 +192,25 @@ namespace Porto
                 side.shoe.localRotation = Quaternion.Inverse(side.thigh.localRotation * side.shin.localRotation)
                     * Quaternion.Euler(pitch, s * (6 + 3 * relax), 0);
 
+                if(Dancing)
+                {
+                    float liftArm=(s==1&&Look%2==0)?Mathf.SmoothStep(0,1,.65f+.65f*idle):0;
+                    side.arm.localRotation=Quaternion.Euler(-21-12*s*rock-98*liftArm,0,s*(19+6*pulse));
+                    side.elbow.localRotation=Quaternion.Euler(-57+20*s*rock+23*liftArm,0,-s*15);
+                    side.hand.localRotation=Quaternion.Euler(6*pulse,-s*27,s*7);
+                    side.fingers.localRotation=Quaternion.Euler(0,0,-s*22);
+                    return;
+                }
+                if(mixing)
+                {
+                    // Une main sur la tranche de mixage, l’autre sur le disque.
+                    float f=Mathf.Sin(t*1.57f+s);
+                    side.arm.localRotation=Quaternion.Euler(-14+3*f,s*6,s*(6+f));
+                    side.elbow.localRotation=Quaternion.Euler(-23-4*f,-s*4,s*(s>0?22:-23));
+                    side.hand.localRotation=Quaternion.Euler(4*f,-s*65,-s*10);
+                    side.fingers.localRotation=Quaternion.Euler(0,0,-s*(18+6*f));
+                    return;
+                }
                 if (s > 0 && Carrying)
                 {
                     // Écarter le coude pour que l'objet reste visible de dos.

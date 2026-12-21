@@ -203,7 +203,8 @@ namespace Porto
                 if(n<localDoors.Length)n++;
             }
             Offer(1);Offer(2);Offer(3);
-            if(world.loft)foreach(int id in PublicAddresses)Offer(id);
+            if(world.loft)foreach(int id in PublicAddresses)
+                if(id!=SiloId||world.SiloOpen)Offer(id);
             return n;
         }
         void MapMarkers(bool phone)
