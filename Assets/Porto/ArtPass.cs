@@ -38,7 +38,7 @@ namespace Porto
             if (style==5) value = Mathf.Round(value * 8f) / 8f;
             var tint = value < .62f ? Color.Lerp(ink,stone,value/.62f)
                                     : Color.Lerp(stone,paper,(value-.62f)/.38f);
-            return Color.Lerp(c,tint,style switch {1=>.36f,2=>.61f,3=>.69f,4=>.82f,_=>.97f});
+            return Color.Lerp(c,tint,style switch {1=>.36f,2=>.61f,3=>.28f,4=>.82f,_=>.97f});
         }
     }
 }

@@ -14,14 +14,22 @@ namespace Porto
             if ((uint)type >= World.Names.Length) throw new System.ArgumentOutOfRangeException(nameof(type));
             Transform item = Child(parent, World.Names[type]);
             Render(item, assets.items[type]);
+            item.GetComponent<Renderer>().renderingLayerMask |= InteriorLightMask;
             Solid(item, Vector3.up * (World.Size[type].y / 2), World.Size[type]);
             return item.gameObject;
         }
 
         static void Catalog()
         {
+            // Les sources précédentes appartiennent au décor détruit lors du changement de style.
+            System.Array.Clear(portableLights, 0, portableLights.Length);
             for (int type = 0; type < World.Names.Length; type++)
             {
+                if(type==3)
+                {
+                    var imported=AtelierMesh(type,"Lampadaire.ruamesh",0xFFE6A1);
+                    if(imported){assets.items[type]=imported;continue;}
+                }
                 var s = new Shape();
                 switch (type)
                 {

@@ -14,6 +14,7 @@ namespace Porto
             Block(x,y,330,640,A(dark,.95f),18);
             Text(world.Clock,x+19,y+20,175,16,12,amber,1);
             Text(app==0?"Cais do Sol":apps[app],x+19,y+38,250,32,24,milk,2);
+            if(world.loft&&app==0&&Button("Carte  P",x+171,y+30,94,30,false,13)){OpenOverview();return;}
             if(CloseButton(x+279,y+21)){Back();return;}
 
             // Les onglets gardent leur ordre de focus quel que soit le nombre de boutons de l'écran.
@@ -86,6 +87,7 @@ namespace Porto
                 if(OtherGuide)MapGuide(destination,true);
                 MapMarkers(true);
             }
+            if(world.loft&&Hit(R(x,y,292,232))){OpenOverview();return;}
             for(int i=0;i<3;i++)
             {
                 int id=first+i;
@@ -98,7 +100,7 @@ namespace Porto
                 {
                     MapSymbol(id,new Vector2(x+13,top+24),selected);
                     Text(GuideTitle(id),x+30,top+3,177,21,15,milk,2);
-                    string tag=id==1?"Logement":id>3?"Visite · sans achat":
+                    string tag=id==1?"Logement":id==MotorsId||id==TaxiId?"Entrée libre":id>3?"Vue de rue":
                         world.ShopOpen?"Ouvert jusqu’à 22 h":"Ouvre à 7 h";
                     Text(tag,x+30,top+25,126,19,12,id>3?muted:id==1||world.ShopOpen?mint:coral);
                     Right(tripLabels[id],x+156,top+25,49,19,13,selected?amber:muted);

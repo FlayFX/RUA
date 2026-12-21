@@ -111,6 +111,7 @@ namespace Porto
                     case Page.Disk: DiskPanel();break;
                     case Page.Org: EditorPanel();break;
                     case Page.Phone: Phone();break;
+                    case Page.Overview: Overview();break;
                     case Page.Invite: InvitePanel();break;
                     case Page.Sleep: RestPanel();break;
                 }

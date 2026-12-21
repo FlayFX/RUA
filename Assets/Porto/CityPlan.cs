@@ -59,7 +59,7 @@ namespace Porto
             new("La Passerelle",Kind.Villa,26,53,13,11,2),
             new("Le Moulin",Kind.Maison,49,53,12,10,3),
             new("Le Saule",Kind.Maison,71,53,14,10,3),
-            new("Halle des taxis",Kind.Atelier,15,-23,19,10,2,180),
+            new("Halle des taxis",Kind.Atelier,15,-23,19,10,1,180),
             new("Les Marées",Kind.Maison,37,-30,11,10,2,180),
             new("Les Alizés",Kind.Maison,55,-31,12,10,2,180),
             new("La Longère",Kind.Maison,74,-30,15,10,2,180),
@@ -108,7 +108,14 @@ namespace Porto
             if(p.y>1.6f)return false;
             foreach(var lot in Lots)
             {
-                if(lot.kind==Kind.Entresol)continue;
+                if(lot.kind==Kind.Entresol||lot.name=="Halle des taxis")continue;
+                if(lot.kind==Kind.Hall)
+                {
+                    float lateral=Mathf.Abs(p.x-lot.x),depth=p.z-lot.z;
+                    if(lateral<lot.w/2 && depth>0 && depth<lot.d &&
+                       (lateral>lot.w/2-.25f||depth>lot.d-.24f||(depth<1.4f&&lateral>1.34f)))return false;
+                    continue;
+                }
                 if(lot.name=="Concessionnaire")
                 {
                     float lateral=Mathf.Abs(p.x-lot.x),depth=lot.z-p.z;

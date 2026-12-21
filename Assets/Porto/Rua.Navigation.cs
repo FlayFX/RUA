@@ -5,8 +5,10 @@ namespace Porto
 {
     public sealed partial class Rua
     {
-        // L'étal est derrière le comptoir. La destination est le trottoir où E fonctionne.
         static readonly Vector3 decorStop=Street.DecorFront+Vector3.back;
+        static readonly Vector3 decorAisle=Street.DecorFront+Vector3.forward*1.83f;
+        static readonly Vector3 decorCounter=Street.DecorFront+Vector3.forward*4.48f;
+        bool GuideToTill=>Rooms.IsLoft&&world!=null&&world.ShopOpen;
         static readonly Vector3 marketExit=V(6,0,4);
         // Les repères d'exploration se terminent dans la rue, sans proposer
         // d'ouvrir une boutique encore en décor. Les trois premiers restent jouables.
@@ -17,6 +19,7 @@ namespace Porto
             "Commissariat","Les Archives","Halle des taxis","La Rotonde","Chez Alma","Bar du Port"};
         static readonly string[] placeLetters={"A","B","C"};
         static readonly bool[] sideDoors=new bool[guideNames.Length];
+        static readonly CityPlan.Lot[] guideLots=new CityPlan.Lot[guideNames.Length];
         static readonly Vector3[] forecourts=LocateFronts();
         static Vector3[] LocateFronts()
         {
@@ -26,6 +29,7 @@ namespace Porto
                 var lot=System.Array.Find(CityPlan.Lots,l=>l.name==guideNames[i]);
                 if(lot.name==null)throw new System.InvalidOperationException("Adresse absente : "+guideNames[i]);
                 // Axes exacts pour les jonctions qui partagent une même coordonnée.
+                guideLots[i]=lot;
                 sideDoors[i]=lot.yaw%180!=0;
                 Vector3 approach=((lot.yaw%360+360)%360) switch{
                     0=>Vector3.back,180=>Vector3.forward,270=>Vector3.right,90=>Vector3.left,
@@ -35,7 +39,7 @@ namespace Porto
             return result;
         }
 
-        Vector3 MapGoal(int id)=>id switch{1=>HomeTarget,2=>marketDoor,3=>decorStop,_=>forecourts[id]};
+        Vector3 MapGoal(int id)=>id switch{1=>HomeTarget,2=>marketDoor,3=>GuideToTill?decorCounter:decorStop,_=>forecourts[id]};
 
         // Les trajets vers les adresses sont précalculés à la construction du réseau.
         sealed class StreetRoutes
@@ -205,8 +209,21 @@ namespace Porto
             bool home=Home(p);
             if(id==1&&home||id==2&&Shop(p)||id==3&&AtCounter(p,1))return;
             if(id==2&&Mathf.Abs(p.x-6)<.8f&&p.z>=4&&p.z<=6){route.Add(marketDoor);return;}
+            if(Access.InDecor(p))
+            {
+                if(id==3 && GuideToTill)
+                {
+                    (decorTill??=new VisitExit(decorCounter,3)).Leave(route);
+                    return;
+                }
+                if(p.z>decorAisle.z||Mathf.Abs(p.x-decorAisle.x)>1)(decorExit??=new VisitExit(decorAisle,3)).Leave(route);
+                route.Add(decorStop);
+                if(id==3)return;
+                p=decorStop;
+            }
             if(Shop(p))
             {
+                if(world.loft && (p.z>7.28f||Mathf.Abs(p.x-6)>1))(marketAisles??=new VisitExit(V(6,0,7.28f),2)).Leave(route);
                 route.Add(marketDoor);
                 route.Add(marketExit);
                 p=marketExit;
@@ -239,6 +256,7 @@ namespace Porto
                 return;
             }
 
+            if(VisitStart(p,id,MotorsId)||VisitStart(p,id,TaxiId))return;
             var foot=Station.Foot;
             float baseZ=Station.Offset.z+Station.StreetZ;
             var bottom=V(foot.x,0,baseZ);
@@ -281,6 +299,7 @@ namespace Porto
                 if(world.unlocked){route.Add(Station.Gate);route.Add(Station.Landing);}
             }
             else if(id==2)route.Add(marketDoor);
+            else if(id==3 && GuideToTill)route.Add(decorCounter);
         }
     }
 }

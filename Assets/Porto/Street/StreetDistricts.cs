@@ -180,11 +180,11 @@ namespace Porto
                     Solid(pillar,1.29f,-.535f,.25f,2.58f,.282f);
                     if(police)
                     {
-                        for(int j=0;j<15;j++)
-                            B(s*(2+j*(edge-2.6f)/14),1.354f,-.288f,.033f,1.52f,.033f,Ink,Metal);
+                        for(int j=0;j<5;j++)
+                            B(s*(2+j*(edge-2.6f)/4),1.354f,-.288f,.042f,1.52f,.039f,Ink,Metal);
                         B(s*(edge*.5f+.72f),1.18f,-.298f,edge-2.59f,.046f,.049f,Ink,Metal);
                     }
-                    else Pot(s*(edge-1.54f),-.642f,.94f);
+                    else if(lot.name!="Poste")Pot(s*(edge-1.54f),-.642f,.94f);
                 }
                 B(0,2.59f,-.89f,4.26f,.17f,1.8f,stone);
                 B(0,2.484f,-1.348f,.78f,.055f,.16f,police?0x6a9bff:0xffecb7,Glow);

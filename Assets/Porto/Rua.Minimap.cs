@@ -4,92 +4,61 @@ namespace Porto
 {
     public sealed partial class Rua
     {
-        static readonly Rect MapBounds=R(24,24,150,150);
+        static readonly Rect MapBounds=R(24,24,190,132);
+        static readonly Color MapPurple=C(0xb47aff);
+        static readonly Color MapBlack=C(0x0a0c0e);
         Rect mapFrame;
-        float mapScale;
+        float mapScale, mapBearing;
         Vector2 mapOrigin;
         Vector2? guideEdge;
+        Quaternion chartAngle=Quaternion.identity;
 
-        // Même projection, nord en haut, sur le téléphone et sur la minicarte.
-        Vector2 MapPoint(float x,float z)=>mapOrigin+new Vector2(x,-z)*mapScale;
+        Vector2 MapPoint(float x,float z)
+        {
+            var at=mapOrigin+new Vector2(x,-z)*mapScale;
+            return mapBearing==0?at:mapFrame.center+(Vector2)(chartAngle*(at-mapFrame.center));
+        }
         Vector2 MapPoint(Vector3 p)=>MapPoint(p.x,p.z);
         Vector2 MapClamp(Vector2 p,float margin)=>new(
             Mathf.Clamp(p.x,mapFrame.xMin+margin,mapFrame.xMax-margin),
             Mathf.Clamp(p.y,mapFrame.yMin+margin,mapFrame.yMax-margin));
 
-        void MapBlock(float west,float east,float south,float north,Color color)
+        // Le plan complet et le mobile restent au nord. Seul le fond de la minicarte
+        // pivote avec le joueur, les pictogrammes et le N restent toujours debout.
+        void MapDistrict(bool radar=false)
         {
-            var a=MapClamp(MapPoint(west,north),0);
-            var b=MapClamp(MapPoint(east,south),0);
-            if(b.x>a.x&&b.y>a.y)Block(a.x,a.y,b.x-a.x,b.y-a.y,color);
-        }
-
-        void MapDistrict()
-        {
-            var road=A(HudPaper,.28f);
-            var building=A(HudPaper,.12f);
-            var address=A(HudPaper,.36f);
-            if(world.loft)
+            EnsureChart();
+            guideEdge=null;
+            float w=ChartW*mapScale/ChartDensity,h=ChartH*mapScale/ChartDensity;
+            Rect Uv(Rect r)=>R(.5f+(r.xMin-mapOrigin.x)/w,.5f+(mapOrigin.y-r.yMax)/h,r.width/w,r.height/h);
+            if(!radar)
             {
-                MapBlock(-CityPlan.X,CityPlan.X,-CityPlan.Z,CityPlan.Z,A(HudPaper,.045f));
-                foreach(var h in CityPlan.EastWest)
-                    MapBlock(h.y,h.z,h.x-h.w/2,h.x+h.w/2,road);
-                foreach(var v in CityPlan.NorthSouth)
-                    MapBlock(v.x-v.w/2,v.x+v.w/2,v.y,v.z,road);
-                foreach(var zone in CityPlan.Gardens)
-                    MapBlock(zone.west,zone.east,zone.south,zone.north,C(0x436951,.75f));
-                foreach(var lot in CityPlan.Lots)
-                {
-                    Vector3 p=lot.Center;
-                    bool shop=lot.kind==CityPlan.Kind.Entresol||lot.kind==CityPlan.Kind.Hall;
-                    MapBlock(p.x-lot.Width/2,p.x+lot.Width/2,p.z-lot.Depth/2,p.z+lot.Depth/2,shop?address:building);
-                }
-
-                MapBlock(-11.65f,-7,-14,-6,road);
-                MapBlock(-26,1,-20.43f,-15.57f,road);
-                MapBlock(-8.8f,1,-30,-22,building);
-                float stair=Station.Foot.x,front=Station.Offset.z+Station.StreetZ;
-                MapBlock(-15-Station.HallWidth/2,-15+Station.HallWidth/2,front-10.8f,front,address);
-                MapBlock(stair-.9f,stair+.9f,front-7.5f,front,address);
-                if(mapScale>2)
-                {
-                    MapBlock(-14.03f,-11.65f,-30.44f,-22.92f,A(Color.black,.45f));
-                    for(float z=front-.9f;z>front-Station.StairRun;z-=1.2f)
-                        MapBlock(stair-.9f,stair+.9f,z-.36f,z,A(Color.black,.65f));
-                }
+                GUI.DrawTextureWithTexCoords(mapFrame,chart,Uv(mapFrame));
+                return;
             }
-            else
+            // Le masque IMGUI tournerait avec la texture et déborderait sur les
+            // quêtes. Faire pivoter uniquement la carte dans un tampon de taille fixe.
+            if(Event.current.type!=EventType.Repaint)return;
+            var previous=RenderTexture.active;
+            bool wasSrgb=GL.sRGBWrite;
+            GL.PushMatrix();
+            try
             {
-                // Les anciennes sauvegardes gardent le 12 en face du parc.
-                MapBlock(-38,-24,-3.6f,3.6f,road);
-                MapBlock(1,38,-3.6f,3.6f,road);
-                MapBlock(-38,-29.5f,6.5f,26,building);
-                MapBlock(1.5f,11,14.5f,26,building);
-                for(int i=0;i<3;i++)
-                {
-                    float x=12+i*9;
-                    MapBlock(x,x+8,6.5f,14,building);
-                    MapBlock(x,x+8,-14,-6.5f,building);
-                    MapBlock(-x-8,-x,-14,-6.5f,building);
-                }
-                MapBlock(1,11,-14,-6.5f,building);
-                MapBlock(-11,-1,-14,-6,address);
-                MapBlock(1,11,6,14,address);
-                MapBlock(-11,1,26,34,address);
+                RenderTexture.active=chartView;
+                GL.sRGBWrite=chartView.sRGB;
+                GL.LoadPixelMatrix(0,mapFrame.width,mapFrame.height,0);
+                GL.MultMatrix(Matrix4x4.TRS(mapFrame.size*.5f,chartAngle,Vector3.one));
+                float d=mapFrame.size.magnitude+2;
+                var source=R(mapFrame.center.x-d*.5f,mapFrame.center.y-d*.5f,d,d);
+                Graphics.DrawTexture(R(-d*.5f,-d*.5f,d,d),chart,Uv(source),0,0,0,0);
             }
-            MapBlock(-23,-1,-3.35f,20.6f,C(0x436951,.75f));
-            var path=A(HudPaper,.31f);
-            MapBlock(-6.9f,-5.1f,-3.35f,20.6f,path);
-            MapBlock(-23,-1,3.1f,4.9f,path);
-            var water=MapPoint(-11.36f,8.46f);
-            float radius=mapScale*1.7f;
-            if(water==MapClamp(water,radius))
+            finally
             {
-                Dot(water.x,water.y,radius,path);
-                Dot(water.x,water.y,radius*.75f,C(0x6ca5b6));
+                GL.PopMatrix();
+                RenderTexture.active=previous;
+                GL.sRGBWrite=wasSrgb;
             }
-            var kiosk=MapPoint(-18.67f,13.63f);
-            if(mapScale>2&&kiosk==MapClamp(kiosk,5))Border(kiosk.x-5,kiosk.y-5,10,10,path,5,2);
+            GUI.DrawTexture(mapFrame,chartView);
         }
 
         static void MapLine(Vector2 a,Vector2 b,float thickness,Color ink)
@@ -101,17 +70,27 @@ namespace Porto
             Block(-thickness/2,-thickness/2,d.magnitude+thickness,thickness,ink,thickness/2);
             GUI.matrix=old;
         }
-        static void MapHeading(Vector2 p,float yaw)
+
+        void ChartGlyph(int id,Vector2 p,float size,Color ink)
         {
-            var rotation=Quaternion.Euler(0,0,yaw);
-            Vector2 front=rotation*Vector3.down;
-            MapLine(p,p+front*9,5,Color.black);
-            Dot(p.x,p.y,7,Color.black);
-            MapLine(p,p+front*9,2,HudLime);
-            Dot(p.x,p.y,5.3f,HudLime);
+            var old=GUI.color;
+            GUI.color=ink;
+            GUI.DrawTextureWithTexCoords(R(p.x-size*.5f,p.y-size*.5f,size,size),chartIcons,
+                R((id%IconCols)/(float)IconCols,(id/IconCols)/(float)IconRows,1f/IconCols,1f/IconRows));
+            GUI.color=old;
         }
 
-        // Couper chaque tronçon, sans dessiner de faux parcours le long du cadre.
+        void MapHeading(Vector2 p,float yaw)
+        {
+            EnsureChart();
+            var old=GUI.matrix;
+            GUI.matrix=old*Matrix4x4.TRS(p,Quaternion.Euler(0,0,yaw),Vector3.one);
+            ChartGlyph(0,Vector2.zero,23,MapBlack);
+            ChartGlyph(0,Vector2.zero,15,Color.white);
+            GUI.matrix=old;
+        }
+
+        // Couper chaque tronçon sans dessiner de faux parcours le long du cadre.
         static bool ClipAxis(float a,float d,float lo,float hi,ref float start,ref float end)
         {
             if(Mathf.Abs(d)<.0001f)return a>=lo&&a<=hi;
@@ -120,22 +99,25 @@ namespace Porto
             end=Mathf.Min(end,Mathf.Max(l,h));
             return start<end;
         }
+
         float MapGuide(int id,bool draw)
         {
             BuildRoute(player.position,id);
             float length=0;
+            // Contour sombre continu sous tout le tracé, y compris aux virages.
+            for(int pass=0;pass<(draw?2:1);pass++)
             for(int i=1;i<route.Count;i++)
             {
-                length+=Vector3.Distance(route[i-1],route[i]);
+                if(pass==0)length+=Vector3.Distance(route[i-1],route[i]);
                 if(!draw)continue;
                 var a=MapPoint(route[i-1]);
                 var delta=MapPoint(route[i])-a;
                 float start=0,end=1;
-                if(ClipAxis(a.x,delta.x,mapFrame.xMin+2,mapFrame.xMax-2,ref start,ref end)&&
-                   ClipAxis(a.y,delta.y,mapFrame.yMin+2,mapFrame.yMax-2,ref start,ref end))
+                if(ClipAxis(a.x,delta.x,mapFrame.xMin+3,mapFrame.xMax-3,ref start,ref end)&&
+                   ClipAxis(a.y,delta.y,mapFrame.yMin+3,mapFrame.yMax-3,ref start,ref end))
                 {
-                    MapLine(a+delta*start,a+delta*end,2,HudLime);
-                    if(end<1)guideEdge=a+delta*end;
+                    MapLine(a+delta*start,a+delta*end,pass==0?6:3.7f,pass==0?C(0x351d50):MapPurple);
+                    if(end<1&&!guideEdge.HasValue)guideEdge=a+delta*end;
                 }
             }
             return length;
@@ -143,28 +125,15 @@ namespace Porto
 
         void MapSymbol(int id,Vector2 icon,bool guiding,bool otherPage=false)
         {
-            var color=guiding?HudLime:HudPaper;
+            EnsureChart();
             float x=icon.x,y=icon.y;
-            if(guiding)Dot(x,y,11,HudLime);
-            Dot(x,y,9,A(Color.black,.92f));
-            if(id>3)
+            if(guiding)
             {
-                if(otherPage)Dot(x,y,4,HudLime);
-                else Mid(placeLetters[(id-1)%3],x-9,y-10,18,20,13,color,2);
+                Dot(x,y,11.5f,MapBlack);
+                Dot(x,y,10,MapPurple);
             }
-            else if(id==1)Mid("12",x-10,y-10,20,20,11,color,2);
-            else if(id==2)
-            {
-                Border(x-3,y-6,6,7,color,3,1.5f);
-                Block(x-5,y-2,10,7,color,1.5f);
-            }
-            else
-            {
-                var old=GUI.matrix;
-                GUI.matrix=old*Matrix4x4.TRS(icon,Quaternion.Euler(0,0,45),Vector3.one);
-                Border(-4.5f,-4.5f,9,9,color,1.5f,2);
-                GUI.matrix=old;
-            }
+            else Dot(x,y,9.5f,MapBlack);
+            ChartGlyph(id,icon,13,guiding?MapBlack:Color.white);
         }
 
         readonly Vector2[] mapIcons=new Vector2[5];
@@ -176,10 +145,9 @@ namespace Porto
         }
         Vector2 PinPosition(Vector2 here,Vector2 anchor,int slotIndex)
         {
-            Vector2 offset=slotIndex switch{1=>new(-18,16),2=>new(18,-13),3=>new(-18,-14),_=>new(18,16)};
-            var desired=MapClamp(anchor+offset,12);
+            var desired=MapClamp(anchor,12);
             if(PinSpace(here,desired,slotIndex-1))return desired;
-            // Répartir les repères sur le bord, même si les trois visent le même coin.
+            // Écarter les repères uniquement si les emplacements réels se recouvrent.
             var best=desired;
             float distance=float.PositiveInfinity;
             for(int x=-3;x<=3;x++)for(int y=-3;y<=3;y++)
@@ -193,6 +161,14 @@ namespace Porto
             return best;
         }
 
+        Vector2 MapRim(Vector2 delta,float margin)
+        {
+            var half=mapFrame.size*.5f-Vector2.one*margin;
+            float extent=Mathf.Max(Mathf.Abs(delta.x)/half.x,Mathf.Abs(delta.y)/half.y);
+            return mapFrame.center+delta/Mathf.Max(.0001f,extent);
+        }
+
+        readonly int[] symbolIds=new int[5];
         void MapMarkers(bool phone)
         {
             var here=MapPoint(player.position);
@@ -201,67 +177,69 @@ namespace Porto
                 if(member.id==identity)continue;
                 var friend=world.Person(member.id);
                 if(friend==null)continue;
-                var p=MapClamp(MapPoint(friend.pos),5);
-                Dot(p.x,p.y,5,Color.black);
+                var mark=MapPoint(friend.pos);
+                var p=MapClamp(mark,5);
+                if(!phone && p!=mark)p=MapRim(mark-here,5);
+                Dot(p.x,p.y,5,MapBlack);
                 Dot(p.x,p.y,3.3f,coral);
             }
-            // Le mobile affiche trois adresses et, au besoin, le guidage
-            // hors page. La minicarte se limite aux essentiels ou au seul lieu visité.
-            bool onlyGuide=!phone&&(!markers||destination>3);
-            int first=phone?FirstGuide:1;
-            int count=onlyGuide?(destination>0?1:0):phone&&OtherGuide?4:3;
-            int MarkerAt(int slotIndex)=>onlyGuide||slotIndex==4?destination:first+slotIndex-1;
-            for(int index=1;index<=count;index++)
+
+            int count=0;
+            void Pin(int id)
             {
-                int id=MarkerAt(index);
                 var door=MapPoint(MapGoal(id));
-                if(!phone)
+                if(!phone&&!mapFrame.Contains(door))
                 {
-                    var delta=door-here;
-                    float extent=Mathf.Max(Mathf.Abs(delta.x),Mathf.Abs(delta.y));
-                    // Hors champ, accrocher l’icône guidée à la sortie effective de la rue.
-                    float reach=mapFrame.width/2-3;
-                    if(extent>reach)door=destination==id&&guideEdge.HasValue?
-                        guideEdge.Value:here+delta*(reach/extent);
+                    // Garder uniquement la sortie utile au bord du radar.
+                    if(destination!=id)return;
+                    door=guideEdge??MapRim(door-here,3);
                 }
-                var icon=mapIcons[index]=PinPosition(here,door,index);
-                var color=destination==id?HudLime:HudPaper;
-                MapLine(door,icon,1.2f,A(color,.74f));
-                Dot(door.x,door.y,2,color);
-            }
-            for(int index=1;index<=count;index++)
-            {
-                int id=MarkerAt(index);
-                MapSymbol(id,mapIcons[index],destination==id,index==4);
-            }
-            if(phone)
-            {
-                Dot(here.x,here.y,6,dark);
-                Dot(here.x,here.y,3.6f,milk);
-            }
-            else
-            {
-                for(int i=0;i<3;i++)
+                ++count;
+                symbolIds[count]=id;
+                var icon=mapIcons[count]=PinPosition(here,door,count);
+                if((icon-door).sqrMagnitude>100)
                 {
-                    var n=new Vector2(mapFrame.x+11+i*64,mapFrame.y+11);
-                    if(!PinSpace(here,n,count))continue;
-                    Mid("N",n.x-7,n.y-7,14,15,10,HudPaper,2);
-                    break;
+                    var color=destination==id?MapPurple:Color.white;
+                    MapLine(door,icon,2.5f,MapBlack);
+                    MapLine(door,icon,1.2f,color);
+                    Dot(door.x,door.y,2,color);
                 }
-                MapHeading(here,player.eulerAngles.y);
             }
+            if(destination>0)Pin(destination);
+            if(phone||markers)
+            {
+                int first=phone?FirstGuide:1;
+                for(int i=first;i<first+3;i++)if(i!=destination)Pin(i);
+            }
+            for(int i=1;i<=count;i++)MapSymbol(symbolIds[i],mapIcons[i],destination==symbolIds[i]);
+            if(!phone)
+            {
+                var north=MapRim(chartAngle*Vector3.down,9);
+                if(PinSpace(here,north,count))
+                {
+                    Dot(north.x,north.y,7,MapBlack);
+                    Mid("N",north.x-7,north.y-7.5f,14,15,10,Color.white,2);
+                }
+            }
+            MapHeading(here,phone?player.eulerAngles.y:0);
         }
 
         void Minimap()
         {
             mapFrame=MapBounds;
-            mapScale=3.3f;
+            mapScale=3.05f;
             mapOrigin=mapFrame.center-new Vector2(player.position.x,-player.position.z)*mapScale;
-            Block(mapFrame.x,mapFrame.y,mapFrame.width,mapFrame.height,A(Color.black,.64f));
-            MapDistrict();
-            guideEdge=null;
+            mapBearing=player.eulerAngles.y;
+            chartAngle=Quaternion.Euler(0,0,-mapBearing);
+            Block(mapFrame.x-2,mapFrame.y-2,mapFrame.width+4,mapFrame.height+4,A(MapBlack,.78f));
+            var old=GUI.color;
+            GUI.color=A(Color.white,.9f);
+            MapDistrict(true);
+            GUI.color=old;
             if(destination>0)MapGuide(destination,true);
             MapMarkers(false);
+            mapBearing=0;
+            chartAngle=Quaternion.identity;
         }
     }
 }

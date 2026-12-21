@@ -37,7 +37,26 @@ namespace Porto
             Warp(V(-80.1f,.02f,-21),180);wish=Vector3.zero;
             Leg(-80.1f,-37.22f);
             Confirm(SafePoint(player.position)&&player.position.z< -36.9f,"Véla · accès entre les véhicules puis accueil");
-            Leg(-80.1f,-21);
+            void LeaveHall(int venue,int id,float streetZ)
+            {
+                BuildRoute(player.position,venue);
+                Confirm(route.Count==1,"Déjà arrivé dans "+guideNames[venue]);
+                BuildRoute(player.position,id);
+                var steps=route.ToArray();
+                var stop=MapGoal(venue);
+                var road=V(stop.x,0,streetZ);
+                int last=System.Array.FindIndex(steps,s=>Distance(s,road)<.04f);
+                Confirm(last>0 && Distance(steps[last-1],stop)<.035f &&
+                    Distance(steps[steps.Length-1],MapGoal(id))<.035f,"Sortie guidée de "+guideNames[venue]);
+                for(int j=1;j<=last;j++)Leg(steps[j].x,steps[j].z);
+            }
+            LeaveHall(MotorsId,TaxiId,-21);
+            Warp(V(-84.5f,.11f,-39.1f),0);wish=Vector3.zero;
+            LeaveHall(MotorsId,2,-21);
+            Warp(V(15,.025f,-18),180);wish=Vector3.zero;
+            Leg(15,-34.1f);Leg(15,-31.5f);
+            LeaveHall(TaxiId,MotorsId,-18);
+            Debug.Log("RUA_HALLS_OK");
             Warp(Station.Park,180);
             for(int i=4;i<guideNames.Length;i++)
             {
@@ -110,6 +129,10 @@ namespace Porto
             yield return Scene("gare",-18.4f,-14.87f,196,-12);
             yield return Scene("villas",-38,44,62,-4);
             yield return Scene("blocs",-53,1,287,-6);
+            yield return Scene("alizes",52.6f,-21.54f,164,-10);
+            yield return Scene("azulejos",22,2.51f,158,-12);
+            yield return Scene("forges",-58,-.85f,340,-14);
+            yield return Scene("maisons",-66,44,340,-9);
             yield return Scene("rue",10,-45.2f,123,-3);
             yield return Scene("commerce",-49,.5f,141,-4);
             yield return Scene("vitrine",-47.34f,-2.1f,180,9);
@@ -122,6 +145,20 @@ namespace Porto
             yield return Scene("coupe",-81,-33.02f,134,7);
             yield return Scene("hall",-80.1f,-35.03f,180,4);
             yield return Scene("fourgon",-79.77f,-33.59f,237,6);
+            yield return Scene("epicerie",6,6.55f,0,7);
+            yield return Scene("frais",5.2f,8.25f,285,12);
+            yield return Scene("maison",6.8f,8.25f,75,12);
+            yield return Scene("boutique",-5,20.42f,0,-5);
+            yield return Scene("deco",-5,26.32f,0,8);
+            yield return Scene("salon",-5.72f,28.21f,303,6);
+            yield return Scene("etal",-4.15f,28.22f,58,6);
+            yield return Scene("taxis",11.73f,-14.88f,165,-4);
+            yield return Scene("station-taxi",15.78f,-22.56f,137,5);
+            yield return Scene("abri",14.08f,-28.4f,228,2);
+            yield return Scene("poste",21.15f,22.94f,1,7);
+            yield return Scene("tri",26.97f,22.95f,355,6);
+            yield return Scene("police",20,2.96f,4,7);
+            yield return Scene("veille",27.65f,3.03f,352,5);
             yield return Scene("mail",-12.9f,36.6f,93,3);
             yield return Scene("prairie",3.25f,-37.2f,80,0);
             yield return Scene("tournant",-89.37f,-39.5f,152,4);
@@ -138,6 +175,7 @@ namespace Porto
             world.minute=1050;
             yield return Scene("quai-nord",0,39.75f,64,-4);
             world.minute=1368;
+            yield return Scene("taxis-nuit",19.55f,-13.9f,204,-3);
             yield return Scene("auto-nuit",-75.19f,-18.31f,200,-5);
             yield return Scene("sorties",39,1,72,-4);
             yield return Scene("nuit",-6,9,180,0);
@@ -158,6 +196,19 @@ namespace Porto
             yield return Tap(X+107,Y+118);
             Confirm(destination==5,"Plan · destination concessionnaire");
             yield return Shot("ville-guide-auto");
+            yield return Tap(X+54,Y-275);
+            Confirm(page==Page.Overview,"Carte · agrandir depuis le téléphone");
+            yield return Shot("ville-carte");
+            var taxiPin=MapPoint(MapGoal(TaxiId));
+            yield return Tap(taxiPin.x,taxiPin.y);
+            Confirm(destination==TaxiId,"Carte · itinéraire par clic sur un repère");
+            yield return Tap(91,height-35);
+            Confirm(overviewZoom>1,"Carte · zoom");
+            yield return Shot("ville-zoom");
+            yield return Tap(width-230,112+(5-.5f)*Mathf.Min(34,(height-182)/(guideNames.Length-1)));
+            Confirm(destination==5,"Carte · itinéraire depuis la liste");
+            Back();
+            Confirm(page==Page.Phone&&guidePage==1,"Carte · retour au téléphone");
             yield return Tap(X+128,Y+16);
             Confirm(guidePage==2&&destination==5,"Plan · guidage conservé sur une autre page");
             yield return Tap(X+107,Y+234);
@@ -235,6 +286,7 @@ namespace Porto
             ChangeBasketItem(1,2);ChangeBasketItem(2,1);
             for(int k=0;k<UiNames.Length;k++){uiStyle=k;yield return Shot("ville-magasin-"+k);}
             uiStyle=0;
+            yield return ShopProof();
             Debug.Log("RUA_VILLE_OK");
         }
     }

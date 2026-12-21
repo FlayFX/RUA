@@ -70,7 +70,9 @@ namespace Porto
                 "delivery"=>ParcelPoint+V(0,.68f,0),
                 "style"=>Rooms.Wardrobe+(world.loft?V(0,0,.44f):V(.2f,0,0)),
                 "bed"=>Rooms.Bed+V(0,.53f,.48f),
-                _=>AtCounter(player.position,1)?Street.DecorVendor+V(0,1.35f,-.48f):V(6,1.38f,5.76f)
+                "deco"=>Street.DecorVendor+V(0,1.35f,-.48f),
+                _=>Distance(player.position,Street.DecorFront)<2.3f?Street.DecorFront+V(0,1.38f,-.22f):
+                    AtCounter(player.position,1)?Street.DecorVendor+V(0,1.35f,-.48f):V(6,1.38f,5.76f)
             };
             var face=Vector3.zero;
             if((focus=="rack"||focus=="take") && aimed!=null)

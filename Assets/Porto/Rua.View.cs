@@ -84,7 +84,8 @@ namespace Porto
         {
             if(kind==2)
             {
-                bool indoor=Home(player.position)||Shop(player.position);
+                bool indoor=Home(player.position)||Shop(player.position)||Access.InDecor(player.position)||
+                    (world!=null&&world.loft&&UnderHall(player.position,MotorsId));
                 sound.Play(indoor?Cue.IndoorStep:Cue.OutdoorStep,crouched?.6f:1f);
             }
             else sound.Play(kind==1?Cue.Denied:kind==3?Cue.Object:Cue.Click);
@@ -174,10 +175,11 @@ namespace Porto
             float day=Mathf.SmoothStep(0,1,Mathf.InverseLerp(5.6f,7.4f,hour))*Mathf.SmoothStep(0,1,Mathf.InverseLerp(21.4f,19,hour));
             float dusk=1-Mathf.Clamp01(Mathf.Abs(hour-19.2f)*.45f);
             sound.Ambience=ambience;
-            sound.Mix(gain,day,Running&&Home(player.position),Running&&Shop(player.position),!Running,Paused,
+            sound.Mix(gain,day,Running&&Home(player.position),Running&&(Shop(player.position)||Access.InDecor(player.position)),!Running,Paused,
                 (Application.isFocused||!quietBackground)?1f:.1f,Running?Mathf.InverseLerp(18f,38f,Mathf.Abs(player.position.x)):0);
             Street.SetNight(streetLights?1-day*(1-lanternFill):0,streetLights,Mathf.FloorToInt(hour*60+.0001f));
             Rooms.SetNight(1-day);
+            Rooms.SetFurnishingLights(Running?world:null,player.position,1-day);
             sky.SetFloat("_Day",day); sky.SetFloat("_Dusk",dusk*.85f);
             sun.transform.rotation=Quaternion.Euler(52+14*Mathf.Cos((hour-13)*.25f),-55+(hour-13)*6,0);
             sun.color=Color.Lerp(new Color(.55f,.71f,1),Color.Lerp(new Color(1,.947f,.85f),new Color(1,.57f,.3f),dusk),day);
@@ -195,7 +197,7 @@ namespace Porto
             if(Running)
             {
                 vendor.gameObject.SetActive(world.ShopOpen||page==Page.Shop&&shopIndex==0);
-                Street.SetDecorOpen(world.ShopOpen||page==Page.Shop&&shopIndex==1);
+                Access.UpdateDecor(closed,world.ShopOpen||page==Page.Shop&&shopIndex==1,player.position);
             }
             if(vendor.gameObject.activeSelf)vendor.Pose(0,false);
             MoveWalkers(dt);

@@ -5,7 +5,7 @@ namespace Porto
     public static class Street
     {
         static StreetContent current;
-        public static readonly Vector3 DecorVendor = new(-5, 0, 26.97f);
+        public static Vector3 DecorVendor => new(-5, 0, Rooms.IsLoft ? 32.43f : 26.97f);
         internal static readonly Vector3 DecorFront = new(-5, 0, 26);
 
         // Shop samples share the catalogue meshes and stay inside the existing street collider.
@@ -21,7 +21,8 @@ namespace Porto
             var shop = new GameObject("Décorative").transform;
             shop.SetParent(parent, false);
             shop.localPosition = DecorFront;
-            Rooms.DecorWindow(shop, current.DecorShutter.transform);
+            if(Rooms.IsLoft)Rooms.DecorStore(shop, current.DecorShutter.transform);
+            else Rooms.DecorWindow(shop, current.DecorShutter.transform);
             var clerk = current.DecorClerk = Citizen.Create(shop, 155623);
             clerk.name = "Décorative · vendeur";
             clerk.transform.localPosition = DecorVendor - DecorFront;
@@ -29,11 +30,13 @@ namespace Porto
             SetDecorOpen(true);
         }
 
-        public static void SetDecorOpen(bool open)
+        public static void SetDecorOpen(bool open, bool exiting = false)
         {
             if (!current || !current.DecorClerk) return;
             var clerk = current.DecorClerk;
-            if (current.DecorShutter.activeSelf == open) current.DecorShutter.SetActive(!open);
+            bool unlocked = open || exiting;
+            if (current.DecorShutter.activeSelf == unlocked) current.DecorShutter.SetActive(!unlocked);
+            if (Rooms.IsLoft) Rooms.SetDecorLights(unlocked);
             if (clerk.gameObject.activeSelf != open) clerk.gameObject.SetActive(open);
             if (open) clerk.Pose(0, false);
         }

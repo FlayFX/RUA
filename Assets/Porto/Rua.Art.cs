@@ -19,6 +19,7 @@ namespace Porto
 
         void BuildScenery()
         {
+            dealerExit=taxiExit=decorExit=decorTill=marketAisles=null;
             scenery=new GameObject("Décor · "+ArtPass.Names[ArtPass.Level]).transform;
             scenery.SetParent(map,false);
             Rooms.SelectHome(world?.loft??true);
@@ -71,9 +72,9 @@ namespace Porto
         {
             int s=ArtPass.Level;
             float softness=s/5f;
-            color.saturation.value=s switch {0=>-19,1=>-20,2=>-23,3=>-9,4=>-12,_=>-35};
+            color.saturation.value=s switch {0=>-19,1=>-20,2=>-23,3=>6,4=>-12,_=>-35};
             color.contrast.value=s switch {0=>9,1=>5,2=>-3,3=>5,4=>0,_=>10};
-            color.postExposure.value=s switch {0=>-.25f,1=>-.31f,2=>-.36f,3=>-.38f,4=>-.4f,_=>-.42f};
+            color.postExposure.value=s switch {0=>-.25f,1=>-.31f,2=>-.36f,3=>-.22f,4=>-.4f,_=>-.42f};
             color.postExposure.value+=exposure;
             bloom.active=halos;
             vignette.intensity.value=s==0?.195f:.165f-softness*.065f;
@@ -89,16 +90,16 @@ namespace Porto
         {
             int s=ArtPass.Level;
             Color horizon=ArtPass.ColorOf(s switch {
-                1=>0xb7a797,2=>0x8d9c9c,3=>0x788aa2,4=>0x99798a,_=>0x566c86
+                1=>0xb7a797,2=>0x8d9c9c,3=>0x8f9fae,4=>0x99798a,_=>0x566c86
             });
             Color high=ArtPass.ColorOf(s switch {
-                1=>0xa6a5b0,2=>0x8faaa8,3=>0x7994c1,4=>0x9a88b4,_=>0x7498c1
+                1=>0xa6a5b0,2=>0x8faaa8,3=>0x96aed6,4=>0x9a88b4,_=>0x7498c1
             });
             RenderSettings.fogColor=Color.Lerp(ArtPass.ColorOf(s==4?0x322138:0x14253e),horizon,day);
             RenderSettings.ambientSkyColor=Color.Lerp(ArtPass.ColorOf(0x354569),high,day);
             RenderSettings.ambientEquatorColor=Color.Lerp(ArtPass.ColorOf(0x29395c),horizon*.92f,day);
             RenderSettings.ambientGroundColor=Color.Lerp(ArtPass.ColorOf(0x302940),horizon*.74f,day);
-            sun.intensity*=Mathf.Lerp(.97f,s switch {1=>.9f,2=>.65f,3=>.72f,4=>.60f,_=>.47f},day);
+            sun.intensity*=Mathf.Lerp(.97f,s switch {1=>.9f,2=>.65f,3=>.92f,4=>.60f,_=>.47f},day);
             if(s==3)
             {
                 float elevation=Running?Mathf.Sin((world.minute/60f-6)*Mathf.PI/15):.35f;

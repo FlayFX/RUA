@@ -12,6 +12,7 @@ namespace Porto
         // The two panes stop at the open serving hatch. Z = 0 is the sidewalk edge.
         void DecorShop(float width, int plaster)
         {
+            if(Rooms.IsLoft){DecorInterior(width,plaster);return;}
             float edge = width / 2 - .44f;
             B(0, 1.8f, 5.1f, width, 3.6f, 5.8f, NightInk);
             B(0, 3.14f, 1.04f, width, .92f, 2.24f, plaster);
@@ -141,6 +142,7 @@ namespace Porto
         {
             Group("Décorative · rideau de nuit", Street.DecorFront.x, Street.DecorFront.z);
             owner.DecorShutter = group.gameObject;
+            if(Rooms.IsLoft){DecorClosingGrille();return;}
             for (int i = 0; i < 22; i++)
             {
                 float y = 1.04f + .071f * i;

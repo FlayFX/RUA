@@ -102,6 +102,8 @@ namespace Porto
             if(Self.seated){focus="desk";tip="Table des affaires";return;}
             if(!world.unlocked && (world.loft?Station.AtGate(pos):Distance(pos,DoorPoint)<2.85f)){focus="open";tip=world.loft?"Récupérer le studio 12":"Déverrouiller le n° 12";return;}
             if(!world.ShopOpen && Distance(pos,V(6,0,6))<2.3f && !Shop(pos)){tip="F-Market fermé   •   7 h – 22 h";return;}
+            if(!world.ShopOpen && Rooms.IsLoft && Distance(pos,Street.DecorFront)<2.3f && !Access.InDecor(pos))
+            {tip="Décorative fermé   •   7 h – 22 h";return;}
             if(AtCounter(pos,1)){if(world.ShopOpen)focus="deco";tip=world.ShopOpen?"Décorative · Voir les objets":"Décorative fermé   •   7 h – 22 h";return;}
             if(Shop(pos)&&Distance(pos,Rooms.Vendor)<2.9f && world.ShopOpen){focus="shop";tip="Parler au vendeur";return;}
             if(!Home(pos))return;
@@ -145,6 +147,7 @@ namespace Porto
         }
         void Back()
         {
+            if(page==Page.Overview){To(overviewReturn);return;}
             if(page==Page.Archives || page==Page.ArchiveConfirm){To(Page.Worlds);return;}
             if(page==Page.Disk){quitting=false;To(Page.Pause);return;}
             if(page==Page.Members||page==Page.Renovation){To(Page.Desk);return;}
@@ -187,6 +190,13 @@ namespace Porto
             if(Key(KeyCode.Escape)){Back();return;}
             if(FullMenu){MenuCommands();return;}
             if(!Running)return;
+            if(page==Page.Overview)
+            {
+                if(Key(KeyCode.P)||Key(KeyCode.M))Back();
+                else if(Key(KeyCode.Home))ResetOverview();
+                return;
+            }
+            if(world.loft && (InWorld || page==Page.Phone) && Key(KeyCode.P)){OpenOverview();return;}
             if(page==Page.Phone&&Key(KeyCode.M)){Back();return;}
             if(Key(KeyCode.Tab)||Key(KeyCode.I))
             {

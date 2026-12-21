@@ -224,12 +224,12 @@ namespace Porto
 
         static readonly string[] commands={
             "Se déplacer","Courir · Sauter · S’accroupir","Changer de vue","Interagir · S’asseoir à la table",
-            "Inventaire · Téléphone","Choisir un objet","Placer ou confirmer · Annuler",
+            "Inventaire · Téléphone · Carte","Choisir un objet","Placer ou confirmer · Annuler",
             "Rotation · Rotation fine · Grille","Sauvegarde rapide · Pause","Aide · Avancer à 22 h (test)",
             "Ambiance suivante · précédente","Interface suivante · précédente"};
         static readonly string[][] commandKeys={
             new[]{"Z","Q","S","D","ou","W","A","S","D"},new[]{"Maj","Espace","Ctrl"},new[]{"F5"},
-            new[]{"F","ou","E","T"},new[]{"Tab","M"},new[]{"1","à","9","ou","Molette"},
+            new[]{"F","ou","E","T"},new[]{"Tab","M","P"},new[]{"1","à","9","ou","Molette"},
             new[]{"Clic gauche","Clic droit"},new[]{"R","Maj + R","G"},new[]{"F6","Échap"},new[]{"F1","F8"},
             new[]{"F7","Maj + F7"},new[]{"F9","Maj + F9"}};
         void Guide()

@@ -21,5 +21,6 @@ try {
     if($CheckOnly){Write-Output 'Compilation de contrôle dans Logs/Ville.Runtime';return}
     if(Get-Process -Name RUA -ErrorAction SilentlyContinue){throw 'RUA en cours. Compilation laissée dans Logs.'}
     Copy-Item 'Logs/Ville.Runtime/Porto.Runtime.dll' -Destination $target
+    Copy-Item -LiteralPath 'Assets/StreamingAssets/Lampadaire.ruamesh' -Destination 'Builds/Atelier/RUA_Data/StreamingAssets/Lampadaire.ruamesh'
     Get-FileHash -LiteralPath $target
 }finally{Pop-Location}

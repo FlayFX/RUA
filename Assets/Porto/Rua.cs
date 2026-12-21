@@ -7,7 +7,7 @@ namespace Porto
 {
     public sealed partial class Rua : MonoBehaviour
     {
-        enum Page { Home, Worlds, Pause, Options, Inventory, Shop, Desk, Org, Phone, Invite, Sleep, None, Guide, Style, Members, Disk, ArchiveConfirm, Archives, Rack, Renovation, Credits }
+        enum Page { Home, Worlds, Pause, Options, Inventory, Shop, Desk, Org, Phone, Invite, Sleep, None, Guide, Style, Members, Disk, ArchiveConfirm, Archives, Rack, Renovation, Credits, Overview }
         Page page=Page.Home, back=Page.Home;
         World world;
         Member me;
@@ -376,7 +376,9 @@ namespace Porto
         static bool Home(Vector3 p) => Rooms.IsLoft ? Station.Upstairs(p) : Access.InHome(p);
         static bool Shop(Vector3 p) => Access.InShop(p);
         static bool AtCounter(Vector3 pos,int shop) => shop==0 ? Shop(pos)&&Distance(pos,Rooms.Vendor)<=3.1f :
-            shop==1 && pos.z<=26.1f && pos.z>=23.95f && Distance(pos,Street.DecorVendor)<=2.9f;
+            shop==1 && (Rooms.IsLoft ?
+                pos.z>=29.82f && pos.z<=31.16f && Mathf.Abs(pos.x+5)<=1.63f && pos.y<1.6f :
+                pos.z<=26.1f && pos.z>=23.95f && Distance(pos,Street.DecorVendor)<=2.9f);
         static bool ReachDesk(Member m) => Home(m.pos)&&Distance(m.pos,Rooms.Table)<2.55f;
 
         string Apply(Member m,Request r)
@@ -512,6 +514,8 @@ namespace Porto
                 if(Time.unscaledTime>=saveAt){Save(false);saveAt=Time.unscaledTime+55;}
             }
             if(Running && ((destination==1 && Home(player.position)) || (destination==2 && Shop(player.position)) || (destination==3 && AtCounter(player.position,1))
+                || (!world.ShopOpen && (destination==2||destination==3) && Distance(player.position,MapGoal(destination))<.71f)
+                || ((destination==MotorsId || destination==TaxiId) && UnderHall(player.position,destination))
                 || (destination>3 && Distance(player.position,MapGoal(destination))<1.4f)))
                 destination=0;
             if(Running && page==Page.Rack && !CanBrowseRack())To(Page.None);

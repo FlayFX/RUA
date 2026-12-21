@@ -194,22 +194,26 @@ namespace Porto
         void BuildLot(Lot lot)
         {
             if(lot.name=="Concessionnaire"){MotorHall(lot);return;}
+            if(lot.name=="Halle des taxis"){TaxiRank(lot);return;}
             float w=lot.w,d=lot.d,eave=3.6f+(lot.floors-1)*3.09f;
             int id=Abs(RoundToInt(lot.x*11+lot.z*3));
             bool upper=lot.kind==Kind.Entresol, hall=lot.kind==Kind.Hall;
             bool living=lot.kind==Kind.Maison || lot.kind==Kind.Villa || lot.kind==Kind.Bloc;
             bool industrial=lot.kind==Kind.Atelier, night=lot.kind==Kind.Nuit;
-            bool modern=industrial || night || lot.kind==Kind.Bloc;
+            bool modern=industrial || night;
+            var house=living?HouseAt(lot.name):default;
+            var cladding=living?HouseFinish(house):null;
             int trim=night?0x27232c:industrial?0x425051:id%3==0?0x474338:id%3==1?0x425553:0x503a39;
             int stone=lot.kind==Kind.Public?0xdbd1bc:0xbba990;
             FinishType skin=night?FinishType.Graphite:industrial?FinishType.Brick:lot.kind==Kind.Villa?FinishType.Lime:
                 (id%5) switch{0=>FinishType.Moss,1=>FinishType.Brick,2=>FinishType.Lime,3=>FinishType.Ochre,_=>FinishType.Lime};
+            if(living){trim=house.paint;stone=house.stone;}
             Group(lot.name,lot.x,lot.z,lot.yaw);
             if(!upper)
             {
-                Solid(0,1.8f,d/2,w,3.6f,d);
+                if(!hall)Solid(0,1.8f,d/2,w,3.6f,d);
                 if(hall)DecorShop(w,0xa89079);
-                else if(living)ResidentialEntry(w,trim,stone);
+                else if(living)HouseDoor(lot,house);
                 else if(HasShowroom(lot))Showroom(lot,stone);
                 else Arcade(lot,trim,stone,night,industrial);
             }
@@ -219,7 +223,8 @@ namespace Porto
             B(0,3.76f,d/2,w+.12f,.094f,d+.17f,stone);
             B(0,eave-.12f,d/2,w+.18f,.21f,d+.22f,trim);
             B(0,eave+.028f,d/2,w+.33f,.126f,d+.39f,stone);
-            if(!modern)SlateRoof(w,d,eave,id);
+            if(living)HouseRoof(lot,house,eave);
+            else if(!modern)SlateRoof(w,d,eave,id);
             else
             {
                 B(0,eave+.12f,d/2,w+.23f,.14f,d+.26f,Ink,Metal);
@@ -249,7 +254,8 @@ namespace Porto
                 float span=face%2==0?w:d;
                 var pos=lot.Front+turn*(face switch{0=>Vector3.zero,1=>V(-w*.5f,0,d*.5f),2=>V(0,0,d),_=>V(w*.5f,0,d*.5f)});
                 Group(lot.name+" · façade",pos.x,pos.z,lot.yaw+90*face);
-                float y0=upper || face==0&&!living ? 3.69f : 0;
+                if(living){HouseWall(lot,house,cladding,face,span,eave,id);continue;}
+                float y0=upper || face==0 ? 3.69f : 0;
                 float edge=span*.5f;
                 if(face!=0&&!upper)
                 {
@@ -270,10 +276,10 @@ namespace Porto
                         float bw=industrial?pitch*.75f:modern?1.67f:1.3f;
                         if(industrial)y=floor==0?1.36f:4.56f;
                         Casement(u,y,bw,industrial?1.25f:1.83f,Style.Stucco,trim,variant);
-                        if(floor>0 || living)WindowLife(u,y,bw,industrial?1.25f:1.83f,11*(cityWindowIndex++)+variant,industrial);
+                        if(floor>0)WindowLife(u,y,bw,industrial?1.25f:1.83f,11*(cityWindowIndex++)+variant,industrial);
                         if(face==0&&!industrial&&!night&&floor>0)
                         {
-                            if((floor==1 && j%2==0)||lot.kind==Kind.Bloc)Balcony(u,y,bw+.47f,trim);
+                            if(floor==1 && j%2==0)Balcony(u,y,bw+.47f,trim);
                             else if(!modern&&pitch>2.74f)
                                 foreach(int k in new[]{-1,1})
                                 {
@@ -489,7 +495,7 @@ namespace Porto
                 }
             }
             foreach(var pos in new[]{new Vector2(-77,2.2f),new Vector2(-56,-2.2f),new Vector2(-39,2.2f),new Vector2(24,-2.2f),
-                new Vector2(49,2.2f),new Vector2(69,-2.2f),new Vector2(-58,-22.37f),new Vector2(21,-19.14f),
+                new Vector2(49,2.2f),new Vector2(69,-2.2f),new Vector2(-58,-22.37f),new Vector2(4,-19.14f),
                 new Vector2(-20,43),new Vector2(60,43),new Vector2(72,-48),new Vector2(-49,-48)})
                 Coupe(pos.x,pos.y,pos.x>22?0x723c37:0x3c585b,pos.y>0);
         }
@@ -502,15 +508,32 @@ namespace Porto
             foreach(var lot in CityPlan.Lots)
             {
                 if(lot.kind!=Kind.Public&&lot.kind!=Kind.Nuit&&lot.kind!=Kind.Atelier&&lot.kind!=Kind.Boutique)continue;
+                if(lot.name=="Halle des taxis")
+                {
+                    for(int i=0;i<3;i++)
+                    {
+                        float taxiX=lot.x+(i==0?6.7f:i==1?3.5f:-6.7f);
+                        Lettering(root,"TAXI",taxiX,i!=1?1.698f:1.565f,lot.z-3.29f,.413f,.133f,0x151410,180);
+                    }
+                    continue;
+                }
                 if(lot.name=="Concessionnaire")
                 {
                     Lettering(root,"VÉLA",lot.x+3.38f,5.33f,lot.z+.223f,4.7f,1.25f,0xfff7e7,lot.yaw);
                     Lettering(root,"AUTOMOBILES",lot.x-4.36f,5.16f,lot.z+.223f,3.4f,.43f,0xe2e9ea,lot.yaw);
                     continue;
                 }
+                // L’activité se lit dans la devanture. Seuls les commerces avec
+                // un nom propre et les services d’accueil portent un lettrage.
+                string label=lot.name switch {
+                    "Commissariat"=>"POLICE", "Poste"=>"POSTE", "Centre d’emploi"=>"EMPLOI",
+                    "Chez Alma"=>"Chez Alma", "La Rotonde"=>"La Rotonde", "Casino Bellevue"=>"BELLEVUE",
+                    "Velours"=>"Velours", "Le Silo"=>"SILO", "Bar du Port"=>"Le Port", _=>null };
+                if(label==null)continue;
+                bool night=lot.kind==Kind.Nuit;
                 var sign=lot.Front+Quaternion.Euler(0,lot.yaw,0)*new Vector3(0,3.05f,-.245f);
-                Lettering(root,lot.name.ToUpperInvariant(),sign.x,sign.y,sign.z,lot.w-.84f,.82f,
-                    lot.kind==Kind.Nuit?0xffac95:0xffe8bd,lot.yaw);
+                Lettering(root,label,sign.x,sign.y,sign.z,Mathf.Min(lot.w*.52f,night?5.1f:4.3f),
+                    night?.63f:.46f,night?0xffac95:0xffe8bd,lot.yaw);
             }
         }
     }

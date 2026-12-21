@@ -68,6 +68,7 @@ namespace Porto
             Install(3,"Suspension de la table",V(-6,2.41f,-10));
             studioFinishKey=-1;
             StudioFinish(0,0,0,0,0);
+            MarkInterior(loft);
         }
 
         static void StudioFinish(int walls,int floor,int ceiling,int fixture,int light)

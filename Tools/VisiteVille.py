@@ -31,15 +31,24 @@ chapters = [
         ("ville-auto","Véla Automobiles"), ("ville-parvis","Voitures du parvis"), ("ville-hall","Accueil du hall"),
         ("ville-auto-nuit","Concession de nuit"), ("ville-guide-auto","Guide des ateliers"),
         ("ville-sorties","Sortie du soir"), ("ville-nuit","Nuit au parc"), ("ville-plan","Guidage vers le marché"),
-        ("ville-plan-loin","Plan du quartier")
+        ("ville-plan-loin","Plan du quartier"), ("ville-carte","Grande carte"), ("ville-zoom","Carte agrandie"),
+        ("ville-alizes","Les Alizés"), ("ville-azulejos","Le Clairon"), ("ville-forges","Forges et zinc"), ("ville-maisons","Les Pins"),
+        ("ville-taxis","Halle des taxis"), ("ville-station-taxi","Sous la verrière"), ("ville-abri","Bancs abrités"),
+        ("ville-taxis-nuit","Station de nuit"), ("ville-poste","Guichets"), ("ville-tri","Salle de tri"),
+        ("ville-police","Commissariat"), ("ville-veille","Poste de veille")
     ]),
     ("Studio 12", [
         ("76-escalier","Escalier extérieur"), ("75-porte","Palier"), ("77-studio","Sous les combles"),
         ("78-charpente","Charpente"), ("79-table","Table des affaires"), ("84-literie","Literie"),
         ("85-cuisine","Cuisine"), ("86-bureau","Bureau"), ("87-nuit-studio","De nuit"), ("80-travaux","Rénovation"),
+        ("ville-avant-lampes","Avant la pose"), ("ville-lampe","Lampadaire industriel"), ("ville-neon","Tube néon"),
+        ("ville-apres-lampes","Lumières combinées"),
         ("81-choix-1","Finition 02"), ("81-choix-2","Finition 03"), ("81-choix-3","Finition 04"), ("81-choix-4","Finition 05")
     ]),
     ("Objets", [
+        ("ville-epicerie","F-Market"), ("ville-frais","Épicerie"), ("ville-maison","Entretien et maison"),
+        ("ville-boutique","Décorative"), ("ville-deco","Boutique de décoration"), ("ville-salon","Lampes et objets"),
+        ("ville-etal","Son et jeux"), ("ville-rideau","Vitrine de nuit"),
         ("ville-coupe","Coupé de sport"), ("ville-fourgon","Fourgon de transport"), ("ville-pont","Pont élévateur"),
         ("ville-roues","Atelier mécanique"), ("ville-outils","Quincaillerie"), ("ville-peinture","Peinture et outillage"),
         ("ville-agence","Agence immobilière"), ("ville-biens","Biens en vitrine"), ("ville-emploi","Centre d’emploi"),
