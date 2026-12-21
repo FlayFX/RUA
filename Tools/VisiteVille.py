@@ -92,7 +92,10 @@ chapters = [
         ("78-charpente","Charpente"), ("79-table","Table des affaires"), ("84-literie","Literie"),
         ("85-cuisine","Cuisine"), ("cuisine-evier","Évier en inox"), ("cuisine-moka","Cafetière italienne"),
         ("cuisine-tasses","Tasses émaillées"), ("cuisine-four","Cuisinière"), ("cuisine-nuit","Cuisine de nuit"),
-        ("cuisine-renovee","Après travaux"), ("86-bureau","Bureau"), ("87-nuit-studio","De nuit"), ("80-travaux","Rénovation"),
+        ("cuisine-renovee","Après travaux"), ("bains-entree","Salle d’eau"), ("bains-vasque","Vasque"),
+        ("bains-lavabo","Céramique"), ("bains-douche","Douche"), ("bains-colonne","Colonne"),
+        ("bains-sanitaire","Sanitaires"), ("bains-linge","Linge"), ("bains-renoves","Après rénovation"),
+        ("bains-radar","Sortie sur le radar"), ("bains-carte","Sortie sur le plan"), ("86-bureau","Bureau"), ("87-nuit-studio","De nuit"), ("80-travaux","Rénovation"),
         ("ville-avant-lampes","Avant la pose"), ("ville-lampe","Lampadaire industriel"), ("ville-neon","Tube néon"),
         ("ville-apres-lampes","Lumières combinées"),
         ("ville-studio","Éclairage après reprise"), ("ville-studio-sans-lampadaire","Sans le lampadaire"),
@@ -157,14 +160,15 @@ for key in images:
 if len(sizes)!=1:
     raise RuntimeError(f"Résolutions incohérentes {sizes}")
 # L’ancienne prise de vue est facultative. Un autre format ne se superpose pas.
-old=source/"cuisine-avant.png"
-compare=False
-if old.is_file() and old.stat().st_size>30000:
-    with old.open("rb") as f:
-        head=f.read(24)
-    if head.startswith(b"\x89PNG\r\n\x1a\n") and struct.unpack(">II",head[16:24]) in sizes:
-        shutil.copy2(old,files/old.name)
-        compare=True
+compare={}
+for view,previous in (("85-cuisine","cuisine-avant.png"),("bains-vasque","bains-avant.png")):
+    old=source/previous
+    if old.is_file() and old.stat().st_size>30000:
+        with old.open("rb") as f:
+            head=f.read(24)
+        if head.startswith(b"\x89PNG\r\n\x1a\n") and struct.unpack(">II",head[16:24]) in sizes:
+            shutil.copy2(old,files/old.name)
+            compare[view]=previous
 for key in images:
     shutil.copy2(source/(key+".png"),files/(key+".png"))
 for suffix in ("Regular","Bold"):

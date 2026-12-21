@@ -141,6 +141,7 @@ namespace Porto
             player.gameObject.SetActive(false);
             foreach(var o in decor.Values) Destroy(o);
             decor.Clear();
+            studioExit=null;
             foreach(var o in guests.Values) Destroy(o.gameObject);
             guests.Clear();guestHands.Clear();
             parcel.SetActive(false);Access.UpdateGate(closed,true,Vector3.zero); vendor.gameObject.SetActive(true);
@@ -163,12 +164,23 @@ namespace Porto
             }
             var gone=new List<int>();
             foreach(var pair in decor) if(!world.items.Exists(i=>i.id==pair.Key&&i.slot==-1)) gone.Add(pair.Key);
-            foreach(int id in gone){ Destroy(decor[id]);decor.Remove(id); }
+            foreach(int id in gone)
+            {
+                decor[id].SetActive(false);
+                Destroy(decor[id]);decor.Remove(id);
+                studioExit=null;
+            }
             foreach(var i in world.items)
             {
                 if(i.slot!=-1) continue;
-                if(!decor.TryGetValue(i.id,out var go)) decor.Add(i.id,go=Rooms.Furniture(i.kind,scenery));
-                go.transform.SetPositionAndRotation(i.pos,Quaternion.Euler(0,i.yaw,0));
+                var rotation=Quaternion.Euler(0,i.yaw,0);
+                if(!decor.TryGetValue(i.id,out var go))
+                {
+                    decor.Add(i.id,go=Rooms.Furniture(i.kind,scenery));
+                    studioExit=null;
+                }
+                if(go.transform.position!=i.pos||go.transform.rotation!=rotation)studioExit=null;
+                go.transform.SetPositionAndRotation(i.pos,rotation);
             }
         }
 

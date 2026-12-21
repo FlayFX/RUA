@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="850" viewBox="0 0 800 850" lang="fr" role="img" aria-labelledby="titre description">
+<title id="titre">RUA · Proposition de fût d’atelier</title>
+<desc id="description">Fût peint en bleu pétrole, deux nervures, cerclage à levier et poignées rabattues. Étiquette de papier ocre marquée 04.</desc>
+<defs>
+  <radialGradient id="fond" cx=".42" cy=".4" r=".72"><stop stop-color="#394247"/><stop offset="1" stop-color="#171b1e"/></radialGradient>
+  <radialGradient id="ombre"><stop stop-color="#060a0d" stop-opacity=".95"/><stop offset=".64" stop-color="#090c0e" stop-opacity=".64"/><stop offset="1" stop-color="#090c0e" stop-opacity="0"/></radialGradient>
+  <linearGradient id="bleu">
+    <stop stop-color="#255062"/><stop offset=".045" stop-color="#396f7a"/>
+    <stop offset=".19" stop-color="#548c92"/><stop offset=".28" stop-color="#447b85"/>
+    <stop offset=".52" stop-color="#265967"/><stop offset=".78" stop-color="#123742"/>
+    <stop offset=".94" stop-color="#0c242f"/><stop offset="1" stop-color="#27505a"/>
+  </linearGradient>
+  <linearGradient id="acier">
+    <stop stop-color="#435963"/><stop offset=".07" stop-color="#a6b9b9"/>
+    <stop offset=".18" stop-color="#f4edd9"/><stop offset=".3" stop-color="#a9b8b6"/>
+    <stop offset=".52" stop-color="#687b80"/><stop offset=".62" stop-color="#a4afaa"/>
+    <stop offset=".82" stop-color="#43515a"/><stop offset=".96" stop-color="#2c414c"/><stop offset="1" stop-color="#879a9e"/>
+  </linearGradient>
+  <linearGradient id="couvercle" x2=".85" y2=".7"><stop stop-color="#6c9fa1"/><stop offset=".45" stop-color="#467b84"/><stop offset="1" stop-color="#235360"/></linearGradient>
+  <linearGradient id="papier" x2=".94" y2=".2"><stop stop-color="#d7ceb2"/><stop offset=".25" stop-color="#fff2cf"/><stop offset="1" stop-color="#c8bb99"/></linearGradient>
+  <g id="nervure">
+    <path d="M209 0a191 67 0 0 0 382 0v25a191 68 0 0 1-382 0Z" fill="#03151e" opacity=".62"/>
+    <path d="M210-5C201-1 201 6 201 10a199 68 0 0 0 398 0q0-11-9-15a190 65 0 0 1-380 0Z" fill="url(#bleu)" stroke="#122e39" stroke-width="2"/>
+    <path d="M202 6a198 67 0 0 0 396 0" fill="none" stroke="url(#acier)" stroke-width="5" opacity=".63"/>
+    <path d="M205 15a195 68 0 0 0 390 0" fill="none" stroke="#071e29" stroke-width="6" opacity=".64"/>
+    <path d="M223 36q21 13 59 21l-7 2-23-6-5 1-19-10ZM294 62l32 5-5 3-17-3Z" fill="#b5b8a8"/>
+  </g>
+  <g id="poignee">
+    <path d="m210 241 36 19v20l-36-17Z" fill="url(#acier)" stroke="#1c353f" stroke-width="3"/>
+    <path d="M216 255q-18 4-18 16v23q0 8 9 14l18 11q12 6 12-8v-41" fill="none" stroke="#0c1d24" stroke-width="13"/>
+    <path d="M216 253q-18 4-18 16v23q0 8 9 14l18 11q12 6 12-8v-41" fill="none" stroke="url(#acier)" stroke-width="8"/>
+    <circle cx="216" cy="253" r="5" fill="#bec6be"/><circle cx="237" cy="265" r="5" fill="#8f9d9d"/>
+  </g>
+</defs>
+<path fill="url(#fond)" d="M0 0h800v850H0Z"/>
+<g font-family="Consolas,monospace" font-size="21" letter-spacing="3" fill="#dfdfd2">
+  <text x="52" y="63">RUA <tspan fill="#e2aa54">/</tspan> PROPOSITION</text>
+  <text x="748" y="813" text-anchor="end">FÛT D’ATELIER</text>
+</g>
+<path d="M52 86h696M52 774h696" stroke="#b0c4c3" opacity=".24"/>
+<ellipse cx="458" cy="687" rx="303" ry="83" fill="url(#ombre)"/>
+<ellipse cx="402" cy="671" rx="207" ry="83" fill="url(#ombre)"/>
+<path d="M210 192v463a190 69 0 0 0 380 0V192Z" fill="url(#bleu)" stroke="#091c24" stroke-width="4"/>
+<path d="M211 645a189 68 0 0 0 378 0l6 8v10a195 69 0 0 1-390 0v-10Z" fill="url(#acier)" stroke="#0b202a" stroke-width="4"/>
+<path d="M207 657a193 68 0 0 0 386 0" fill="none" stroke="#0b2731" stroke-width="7" opacity=".8"/>
+<path d="M222 681q29 22 88 31l-24 2-42-13Z" fill="#9a7150"/>
+<path d="M233 318v26m0 52v109m0 67v63M247 411v53m0 122v39" stroke="#b2d7cc" opacity=".16" stroke-width="3"/>
+<use href="#nervure" y="329"/><use href="#nervure" y="510"/>
+<path d="M210 215a190 65 0 0 0 380 0v15a190 67 0 0 1-380 0Z" fill="#04151e" opacity=".55"/>
+<use href="#poignee"/><use href="#poignee" transform="translate(800 0) scale(-1 1)"/>
+<path d="M201 187v25a199 68 0 0 0 398 0v-25Z" fill="url(#acier)" stroke="#0b2028" stroke-width="4"/>
+<path d="M203 206a197 67 0 0 0 394 0" fill="none" stroke="#223640" stroke-width="4" opacity=".75"/>
+<ellipse cx="400" cy="187" rx="199" ry="68" fill="url(#acier)" stroke="#122830" stroke-width="3"/>
+<ellipse cx="400" cy="187" rx="186" ry="59" fill="#102b34"/>
+<ellipse cx="400" cy="191" rx="181" ry="54" fill="url(#couvercle)"/>
+<ellipse cx="400" cy="190" rx="154" ry="43" fill="none" stroke="#295460" stroke-width="5"/>
+<path d="M246 190a154 43 0 0 0 308 0M203 187a197 66 0 0 1 197-66" fill="none" stroke="#d0e3d9" stroke-width="3" opacity=".68"/>
+<path d="m278 179 40-9-22 7 7 1-32 6Zm57-19 33-3-17 4Z" fill="#adc7bc"/>
+<path d="m443 266 88-19 9 14-8 17-84 15Z" fill="#03161d" opacity=".68"/>
+<path d="m441 249 26-3 2 34-26 4Zm77-14 22-7 2 31-22 7Z" fill="url(#acier)" stroke="#152c36" stroke-width="3"/>
+<path d="m458 258 63-14 11 4-5 13-69 15-10-5Z" fill="#384b51" stroke="#11242b" stroke-width="3"/>
+<path d="m454 258 66-15 9 4-5 6-68 15-6-4Z" fill="url(#acier)"/>
+<circle cx="457" cy="264" r="6" fill="#1c343c" stroke="#cad1c4" stroke-width="2"/>
+<path d="M291 429q66 16 149 12l-1 117q-82 5-151-13Z" fill="#0b242b" opacity=".56"/>
+<path d="M289 425q65 15 148 12l-2 109-9 8q-74 3-140-13l1-30 4-5-3-6Z" fill="url(#papier)"/>
+<path d="M289 425q65 15 148 12v14q-80 4-149-12Z" fill="#d6973d"/>
+<path d="m425 554 1-10 9 2Z" fill="#f6e7c3"/>
+<text transform="matrix(1 .075 -.014 1 305 522)" font-family="Consolas,monospace" font-size="95" font-weight="bold" fill="#273239">04</text>
+<path d="m305 531 97 8" stroke="#736d59" stroke-width="2" opacity=".5"/>
+<path d="m243 480 14-7-4 5 8 1-20 8Zm57 161 52 9-23-1-10 4-13-3Zm175-30 25-5-9 6-21 4Zm30-239 27-10-12 8-18 6ZM264 293l33 10-14 1-22-8Z" fill="#b1b6a6" opacity=".74"/>
+<path d="m241 489 14-8-3 6Zm60 158 20 4-7 4Zm161 45 18-5 18 1-34 8Zm-71-81 12 1-9 3Z" fill="#936345"/>
+<path d="m287 623 40 8m-2 4 35 4m123-304 26-6m-15 147 24-8m-252-28 8-4" stroke="#9fb9b6" stroke-width="2" opacity=".44"/>
+</svg>

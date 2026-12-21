@@ -20,7 +20,7 @@ namespace Porto
         void BuildScenery()
         {
             System.Array.Clear(venueExits,0,venueExits.Length);
-            decorExit=decorTill=marketAisles=null;
+            decorExit=decorTill=marketAisles=studioExit=null;
             scenery=new GameObject("Décor · "+ArtPass.Names[ArtPass.Level]).transform;
             scenery.SetParent(map,false);
             Rooms.SelectHome(world?.loft??true);

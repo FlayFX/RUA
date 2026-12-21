@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="840" viewBox="0 0 900 840" role="img" aria-labelledby="nom desc">
+<title id="nom">RUA · Toit-terrasse de la seconde maison de palier 2</title>
+<desc id="desc">Deux rangées de trois points de jeu desservies par l’allée centrale. L’escalier extérieur débouche à gauche.</desc>
+<defs>
+<pattern id="sol" width="50" height="50" patternUnits="userSpaceOnUse"><rect width="50" height="50" fill="#253338" stroke="#36464a"/></pattern>
+<path id="point" d="M-49-49H49V49H-49Z M-39 0A39 39 0 0 0 39 0A39 39 0 0 0-39 0Z" fill-rule="evenodd" fill="#34544b" stroke="#83d6b0" stroke-width="2"/>
+<style>text{font-family:Arial,sans-serif;fill:#f4f1e9;font-size:22px} .mono{font:700 19px 'Courier New',monospace;letter-spacing:2px;fill:#83d6b0} .cote{text-anchor:middle;fill:#cddae0}.n{font-size:27px;font-weight:700;text-anchor:middle}</style>
+</defs>
+<rect width="900" height="840" fill="#141e23"/>
+<text x="48" y="52" class="mono">RUA  /  MAISON 02     +     PALIER 2</text>
+<text x="48" y="108" style="font-size:44px;font-weight:bold">Le toit-terrasse</text>
+<text x="842" y="104" text-anchor="end" style="fill:#edbd77">Proposition · 30 m²</text>
+<path d="M200 149v20m0-10h600m0-10v20M823 200h20m-10 0v500m-10 0h20" stroke="#869799" stroke-width="2"/>
+<rect x="454" y="141" width="92" height="36" fill="#141e23"/><text x="500" y="166" class="cote">6 m</text>
+<rect x="813" y="415" width="42" height="70" fill="#141e23"/><text transform="translate(826 450) rotate(90)" class="cote">5 m</text>
+<rect x="200" y="200" width="600" height="500" fill="url(#sol)"/>
+<path d="M200 390V200H800V700H200V510" fill="none" stroke="#a8b9ba" stroke-width="11"/>
+<g id="palier"><path d="M200 390H46V510H200" fill="#48575b" stroke="#a8b9ba" stroke-width="4"/>
+<path d="M66 390v120m20-120v120m20-120v120m20-120v120m20-120v120m20-120v120" stroke="#19232b" stroke-width="3"/>
+<text x="45" y="548">Escalier</text><text x="45" y="575">extérieur</text></g>
+<g id="passage"><rect x="200" y="390" width="590" height="120" fill="#edbd77" opacity=".11"/>
+<path d="M65 450H342m-16-15 16 15-16 15M641 450H747" fill="none" stroke="#edbd77" stroke-width="5"/>
+<text x="497" y="457" text-anchor="middle" style="fill:#ffd18b;font-weight:bold">Allée libre de 1,20 m</text></g>
+<!-- Chaque groupe se déplace séparément. 100 unités par mètre. -->
+<g id="place-1" transform="translate(320 300)"><use href="#point"/><text y="10" class="n">01</text></g>
+<g id="place-2" transform="translate(500 300)"><use href="#point"/><text y="10" class="n">02</text></g>
+<g id="place-3" transform="translate(680 300)"><use href="#point"/><text y="10" class="n">03</text></g>
+<g id="place-4" transform="translate(320 600)"><use href="#point"/><text y="10" class="n">04</text></g>
+<g id="place-5" transform="translate(500 600)"><use href="#point"/><text y="10" class="n">05</text></g>
+<g id="place-6" transform="translate(680 600)"><use href="#point"/><text y="10" class="n">06</text></g>
+<text x="48" y="765" style="font-size:25px;font-weight:700">6 emplacements extérieurs</text>
+<text x="48" y="802" style="fill:#b7c6c9">Accès direct depuis le palier. Les six points restent modifiables.</text>
+<path d="M695 754v-12h50v12h50v-12" stroke="#cddae0" fill="none" stroke-width="4"/>
+<text x="745" y="787" class="cote">1 m</text>
+</svg>

@@ -81,7 +81,7 @@ namespace Porto
 
         // Le volume de collision reste volontairement plein. Sonder les vrais triangles
         // du décor avant envoi au GPU pour détecter une planche qui reboucherait le bac.
-        void ProveSinkMesh(Mesh mesh)
+        void ProveSinkMesh(Mesh mesh,bool bath=false)
         {
             var p=mesh.vertices;
             var t=mesh.triangles;
@@ -102,6 +102,15 @@ namespace Porto
                     if(y<.95f)top=Mathf.Max(top,y);
                 }
                 return top;
+            }
+            if(bath)
+            {
+                Confirm(Mathf.Abs(Surface(-9.58f,-8.412f)-.90f)<.003f,"Bord de la vasque à 90 cm");
+                Confirm(Mathf.Abs(Surface(-9.725f,-8.412f)-.769f)<.003f,"Bonde de la vasque");
+                foreach(float z in new[]{-8.482f,-8.342f})
+                    Confirm(Mathf.Abs(Surface(-9.725f,z)-.765f)<.003f,"Cuve en céramique libre");
+                Debug.Log("RUA_VASQUE_OK sommets="+mesh.vertexCount+" triangles="+t.Length/3);
+                return;
             }
             for(int i=-1;i<=1;i++)
                 Confirm(Mathf.Abs(Surface(-6.21f+i*.17f,-7.403f)-.74f)<.004f,"Fond de cuve libre "+i);
@@ -130,6 +139,106 @@ namespace Porto
             Debug.Log("RUA_CUISINE_OK · réfrigérateur, évier et four · hauteurs et accès");
         }
 
+        static Vector3 BathPoint(float x,float z) =>
+            Station.Bath(x,z)+Vector3.up*.02f;
+
+        IEnumerator BathViews()
+        {
+            Warp(BathPoint(-8.44f,-9.16f),350);pitch=17;
+            yield return Shot("bains-entree");
+            Warp(BathPoint(-8.48f,-8.30f),264);pitch=19;
+            yield return Shot("bains-vasque");
+            Warp(BathPoint(-8.88f,-8.12f),252);pitch=42;
+            yield return Shot("bains-lavabo");
+            Warp(BathPoint(-8.52f,-8.47f),316);pitch=10;
+            yield return Shot("bains-douche");
+            Warp(BathPoint(-9.04f,-8.19f),102);pitch=26;
+            yield return Shot("bains-linge");
+            Warp(BathPoint(-8.62f,-8.56f),16);pitch=48;
+            yield return Shot("bains-sanitaire");
+            Warp(BathPoint(-9.55f,-7.77f),0);pitch=-14;
+            yield return Shot("bains-colonne");
+        }
+
+        // Vérifier en altitude, sans confondre le quai et l’étage.
+        void AuditStudioExit()
+        {
+            int spots=0,gaps=0;
+            for(float z=Station.South+.33f;z<Station.North-.28f;z+=.21f)
+            for(float x=Station.West+.33f;x<Station.East-.28f;x+=.21f)
+            {
+                var from=Station.At(x,Station.Height,z);
+                if(Physics.CheckCapsule(from+Vector3.up*.426f,from+Vector3.up*1.399f,motor.radius,~4,QueryTriggerInteraction.Ignore))continue;
+                spots++;
+                BuildRoute(from,2);
+                int end=route.IndexOf(Station.Landing);
+                bool ok=end>0;
+                for(int i=1;i<=end&&ok;i++)
+                {
+                    var p=route[i];
+                    var d=route[i-1]-p;
+                    if(d.sqrMagnitude<.00001f)continue;
+                    ok=!Physics.CapsuleCast(p+Vector3.up*.426f,p+Vector3.up*1.399f,motor.radius,
+                        d.normalized,d.magnitude,~4,QueryTriggerInteraction.Ignore);
+                }
+                if(!ok&&++gaps<=6)Debug.Log("RUA_STUDIO_GAP "+(from-Station.Offset));
+            }
+            Debug.Log("RUA_STUDIO_SORTIES départs="+spots+" bloqués="+gaps);
+            Confirm(spots>800&&gaps==0,"Sorties du studio par le palier");
+        }
+
+        IEnumerator WalkBath(bool renovated)
+        {
+            var door=Station.Bath(-8.44f,-9.36f);
+            Warp(door+Vector3.up*.025f,0);wish=Vector3.zero;
+            IEnumerator Go(float x,float z)
+            {
+                var goal=Station.Bath(x,z);
+                yield return WalkTo(goal.x,goal.z);
+                Confirm(Home(player.position)&&motor.isGrounded,"Salle d’eau · marche au sol");
+            }
+            yield return Go(-8.44f,-8.39f);
+            yield return Go(-9.08f,-8.39f);
+            yield return Go(-8.87f,-7.79f);
+            yield return Go(-9.54f,-7.79f);
+            yield return Go(-9.54f,-7.41f);
+            player.eulerAngles=V(0,180,0);pitch=0;
+            if(renovated)
+            {
+                var startFov=fov;
+                screenView=1;
+                foreach(var angle in new[]{55,110})
+                {
+                    fov=angle;yield return null;yield return null;
+                    Confirm(Mathf.Abs(cam.fieldOfView-fov)<.01f,"Repli de caméra dans la douche à "+angle);
+                }
+                screenView=0;fov=startFov;
+            }
+            else
+            {
+                clean=false;destination=2;
+                yield return Shot("bains-radar");
+                Confirm(symbolIds[1]==2,"Guidage vers F-Market depuis la douche");
+                OpenOverview();yield return null;yield return null;
+                yield return Shot("bains-carte");
+                Back();yield return null;
+                clean=true;destination=0;
+            }
+            BuildRoute(player.position,2);
+            int end=route.IndexOf(Station.Landing);
+            var path=route.ToArray();
+            Confirm(end>=3&&Distance(path[path.Length-1],MapGoal(2))<.035f,"Sortie de douche vers le marché");
+            for(int j=1;j<=end;j++)yield return WalkTo(path[j].x,path[j].z);
+            Confirm(Distance(player.position,Station.Landing)<.13f,"Guidage à pied vers le palier");
+            yield return WalkTo(door.x,door.z);
+            yield return Go(-8.44f,-8.40f);
+            yield return Go(-8.44f,-9.36f);
+            var office=Station.At(-6.32f,Station.Height,-9.13f);
+            yield return WalkTo(office.x,office.z);
+            Confirm(Home(player.position)&&motor.isGrounded,"Retour à la table depuis la salle d’eau");
+            Debug.Log("RUA_BAINS_OK rénovation="+renovated+" segments="+end);
+        }
+
         IEnumerator StationProof()
         {
             ProveCart();
@@ -137,10 +246,12 @@ namespace Porto
             if(Running){To(Page.None);QuitWorld();}
             Begin(0);
             // Le menu a déjà construit le décor initial. Vérifier aussi sa reconstruction.
-            bool inspected=false;
+            bool inspected=false,bathInspected=false;
+            Rooms.inspectBath=m=>{ProveSinkMesh(m,true);bathInspected=true;};
             Rooms.inspectKitchen=m=>{ProveSinkMesh(m);inspected=true;};
             try{RebuildDistrict();}
-            finally{Rooms.inspectKitchen=null;}
+            finally{Rooms.inspectKitchen=Rooms.inspectBath=null;}
+            Confirm(bathInspected,"Maillage de la salle d’eau inspecté");
             Confirm(inspected,"Maillage de la cuisine inspecté");
             Confirm(Running&&world.loft&&Rooms.IsLoft&&Distance(player.position,Station.Park)<.03f,"Départ au jardin");
             Confirm(!world.unlocked&&!Act("open")&&!SafePoint(Station.Seat),"Le parc et le studio sont séparés");
@@ -207,6 +318,9 @@ namespace Porto
             yield return Shot("84-literie");
             Warp(Station.At(-5.12f,4.22f,-7.83f),331);pitch=14;
             yield return Shot("85-cuisine");
+            yield return BathViews();
+            AuditStudioExit();
+            yield return WalkBath(false);
             ProveKitchen();
             Warp(Station.At(-6.21f,4.22f,Station.North-1.21f),0);pitch=46;
             yield return Shot("cuisine-evier");
@@ -255,6 +369,11 @@ namespace Porto
             ProveKitchen();
             Warp(Station.At(-5.12f,4.22f,-7.83f),331);pitch=14;
             yield return Shot("cuisine-renovee");
+            clean=true;
+            Warp(BathPoint(-8.48f,-8.30f),264);pitch=19;
+            yield return Shot("bains-renoves");
+            yield return WalkBath(true);
+            clean=false;
             Warp(Station.At(-5.24f,4.22f,Station.South+1.45f),180);pitch=7;
             FindFocus();Confirm(focus=="style","Vestiaire dans les combles");Use();
             notice=0;

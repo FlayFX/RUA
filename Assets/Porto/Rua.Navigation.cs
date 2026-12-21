@@ -349,7 +349,13 @@ namespace Porto
                     route.Add(HomeTarget);
                     return;
                 }
-                if(home){route.Add(Station.Landing);route.Add(Station.Gate);}
+                if(home)
+                {
+                    (studioExit??=new VisitExit(Station.Landing)).Leave(route,motor);
+                    // Pas de ligne à travers une cloison si l’ameublement condamne la sortie.
+                    if(route.Count==1)return;
+                    route.Add(Station.Gate);
+                }
                 if(home||p.z<=top.z)
                 {
                     if(home||Mathf.Abs(p.x-foot.x)>.18f)route.Add(Station.Approach);

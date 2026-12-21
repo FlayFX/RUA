@@ -95,6 +95,14 @@ Sur Atelier, attendre `RUA_FORGES_OK`, deux lignes `RUA_FORGES_ROUTE`, `RUA_OFFI
 
 Sur la carte P, vérifier le clic sur la Maison et la dernière ligne de la liste. Sur le téléphone, ouvrir la huitième page avec un repère libre. Une seule ligne doit apparaître avec « Maison de quartier » et le bouton du repère libre doit rester utilisable. Vérifier le lancement et l’arrêt du guidage puis le retour aux essentiels. Sur le plan modifiable, le lien de la Maison mène à la façade. Une parcelle déplacée sur l’un des deux raccourcis doit déclencher une alerte. Vérifier leur présence dans l’export SVG.
 
+## Salle d’eau et sortie du studio
+
+Dans `ruaStation`, vérifier `RUA_VASQUE_OK`, `RUA_STUDIO_SORTIES départs=1623 bloqués=0` et les deux `RUA_BAINS_OK` avant et après rénovation. Depuis la douche, suivre F-Market sur le radar et sur la carte. Le joueur doit contourner la vasque, traverser la porte et rejoindre le palier. Les prises `bains-*` montrent les équipements et les itinéraires. Comparer la vue de la vasque dans la visite. Les sanitaires sont décoratifs.
+
+## Maquette du fût
+
+Ouvrir [Retrait](Retrait.html). Prendre 8 g sur 10,8 g. Vérifier 8 g dans la première case et 2,8 g dans le fût. Prendre les 2 g restants autorisés, contrôler le blocage à 0,8 g et la case à 10 g. Recommencer et comparer avec un retrait maximal direct.
+
 ## Cuisine du studio
 
 Sur Atelier, lancer `./Tools/Surface.ps1 -Player Atelier -Role ruaStation -Size '1920 1080' -Graphics Auto`. Le scénario reconstruit le quartier. Chercher `RUA_CUVE_OK`, deux occurrences de `RUA_CUISINE_OK` puis `RUA_STATION_OK`. Le premier contrôle sonde les triangles en trois points dans le bac et deux autour avant l’envoi au GPU. Les deux suivants vérifient les hauteurs des obstacles et l’approche à pied du réfrigérateur, de l’évier et du four avant puis après rénovation. Le volume physique du plan reste plein.

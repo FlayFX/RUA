@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RUA · Fût 04</title>
+<style>
+@font-face{font-family:Prime;src:url(../Assets/Resources/Fonts/CourierPrime-Bold.ttf);font-weight:700}
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 20% 30%,#303d40,#141816 65%);color:#faf8f0;font:700 18px Prime,monospace;display:grid;place-content:center;gap:4vh;padding:16px}
+main{display:grid;grid-template-columns:330px minmax(350px,460px);align-items:center;background:#101214;box-shadow:0 12px 55px #0005}
+img{width:100%;height:100%;object-fit:cover;display:block}
+section{padding:26px}
+header,p,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header,small{font-size:14px;color:#b9bfbd}
+h1{font-size:27px;margin:9px 0 26px}
+p{margin:12px 0}
+button{font:inherit;cursor:pointer;color:inherit;background:#ffffff0c;border:1px solid #fff5;height:44px;min-width:44px}
+button:hover{border-color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid #ffbc5c}
+button:disabled{opacity:.45;cursor:default}
+#reset{border:0;background:none;text-decoration:underline;color:#d2d7d5;font-size:14px}
+input{width:100%;min-width:0;accent-color:#edba64;cursor:pointer;height:36px}
+#confirm{width:100%;background:#f5f1e7;color:#111;margin-top:9px}
+#message{min-height:38px;display:block;padding-top:10px}
+#amount,b{color:#f4c578}
+footer{justify-content:center;gap:6px}
+.slot{position:relative;background:#05060580;border-radius:4px;aspect-ratio:1;width:min(8.8vw,70px);display:grid;align-items:end;justify-items:center;font-size:clamp(12px,3.6vw,19px);padding-bottom:3px}
+.slot:first-child{outline:2px solid #faf8f0;background:#395042}
+.slot:before{content:attr(data-n);position:absolute;left:4px;top:3px;color:#c9d0cc;font-size:12px}
+svg{width:53%;align-self:center}
+@media(max-width:730px){body{padding:10px;gap:22px}main{grid-template-columns:1fr;width:min(100%,460px);justify-self:center}img{object-fit:contain;height:24vh;background:#22272a}section{padding:16px}footer{gap:4px}.slot{width:9vw}h1{margin:6px 0 16px}.slot:before{display:none}svg{width:45%}}
+</style>
+<header><span>RUA / ESSAI HORS JEU</span><button id="reset">Recommencer</button></header>
+<main><img src="Fut-atelier.svg" alt="Fût métallique bleu pétrole, numéro 04">
+<section><small>FÛT 04 · VARIÉTÉ T2</small><h1>Réserve en vrac</h1>
+<p>Dans le fût <strong id="stock"></strong></p>
+<p><label for="qty">Retrait</label><b id="amount"></b></p>
+<nav aria-label="Grammes entiers"><button id="less" aria-label="Retirer un gramme de moins">−</button>
+<input type="range" step="1" min="1" max="10" value="8" id="qty">
+<button id="more" aria-label="Retirer un gramme de plus">+</button><button id="all">Max</button></nav>
+<p>Restera dans le fût <span id="rest"></span></p>
+<button id="confirm">Retirer</button><small role="status" id="message"></small>
+</section></main>
+<footer aria-label="Barre rapide"><div class="slot" data-n="1" aria-label="Vrac sur toi">
+<svg viewBox="0 0 48 32" fill="#a8c487" hidden><path d="M4 23 12 12l6 2 4-9 9 1 3 7 6-1 5 11-8 5-27-1Z"/><path fill="#607955" d="m4 23 13-4 7 4 8-8 13 8-8 5-27-1Z"/></svg>
+<output id="held" aria-label="Vrac en poche"></output></div></footer>
+<script>
+const $=id=>document.getElementById(id), q=$('qty');
+for(let i=2;i<=9;i++){
+ const slot=document.createElement('div');slot.className='slot';slot.dataset.n=i;
+ document.querySelector('footer').append(slot)
+}
+// Le stock est en dixièmes entiers. Le curseur sélectionne des grammes.
+let units, carried;
+function grams(u){return (u/10).toLocaleString('fr-FR')+' g'}
+function refresh(message=''){
+ const max=Math.floor(units/10);
+ q.min=max?1:0;q.max=max;
+ const n=Number(q.value);
+ q.disabled=$('confirm').disabled=!max;
+ $('less').disabled=n<=1;$('more').disabled=$('all').disabled=n>=max;
+ $('stock').textContent=grams(units);
+ $('amount').textContent=grams(n*10);
+ q.setAttribute('aria-valuetext',grams(n*10));
+ $('rest').textContent=grams(units-10*n);
+ $('confirm').textContent=max?'Retirer '+grams(n*10):'Retrait indisponible';
+ $('held').value=grams(carried);
+ document.querySelector('svg').style.visibility=carried?'visible':'hidden';
+ $('message').textContent=max?message:'Moins de 1 g. Le reste est conservé.';
+}
+function reset(){units=108;carried=0;q.max=10;q.min=1;q.value=8;refresh()}
+q.oninput=()=>refresh();
+$('less').onclick=()=>{q.stepDown();refresh()};
+$('more').onclick=()=>{q.stepUp();refresh()};
+$('all').onclick=()=>{q.value=q.max;refresh()};
+$('confirm').onclick=()=>{
+ const n=Number(q.value);
+ if(!Number.isInteger(n)||n<1||10*n>units)return;
+ units-=10*n;carried+=10*n;
+ refresh(grams(10*n)+' ajoutés à la case 1.');
+};
+$('reset').onclick=reset;
+reset();
+</script></html>

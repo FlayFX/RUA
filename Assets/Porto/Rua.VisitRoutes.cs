@@ -14,7 +14,7 @@ namespace Porto
         // Après les adresses, les deux sens du parvis de Véla. Ces graphes
         // sont eux aussi invalidés à chaque reconstruction du décor.
         readonly VisitExit[] venueExits=new VisitExit[guideNames.Length+2];
-        VisitExit decorExit, decorTill, marketAisles;
+        VisitExit decorExit, decorTill, marketAisles, studioExit;
 
         sealed class VisitExit
         {
@@ -196,8 +196,40 @@ namespace Porto
                     // La maquette laisse une venelle étroite le long du mur de droite.
                     Node(5.24f,.82f);Node(5.24f,3.22f);
                 }
+                (cost,next)=Connect();
+            }
+
+            // À l'étage, raccorder le receveur, le seuil, la cuisine et les deux
+            // côtés de la table. Les meubles que le joueur pose bloquent aussi les liens.
+            internal VisitExit(Vector3 landing)
+            {
+                anchors.Add(landing);
+                void Add(Vector3 p)
+                {
+                    if(!Physics.CheckCapsule(p+Vector3.up*.426f,p+Vector3.up*1.399f,.306f,~4,QueryTriggerInteraction.Ignore))
+                        anchors.Add(p);
+                }
+                Add(Station.Bath(-9.56f,-7.79f));
+                Add(Station.Bath(-8.93f,-7.79f));
+                Add(Station.Bath(-8.842f,-7.795f));
+                Add(Station.Bath(-8.76f,-8.06f));
+                Add(Station.Bath(-8.44f,-8.13f));
+                Add(Station.Bath(-8.44f,-8.46f));
+                Add(Station.Bath(-8.44f,-9.26f));
+                foreach(float z in new[]{-8.21f,-9.02f,-11.71f,-12.84f,-13.75f})
+                    foreach(float x in new[]{-11.16f,-9.27f,-8.36f,-7.37f,-6f,-4.71f,-3.36f,-1.03f})
+                        Add(Station.At(x,Station.Height,z));
+                Add(Station.At(-8.30f,Station.Height,-6.44f));
+                Add(Station.At(-7.81f,Station.Height,-7.21f));
+                Add(Station.At(-2.6f,Station.Height,-6.9f));
+                Add(Station.At(-9.56f,Station.Height,-12.65f));
+                (cost,next)=Connect();
+            }
+
+            (float[],int[]) Connect()
+            {
                 int n=anchors.Count;
-                cost=new float[n];next=new int[n];
+                var cost=new float[n];var next=new int[n];
                 System.Array.Fill(cost,float.PositiveInfinity);
                 System.Array.Fill(next,-1);
                 var seen=new bool[n];
@@ -217,12 +249,13 @@ namespace Porto
                         cost[j]=d;next[j]=chosen;
                     }
                 }
+                return (cost,next);
             }
 
             internal void Leave(List<Vector3> points,CharacterController apronMotor=null)
             {
                 var p=points[points.Count-1];
-                p.y=0;
+                p.y=anchors[0].y;
                 bool moved=apronMotor ? p!=previous : (p-previous).sqrMagnitude>.000625f;
                 if(last<0||moved)
                 {

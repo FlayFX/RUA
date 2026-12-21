@@ -14,6 +14,8 @@ namespace Porto
         internal const float HallWidth=12.2f;
         internal static readonly Vector3 Offset=new(-9,0,-16.75f);
         internal static Vector3 At(float x,float y,float z)=>Offset+new Vector3(x,y,z);
+        // Repère des sanitaires conservé lors de l'agrandissement du studio.
+        internal static Vector3 Bath(float x,float z)=>At(West+10+x,Height,North+7+z);
         internal static readonly Vector3 Park=new(-6,.06f,9);
         internal static readonly Vector3 Foot=At(StairX,.025f,StreetZ+.5f);
         internal static readonly Vector3 Gate=At(West-.08f,Height,GateZ);

@@ -428,6 +428,8 @@ namespace Porto
             s.Box(Heartwood,-6,3.378f,-10,4.66f,.136f,.142f,.005f);
         }
 
+        internal static System.Action<Mesh> inspectBath;
+
         static void StudioBath(Transform root)
         {
             var bath=Child(root,"Salle d’eau nord-ouest",V(WestShift,0,NorthShift));
@@ -451,58 +453,17 @@ namespace Porto
             s.Box(Enamel,-9.43f,.51f,-8.892f,1.14f,1.02f,.023f);
             s.Box(Enamel,-7.89f,.51f,-8.892f,.26f,1.02f,.023f);
             s.Box(Enamel,-7.75f,.51f,-7.94f,.023f,1.02f,1.88f);
-            // Faïence à joints clairs, frise vert bouteille et petits carreaux de sol.
-            s.Box(Flint,-8.92f,.002f,-7.9f,2.16f,.002f,1.8f);
-            for(int i=0;i<12;i++)
-            for(int j=0;j<10;j++)
-            {
-                float x=-9.91f+.18f*i,z=-7.09f-.18f*j;
-                s.Box((i+j)%2==0?Limestone:Lime,x,.004f,z,.176f,.002f,.176f);
-                if(j<7)
-                    s.Box(j==6?Enamel:Chalk,x,.099f+.198f*j,-7.025f,.176f,.193f,.028f);
-                if(i<7)
-                    s.Box(i==6?Enamel:Chalk,-9.975f,.099f+.198f*i,z,.028f,.193f,.176f);
-            }
-
-            // Douche de plain-pied, accessible du côté de la vasque.
-            s.Box(Pearl,-9.555f,.017f,-7.454f,.806f,.024f,.81f,.011f);
-            s.Disc(Zinc,-9.731f,.03f,-7.219f,.056f,.004f);
-            // Pare-douche court pour ménager le virage autour de la vasque.
-            s.Box(Enamel,-9.135f,1.04f,-7.31f,.042f,2.08f,.54f,.005f);
-            Solid(bath,V(-9.135f,1.04f,-7.31f),V(.042f,2.08f,.54f));
-            s.Disc(Zinc,-9.56f,1.514f,-7.105f,.018f,1.044f);
-            s.Rod(Zinc,V(-9.56f,2.034f,-7.105f),V(-9.56f,2.034f,-7.44f),.021f);
-            s.Disc(Zinc,-9.56f,2,-7.44f,.126f,.054f,.047f);
-            s.Disc(Flint,-9.56f,1.97f,-7.44f,.11f,.01f);
-            s.Rod(Steel,V(-9.71f,.99f,-7.105f),V(-9.41f,.99f,-7.105f),.035f);
-            for(int i=-1;i<=1;i+=2)
-                s.Rod(Zinc,V(-9.56f+i*.106f,.99f,-7.02f),V(-9.56f+i*.106f,.99f,-7.115f),.03f);
-
-            // Vasque, miroir avec cadre chromé et serviette sur anneau.
-            s.Box(Enamel,-9.802f,.526f,-8.412f,.318f,.582f,.572f,.016f);
-            s.Box(Pearl,-9.76f,.836f,-8.412f,.407f,.128f,.61f,.048f);
-            s.Oval(Limestone,-9.726f,.897f,-8.412f,.137f,.006f,.247f);
-            s.Disc(Zinc,-9.894f,.963f,-8.412f,.018f,.147f);
-            s.Rod(Zinc,V(-9.894f,1.031f,-8.412f),V(-9.777f,1.031f,-8.412f),.016f);
+            FaienceStudio(s);
+            ServietteStudio(s);
+            VasqueStudio(s);
+            SanitairesStudio(s);
+            // 64,7 cm entre le retour de la douche et la vasque pour la capsule de 55 cm.
+            Solid(bath,V(-9.135f,1.04f,-7.265f),V(.042f,2.08f,.39f));
             Solid(bath,V(-9.78f,.45f,-8.412f),V(.44f,.9f,.61f));
-            s.Box(Zinc,-9.949f,1.571f,-8.412f,.055f,.786f,.566f,.016f);
-            s.Box(0x91ABB0,-9.915f,1.571f,-8.412f,.018f,.731f,.513f,.008f);
-            s.Box(Glow|Pearl,-9.892f,2.014f,-8.412f,.046f,.036f,.484f,.013f);
-            s.Rod(Zinc,V(-7.914f,1.275f,-8.688f),V(-7.914f,1.275f,-8.193f),.015f);
-            for(int i=0;i<2;i++)
-                s.Box(Zinc,-7.881f,1.275f,-8.688f+i*.495f,.082f,.04f,.035f);
-            s.Box(Enamel,-7.911f,1.082f,-8.442f,.049f,.433f,.32f,.019f);
-            s.Box(Bone,-7.941f,.937f,-8.442f,.012f,.026f,.312f);
-            // WC compact sur le mur nord. Son emprise laisse l'axe de l'entrée libre.
-            s.Box(Pearl,-8.342f,.564f,-7.156f,.388f,.624f,.173f,.042f);
-            s.Disc(Zinc,-8.342f,.882f,-7.156f,.026f,.014f);
-            s.Oval(Pearl,-8.342f,.242f,-7.403f,.194f,.195f,.283f);
-            s.Box(Pearl,-8.342f,.178f,-7.37f,.252f,.349f,.277f,.041f);
-            s.Oval(Chalk,-8.342f,.434f,-7.44f,.206f,.042f,.267f);
             Solid(bath,V(-8.342f,.238f,-7.38f),V(.414f,.476f,.617f));
             Solid(bath,V(-8.342f,.655f,-7.156f),V(.388f,.438f,.173f));
             LightAt(bath,V(-9.057f,1.948f,-8.187f),0xFFEACA,1.58f,2.31f);
-            s.Finish(bath);
+            Render(bath,s.Bake(bath.name,inspectBath));
         }
 
         internal static System.Action<Mesh> inspectKitchen;
