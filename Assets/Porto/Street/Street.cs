@@ -47,9 +47,11 @@ namespace Porto
             current = content;
         }
 
-        public static void SetNight(float intensity)
+        public static void SetNight(float intensity,bool lamps,int minute)
         {
-            if (current) current.Lights.SetNight(intensity);
+            if (!current)return;
+            current.Lights.SetNight(intensity,lamps);
+            current.SetClock(minute);
         }
     }
 

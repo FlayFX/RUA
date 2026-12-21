@@ -12,12 +12,19 @@ namespace Porto
             Group(tall?"Break de ville":"Coupé du quai",x,z,z>0 ? 180 : 0);
             Solid(0,.48f,0,4.416f,.771f,1.802f);
             Solid(-.181f,1.076f,0,2.278f,tall?.873f:.643f,1.458f);
-            const float half=2.208f;
             const float axle=1.364f;
             Contact(x,z,5.02f,2.242f);
             for(int i=-1;i<=1;i+=2)
             for(int j=-1;j<=1;j+=2)
                 Contact(x+i*axle,z+j*.794f,.732f,.541f);
+            Coachwork(x,paint,tall);
+        }
+
+        // La carrosserie est commune aux voitures sur rue et aux modèles exposés.
+        // En vitrine le volume de la boutique assure déjà la collision.
+        void Coachwork(float x,int paint,bool tall)
+        {
+            const float half=2.208f, axle=1.364f;
             float height=tall?1.516f:1.383f;
             float rear=tall?-1.72f:-1.495f;
             float tail=tall?-1.476f:-.762f;

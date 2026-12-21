@@ -36,6 +36,8 @@ namespace Porto
                     MapBlock(h.y,h.z,h.x-h.w/2,h.x+h.w/2,road);
                 foreach(var v in CityPlan.NorthSouth)
                     MapBlock(v.x-v.w/2,v.x+v.w/2,v.y,v.z,road);
+                foreach(var zone in CityPlan.Gardens)
+                    MapBlock(zone.west,zone.east,zone.south,zone.north,C(0x436951,.75f));
                 foreach(var lot in CityPlan.Lots)
                 {
                     Vector3 p=lot.Center;
@@ -139,13 +141,18 @@ namespace Porto
             return length;
         }
 
-        void MapSymbol(int id,Vector2 icon,bool guiding)
+        void MapSymbol(int id,Vector2 icon,bool guiding,bool otherPage=false)
         {
             var color=guiding?HudLime:HudPaper;
             float x=icon.x,y=icon.y;
             if(guiding)Dot(x,y,11,HudLime);
             Dot(x,y,9,A(Color.black,.92f));
-            if(id==1)Mid("12",x-10,y-10,20,20,11,color,2);
+            if(id>3)
+            {
+                if(otherPage)Dot(x,y,4,HudLime);
+                else Mid(placeLetters[(id-1)%3],x-9,y-10,18,20,13,color,2);
+            }
+            else if(id==1)Mid("12",x-10,y-10,20,20,11,color,2);
             else if(id==2)
             {
                 Border(x-3,y-6,6,7,color,3,1.5f);
@@ -160,18 +167,18 @@ namespace Porto
             }
         }
 
-        readonly Vector2[] mapIcons=new Vector2[4];
+        readonly Vector2[] mapIcons=new Vector2[5];
         bool PinSpace(Vector2 here,Vector2 point,int count)
         {
             if((point-here).sqrMagnitude<23*23)return false;
             for(int i=1;i<=count;i++)if((mapIcons[i]-point).sqrMagnitude<23*23)return false;
             return true;
         }
-        Vector2 PinPosition(Vector2 here,Vector2 anchor,int id)
+        Vector2 PinPosition(Vector2 here,Vector2 anchor,int slotIndex)
         {
-            Vector2 offset=id==1?new(-18,16):id==2?new(18,-13):new(-18,-14);
+            Vector2 offset=slotIndex switch{1=>new(-18,16),2=>new(18,-13),3=>new(-18,-14),_=>new(18,16)};
             var desired=MapClamp(anchor+offset,12);
-            if(PinSpace(here,desired,id-1))return desired;
+            if(PinSpace(here,desired,slotIndex-1))return desired;
             // Répartir les repères sur le bord, même si les trois visent le même coin.
             var best=desired;
             float distance=float.PositiveInfinity;
@@ -179,7 +186,7 @@ namespace Porto
             {
                 var p=MapClamp(desired+new Vector2(x,y)*24,12);
                 float cost=(p-desired).sqrMagnitude+(p-anchor).sqrMagnitude;
-                if(cost>=distance||!PinSpace(here,p,id-1))continue;
+                if(cost>=distance||!PinSpace(here,p,slotIndex-1))continue;
                 distance=cost;
                 best=p;
             }
@@ -198,26 +205,35 @@ namespace Porto
                 Dot(p.x,p.y,5,Color.black);
                 Dot(p.x,p.y,3.3f,coral);
             }
-            for(int i=1;i<=3;i++)
+            // Le mobile affiche trois adresses et, au besoin, le guidage
+            // hors page. La minicarte se limite aux essentiels ou au seul lieu visité.
+            bool onlyGuide=!phone&&(!markers||destination>3);
+            int first=phone?FirstGuide:1;
+            int count=onlyGuide?(destination>0?1:0):phone&&OtherGuide?4:3;
+            int MarkerAt(int slotIndex)=>onlyGuide||slotIndex==4?destination:first+slotIndex-1;
+            for(int index=1;index<=count;index++)
             {
-                var door=MapPoint(MapGoal(i));
+                int id=MarkerAt(index);
+                var door=MapPoint(MapGoal(id));
                 if(!phone)
                 {
                     var delta=door-here;
                     float extent=Mathf.Max(Mathf.Abs(delta.x),Mathf.Abs(delta.y));
                     // Hors champ, accrocher l’icône guidée à la sortie effective de la rue.
                     float reach=mapFrame.width/2-3;
-                    if(extent>reach)door=destination==i&&guideEdge.HasValue?
+                    if(extent>reach)door=destination==id&&guideEdge.HasValue?
                         guideEdge.Value:here+delta*(reach/extent);
                 }
-                var icon=mapIcons[i]=PinPosition(here,door,i);
-                if(!phone&&!markers&&destination!=i)continue;
-                var color=destination==i?HudLime:HudPaper;
+                var icon=mapIcons[index]=PinPosition(here,door,index);
+                var color=destination==id?HudLime:HudPaper;
                 MapLine(door,icon,1.2f,A(color,.74f));
                 Dot(door.x,door.y,2,color);
             }
-            for(int i=1;i<=3;i++)if(phone||markers||destination==i)
-                MapSymbol(i,mapIcons[i],destination==i);
+            for(int index=1;index<=count;index++)
+            {
+                int id=MarkerAt(index);
+                MapSymbol(id,mapIcons[index],destination==id,index==4);
+            }
             if(phone)
             {
                 Dot(here.x,here.y,6,dark);
@@ -228,7 +244,7 @@ namespace Porto
                 for(int i=0;i<3;i++)
                 {
                     var n=new Vector2(mapFrame.x+11+i*64,mapFrame.y+11);
-                    if(!PinSpace(here,n,3))continue;
+                    if(!PinSpace(here,n,count))continue;
                     Mid("N",n.x-7,n.y-7,14,15,10,HudPaper,2);
                     break;
                 }

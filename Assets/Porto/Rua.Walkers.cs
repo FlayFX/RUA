@@ -20,7 +20,7 @@ namespace Porto
             new(8,20.5f,32,(-70,27.85f),(-70,27.1f),(-61,27.1f),(-61,26),(-55,26),(-55,27.1f),(-49,27.1f),(-49,27.85f)),
             new(7,21.5f,46,(-62,-5.1f),(-62,-4.08f),(-43,-4.08f),(-43,-5.1f)),
             // Équipes du garage et des entrepôts, tôt le matin.
-            new(5.5f,19,26,(-81,-25),(-81,-23.92f),(-43,-23.92f),(-43,-25)),
+            new(5.5f,19,26,(-80.1f,-31.77f),(-80.1f,-23.92f),(-43,-23.92f),(-43,-25)),
             new(5,17.5f,17,(-77,-51),(-77,-49.41f),(-21,-49.41f),(-21,-51)),
             // Les murets des villas et des maisons du sud descendent jusqu'à la bordure.
             // Traverser face aux portails et marcher sur les trottoirs d'en face.

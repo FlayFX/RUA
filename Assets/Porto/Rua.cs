@@ -136,7 +136,7 @@ namespace Porto
         }
         void Enter()
         {
-            selection=0;screenView=0;crouched=false;lastWalk=0;app=0;destination=world.loft&&!world.unlocked?1:0;
+            selection=0;screenView=0;crouched=false;lastWalk=0;app=0;guidePage=0;destination=world.loft&&!world.unlocked?1:0;
             if(Rooms.IsLoft!=world.loft)RebuildDistrict();
             saveAt=Time.unscaledTime+55;
             RefreshMap();
@@ -511,7 +511,8 @@ namespace Porto
                 if(open!=world.ShopOpen){ if(world.ShopOpen) Wake(); RefreshMap(); }
                 if(Time.unscaledTime>=saveAt){Save(false);saveAt=Time.unscaledTime+55;}
             }
-            if(Running && ((destination==1 && Home(player.position)) || (destination==2 && Shop(player.position)) || (destination==3 && AtCounter(player.position,1))))
+            if(Running && ((destination==1 && Home(player.position)) || (destination==2 && Shop(player.position)) || (destination==3 && AtCounter(player.position,1))
+                || (destination>3 && Distance(player.position,MapGoal(destination))<1.4f)))
                 destination=0;
             if(Running && page==Page.Rack && !CanBrowseRack())To(Page.None);
             if(queuedStyle>=0){SelectStyle(queuedStyle);queuedStyle=-1;}

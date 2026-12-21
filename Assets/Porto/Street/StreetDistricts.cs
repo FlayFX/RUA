@@ -207,7 +207,7 @@ namespace Porto
                 }
                 return;
             }
-            if(lot.kind==Kind.Boutique && lot.name!="Serres du Canal")
+            if(lot.kind==Kind.Boutique && lot.name!="Serres du Canal" && lot.name!="Agence immobilière")
             {
                 bool cafe=lot.name=="Chez Alma"||lot.name=="La Rotonde";
                 bool archives=lot.name=="Le Passage";
@@ -242,7 +242,7 @@ namespace Porto
                     }
                 }
             }
-            if(lot.kind==Kind.Atelier)
+            if(lot.kind==Kind.Atelier && lot.name!="Concessionnaire")
             {
                 foreach(int s in new[]{-1,1})
                 {

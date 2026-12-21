@@ -11,6 +11,18 @@ namespace Porto
         internal GameObject DecorShutter;
         internal Citizen DecorClerk;
         internal Material River;
+        internal Vector3 Clock;
+        internal readonly Transform[] Hands=new Transform[2];
+        int displayMinute=-1;
+
+        internal void SetClock(int minute)
+        {
+            if(displayMinute==minute||!Hands[0])return;
+            displayMinute=minute;
+            var face=Quaternion.Euler(0,-90,0);
+            Hands[0].localRotation=face*Quaternion.Euler(0,0,-.5f*(minute%720));
+            Hands[1].localRotation=face*Quaternion.Euler(0,0,-6f*(minute%60));
+        }
 
         void LateUpdate()
         {

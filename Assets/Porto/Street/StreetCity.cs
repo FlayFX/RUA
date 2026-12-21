@@ -67,9 +67,10 @@ namespace Porto
             CityTile(-1.5f,92,-72,-51.12f,-.018f,FinishType.Turf);
             foreach(var row in CityPlan.EastWest)Boulevard(row,false);
             foreach(var row in CityPlan.NorthSouth)Boulevard(row,true);
+            OpenStreets();
             foreach(float crossing in new[]{-29.95f,14,36,85})
             {
-                for(int j=-3;j<=3;j++)Stripe(crossing+4.27f,j*.86f,1.83f,.41f,0xd0ccc0,.009f);
+                for(int j=-3;j<=3;j++)Stripe(crossing+(crossing>80?-4.27f:4.27f),j*.86f,1.83f,.41f,0xd0ccc0,.009f);
             }
             foreach(int side in new[]{-1,1})
             {
@@ -92,6 +93,7 @@ namespace Porto
             CityPark();
             CityEdges();
             CityFurniture();
+            PocketGardens();
             // Les arceaux restent sur les places et les trottoirs, en retrait des parcours.
             BikeStand(-24.83f,-23.6f,0,1);
             BikeStand(-38f,17.5f,0,2);
@@ -153,9 +155,45 @@ namespace Porto
                     if(!Junction(i+.68f,.98f))Strip(at-.046f,at+.046f,i,i+1.34f,0xc5bdad,.007f);
         }
 
+        void OpenStreets()
+        {
+            // Aux quatre coudes de la rocade, arrondir la rive extérieure.
+            foreach(float x in new[]{-89.4f,85})
+            foreach(float z in new[]{-46f,45})
+            {
+                float radius=x<0?2.075f:2.65f;
+                float sx=Mathf.Sign(x),sz=Mathf.Sign(z);
+                Vector3 Arc(int i)=>V(x+sx*radius*Cos(i*PI/36),.0034f,z+sz*3.2f*Sin(i*PI/36));
+                for(int j=0;j<18;j++)
+                {
+                    int k=vertices.Count;
+                    void Corner(Vector3 p)=>Vertex(p,Vector3.up,new Vector2(p.x*.25f,p.z*.25f));
+                    Corner(V(x,.0034f,z));Corner(Arc(j));Corner(Arc(j+1));
+                    var road=indices[(int)FinishType.Asphalt];
+                    road.Add(k);road.Add(k+(sx==sz?2:1));road.Add(k+(sx==sz?1:2));
+                    var up=Vector3.up*.028f;
+                    Tube(Arc(j)+up,Arc(j+1)+up,.049f,.049f,0xaba69a,Clay,8);
+                }
+            }
+            // Fin de chaussée au jardin. Les piétons passent entre les plots.
+            foreach(float x in new[]{-24f,1f})
+            {
+                Stripe(x,.0f,.19f,6.36f,0xbbb4a8,.011f);
+                for(int i=-1;i<=1;i++)
+                {
+                    float z=i*2.43f;
+                    if(i==0)continue;
+                    Shaft(x,0,z,.73f,.086f,.071f,Iron,Metal,16);
+                    Shaft(x,.57f,z,.071f,.081f,.081f,Chalk);
+                    Solid(x,.35f,z,.157f,.7f,.157f);
+                }
+            }
+        }
+
         int cityWindowIndex;
         void BuildLot(Lot lot)
         {
+            if(lot.name=="Concessionnaire"){MotorHall(lot);return;}
             float w=lot.w,d=lot.d,eave=3.6f+(lot.floors-1)*3.09f;
             int id=Abs(RoundToInt(lot.x*11+lot.z*3));
             bool upper=lot.kind==Kind.Entresol, hall=lot.kind==Kind.Hall;
@@ -172,6 +210,7 @@ namespace Porto
                 Solid(0,1.8f,d/2,w,3.6f,d);
                 if(hall)DecorShop(w,0xa89079);
                 else if(living)ResidentialEntry(w,trim,stone);
+                else if(HasShowroom(lot))Showroom(lot,stone);
                 else Arcade(lot,trim,stone,night,industrial);
             }
             B(0,(eave+3.6f)*.5f,d/2,w,eave-3.6f,d,stone);
@@ -188,6 +227,19 @@ namespace Porto
                 for(int j=0;j<6;j++)B(w*.21f,eave+.39f+.138f*j,d*.61f-1.11f,3.08f,.068f,.051f,Ink);
             }
             CityThreshold(lot,id,trim,stone,eave);
+            if(lot.name=="Garage")LiftCar(lot);
+            if(lot.name=="Centre d’emploi")
+            {
+                // Deux petits maillages indépendants, sans reconstruire la façade à chaque minute.
+                for(int h=0;h<2;h++)
+                {
+                    Group(h==0?"Heure":"Minutes");
+                    group.position=owner.Clock;
+                    owner.Hands[h]=group;
+                    float z=h==0?0:-.02f;
+                    Tube(V(0,-.032f,z),V(0,h==0?.188f:.257f,z),h==0?.021f:.014f,.011f,h==0?0x355573:Ink);
+                }
+            }
             var c=lot.Center;
             Contact(c.x,c.z,lot.Width+1.55f,lot.Depth+1.54f);
             // Les quatre façades existent réellement, y compris les pignons vus depuis les venelles.
@@ -413,7 +465,7 @@ namespace Porto
                 new Vector2(52f,-28.55f),
                 new Vector2(69.2f,-28.21f),
                 new Vector2(41f,30.36f),
-                new Vector2(-80f,-41.4f),
+                new Vector2(-72.06f,-40.5f),
                 new Vector2(40.55f,38f),
                 new Vector2(48f,20.68f),
                 new Vector2(15.5f,-36.92f)})
@@ -427,14 +479,16 @@ namespace Porto
             {
                 float s=road.x<0?-1:1;
                 Group("Éclairage public",0,road.x+s*(road.w*.5f+.83f));
-                for(float x=road.y+6;x<road.z-2;x+=16.5f)
+                for(float x=road.y< -80?-86:road.y+6;x<road.z-2;x+=16.5f)
                 {
                     if(Abs(x+29.95f)<4.52f||Abs(x-36)<4.7f||Abs(x-14)<3.41f||Abs(x+47.5f)<3.2f)continue;
-                    if(road.x==0 && x< -34 && x> -44)continue;
+                    if(road.x==0 && (x< -34 && x> -44||Abs(x-40.27f)<1.45f||Abs(x-80.73f)<1.45f))continue;
+                    if(road.x==-21&&x< -72)continue;
+                    if(road.x==-24&&Abs(x-36)<5)continue;
                     Lamp(x);
                 }
             }
-            foreach(var pos in new[]{new Vector2(-77,2.2f),new Vector2(-56,-2.2f),new Vector2(-39,2.2f),new Vector2(20,-2.2f),
+            foreach(var pos in new[]{new Vector2(-77,2.2f),new Vector2(-56,-2.2f),new Vector2(-39,2.2f),new Vector2(24,-2.2f),
                 new Vector2(49,2.2f),new Vector2(69,-2.2f),new Vector2(-58,-22.37f),new Vector2(21,-19.14f),
                 new Vector2(-20,43),new Vector2(60,43),new Vector2(72,-48),new Vector2(-49,-48)})
                 Coupe(pos.x,pos.y,pos.x>22?0x723c37:0x3c585b,pos.y>0);
@@ -448,6 +502,12 @@ namespace Porto
             foreach(var lot in CityPlan.Lots)
             {
                 if(lot.kind!=Kind.Public&&lot.kind!=Kind.Nuit&&lot.kind!=Kind.Atelier&&lot.kind!=Kind.Boutique)continue;
+                if(lot.name=="Concessionnaire")
+                {
+                    Lettering(root,"VÉLA",lot.x+3.38f,5.33f,lot.z+.223f,4.7f,1.25f,0xfff7e7,lot.yaw);
+                    Lettering(root,"AUTOMOBILES",lot.x-4.36f,5.16f,lot.z+.223f,3.4f,.43f,0xe2e9ea,lot.yaw);
+                    continue;
+                }
                 var sign=lot.Front+Quaternion.Euler(0,lot.yaw,0)*new Vector3(0,3.05f,-.245f);
                 Lettering(root,lot.name.ToUpperInvariant(),sign.x,sign.y,sign.z,lot.w-.84f,.82f,
                     lot.kind==Kind.Nuit?0xffac95:0xffe8bd,lot.yaw);

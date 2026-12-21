@@ -8,18 +8,45 @@ namespace Porto
         // L'étal est derrière le comptoir. La destination est le trottoir où E fonctionne.
         static readonly Vector3 decorStop=Street.DecorFront+Vector3.back;
         static readonly Vector3 marketExit=V(6,0,4);
-        Vector3 MapGoal(int id)=>id==1?HomeTarget:id==2?marketDoor:decorStop;
+        // Les repères d'exploration se terminent dans la rue, sans proposer
+        // d'ouvrir une boutique encore en décor. Les trois premiers restent jouables.
+        static readonly string[] guidePages={"Essentiels","Ateliers","Services","Fournisseurs","Vie nocturne","En ville","Cafés"};
+        static readonly string[] guideNames={"","Studio 12","F-Market","Décorative",
+            "Garage","Concessionnaire","Outillage","Agence immobilière","Centre d’emploi","Poste",
+            "Serres du Canal","Armurerie","Le Casse","Casino Bellevue","Le Silo","Velours",
+            "Commissariat","Les Archives","Halle des taxis","La Rotonde","Chez Alma","Bar du Port"};
+        static readonly string[] placeLetters={"A","B","C"};
+        static readonly bool[] sideDoors=new bool[guideNames.Length];
+        static readonly Vector3[] forecourts=LocateFronts();
+        static Vector3[] LocateFronts()
+        {
+            var result=new Vector3[guideNames.Length];
+            for(int i=4;i<result.Length;i++)
+            {
+                var lot=System.Array.Find(CityPlan.Lots,l=>l.name==guideNames[i]);
+                if(lot.name==null)throw new System.InvalidOperationException("Adresse absente : "+guideNames[i]);
+                // Axes exacts pour les jonctions qui partagent une même coordonnée.
+                sideDoors[i]=lot.yaw%180!=0;
+                Vector3 approach=((lot.yaw%360+360)%360) switch{
+                    0=>Vector3.back,180=>Vector3.forward,270=>Vector3.right,90=>Vector3.left,
+                    _=>throw new System.InvalidOperationException(lot.name)};
+                result[i]=lot.Front+approach*1.72f;
+            }
+            return result;
+        }
 
-        // Un seul réseau pour toute la ville. Construction et calcul vers les trois
-        // adresses une fois, puis simple lecture des virages à partir du joueur.
+        Vector3 MapGoal(int id)=>id switch{1=>HomeTarget,2=>marketDoor,3=>decorStop,_=>forecourts[id]};
+
+        // Les trajets vers les adresses sont précalculés à la construction du réseau.
         sealed class StreetRoutes
         {
             sealed class Junction
             {
                 internal Vector3 at;
                 internal readonly List<Junction> links=new(4);
-                internal readonly Junction[] next=new Junction[4];
-                internal readonly float[] cost={0,float.PositiveInfinity,float.PositiveInfinity,float.PositiveInfinity};
+                internal readonly Junction[] next=new Junction[guideNames.Length];
+                internal readonly float[] cost=new float[guideNames.Length];
+                internal Junction()=>System.Array.Fill(cost,float.PositiveInfinity);
             }
             readonly List<Junction> nodes=new();
             readonly List<(Junction a,Junction b)> spans=new();
@@ -49,7 +76,7 @@ namespace Porto
                 var t=Station.Trail;
                 var ew=new List<Vector4>(CityPlan.EastWest){
                     new(-18,-26,1,0),new(-21,-30,-29.95f,0),
-                    new(-24,28.2f,36,0),new(t[0].z,-29.95f,-6,0),new(4,-29.95f,14,0),
+                    new(t[0].z,-29.95f,-6,0),new(4,-29.95f,14,0),
                     new(21.6f,-29.95f,14,0),new(-69,-90,90,0),new(69,-90,90,0)};
                 var ns=new List<Vector4>(CityPlan.NorthSouth){
                     new(t[1].x,-18,t[1].z,0),new(t[0].x,t[0].z,21.6f,0),
@@ -57,6 +84,30 @@ namespace Porto
                     new(6,0,4,0),new(-24,0,4,0),new(85,-69,-46,0),
                     new(-34,-69,-46,0),new(10,-69,-46,0),new(-66,-69,-46,0),
                     new(-89.4f,45,69,0),new(-33,45,69,0),new(15,45,69,0),new(85,45,69,0)};
+                // Relier chaque trottoir à l'axe existant le plus proche qui ne
+                // traverse pas de bâtiment. Ne pas utiliser une autre entrée comme axe.
+                int horizontal=ew.Count,vertical=ns.Count;
+                for(int id=4;id<forecourts.Length;id++)
+                {
+                    Vector3 stop=forecourts[id];
+                    bool across=sideDoors[id];
+                    var lanes=across?ns:ew;
+                    int count=across?vertical:horizontal;
+                    float along=across?stop.z:stop.x;
+                    float at=across?stop.x:stop.z;
+                    float closest=float.PositiveInfinity,road=0;
+                    for(int j=0;j<count;j++)
+                    {
+                        var lane=lanes[j];
+                        if(along<lane.y || along>lane.z || Mathf.Abs(at-lane.x)>=closest)continue;
+                        Vector3 end=across?V(lane.x,0,along):V(along,0,lane.x);
+                        if(!Clear(stop,end))continue;
+                        road=lane.x;closest=Mathf.Abs(at-road);
+                    }
+                    if(float.IsInfinity(closest))throw new System.InvalidOperationException(guideNames[id]);
+                    Point(stop);
+                    (across?ew:ns).Add(new Vector4(along,Mathf.Min(road,at),Mathf.Max(road,at),0));
+                }
                 foreach(var h in ew)foreach(var v in ns)
                     if(h.x>=v.y&&h.x<=v.z&&v.x>=h.y&&v.x<=h.z)Point(V(v.x,0,h.x));
                 Point(marketExit);
@@ -65,6 +116,7 @@ namespace Porto
                 Prepare(1,V(Station.Foot.x,0,Station.Foot.z));
                 Prepare(2,marketExit);
                 Prepare(3,decorStop);
+                for(int id=4;id<forecourts.Length;id++)Prepare(id,forecourts[id]);
             }
 
             void Connect(Vector4 lane,bool vertical)

@@ -38,10 +38,10 @@ namespace Porto
             new("Le Clairon",Kind.Maison,25,-6,11,8,4,180),
             new("Serres du Canal",Kind.Boutique,-43,-6,16,10,2,180),
             new("Outillage",Kind.Atelier,-62,-6,16,10,2,180),
-            new("Armurerie",Kind.Atelier,-81,-6,14,11,2,180),
+            new("Armurerie",Kind.Atelier,-79,-6,12,11,2,180),
             new("Le Casse",Kind.Boutique,-43,-26,14,10,2,180),
             new("Garage",Kind.Atelier,-63,-26,19,12,2,180),
-            new("Concessionnaire",Kind.Atelier,-81,-26,13,13,2,180),
+            new("Concessionnaire",Kind.Atelier,-80.1f,-32.2f,14,9.4f,1,180),
             new("Cité des Forges",Kind.Bloc,-79.5f,7,14,11,5),
             new("Les Forges B",Kind.Bloc,-60,8,17,10,4),
             new("Les Forges C",Kind.Bloc,-70,29,24,10,5),
@@ -74,15 +74,26 @@ namespace Porto
         };
         // x ou z constant, début et fin de la chaussée, largeur.
         internal static readonly Vector4[] EastWest={
-            new(0,-92,-24,6.4f),new(0,1,92,6.4f),
-            new(45,-92,92,6.4f),new(-46,-92,92,6.4f),
-            new(-21,-92,-30,5.4f),new(-18,-30,-26,4.86f),new(-18,1,36,4.86f),
-            new(23,-92,-47.5f,5.4f),new(22,13,36,4.8f),new(25,36,92,5.6f),new(-24,36,92,5.6f)
+            new(0,-89.4f,-24,6.4f),new(0,1,85,6.4f),
+            new(45,-89.4f,85,6.4f),new(-46,-89.4f,85,6.4f),
+            new(-21,-89.4f,-29.95f,5.4f),new(-18,-30,-26,4.86f),new(-18,1,36,4.86f),
+            new(23,-89.4f,-47.5f,5.4f),new(22,13,36,4.8f),new(25,36,85,5.6f),new(-24,28.2f,85,5.6f)
         };
         internal static readonly Vector4[] NorthSouth={
             new(-29.95f,-46,45,5.6f),new(36,-24,45,6.6f),new(14,0,45,4.35f),
-            new(-47.5f,0,23,4.4f),new(85,-46,45,5.3f),new(-89.4f,0,45,4.15f),
-            new(-33,-46,-21,4.6f),new(28.2f,-46,-18,4.5f)
+            new(-47.5f,0,23,4.4f),new(85,-46,45,5.3f),new(-89.4f,-46,45,4.15f),
+            new(28.2f,-46,-18,4.5f)
+        };
+
+        internal static readonly (float west,float east,float south,float north,float radius)[] Gardens={
+            (-23.6f,-15.2f,35.1f,39.8f,1.93f),
+            (-13.4f,4.8f,35.1f,39.8f,1.82f),
+            (17.1f,31.7f,35,39.9f,1.57f),
+            (1.1f,11.3f,15.2f,20.8f,2.24f),
+            (39.32f,44,29,39.9f,.66f),
+            (1.1f,11.6f,-41.45f,-34.1f,.38f),
+            (13.4f,24.2f,-41.45f,-34.1f,2.47f),
+            (43.2f,48.3f,-40.9f,-30,2.29f)
         };
 
         // Les visiteurs déconnectés aussi gardent leur dernière position dans le monde.
@@ -98,6 +109,13 @@ namespace Porto
             foreach(var lot in Lots)
             {
                 if(lot.kind==Kind.Entresol)continue;
+                if(lot.name=="Concessionnaire")
+                {
+                    float lateral=Mathf.Abs(p.x-lot.x),depth=lot.z-p.z;
+                    if(lateral<lot.w/2 && depth>0 && depth<lot.d &&
+                       (lateral>lot.w/2-.18f||depth>lot.d-.24f||(depth<.18f&&lateral>1.14f)))return false;
+                    continue;
+                }
                 Vector3 c=lot.Center;
                 if(Mathf.Abs(c.x-p.x)<lot.Width*.5f-.08f && Mathf.Abs(c.z-p.z)<lot.Depth*.5f-.08f)return false;
             }

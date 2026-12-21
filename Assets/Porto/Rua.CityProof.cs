@@ -30,10 +30,21 @@ namespace Porto
             Leg(-6,-4.1f);Leg(-9.32f,-4.1f);Leg(-9.32f,-18);Leg(-29.95f,-18);
             Leg(-29.95f,0);Leg(-82,0);Leg(-47.5f,0);Leg(-47.5f,23);
             Leg(-89.4f,23);Leg(-89.4f,45);Leg(85,45);Leg(85,0);
-            Leg(36,0);Leg(36,-24);Leg(85,-24);Leg(85,-46);Leg(-33,-46);
-            Leg(-33,-21);Leg(-82,-21);Leg(-33,-21);Leg(-29.95f,-21);Leg(-29.95f,-18);
+            Leg(36,0);Leg(36,-24);Leg(85,-24);Leg(85,-46);Leg(-89.4f,-46);
+            Leg(-89.4f,-21);Leg(-82,-21);Leg(-33,-21);Leg(-29.95f,-21);Leg(-29.95f,-18);
             Leg(-9.32f,-18);Leg(-9.32f,-4.1f);Leg(-6,-4.1f);Leg(-6,9);
             Debug.Log("RUA_CIRCUIT_OK "+Mathf.RoundToInt(total)+" m");
+            Warp(V(-80.1f,.02f,-21),180);wish=Vector3.zero;
+            Leg(-80.1f,-37.22f);
+            Confirm(SafePoint(player.position)&&player.position.z< -36.9f,"Véla · accès entre les véhicules puis accueil");
+            Leg(-80.1f,-21);
+            Warp(Station.Park,180);
+            for(int i=4;i<guideNames.Length;i++)
+            {
+                BuildRoute(Station.Park,i);
+                Confirm(route.Count>=2 && Distance(route[route.Count-1],MapGoal(i))<.035f &&
+                        SafePoint(MapGoal(i)),"Ville · itinéraire "+guideNames[i]);
+            }
         }
 
         // Utilise exclusivement le profil de contrôle créé par -ruaVille.
@@ -104,6 +115,22 @@ namespace Porto
             yield return Scene("vitrine",-47.34f,-2.1f,180,9);
             yield return Scene("atelier",-38.66f,-2.1f,180,9);
             yield return Scene("garage",-51,-20,232,-3);
+            yield return Scene("pont",-66.4f,-22.9f,196,5);
+            yield return Scene("roues",-58.4f,-24.08f,168,9);
+            yield return Scene("auto",-85.8f,-18.76f,158,-6);
+            yield return Scene("parvis",-73.45f,-21.08f,213,-5);
+            yield return Scene("coupe",-81,-33.02f,134,7);
+            yield return Scene("hall",-80.1f,-35.03f,180,4);
+            yield return Scene("fourgon",-79.77f,-33.59f,237,6);
+            yield return Scene("mail",-12.9f,36.6f,93,3);
+            yield return Scene("prairie",3.25f,-37.2f,80,0);
+            yield return Scene("tournant",-89.37f,-39.5f,152,4);
+            yield return Scene("outils",-60.1f,-2.93f,158,8);
+            yield return Scene("peinture",-67.3f,-3.39f,168,8);
+            yield return Scene("emploi",-31.26f,6.78f,266,6);
+            yield return Scene("offres",-31.09f,13.69f,267,5);
+            yield return Scene("agence",-22.8f,23.05f,8,7);
+            yield return Scene("biens",-16.23f,23.87f,12,8);
             yield return Scene("velos",-23.12f,-20.86f,211,17);
             yield return Scene("canal",9,70.74f,27,4);
             yield return Scene("viaduc",-7,-70.72f,147,0);
@@ -111,6 +138,7 @@ namespace Porto
             world.minute=1050;
             yield return Scene("quai-nord",0,39.75f,64,-4);
             world.minute=1368;
+            yield return Scene("auto-nuit",-75.19f,-18.31f,200,-5);
             yield return Scene("sorties",39,1,72,-4);
             yield return Scene("nuit",-6,9,180,0);
             world.minute=844;
@@ -125,6 +153,17 @@ namespace Porto
             yield return Shot("ville-residentiel");
             To(Page.Phone);
             yield return Shot("ville-plan-loin");
+            yield return Tap(X+128,Y+16);
+            Confirm(guidePage==1,"Plan · page des ateliers");
+            yield return Tap(X+107,Y+118);
+            Confirm(destination==5,"Plan · destination concessionnaire");
+            yield return Shot("ville-guide-auto");
+            yield return Tap(X+128,Y+16);
+            Confirm(guidePage==2&&destination==5,"Plan · guidage conservé sur une autre page");
+            yield return Tap(X+107,Y+234);
+            Confirm(destination==0,"Plan · arrêt sur une autre page");
+            for(int k=3;k<=7;k++)yield return Tap(X+128,Y+16);
+            Confirm(guidePage==0,"Plan · retour aux essentiels");
             To(Page.None);
             // Figer le passage des piétons durant les comparaisons des cinq interfaces.
             artReview=true;simTime=16;world.minute=870;

@@ -4,7 +4,7 @@ namespace Porto
 {
     public sealed partial class Rua
     {
-        int app, destination;
+        int app, destination, guidePage;
         static readonly string[] apps={"Plan","Quêtes","Messages","Contacts","Catalogue"};
         static readonly Vector3 marketDoor=V(6,0,6);
 
@@ -41,11 +41,34 @@ namespace Porto
             }
         }
 
-        readonly int[] tripMeters={-1,-1,-1,-1};
-        readonly string[] tripLabels=new string[4];
+        // Les distances ne sont recalculées que pour la page visible, plus
+        // le guidage en cours si le joueur feuillette un autre quartier.
+        readonly int[] tripMeters=new int[guideNames.Length];
+        readonly string[] tripLabels=new string[guideNames.Length];
+        readonly string[] pageLabels=new string[guidePages.Length];
+        int FirstGuide=>1+guidePage*3;
+        bool OtherGuide=>destination>0&&(destination<FirstGuide||destination>=FirstGuide+3);
+        string GuideTitle(int id)=>id==1&&!world.loft?"Appartement 12":guideNames[id];
+
         void MapApp(float x,float y)
         {
             bool paint=Event.current.type==EventType.Repaint;
+            if(world.loft)
+            {
+                if(Button("<",x,y+242,36,32,false,18))
+                    guidePage=(guidePage+guidePages.Length-1)%guidePages.Length;
+                if(Button(">",x+256,y+242,36,32,false,18))
+                    guidePage=(guidePage+1)%guidePages.Length;
+                Text(guidePages[guidePage],x+47,y+242,154,32,15,milk,2);
+                if(paint)
+                {
+                    pageLabels[guidePage]??=(guidePage+1)+" / "+guidePages.Length;
+                    Right(pageLabels[guidePage],x+199,y+242,46,32,13,muted);
+                }
+            }
+            else Kicker("GUIDAGE",x,y+251,292,muted);
+
+            int first=FirstGuide;
             if(paint)
             {
                 mapFrame=R(x,y,292,232);
@@ -53,37 +76,45 @@ namespace Porto
                 mapOrigin=mapFrame.center+(world.loft?Vector2.zero:new Vector2(0,31));
                 Block(x,y,mapFrame.width,mapFrame.height,C(0x181a1d),2);
                 MapDistrict();
-                for(int id=1;id<=3;id++)
+                for(int id=first;id<first+3;id++)
                 {
                     int meters=Mathf.CeilToInt(MapGuide(id,destination==id));
-                    if(tripMeters[id]==meters)continue;
+                    if(tripMeters[id]==meters&&tripLabels[id]!=null)continue;
                     tripMeters[id]=meters;
                     tripLabels[id]=meters+" m";
                 }
+                if(OtherGuide)MapGuide(destination,true);
                 MapMarkers(true);
             }
-            Kicker("GUIDAGE",x,y+246,292,muted);
-            for(int n=1;n<=3;n++)
+            for(int i=0;i<3;i++)
             {
-                bool selected=destination==n;
-                string label=n==1?(world.loft?"Studio 12":"Appartement 12"):n==2?"F-Market":"Décorative";
-                float top=y+274+(n-1)*50;
-                Rect row=R(x,top,211,44);
-                Block(x,top+46,292,1,A(milk,.15f));
-                if(row.Contains(Event.current.mousePosition))Block(x,top,211,44,sheet,2);
+                int id=first+i;
+                bool selected=destination==id;
+                float top=y+280+i*56;
+                Rect row=R(x,top,208,49);
+                Block(x,top+52,292,1,A(milk,.15f));
+                if(row.Contains(Event.current.mousePosition))Block(x,top,208,49,sheet,2);
                 if(paint)
                 {
-                    MapSymbol(n,new Vector2(x+13,top+22),selected);
-                    Text(label,x+30,top,120,44,14,milk,1);
-                    Right(tripLabels[n],x+151,top,53,44,14,selected?amber:muted);
+                    MapSymbol(id,new Vector2(x+13,top+24),selected);
+                    Text(GuideTitle(id),x+30,top+3,177,21,15,milk,2);
+                    string tag=id==1?"Logement":id>3?"Visite · sans achat":
+                        world.ShopOpen?"Ouvert jusqu’à 22 h":"Ouvre à 7 h";
+                    Text(tag,x+30,top+25,126,19,12,id>3?muted:id==1||world.ShopOpen?mint:coral);
+                    Right(tripLabels[id],x+156,top+25,49,19,13,selected?amber:muted);
                 }
-                if(Hit(row)){destination=n;Sound(0);}
-                float w=selected?71:68;
-                if(Button(selected?"Arrêter":"Guider",x+284-w,top+6,w,32,selected,13))
-                    destination=selected?0:n;
+                if(Hit(row)){destination=id;Sound(0);}
+                if(Button(selected?"Arrêter":"Guider",x+213,top+8,79,32,selected,13))
+                    destination=selected?0:id;
             }
-            Text(destination==0?"Ta position en blanc, tes amis en corail.":"Le tracé suit les rues et les accès.",
-                 x,y+430,292,18,12,muted);
+            if(OtherGuide)
+            {
+                Kicker("EN ROUTE",x,y+456,202,amber);
+                Text(GuideTitle(destination),x,y+472,204,24,14,milk,2);
+                if(Button("Arrêter",x+213,y+460,79,32,true,13))destination=0;
+            }
+            else Text(destination==0?"Ta position en blanc, tes amis en corail.":"Le tracé suit les rues et les accès.",
+                      x,y+459,292,24,12,muted);
         }
 
         void Milestones(float x,float y)
@@ -146,13 +177,13 @@ namespace Porto
             MarketLogo(x+12,y+43,32);
             Text("F-Market",x+56,y+37,148,22,15,milk,1);
             Text(world.ShopOpen?"Ouvert jusqu’à 22 h":"Ouverture à 7 h",x+56,y+60,148,18,13,world.ShopOpen?mint:muted);
-            if(Button("Plan",x+212,y+43,68,32,true,13)){app=0;destination=2;}
+            if(Button("Plan",x+212,y+43,68,32,true,13)){app=0;guidePage=0;destination=2;}
 
             Block(x,y+172,292,1,A(milk,.15f));
             ItemIcon(6,x+14,y+119,30);
             Text("Décorative",x+56,y+113,148,22,15,milk,1);
             Text(world.ShopOpen?"Ouvert jusqu’à 22 h":"Ouverture à 7 h",x+56,y+136,148,18,13,world.ShopOpen?mint:muted);
-            if(Button("Plan",x+212,y+119,68,32,true,13)){app=0;destination=3;}
+            if(Button("Plan",x+212,y+119,68,32,true,13)){app=0;guidePage=0;destination=3;}
 
             Kicker("ORGANISATION",x,y+190,292,muted);
             int n=0;
@@ -179,7 +210,7 @@ namespace Porto
                 Text(World.Names[i],x+64,top,148,68,14,milk,1);
                 Right(World.Cost[i]+" $",x+212,top,68,68,15,mint,2);
             }
-            if(Button(world.ShopOpen?"Guider vers la boutique":"Guider · Ouverture à 7 h",x,top+6,292,40,true,14)){destination=decorOffers?3:2;app=0;}
+            if(Button(world.ShopOpen?"Guider vers la boutique":"Guider · Ouverture à 7 h",x,top+6,292,40,true,14)){destination=decorOffers?3:2;guidePage=0;app=0;}
         }
     }
 }

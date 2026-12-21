@@ -176,7 +176,7 @@ namespace Porto
             sound.Ambience=ambience;
             sound.Mix(gain,day,Running&&Home(player.position),Running&&Shop(player.position),!Running,Paused,
                 (Application.isFocused||!quietBackground)?1f:.1f,Running?Mathf.InverseLerp(18f,38f,Mathf.Abs(player.position.x)):0);
-            Street.SetNight(streetLights?1-day*(1-lanternFill):0);
+            Street.SetNight(streetLights?1-day*(1-lanternFill):0,streetLights,Mathf.FloorToInt(hour*60+.0001f));
             Rooms.SetNight(1-day);
             sky.SetFloat("_Day",day); sky.SetFloat("_Dusk",dusk*.85f);
             sun.transform.rotation=Quaternion.Euler(52+14*Mathf.Cos((hour-13)*.25f),-55+(hour-13)*6,0);

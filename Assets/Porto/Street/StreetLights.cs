@@ -17,6 +17,50 @@ namespace Porto
         Camera viewer;
         float previousNight = -1;
 
+        // Deux spots partagés entre les vitrines, orientés vers le fond.
+        readonly List<(Vector3 position,Quaternion rotation,bool cool)> showrooms = new();
+        readonly Light[] spots = new Light[2];
+        internal void Showcase(Vector3 p,Vector3 direction,bool cool)
+            =>showrooms.Add((p,Quaternion.LookRotation(direction-Vector3.up*.72f),cool));
+
+        void ShopLights(bool enabled)
+        {
+            if(showrooms.Count==0)return;
+            if(!viewer)viewer=Camera.main;
+            if(!enabled||!viewer)
+            {
+                foreach(var spot in spots)if(spot.enabled)spot.enabled=false;
+                return;
+            }
+            Vector3 eye=viewer.transform.position;
+            float d0=18,d1=18,d2=18;
+            int a=0,b=0;
+            for(int k=0;k<showrooms.Count;k++)
+            {
+                float d=Vector3.Distance(eye,showrooms[k].position);
+                if(d>=d2)continue;
+                if(d>=d1){ d2=d;continue; }
+                d2=d1;
+                if(d<d0){d1=d0;b=a;d0=d;a=k;}
+                else{d1=d;b=k;}
+            }
+            for(int i=0;i<2;i++)
+            {
+                var spot=spots[i];
+                float distance=i==0?d0:d1;
+                float fade=Mathf.SmoothStep(0,1,(d2-distance)*.28f);
+                if(fade<.002f){if(spot.enabled)spot.enabled=false;continue;}
+                var model=showrooms[i==0?a:b];
+                if(spot.transform.position!=model.position)
+                {
+                    spot.transform.SetPositionAndRotation(model.position,model.rotation);
+                    spot.color=model.cool?new Color(.91f,.961f,1):new Color(1,.879f,.721f);
+                }
+                spot.intensity=fade*6.4f;
+                if(!spot.enabled)spot.enabled=true;
+            }
+        }
+
         internal void Lantern(Vector3 position) => lanterns.Add(position);
 
         internal void Configure(Transform root, Material bulbs, Material flats, Material displays, ReflectionProbe reflection)
@@ -36,11 +80,24 @@ namespace Porto
                 lamp.color = new Color(1,.734f,.446f);
                 lights[i] = lamp;
             }
-            SetNight(0);
+            if(showrooms.Count>0)
+                for(int i=0;i<spots.Length;i++)
+                {
+                    var spot=spots[i]=new GameObject("Éclairage des vitrines").AddComponent<Light>();
+                    spot.enabled=false;
+                    spot.transform.SetParent(root,false);
+                    spot.type=LightType.Spot;
+                    spot.shadows=LightShadows.None;
+                    spot.range=4.65f;
+                    spot.spotAngle=127;
+                    spot.innerSpotAngle=75;
+                }
+            SetNight(0,false);
         }
 
-        internal void SetNight(float night)
+        internal void SetNight(float night,bool lamps)
         {
+            ShopLights(lamps);
             night = Mathf.Clamp01(night);
             if (previousNight != night)
             {

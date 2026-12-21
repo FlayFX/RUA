@@ -26,7 +26,10 @@ chapters = [
         ("ville-jardin","Grand Jardin"), ("ville-centre","Centre-ville"), ("ville-passage","Passage de la gare"),
         ("ville-gare","Gare routière"), ("ville-velos","Stationnement vélo"),
         ("ville-quai-nord","Allée du nord"), ("ville-canal","Canal"), ("ville-viaduc","Viaduc"), ("ville-villas","Les hauteurs"), ("ville-blocs","Cité des Forges"),
-        ("ville-rue","Rue des maisons"), ("ville-commerce","Commerces du canal"), ("ville-garage","Garage"),
+        ("ville-rue","Rue des maisons"), ("ville-mail","Mail des villas"), ("ville-prairie","Prés du dépôt"),
+        ("ville-tournant","Boulevard de l’ouest"), ("ville-commerce","Commerces du canal"), ("ville-garage","Garage"),
+        ("ville-auto","Véla Automobiles"), ("ville-parvis","Voitures du parvis"), ("ville-hall","Accueil du hall"),
+        ("ville-auto-nuit","Concession de nuit"), ("ville-guide-auto","Guide des ateliers"),
         ("ville-sorties","Sortie du soir"), ("ville-nuit","Nuit au parc"), ("ville-plan","Guidage vers le marché"),
         ("ville-plan-loin","Plan du quartier")
     ]),
@@ -37,7 +40,10 @@ chapters = [
         ("81-choix-1","Finition 02"), ("81-choix-2","Finition 03"), ("81-choix-3","Finition 04"), ("81-choix-4","Finition 05")
     ]),
     ("Objets", [
-        ("ville-serres","Les vitrines"), ("ville-vitrine","Serres du Canal"), ("ville-atelier","Machines de l’atelier"),
+        ("ville-coupe","Coupé de sport"), ("ville-fourgon","Fourgon de transport"), ("ville-pont","Pont élévateur"),
+        ("ville-roues","Atelier mécanique"), ("ville-outils","Quincaillerie"), ("ville-peinture","Peinture et outillage"),
+        ("ville-agence","Agence immobilière"), ("ville-biens","Biens en vitrine"), ("ville-emploi","Centre d’emploi"),
+        ("ville-offres","Offres et attente"), ("ville-serres","Les vitrines"), ("ville-vitrine","Serres du Canal"), ("ville-atelier","Machines de l’atelier"),
         ("ville-main-0","Armoire en main"), ("ville-main-4","Chaise en main"), ("ville-main-6","Cactus en main"),
         ("ville-vue-1","Caméra arrière"), ("ville-vue-2","Caméra avant"), ("88-armoire","Armoire installée"),
         ("89-etageres","Étagères"), ("90-caisse","Caisse")
